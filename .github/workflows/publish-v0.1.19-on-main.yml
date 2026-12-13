@@ -63,15 +63,14 @@ jobs:
               "hashes":[{"alg":"SHA-256","content":digest}]}]}
           Path("snapmaker-u1-card.cdx.json").write_text(json.dumps(sbom,indent=2)+"\n")
           PY
-      - name: Scan source for vulnerabilities with Trivy
-        uses: aquasecurity/trivy-action@v0.28.0
-        with:
-          scan-type: fs
-          scan-ref: .
-          scanners: vuln,secret
-          severity: CRITICAL,HIGH
-          exit-code: '1'
-          ignore-unfixed: true
+      - name: Install pinned Trivy and scan source
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/aquasecurity/trivy/v0.66.0/contrib/install.sh -o /tmp/install-trivy.sh
+          sh /tmp/install-trivy.sh -b /tmp/trivy-bin v0.66.0
+          /tmp/trivy-bin/trivy --version
+          /tmp/trivy-bin/trivy fs --scanners vuln,secret --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 .
+
       - name: Publish stable GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
