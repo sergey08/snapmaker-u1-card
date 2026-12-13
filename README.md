@@ -12,9 +12,9 @@ A Home Assistant dashboard card for the Snapmaker U1: monitor printing, four too
 
 [![Open in Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=sergey08&repository=snapmaker-u1-card&category=plugin)
 
-## Latest release: v0.1.18
+## Latest release: v0.1.19
 
-The camera now opens in a responsive enlarged viewer and plays a continuous MJPEG stream through Home Assistant's authenticated camera proxy when required. The current-job thumbnail enlarges in a window that fits the image and, when possible, trims transparent or uniform background margins. Print charts are shown or hidden only via configuration, with no redundant button on the card. See [v0.1.18 release notes](docs/releases/v0.1.18.md) and [GitHub Releases](https://github.com/sergey08/snapmaker-u1-card/releases).
+**New: movable blocks!** The card is organized into 12 clearly separated sections. Reorder them in the visual editor using the six-dot ⠿ handle, arrow buttons or Alt + arrow keys; the order is saved per card. All blocks remain visible in the editor even when the printer is powered off, with safe placeholders for inactive sections and disabled printer actions. The normal powered-off dashboard remains compact. The v0.1.18 live MJPEG camera and enlarged-image improvements are preserved. See [v0.1.19 release notes](docs/releases/v0.1.19.md) and [GitHub Releases](https://github.com/sergey08/snapmaker-u1-card/releases).
 
 ## Card languages
 
@@ -22,6 +22,7 @@ The card supports **English (`en`), Español (`es`), Français (`fr`), Deutsch (
 
 ## Features
 
+- **Reorderable card blocks:** twelve individually framed sections (status/power, printer/spools, progress/temperatures, current job/alerts, filament, energy/costs, charts, print controls, live camera, printer GUI, lighting and Spoolman inventory). In the visual card editor, open **Block order** and drag each section by the six-dot `⠿` handle; use Alt + Up/Down or the arrow buttons for keyboard/touch navigation. Order is saved per card in `block_order`, and older cards retain the original order until changed. In Home Assistant's card editor, **all 12 framed sections remain visible even if the printer is powered off**, with placeholders for inactive/empty sections and disabled printer actions. The normal dashboard remains compact while the printer is off. Missing/optional sections stay hidden on the dashboard without losing their saved position.
 - Four toolheads (T0–T3), temperatures, active tool and filament information.
 - Print status, progress, layers, estimated time and current-job thumbnail.
 - Optional camera, Spoolman inventory and filament colours and weights.
@@ -92,6 +93,8 @@ All entities below are optional; replace them with your own. An empty title hide
 
 ```yaml
 type: custom:snapmaker-u1-card
+# Optional: visual editor saves all 12 block IDs in your preferred order.
+# block_order: [header, printer, progress, job, filament, energy, charts, controls, camera, gui, led, inventory]
 gui_camera: camera.gui_snapmaker_u1_despacho_2
 gui_open_default: false
 daily_energy_sensor: sensor.impresora3d_energy_today
@@ -124,9 +127,9 @@ Tarjeta de Home Assistant para la Snapmaker U1: consulta la impresión, los cuat
 
 [![Abrir en Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=sergey08&repository=snapmaker-u1-card&category=plugin)
 
-## Última versión: v0.1.18
+## Última versión: v0.1.19
 
-La cámara se amplía en un visor adaptable y, cuando es necesario, reproduce vídeo MJPEG continuo mediante el proxy autenticado de Home Assistant. La miniatura del trabajo actual se amplía en una ventana ajustada a la imagen, recortando cuando es posible márgenes transparentes o fondos uniformes. Los gráficos se muestran u ocultan solo desde configuración, sin botón adicional en la tarjeta. Consulta las [notas de v0.1.18](docs/releases/v0.1.18.md) y [GitHub Releases](https://github.com/sergey08/snapmaker-u1-card/releases).
+**¡Novedad: bloques reordenables!** La tarjeta se divide en 12 apartados claramente separados. Se pueden mover desde el editor visual mediante el tirador de seis puntos ⠿, los botones de flechas o Alt + flechas; el orden se guarda por tarjeta. En el editor se ven todos los bloques aunque la impresora esté apagada, con textos indicativos en apartados sin datos y controles deshabilitados para evitar acciones involuntarias. El panel normal conserva la vista compacta apagada. Se mantienen la cámara MJPEG en directo y las ampliaciones de imágenes de v0.1.18. Consulta las [notas de v0.1.19](docs/releases/v0.1.19.md) y [GitHub Releases](https://github.com/sergey08/snapmaker-u1-card/releases).
 
 ## Idiomas de la tarjeta
 
@@ -134,6 +137,7 @@ La tarjeta admite **inglés (`en`), español (`es`), francés (`fr`), alemán (`
 
 ## Funcionalidades
 
+- **Bloques reordenables:** doce apartados claramente delimitados (estado/encendido, impresora/bobinas, progreso/temperaturas, trabajo actual/avisos, filamento, energía/costes, gráficos, controles, cámara, pantalla GUI, iluminación e inventario Spoolman). En el editor visual, abre **Orden de bloques** y arrastra cada apartado usando el tirador de seis puntos `⠿`; también puedes usar Alt + flechas o los botones de subir y bajar. El orden se guarda por tarjeta en `block_order` y las tarjetas anteriores mantienen el orden original hasta que lo modifiques. **En el editor de Home Assistant se ven los 12 bloques separados incluso con la impresora apagada**, con indicaciones en apartados sin datos y los controles de impresión deshabilitados. En el panel normal se conserva la vista compacta cuando la impresora está apagada. Los apartados opcionales siguen ocultándose en el panel cuando no están disponibles, sin perder su posición guardada.
 - Cuatro cabezales (T0–T3), temperaturas, herramienta activa y filamento.
 - Estado, progreso, capas, tiempo estimado y miniatura del trabajo actual.
 - Cámara, inventario Spoolman, colores y pesos de filamento opcionales.
