@@ -12,9 +12,9 @@ A Home Assistant dashboard card for the Snapmaker U1: monitor printing, four too
 
 [![Open in Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=sergey08&repository=snapmaker-u1-card&category=plugin)
 
-## Latest release: v0.1.18
+## Latest release: v0.1.19
 
-The camera now opens in a responsive enlarged viewer and plays a continuous MJPEG stream through Home Assistant's authenticated camera proxy when required. The current-job thumbnail enlarges in a window that fits the image and, when possible, trims transparent or uniform background margins. Print charts are shown or hidden only via configuration, with no redundant button on the card. See [v0.1.18 release notes](docs/releases/v0.1.18.md) and [GitHub Releases](https://github.com/sergey08/snapmaker-u1-card/releases).
+**New: movable blocks!** The card is organized into 12 clearly separated sections. Reorder them in the visual editor using the six-dot ⠿ handle, arrow buttons or Alt + arrow keys; the order is saved per card. All blocks remain visible in the editor even when the printer is powered off, with safe placeholders for inactive sections and disabled printer actions. The normal powered-off dashboard remains compact. The v0.1.18 live MJPEG camera and enlarged-image improvements are preserved. See [v0.1.19 release notes](docs/releases/v0.1.19.md) and [GitHub Releases](https://github.com/sergey08/snapmaker-u1-card/releases).
 
 ## Card languages
 
@@ -127,9 +127,9 @@ Tarjeta de Home Assistant para la Snapmaker U1: consulta la impresión, los cuat
 
 [![Abrir en Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=sergey08&repository=snapmaker-u1-card&category=plugin)
 
-## Última versión: v0.1.18
+## Última versión: v0.1.19
 
-La cámara se amplía en un visor adaptable y, cuando es necesario, reproduce vídeo MJPEG continuo mediante el proxy autenticado de Home Assistant. La miniatura del trabajo actual se amplía en una ventana ajustada a la imagen, recortando cuando es posible márgenes transparentes o fondos uniformes. Los gráficos se muestran u ocultan solo desde configuración, sin botón adicional en la tarjeta. Consulta las [notas de v0.1.18](docs/releases/v0.1.18.md) y [GitHub Releases](https://github.com/sergey08/snapmaker-u1-card/releases).
+**¡Novedad: bloques reordenables!** La tarjeta se divide en 12 apartados claramente separados. Se pueden mover desde el editor visual mediante el tirador de seis puntos ⠿, los botones de flechas o Alt + flechas; el orden se guarda por tarjeta. En el editor se ven todos los bloques aunque la impresora esté apagada, con textos indicativos en apartados sin datos y controles deshabilitados para evitar acciones involuntarias. El panel normal conserva la vista compacta apagada. Se mantienen la cámara MJPEG en directo y las ampliaciones de imágenes de v0.1.18. Consulta las [notas de v0.1.19](docs/releases/v0.1.19.md) y [GitHub Releases](https://github.com/sergey08/snapmaker-u1-card/releases).
 
 ## Idiomas de la tarjeta
 
