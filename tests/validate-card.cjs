@@ -185,6 +185,18 @@ assert(source.includes('handle.draggable=true'), 'Six-dot drag handle missing');
 assert(source.includes('handle.textContent="⠿"'), 'VE Builder six-dot handle missing');
 assert(source.includes('e.altKey&&(e.key==="ArrowUp"||e.key==="ArrowDown")'), 'Keyboard block ordering missing');
 assert(source.includes('this.buildBlockOrderEditor()'), 'Block order editor must be visible');
+// The Lovelace editor preview must show all blocks when the printer is off,
+// but the normal dashboard must retain its minimal powered-off layout.
+assert(source.includes('set preview(value)'), 'Home Assistant preview property missing');
+assert(source.includes('get preview(){return this._inEditorPreview===true;}'), 'Preview state getter missing');
+assert(source.includes('const editorPreview=this.preview===true'), 'Editor preview must be render-scoped');
+assert(source.includes('if(!children?.length&&!editorPreview)continue'), 'Editor preview must include empty blocks');
+assert(source.includes('u1-block-placeholder'), 'Missing offline editor placeholder');
+assert(source.includes('ha-card.power-off:not(.editor-preview) .u1-block'), 'Powered-off hiding must exclude editor preview');
+assert(source.includes('powerState==="off"&&!editorPreview'), 'Progress metrics must be visible only in editing preview');
+assert(source.includes('if(editorPreview)cardSurface.querySelectorAll'), 'Printer controls must be disabled in editor preview');
+assert(!source.includes('ha-card.power-off .'), 'Unscoped powered-off CSS hides editor preview content');
+console.log('Powered-off visual-editor preview and safe printer controls verified.');
 console.log('Twelve draggable, persistent card blocks verified.');
 
 // Prevent obsolete preview settings and missing job-label translations from returning.
