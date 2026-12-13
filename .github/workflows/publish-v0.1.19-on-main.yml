@@ -64,7 +64,7 @@ jobs:
           Path("snapmaker-u1-card.cdx.json").write_text(json.dumps(sbom,indent=2)+"\n")
           PY
       - name: Scan source for vulnerabilities with Trivy
-        uses: aquasecurity/trivy-action@0.33.1
+        uses: aquasecurity/trivy-action@v0.28.0
         with:
           scan-type: fs
           scan-ref: .
