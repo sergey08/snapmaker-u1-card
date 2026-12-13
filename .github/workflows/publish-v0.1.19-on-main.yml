@@ -63,13 +63,16 @@ jobs:
               "hashes":[{"alg":"SHA-256","content":digest}]}]}
           Path("snapmaker-u1-card.cdx.json").write_text(json.dumps(sbom,indent=2)+"\n")
           PY
-      - name: Install pinned Trivy and scan source
+      - name: Scan source with pinned Trivy container
         run: |
           set -euo pipefail
-          curl -fsSL --retry 3 https://raw.githubusercontent.com/aquasecurity/trivy/v0.66.0/contrib/install.sh -o /tmp/install-trivy.sh
-          sh /tmp/install-trivy.sh -b /tmp/trivy-bin v0.66.0
-          /tmp/trivy-bin/trivy --version
-          /tmp/trivy-bin/trivy fs --scanners vuln,secret --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 .
+          # Runner has Docker; use the upstream image to avoid a broken
+          # release-archive fetch in the Trivy installation script.
+          docker run --rm --pull always \
+            -v "$PWD:/workspace:ro" \
+            -v "${RUNNER_TEMP}/trivy-cache:/root/.cache/trivy" \
+            aquasec/trivy:0.66.0 fs --scanners vuln,secret \
+            --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 /workspace
 
       - name: Publish stable GitHub Release
         env:
