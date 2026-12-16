@@ -640,8 +640,12 @@ class SnapmakerU1Card extends HTMLElement {
 .led-control{display:flex;flex-direction:column;gap:8px;margin:4px auto 12px;padding:10px 12px;max-width:420px;border:1px solid var(--u1-line);border-radius:12px;background:var(--u1-tile);font-size:12px}.led-control.on{border-color:#b28b3d}.led-control .led-header{display:flex;align-items:center;gap:9px}.led-control .led-toggle{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--u1-muted);font-size:21px;cursor:pointer}.led-control .led-toggle{filter:grayscale(1) brightness(.65);opacity:.55}.led-control.on .led-toggle{filter:none;opacity:1;color:#eab748;background:color-mix(in srgb,#eab748 13%,transparent)}.led-control .led-toggle:disabled,.led-control input:disabled{opacity:.35;cursor:not-allowed}.led-control input[type=range]{width:100%;accent-color:#d7a73a;cursor:pointer}
 
       /* Dynamic realistic printer photo with recoloured spool overlays. */
-      .u1-photo-wrap{display:flex;flex-direction:column;align-items:center;gap:6px}
-      .u1-photo{position:relative;width:min(430px,100%);aspect-ratio:1600/1320;border-radius:14px;overflow:hidden;background:#101216;box-shadow:0 8px 22px #0006}
+      /* Responsive stage (beta.11): the photo plus its side numbers
+         and labels scale as one unit. 40px of label gutter is
+         reserved on each side inside the card width, so nothing is
+         clipped on narrow mobile dashboards. */
+      .u1-photo-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden}
+      .u1-photo{position:relative;width:min(430px,calc(100% - 80px));aspect-ratio:1600/1320;border-radius:14px;overflow:hidden;background:#101216;box-shadow:0 8px 22px #0006}
       .u1-photo.photo-dark{background:#101216}
       .u1-photo img{display:block;width:100%;height:100%;object-fit:cover;user-select:none}
       .u1-photo.photo-offline img{filter:grayscale(.55) brightness(.72)}
@@ -670,7 +674,7 @@ class SnapmakerU1Card extends HTMLElement {
       .photo-winding{outline:1px solid color-mix(in srgb,var(--filament) 55%,#5a6a78);outline-offset:-1px}
       /* Base photo has no spools: flange and holder hub are drawn
          with the winding, so an empty slot shows nothing at all. */
-      .photo-winding::before{content:"";position:absolute;top:-6%;width:20%;height:112%;border-radius:50%;background:linear-gradient(90deg,#8a6a4e,#c8a37e 45%,#a37f5c);box-shadow:inset -2px 0 3px #0005,0 2px 5px #0006}
+      .photo-winding::before{content:"";position:absolute;top:-3%;width:24%;height:106%;border-radius:50%/4%;background:linear-gradient(90deg,#8a6a4e,#c8a37e 45%,#a37f5c);box-shadow:inset -2px 0 3px #0005,0 2px 5px #0006}
       .photo-winding::after{content:"";position:absolute;top:38%;width:34%;height:24%;border-radius:22%;background:linear-gradient(180deg,#fdfdfd,#d8dde1 70%,#b9c0c7);box-shadow:inset -2px 0 3px #0003,0 2px 5px #0006}
       .photo-left .photo-winding::before{right:100%}
       .photo-left .photo-winding::after{right:calc(100% + 18%)}
@@ -693,8 +697,8 @@ class SnapmakerU1Card extends HTMLElement {
       .photo-active .photo-number{filter:drop-shadow(0 0 5px var(--filament))}
       .u1-photo-legend{font-size:10px;color:var(--u1-muted,#8aa);text-align:center}
       .tool-name{font-size:10px;font-weight:800;color:var(--u1-muted,#8aa);line-height:1}
-      ha-card.power-off:not(.editor-preview) .u1-photo{width:min(320px,88%)}
-      .compact .u1-photo{width:min(320px,88%)}
+      ha-card.power-off:not(.editor-preview) .u1-photo{width:min(320px,calc(100% - 80px))}
+      .compact .u1-photo{width:min(320px,calc(100% - 80px))}
       @media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after,.photo-carriage.moving,.photo-carriage.moving .photo-nozzle{animation:none}}
 
 </style><ha-card class="${c.display_mode==="compact"?"compact":""} ${powerState==="off"?"power-off":""} ${editorPreview?"editor-preview":""}"><div class="top">${powerEntity?`<button class="power-toggle ${powerState==="on"?"on":""}" type="button" title="${powerState==="on"?"Apagar impresora":"Encender impresora"}" aria-label="${powerState==="on"?"Apagar impresora":"Encender impresora"}" ${!powerReady?"disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M5.6 5.6a9 9 0 1 0 12.8 0"/></svg></button>`:""}${c.title===undefined?`<div class="title">SNAPMAKER U1</div>`:String(c.title).trim()?`<div class="title">${this.esc(c.title)}</div>`:""}${updateAvailable?`<div class="update-notice" title="Actualización disponible">⬆ ${lang==="es"?"Actualización disponible":"Update available"}</div>`:""}<div class="status">${displayStatus}</div></div>${photoHtml}<div class="scene-layout ${offline?"offline":""}"><svg class="filament-overlay" viewBox="0 0 600 350" preserveAspectRatio="none" aria-hidden="true">${filamentGuides}${filamentPaths}</svg><div class="tools-side">${leftTools}</div><div class="scene ${offline?"offline":""}">

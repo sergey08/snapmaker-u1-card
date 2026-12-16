@@ -335,7 +335,7 @@ for (const marker of [
   '{left:75.7,top:27.5,width:5.3,height:22.5}',
   '{left:75.1,top:56.6,width:6.2,height:23.5}',
   '.photo-winding{position:absolute;inset:0;border-radius:42%/6%;',
-  'width:min(430px,100%);aspect-ratio:1600/1320',
+  'width:min(430px,calc(100% - 80px));aspect-ratio:1600/1320',
   'color-mix(in srgb,var(--filament) 84%,#000)'
 ]) assert(source.includes(marker), 'Beta.4 photo coverage/framing missing: ' + marker);
 assert(!source.includes('.photo-winding{position:absolute;inset:0;border-radius:999px'),
@@ -438,7 +438,7 @@ console.log('v0.2.0-beta.9 empty spool slots verified.');
 // flange/hub back to realistic proportions so numbers and labels
 // are never covered.
 for (const marker of [
-  '.photo-winding::before{content:"";position:absolute;top:-6%;width:20%;height:112%',
+  '.photo-winding::before{content:"";position:absolute;top:-3%;width:24%;height:106%;border-radius:50%/4%',
   '.photo-winding::after{content:"";position:absolute;top:38%;width:34%;height:24%',
   '.photo-number.label-left{right:calc(100% + 30px)}',
   '.photo-number.label-right{left:calc(100% + 30px)}',
@@ -448,3 +448,17 @@ for (const marker of [
 assert(!source.includes('top:-19%;width:32%;height:138%'),
   'Oversized beta.9 flange must not return');
 console.log('v0.2.0-beta.10 photo artifact/flange cleanup verified.');
+
+// v0.2.0-beta.11: responsive photo stage. Photo, numbers and labels
+// scale as one unit with label gutters reserved inside the card
+// width, so mobile dashboards never clip the right-hand labels.
+for (const marker of [
+  '.u1-photo{position:relative;width:min(430px,calc(100% - 80px))',
+  '.u1-photo-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden}',
+  'ha-card.power-off:not(.editor-preview) .u1-photo{width:min(320px,calc(100% - 80px))}',
+  '.compact .u1-photo{width:min(320px,calc(100% - 80px))}',
+  '.photo-winding::before{content:"";position:absolute;top:-3%;width:24%;height:106%;border-radius:50%/4%'
+]) assert(source.includes(marker), 'Beta.11 responsive photo fix missing: ' + marker);
+assert(!source.includes('.u1-photo{position:relative;width:min(430px,100%)'),
+  'Full-width photo stage must not return (clips side labels on mobile)');
+console.log('v0.2.0-beta.11 responsive photo stage verified.');
