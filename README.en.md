@@ -29,6 +29,7 @@ The setup wizard preview is not yet connected to printer entities, so it may sho
 ## Features / Funciones
 
 - Four toolheads (T0–T3), temperatures and active tool / Cuatro cabezales, temperaturas y herramienta activa.
+- Dynamic realistic printer image: spools recoloured live per toolhead, Spoolman remaining grams, animated spool in use and marked job spools (v0.2.0-beta.3) / Imagen realista dinámica: bobinas recoloreadas en vivo por cabezal, gramos restantes de Spoolman, animación de la bobina en uso y marcado de las del trabajo (v0.2.0-beta.3).
 - Print status, progress, layers, estimated time and an in-job thumbnail / Estado, progreso, capas, tiempo estimado y miniatura integrada en el trabajo actual.
 - Optional live camera; the print thumbnail is displayed inside the current-job panel without a duplicate preview section / Cámara en directo opcional; la miniatura aparece dentro del trabajo actual sin una sección duplicada.
 - Optional Lava filament presence and job estimates / Presencia de filamento y estimaciones opcionales mediante Lava.

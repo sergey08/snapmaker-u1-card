@@ -171,14 +171,14 @@ console.log('Live camera and current-job thumbnail lightbox regression checks pa
 
 // Movable blocks must be stable, unique and backwards-compatible.
 const blockIds=vm.runInContext('SNAPMAKER_BLOCK_DEFINITIONS.map(b=>b.id)',context);
-assert.equal(blockIds.length,12,'Expected twelve individually movable card blocks');
-assert.equal(new Set(blockIds).size,12,'Duplicate block identifiers');
+assert.equal(blockIds.length,13,'Expected thirteen individually movable card blocks');
+assert.equal(new Set(blockIds).size,13,'Duplicate block identifiers');
 assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(undefined)',context)], [...blockIds], 'Existing cards must keep current default order');
 const customOrder=vm.runInContext('snapmakerBlockOrder(["camera","progress","camera","unknown"])',context);
 assert.equal(customOrder[0],"camera",'Configured first block must be honored');
 assert.equal(customOrder[1],"progress",'Configured second block must be honored');
-assert.equal([...customOrder].length,12,'Missing blocks must be appended');
-assert.equal([...new Set(customOrder)].length,12,'Invalid and duplicate IDs must be removed');
+assert.equal([...customOrder].length,13,'Missing blocks must be appended');
+assert.equal([...new Set(customOrder)].length,13,'Invalid and duplicate IDs must be removed');
 assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(["summary","history","camera"])',context)].slice(0,1),['camera'],'Removed summary/history block IDs in old configs must be ignored');
 assert(source.includes('cardSurface.replaceChildren(...blockElements)'), 'Visual blocks must reorder actual live DOM nodes');
 assert(source.includes('this.change("block_order",current)'), 'Editor must persist order in Lovelace configuration');
@@ -295,3 +295,33 @@ for (const locale of ['es','en','fr','de','it','pt','nl']) {
   assert.equal(vm.runInContext('snapmakerAdaptiveRemaining([],50,' + now + ')', context), null);
 }
 console.log('v0.2.0 visual-only blocks, editor, adaptive ETA and alerts verified; no companion integration references.');
+
+// v0.2.0-beta.3: dynamic realistic printer photo. Spool overlays reuse
+// spoolData/active/plannedTools; grams come from the same Spoolman-backed
+// weight as the spool block below.
+for (const marker of [
+  'SNAPMAKER_U1_PHOTO','data:image/webp;base64,','u1-photo-wrap',
+  'photoSpoolBoxes','data-photo-tool','data-photo-color','data-photo-grams',
+  'photo-active','photo-planned','photo-empty','photo-spool-flow',
+  'photo-spool-pulse','--photo-phase','photoLegend','tool-active-label',
+  'tool-name'
+]) assert(source.includes(marker), 'Dynamic photo feature missing: ' + marker);
+assert(blockIds.includes('photo'), 'Photo must be its own reorderable block');
+assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(["printer","header"])', context)].slice(0, 3),
+  ['printer', 'header', 'photo'],
+  'Existing block_order must keep working and gain the photo block');
+assert(source.includes('@media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after{animation:none}}'),
+  'Photo animation must respect prefers-reduced-motion');
+assert(source.includes('const isActive=printing&&active===i'),
+  'Photo active spool must follow the real active tool only while printing');
+assert(source.includes('plannedTools[i]||active===i'),
+  'Photo planned spools must reuse job-estimate planned tools');
+assert(source.includes('if(!hasData)return "";'),
+  'Photo overlay must be hidden when a spool has no data');
+for (const locale of ['es','en','fr','de','it','pt','nl']) {
+  for (const key of ['inUse','photoAlt','photoLegend']) {
+    const text = vm.runInContext('snapmakerV020Text(' + JSON.stringify(key) + ',' + JSON.stringify(locale) + ')', context);
+    assert(text && text !== key, 'Missing beta.3 translation: ' + locale + '/' + key);
+  }
+}
+console.log('v0.2.0-beta.3 dynamic printer photo verified.');
