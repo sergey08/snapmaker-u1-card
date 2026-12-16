@@ -310,7 +310,7 @@ assert(blockIds.includes('photo'), 'Photo must be its own reorderable block');
 assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(["printer","header"])', context)].slice(0, 3),
   ['printer', 'header', 'photo'],
   'Existing block_order must keep working and gain the photo block');
-assert(source.includes('@media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after,.photo-carriage.moving,.photo-carriage.moving .photo-nozzle{animation:none}}'),
+assert(source.includes('@media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after,.photo-carriage.moving,.photo-carriage.moving .photo-nozzle,.photo-tube-active{animation:none}}'),
   'Photo animation must respect prefers-reduced-motion');
 assert(source.includes('const isActive=!isEmpty&&printing&&active===i'),
   'Photo active spool must follow the real active tool only while printing');
@@ -462,3 +462,16 @@ for (const marker of [
 assert(!source.includes('.u1-photo{position:relative;width:min(430px,100%)'),
   'Full-width photo stage must not return (clips side labels on mobile)');
 console.log('v0.2.0-beta.11 responsive photo stage verified.');
+
+// v0.2.0-beta.12: glowing PTFE tube for the active toolhead, soft
+// static mark on other job tubes, still when not printing.
+for (const marker of [
+  'photoTubePaths','photo-tubes','photo-tube-active','photo-tube-planned',
+  'data-photo-tube-state','photo-tube-flow','stroke-dasharray:11 9',
+  'const tubeActive=!empty&&printing&&active===i',
+  'const tubePlanned=!empty&&!tubeActive&&(printing||paused)&&plannedTools[i]',
+  'Bobina y tubo animados: en uso','Animated spool and tube: in use'
+]) assert(source.includes(marker), 'Beta.12 glowing tube missing: ' + marker);
+assert(!source.includes('const tubeActive=!empty&&(printing||paused)&&active===i'),
+  'Tube must not flow while paused');
+console.log('v0.2.0-beta.12 glowing active filament tube verified.');
