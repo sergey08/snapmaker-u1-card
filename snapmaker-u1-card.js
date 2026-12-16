@@ -245,11 +245,12 @@ class SnapmakerU1Card extends HTMLElement {
       const emptyLabel=({es:"Libre",en:"Empty",fr:"Vide",de:"Leer",it:"Vuoto",pt:"Vazio",nl:"Leeg"})[lang]||"Empty";
       const material=valid(data.material)?String(data.material).trim():"";
       // Visible spool numbering is 1-4 (internal tool index + 1):
-      // number above the spool, material and weight stacked below it
-      // in the side margin, plain text with no pill background.
+      // big number beside the spool in the outer side margin (beta.6,
+      // above the spool was hard to read), material and weight stacked
+      // below it, plain text with no pill background.
       const labelSide=i<2?"label-left":"label-right";
       const meta=data.empty?`<span class="photo-material">${this.esc(emptyLabel)}</span>`:[material?`<span class="photo-material">${this.esc(material)}</span>`:"",hasGrams?`<span class="photo-weight">${Math.round(weight)} g</span>`:""].filter(Boolean).join("");
-      return `<div class="photo-spool ${data.empty?"photo-empty":""} ${isActive?"photo-active":""} ${isPlanned&&!isActive?"photo-planned":""}" data-photo-tool="${i}" data-photo-color="${color}"${hasGrams?` data-photo-grams="${Math.round(weight)}"`:""}${material?` data-photo-material="${this.esc(material)}"`:""} style="left:${box.left}%;top:${box.top}%;width:${box.width}%;height:${box.height}%;--filament:${color};--photo-phase:${photoPhase}"><span class="photo-winding"></span><span class="photo-number">${i+1}</span>${meta?`<span class="photo-meta ${labelSide}">${meta}</span>`:""}</div>`;
+      return `<div class="photo-spool ${data.empty?"photo-empty":""} ${isActive?"photo-active":""} ${isPlanned&&!isActive?"photo-planned":""}" data-photo-tool="${i}" data-photo-color="${color}"${hasGrams?` data-photo-grams="${Math.round(weight)}"`:""}${material?` data-photo-material="${this.esc(material)}"`:""} style="left:${box.left}%;top:${box.top}%;width:${box.width}%;height:${box.height}%;--filament:${color};--photo-phase:${photoPhase}"><span class="photo-winding"></span><span class="photo-number ${labelSide}">${i+1}</span>${meta?`<span class="photo-meta ${labelSide}">${meta}</span>`:""}</div>`;
     }).join("");
     const photoLegend=(printing||paused)&&[0,1,2,3].some(i=>plannedTools[i]||active===i)?`<div class="u1-photo-legend">${this.esc(snapmakerV020Text("photoLegend",lang))}</div>`:"";
     const photoHtml=`<div class="u1-photo-wrap"><div class="u1-photo ${offline?"photo-offline":""}"><img src="${SNAPMAKER_U1_PHOTO}" alt="${this.esc(snapmakerV020Text("photoAlt",lang))}" draggable="false">${photoSpools}</div>${photoLegend}</div>`;
@@ -633,7 +634,9 @@ class SnapmakerU1Card extends HTMLElement {
       .photo-active::after{content:"";position:absolute;inset:-7px;border-radius:42%/6%;border:2px solid var(--filament);animation:photo-spool-pulse 1.6s ease-out infinite;animation-delay:var(--photo-phase,0s)}
       @keyframes photo-spool-flow{to{background-position:0 10px;filter:brightness(1.18) drop-shadow(0 0 7px var(--filament))}}
       @keyframes photo-spool-pulse{0%{opacity:.95;transform:scale(.96)}70%{opacity:0;transform:scale(1.14)}100%{opacity:0;transform:scale(1.14)}}
-      .photo-number{position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);font-size:13px;font-weight:850;line-height:1;color:#f2f7fb;text-shadow:0 1px 3px #000c,0 0 7px #000a}
+      .photo-number{position:absolute;top:50%;transform:translateY(-50%);font-size:19px;font-weight:900;line-height:1;color:#fff;text-shadow:0 1px 2px #000,0 0 8px #000d,0 0 14px #0009}
+      .photo-number.label-left{right:calc(100% + 8px)}
+      .photo-number.label-right{left:calc(100% + 8px)}
       .photo-meta{position:absolute;top:calc(100% + 4px);display:flex;flex-direction:column;white-space:nowrap;line-height:1.3;color:#eef5fa;text-shadow:0 1px 3px #000c,0 0 7px #000a}
       .photo-meta.label-left{right:calc(100% + 6px);align-items:flex-end;text-align:right}
       .photo-meta.label-right{left:calc(100% + 6px);align-items:flex-start;text-align:left}

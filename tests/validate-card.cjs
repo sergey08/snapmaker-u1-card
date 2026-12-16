@@ -348,9 +348,8 @@ console.log('v0.2.0-beta.4 photo spool coverage, material labels and wide framin
 // numbering 1-4 (internal T0-T3 + 1), no pill background.
 for (const marker of [
   'photo-number','photo-meta','photo-material','photo-weight',
-  '<span class="photo-number">${i+1}</span>',
+  '<span class="photo-number ${labelSide}">${i+1}</span>',
   '<strong class="tool-name">${i+1}</strong>',
-  '.photo-number{position:absolute;bottom:calc(100% + 3px)',
   '.photo-meta{position:absolute;top:calc(100% + 4px);display:flex;flex-direction:column',
   '.photo-meta.label-left{right:calc(100% + 6px);align-items:flex-end',
   '.photo-meta.label-right{left:calc(100% + 6px);align-items:flex-start',
@@ -365,3 +364,15 @@ assert(!source.includes('join(" · ")') || !source.includes('`T${i}`'),
 assert(!source.includes('<strong class="tool-name">T${i}</strong>'),
   'Spool block must show 1-4, not internal T0-T3');
 console.log('v0.2.0-beta.5 stacked plain-text labels with 1-4 numbering verified.');
+
+// v0.2.0-beta.6: spool number beside the spool in the outer margin,
+// larger and strongly shadowed (above the spool was hard to read).
+for (const marker of [
+  '.photo-number{position:absolute;top:50%;transform:translateY(-50%);font-size:19px;font-weight:900',
+  '.photo-number.label-left{right:calc(100% + 8px)}',
+  '.photo-number.label-right{left:calc(100% + 8px)}',
+  'text-shadow:0 1px 2px #000,0 0 8px #000d'
+]) assert(source.includes(marker), 'Beta.6 side spool number missing: ' + marker);
+assert(!source.includes('.photo-number{position:absolute;bottom:calc(100% + 3px)'),
+  'Beta.5 number above the spool must not return');
+console.log('v0.2.0-beta.6 side spool numbers verified.');
