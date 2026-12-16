@@ -12,9 +12,9 @@ A Home Assistant dashboard card for the Snapmaker U1: monitor printing, four too
 
 [![Open in Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=sergey08&repository=snapmaker-u1-card&category=plugin)
 
-## Latest release: v0.1.19
+## Latest beta: v0.2.0-beta.1 (stable: v0.1.19)
 
-**New: movable blocks!** The card is organized into 12 clearly separated sections. Reorder them in the visual editor using the six-dot ⠿ handle, arrow buttons or Alt + arrow keys; the order is saved per card. All blocks remain visible in the editor even when the printer is powered off, with safe placeholders for inactive sections and disabled printer actions. The normal powered-off dashboard remains compact. The v0.1.18 live MJPEG camera and enlarged-image improvements are preserved. See [v0.1.19 release notes](docs/releases/v0.1.19.md) and [GitHub Releases](https://github.com/sergey08/snapmaker-u1-card/releases).
+**New in v0.2.0: print history, summary and smarter blocks!** Fourteen reorderable blocks can now be collapsed by tapping their header and hidden from the editor; the visual editor gains search and detected-entity suggestions for empty fields. New summary (7/30 days) and print-history blocks, adaptive finish time from the real progress rhythm, layer progress and smart visual alerts (long pause, finished but still consuming, estimate passed, insufficient filament). Print history uses the optional `snapmaker_u1_history` companion integration in `custom_components/` (also attached to releases as `snapmaker_u1_history.zip`): the HACS/Marketplace entry remains a dashboard plugin, so the card alone keeps working and history simply shows as unavailable until the integration is installed and configured. See [v0.2.0-beta.1 release notes](docs/releases/v0.2.0-beta.1.md) and [GitHub Releases](https://github.com/sergey08/snapmaker-u1-card/releases).
 
 ## Card languages
 
@@ -22,7 +22,7 @@ The card supports **English (`en`), Español (`es`), Français (`fr`), Deutsch (
 
 ## Features
 
-- **Reorderable card blocks:** twelve individually framed sections (status/power, printer/spools, progress/temperatures, current job/alerts, filament, energy/costs, charts, print controls, live camera, printer GUI, lighting and Spoolman inventory). In the visual card editor, open **Block order** and drag each section by the six-dot `⠿` handle; use Alt + Up/Down or the arrow buttons for keyboard/touch navigation. Order is saved per card in `block_order`, and older cards retain the original order until changed. In Home Assistant's card editor, **all 12 framed sections remain visible even if the printer is powered off**, with placeholders for inactive/empty sections and disabled printer actions. The normal dashboard remains compact while the printer is off. Missing/optional sections stay hidden on the dashboard without losing their saved position.
+- **Reorderable, collapsible and hideable card blocks:** fourteen individually framed sections (status/power, printer/spools, progress/temperatures, current job/alerts, filament, energy/costs, charts, print controls, live camera, printer GUI, lighting, Spoolman inventory, print/spending summary and print history). Tap a block header to collapse it (remembered per card in the browser); hide blocks or set them collapsed by default in the editor (`hidden_blocks`, `collapsed_blocks`). In the visual card editor, open **Block order** and drag each section by the six-dot `⠿` handle; use Alt + Up/Down or the arrow buttons for keyboard/touch navigation. Order is saved per card in `block_order`, and older cards retain the original order until changed. In Home Assistant's card editor, **all 14 framed sections remain visible even if the printer is powered off**, with placeholders for inactive/empty sections and disabled printer actions. The normal dashboard remains compact while the printer is off. Missing/optional sections stay hidden on the dashboard without losing their saved position.
 - Four toolheads (T0–T3), temperatures, active tool and filament information.
 - Print status, progress, layers, estimated time and current-job thumbnail.
 - Optional camera, Spoolman inventory and filament colours and weights.
@@ -32,7 +32,8 @@ The card supports **English (`en`), Español (`es`), Français (`fr`), Deutsch (
 - Compatible print controls, with confirmation for destructive actions.
 - Optional printer light control with a bulb button and 0–100% brightness slider.
 - Optional update notice, shown only when the configured sensor indicates an update.
-- Visual editor, three-step setup wizard and read-only entity auto-detection.
+- Visual editor with search, three-step setup wizard, read-only entity auto-detection and detected-entity suggestions on empty fields (applied only when you tap them).
+- Print/spending summary for 7 or 30 days and persistent print history with thumbnails, duration, status and costs via the optional `snapmaker_u1_history` integration; adaptive finish time and smart visual alerts.
 - Light and dark Home Assistant themes, with full and compact layouts.
 
 ## Requirements
@@ -93,8 +94,13 @@ All entities below are optional; replace them with your own. An empty title hide
 
 ```yaml
 type: custom:snapmaker-u1-card
-# Optional: visual editor saves all 12 block IDs in your preferred order.
-# block_order: [header, printer, progress, job, filament, energy, charts, controls, camera, gui, led, inventory]
+# Optional: visual editor saves all 14 block IDs in your preferred order.
+# block_order: [header, printer, progress, job, filament, energy, charts, controls, camera, gui, led, inventory, summary, history]
+# hidden_blocks: [gui]
+# collapsed_blocks: [charts, inventory]
+# show_print_history: true
+# history_limit: 50
+# summary_days: 7
 gui_camera: camera.gui_snapmaker_u1_despacho_2
 gui_open_default: false
 daily_energy_sensor: sensor.impresora3d_energy_today
@@ -109,7 +115,7 @@ The GUI camera is read-only. The LED entity must support Home Assistant light se
 
 Automatic detection only reads Home Assistant state. Printer controls can perform real actions: check entity mappings before using them. The wizard and automatic detection have been tested in one Home Assistant installation; translation coverage, browsers, live-print controls and multi-printer setups need further validation.
 
-Develop on a separate branch and test in an isolated Home Assistant environment. The Marketplace entry point is `snapmaker-u1-card.js`; do not publish development commits as releases. The beta workflow uses `v*-beta.*` tags and the manually triggered [stable release workflow](.github/workflows/stable-release.yml) publishes a versioned release after acceptance. See [BETA_CHECKLIST.md](BETA_CHECKLIST.md). Do not publish before review and acceptance are complete.
+Develop on a separate branch and test in an isolated Home Assistant environment. The Marketplace entry point remains the dashboard plugin `snapmaker-u1-card.js`; the optional history integration ships in `custom_components/snapmaker_u1_history` and as a release zip, and is not installed by the plugin entry. do not publish development commits as releases. The beta workflow uses `v*-beta.*` tags and the manually triggered [stable release workflow](.github/workflows/stable-release.yml) publishes a versioned release after acceptance. See [BETA_CHECKLIST.md](BETA_CHECKLIST.md). Do not publish before review and acceptance are complete.
 
 Earlier v0.1.2–v0.1.5 notes and previous documentation are preserved in [the README archive](docs/README-history-archive.md). For issues or suggestions use [GitHub Issues](https://github.com/sergey08/snapmaker-u1-card/issues).
 
@@ -127,9 +133,9 @@ Tarjeta de Home Assistant para la Snapmaker U1: consulta la impresión, los cuat
 
 [![Abrir en Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=sergey08&repository=snapmaker-u1-card&category=plugin)
 
-## Última versión: v0.1.19
+## Última beta: v0.2.0-beta.1 (estable: v0.1.19)
 
-**¡Novedad: bloques reordenables!** La tarjeta se divide en 12 apartados claramente separados. Se pueden mover desde el editor visual mediante el tirador de seis puntos ⠿, los botones de flechas o Alt + flechas; el orden se guarda por tarjeta. En el editor se ven todos los bloques aunque la impresora esté apagada, con textos indicativos en apartados sin datos y controles deshabilitados para evitar acciones involuntarias. El panel normal conserva la vista compacta apagada. Se mantienen la cámara MJPEG en directo y las ampliaciones de imágenes de v0.1.18. Consulta las [notas de v0.1.19](docs/releases/v0.1.19.md) y [GitHub Releases](https://github.com/sergey08/snapmaker-u1-card/releases).
+**¡Novedad v0.2.0: historial de impresiones, resumen y bloques más inteligentes!** Los catorce bloques reordenables ahora se pueden minimizar tocando su cabecera y ocultar desde el editor; el editor visual gana buscador y sugerencias de entidades detectadas en campos vacíos. Nuevos bloques de resumen (7/30 días) e historial de impresiones, hora de fin adaptativa según el ritmo real de progreso, progreso por capas y avisos visuales inteligentes (pausa prolongada, terminada y consumiendo, estimación superada, filamento insuficiente). El historial usa la integración opcional `snapmaker_u1_history` de `custom_components/` (también adjunta a las releases como `snapmaker_u1_history.zip`): la entrada de HACS/Marketplace sigue siendo un plugin de panel, así que la tarjeta sola sigue funcionando y el historial se muestra no disponible hasta instalar y configurar la integración. Consulta las [notas de v0.2.0-beta.1](docs/releases/v0.2.0-beta.1.md) y [GitHub Releases](https://github.com/sergey08/snapmaker-u1-card/releases).
 
 ## Idiomas de la tarjeta
 
@@ -137,7 +143,7 @@ La tarjeta admite **inglés (`en`), español (`es`), francés (`fr`), alemán (`
 
 ## Funcionalidades
 
-- **Bloques reordenables:** doce apartados claramente delimitados (estado/encendido, impresora/bobinas, progreso/temperaturas, trabajo actual/avisos, filamento, energía/costes, gráficos, controles, cámara, pantalla GUI, iluminación e inventario Spoolman). En el editor visual, abre **Orden de bloques** y arrastra cada apartado usando el tirador de seis puntos `⠿`; también puedes usar Alt + flechas o los botones de subir y bajar. El orden se guarda por tarjeta en `block_order` y las tarjetas anteriores mantienen el orden original hasta que lo modifiques. **En el editor de Home Assistant se ven los 12 bloques separados incluso con la impresora apagada**, con indicaciones en apartados sin datos y los controles de impresión deshabilitados. En el panel normal se conserva la vista compacta cuando la impresora está apagada. Los apartados opcionales siguen ocultándose en el panel cuando no están disponibles, sin perder su posición guardada.
+- **Bloques reordenables, minimizables y ocultables:** catorce apartados claramente delimitados (estado/encendido, impresora/bobinas, progreso/temperaturas, trabajo actual/avisos, filamento, energía/costes, gráficos, controles, cámara, pantalla GUI, iluminación, inventario Spoolman, resumen de impresiones/gasto e historial de impresiones). Toca la cabecera de un bloque para minimizarlo (se recuerda por tarjeta en el navegador); oculta bloques o déjalos minimizados por defecto desde el editor (`hidden_blocks`, `collapsed_blocks`). En el editor visual, abre **Orden de bloques** y arrastra cada apartado usando el tirador de seis puntos `⠿`; también puedes usar Alt + flechas o los botones de subir y bajar. El orden se guarda por tarjeta en `block_order` y las tarjetas anteriores mantienen el orden original hasta que lo modifiques. **En el editor de Home Assistant se ven los 14 bloques separados incluso con la impresora apagada**, con indicaciones en apartados sin datos y los controles de impresión deshabilitados. En el panel normal se conserva la vista compacta cuando la impresora está apagada. Los apartados opcionales siguen ocultándose en el panel cuando no están disponibles, sin perder su posición guardada.
 - Cuatro cabezales (T0–T3), temperaturas, herramienta activa y filamento.
 - Estado, progreso, capas, tiempo estimado y miniatura del trabajo actual.
 - Cámara, inventario Spoolman, colores y pesos de filamento opcionales.
@@ -147,7 +153,8 @@ La tarjeta admite **inglés (`en`), español (`es`), francés (`fr`), alemán (`
 - Controles de impresión compatibles, con confirmación para acciones destructivas.
 - Control opcional de luz mediante bombilla y barra de brillo de 0 a 100 %.
 - Aviso de actualización opcional, visible solo cuando el sensor configurado la indica.
-- Editor visual, asistente de tres pasos y detección de entidades de solo lectura.
+- Editor visual con buscador, asistente de tres pasos, detección de entidades de solo lectura y sugerencias de entidades detectadas en campos vacíos (se aplican solo al pulsarlas).
+- Resumen de impresiones y gasto de 7 o 30 días e historial persistente con miniaturas, duración, estado y costes mediante la integración opcional `snapmaker_u1_history`; hora de fin adaptativa y avisos visuales inteligentes.
 - Adaptación a temas claro y oscuro de Home Assistant, con modo completo y compacto.
 
 ## Requisitos
@@ -222,7 +229,7 @@ La cámara GUI es de solo lectura. La entidad LED debe admitir los servicios de 
 
 La detección automática solo consulta estados de Home Assistant. Los controles pueden ejecutar acciones reales: revisa las entidades antes de utilizarlos. El asistente y la detección se han probado en una instalación de Home Assistant; quedan por ampliar las pruebas de traducciones, navegadores, controles durante impresión y configuraciones con varias impresoras.
 
-Desarrolla en una rama independiente y prueba en un entorno aislado de Home Assistant. El archivo que instala el Marketplace es `snapmaker-u1-card.js`; no publiques commits de desarrollo como versiones. El flujo beta utiliza etiquetas `v*-beta.*` y el [flujo de versión estable](.github/workflows/stable-release.yml), de ejecución manual, publica una versión después de la aceptación. Consulta [BETA_CHECKLIST.md](BETA_CHECKLIST.md). No publiques antes de completar la revisión y la aceptación.
+Desarrolla en una rama independiente y prueba en un entorno aislado de Home Assistant. El archivo que instala el Marketplace sigue siendo el plugin de panel `snapmaker-u1-card.js`; la integración opcional de historial va en `custom_components/snapmaker_u1_history` y como zip en las releases, y no la instala la entrada plugin. no publiques commits de desarrollo como versiones. El flujo beta utiliza etiquetas `v*-beta.*` y el [flujo de versión estable](.github/workflows/stable-release.yml), de ejecución manual, publica una versión después de la aceptación. Consulta [BETA_CHECKLIST.md](BETA_CHECKLIST.md). No publiques antes de completar la revisión y la aceptación.
 
 Las notas anteriores de v0.1.2–v0.1.5 y la documentación previa se conservan en el [archivo del README](docs/README-history-archive.md). Para errores o propuestas, utiliza [GitHub Issues](https://github.com/sergey08/snapmaker-u1-card/issues).
 

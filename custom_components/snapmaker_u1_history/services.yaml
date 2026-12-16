@@ -1,0 +1,59 @@
+save_print:
+  name: Save print
+  description: Save or update a finished Snapmaker U1 print in persistent history (idempotent by job_id).
+  fields:
+    job_id:
+      selector:
+        text:
+    name:
+      selector:
+        text:
+    status:
+      selector:
+        select:
+          options:
+            - completed
+            - cancelled
+            - error
+    started_at:
+      selector:
+        number:
+          mode: box
+    finished_at:
+      selector:
+        number:
+          mode: box
+    duration_s:
+      selector:
+        number:
+          min: 0
+          mode: box
+    filament_g:
+      selector:
+        number:
+          min: 0
+          mode: box
+    energy_kwh:
+      selector:
+        number:
+          min: 0
+          step: 0.001
+          mode: box
+    electricity_cost:
+      selector:
+        number:
+          min: 0
+          step: 0.001
+          mode: box
+    material_cost:
+      selector:
+        number:
+          min: 0
+          step: 0.001
+          mode: box
+    total_cost:
+      selector:
+        number:
+          min: 0
+          step: 0.001
+          mode: box

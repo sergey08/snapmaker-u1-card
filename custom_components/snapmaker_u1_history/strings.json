@@ -1,0 +1,18 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Snapmaker U1 Print History",
+        "description": "Optional companion for Snapmaker U1 Card. Choose the printer entities used to detect finished prints; the card can also report completed jobs itself.",
+        "data": {
+          "print_state_entity": "Print state entity",
+          "filename_entity": "Filename entity",
+          "progress_entity": "Progress entity",
+          "thumbnail_camera": "Thumbnail camera",
+          "history_limit": "Maximum history entries"
+        }
+      }
+    },
+    "abort": { "single_instance_allowed": "Only one Snapmaker U1 Print History instance is allowed." }
+  }
+}
