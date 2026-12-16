@@ -199,7 +199,7 @@ class SnapmakerU1Card extends HTMLElement {
     });
     if(!offline) { try {localStorage.setItem(spoolCacheKey,JSON.stringify(saved));}catch(e){} }
     const spool=(i)=>{
-      if(spoolData[i].empty){const emptyLabel=({es:"Libre",en:"Empty",fr:"Vide",de:"Leer",it:"Vuoto",pt:"Vazio",nl:"Leeg"})[lang]||"Empty";return `<div class="tool empty"><div class="empty-slot">T${i}<small>${emptyLabel}</small></div></div>`;}
+      if(spoolData[i].empty){const emptyLabel=({es:"Libre",en:"Empty",fr:"Vide",de:"Leer",it:"Vuoto",pt:"Vazio",nl:"Leeg"})[lang]||"Empty";return `<div class="tool empty"><div class="empty-slot">${i+1}<small>${emptyLabel}</small></div></div>`;}
       const color=spoolData[i].color;
       const normalizedColor=String(color).trim();
       const safeColor=/^#?[0-9a-fA-F]{6}$/.test(normalizedColor)?(normalizedColor.startsWith("#")?normalizedColor:"#"+normalizedColor):"#808080";
@@ -212,7 +212,7 @@ class SnapmakerU1Card extends HTMLElement {
       const selected=!offline && active===i && (printing||paused);
       const feeding=printing && selected;
       const planned=plannedTools[i] || selected;
-      return `<div data-spool-tool="${i}" role="button" tabindex="0" title="${lang==="es"?"Ver propiedades de la bobina":"View spool properties"}" class="tool ${selected?"selected":""} ${feeding?"feeding":""} ${planned?"planned":""}" style="--filament:${safeColor}"><strong class="tool-name">T${i}</strong><div class="spool-side"><div class="spool-rim"></div><div class="spool-winding"></div><div class="spool-rim rear"></div></div><small>${material}</small><span>${grams}</span>${feeding?`<em class="tool-active-label">${this.esc(snapmakerV020Text("inUse",lang))}</em>`:planned?`<em class="tool-planned">${this.esc(cardTranslate("En este trabajo",lang))}</em>`:""}</div>`;
+      return `<div data-spool-tool="${i}" role="button" tabindex="0" title="${lang==="es"?"Ver propiedades de la bobina":"View spool properties"}" class="tool ${selected?"selected":""} ${feeding?"feeding":""} ${planned?"planned":""}" style="--filament:${safeColor}"><strong class="tool-name">${i+1}</strong><div class="spool-side"><div class="spool-rim"></div><div class="spool-winding"></div><div class="spool-rim rear"></div></div><small>${material}</small><span>${grams}</span>${feeding?`<em class="tool-active-label">${this.esc(snapmakerV020Text("inUse",lang))}</em>`:planned?`<em class="tool-planned">${this.esc(cardTranslate("En este trabajo",lang))}</em>`:""}</div>`;
     };
     const leftTools=spool(0)+spool(1),rightTools=spool(2)+spool(3);
     const headColors=[0,1,2,3].map(i=>{
@@ -244,9 +244,12 @@ class SnapmakerU1Card extends HTMLElement {
       const isPlanned=(printing||paused)&&(plannedTools[i]||active===i);
       const emptyLabel=({es:"Libre",en:"Empty",fr:"Vide",de:"Leer",it:"Vuoto",pt:"Vazio",nl:"Leeg"})[lang]||"Empty";
       const material=valid(data.material)?String(data.material).trim():"";
-      const label=data.empty?`T${i} ${emptyLabel}`:[`T${i}`,material,hasGrams?`${Math.round(weight)} g`:""].filter(Boolean).join(" · ");
+      // Visible spool numbering is 1-4 (internal tool index + 1):
+      // number above the spool, material and weight stacked below it
+      // in the side margin, plain text with no pill background.
       const labelSide=i<2?"label-left":"label-right";
-      return `<div class="photo-spool ${data.empty?"photo-empty":""} ${isActive?"photo-active":""} ${isPlanned&&!isActive?"photo-planned":""}" data-photo-tool="${i}" data-photo-color="${color}"${hasGrams?` data-photo-grams="${Math.round(weight)}"`:""}${material?` data-photo-material="${this.esc(material)}"`:""} style="left:${box.left}%;top:${box.top}%;width:${box.width}%;height:${box.height}%;--filament:${color};--photo-phase:${photoPhase}"><span class="photo-winding"></span><span class="photo-label ${labelSide}">${this.esc(label)}</span></div>`;
+      const meta=data.empty?`<span class="photo-material">${this.esc(emptyLabel)}</span>`:[material?`<span class="photo-material">${this.esc(material)}</span>`:"",hasGrams?`<span class="photo-weight">${Math.round(weight)} g</span>`:""].filter(Boolean).join("");
+      return `<div class="photo-spool ${data.empty?"photo-empty":""} ${isActive?"photo-active":""} ${isPlanned&&!isActive?"photo-planned":""}" data-photo-tool="${i}" data-photo-color="${color}"${hasGrams?` data-photo-grams="${Math.round(weight)}"`:""}${material?` data-photo-material="${this.esc(material)}"`:""} style="left:${box.left}%;top:${box.top}%;width:${box.width}%;height:${box.height}%;--filament:${color};--photo-phase:${photoPhase}"><span class="photo-winding"></span><span class="photo-number">${i+1}</span>${meta?`<span class="photo-meta ${labelSide}">${meta}</span>`:""}</div>`;
     }).join("");
     const photoLegend=(printing||paused)&&[0,1,2,3].some(i=>plannedTools[i]||active===i)?`<div class="u1-photo-legend">${this.esc(snapmakerV020Text("photoLegend",lang))}</div>`:"";
     const photoHtml=`<div class="u1-photo-wrap"><div class="u1-photo ${offline?"photo-offline":""}"><img src="${SNAPMAKER_U1_PHOTO}" alt="${this.esc(snapmakerV020Text("photoAlt",lang))}" draggable="false">${photoSpools}</div>${photoLegend}</div>`;
@@ -329,16 +332,16 @@ class SnapmakerU1Card extends HTMLElement {
         if(typeof detail==="string"){try{detail=JSON.parse(detail);}catch(e){}}
         const message=typeof detail==="object"&&detail!==null?String(detail.message??""):String(detail??"");
         const match=message.match(/e([0-3])_filament[ _-]?runout/i);
-        if(match){const tool=Number(match[1]);const relevant=(printing||paused)&&(active===tool||plannedTools[tool]);warnings.push((lang==="es"?"Aviso de filamento en T":"Filament warning on T")+tool+(relevant?(lang==="es"?" · Revisa el filamento":" · Check filament"):(lang==="es"?" · Puede ser de una impresión anterior":" · May be from a previous print")));}
+        if(match){const tool=Number(match[1]);const relevant=(printing||paused)&&(active===tool||plannedTools[tool]);warnings.push((lang==="es"?"Aviso de filamento en la bobina ":"Filament warning on spool ")+(tool+1)+(relevant?(lang==="es"?" · Revisa el filamento":" · Check filament"):(lang==="es"?" · Puede ser de una impresión anterior":" · May be from a previous print")));}
         else warnings.push(message||(lang==="es"?"La impresora comunica una incidencia":"Printer reports an issue"));
       }
     }
-    if(printing||paused){for(let i=0;i<4;i++)if(slotPresent[i]===false&&(plannedTools[i]||active===i))warnings.push("T"+i+": falta filamento");}
+    if(printing||paused){for(let i=0;i<4;i++)if(slotPresent[i]===false&&(plannedTools[i]||active===i))warnings.push("Bobina "+(i+1)+": falta filamento");}
     const required=[0,1,2,3].map(i=>{const v=this.read(c["tool"+i+"_job_estimated"]);const n=Number(v);return valid(v)&&Number.isFinite(n)&&n>0?n:null;});
     const marginRaw=Number(c.filament_safety_margin??0);
     const filamentMargin=Number.isFinite(marginRaw)?Math.max(0,Math.min(100,marginRaw)):0;
     const filamentCheck=(printing||paused)?required.map((need,i)=>{if(need===null||!Number.isFinite(need)||need<=0)return {i,unused:true,low:false,unknown:false};const raw=spoolData[i].weight;const available=raw!==null&&raw!==undefined&&String(raw).trim()!==""&&valid(raw)&&Number.isFinite(Number(raw))?Number(raw):null;const needed=need*(1+filamentMargin/100);if(available===null||spoolData[i].empty)return {i,need,needed,available:null,low:false,unknown:true};return {i,need,needed,available,low:available<needed,unknown:false};}).filter(Boolean):[];
-    for(const f of filamentCheck)if(f.low)warnings.push("T"+f.i+": filamento insuficiente ("+Math.round(f.available)+" g / "+Math.round(f.needed)+" g con margen)");
+    for(const f of filamentCheck)if(f.low)warnings.push("Bobina "+(f.i+1)+": filamento insuficiente ("+Math.round(f.available)+" g / "+Math.round(f.needed)+" g con margen)");
     const powerRaw=this.read(c.power_sensor);
     const power=valid(powerRaw)&&Number.isFinite(Number(powerRaw))?Number(powerRaw):null;
     const dailyEnergyRaw=this.read(c.daily_energy_sensor);
@@ -468,7 +471,7 @@ class SnapmakerU1Card extends HTMLElement {
       return (id>0&&!!this._hass?.states?.[spoolEntity])||
         (/^sensor\.spoolman_spool_\d+$/.test(configuredWeight)&&!!this._hass?.states?.[configuredWeight]);
     });
-    const filamentHtml=hasSpoolmanMapping&&filamentCheck.length?`<div class="filament-check">${filamentCheck.map(f=>`<span class="${f.unused?"unknown":f.unknown?"unknown":f.low?"low":"ok"}">T${f.i}: ${f.unused?"-- / --":(f.available===null?"sin lectura":Math.round(f.available)+" g")+" / "+Math.round(f.needed)+" g "+(f.unknown?"?":f.low?"⚠":"✓")}</span>`).join("")}</div>`:"";
+    const filamentHtml=hasSpoolmanMapping&&filamentCheck.length?`<div class="filament-check">${filamentCheck.map(f=>`<span class="${f.unused?"unknown":f.unknown?"unknown":f.low?"low":"ok"}">${f.i+1}: ${f.unused?"-- / --":(f.available===null?"sin lectura":Math.round(f.available)+" g")+" / "+Math.round(f.needed)+" g "+(f.unknown?"?":f.low?"⚠":"✓")}</span>`).join("")}</div>`:"";
     // v0.2.0 smart alerts (visual only).
     const printStateChangedAt=Date.parse(this._hass?.states?.[c.print_state]?.last_changed||"");
     if(paused&&Number.isFinite(printStateChangedAt)&&Date.now()-printStateChangedAt>30*60000)warnings.push(snapmakerV020Text("pausedLong",lang));
@@ -630,11 +633,14 @@ class SnapmakerU1Card extends HTMLElement {
       .photo-active::after{content:"";position:absolute;inset:-7px;border-radius:42%/6%;border:2px solid var(--filament);animation:photo-spool-pulse 1.6s ease-out infinite;animation-delay:var(--photo-phase,0s)}
       @keyframes photo-spool-flow{to{background-position:0 10px;filter:brightness(1.18) drop-shadow(0 0 7px var(--filament))}}
       @keyframes photo-spool-pulse{0%{opacity:.95;transform:scale(.96)}70%{opacity:0;transform:scale(1.14)}100%{opacity:0;transform:scale(1.14)}}
-      .photo-label{position:absolute;top:calc(100% + 3px);white-space:nowrap;font-size:10px;font-weight:750;line-height:1.5;padding:0 7px;border-radius:999px;background:rgba(5,10,16,.82);color:#f2f7fb;border:1px solid #ffffff33}
-      .photo-label.label-left{right:-6px}
-      .photo-label.label-right{left:-6px}
-      .photo-planned .photo-label{border-color:var(--filament)}
-      .photo-active .photo-label{border-color:var(--filament);box-shadow:0 0 8px var(--filament)}
+      .photo-number{position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);font-size:13px;font-weight:850;line-height:1;color:#f2f7fb;text-shadow:0 1px 3px #000c,0 0 7px #000a}
+      .photo-meta{position:absolute;top:calc(100% + 4px);display:flex;flex-direction:column;white-space:nowrap;line-height:1.3;color:#eef5fa;text-shadow:0 1px 3px #000c,0 0 7px #000a}
+      .photo-meta.label-left{right:calc(100% + 6px);align-items:flex-end;text-align:right}
+      .photo-meta.label-right{left:calc(100% + 6px);align-items:flex-start;text-align:left}
+      .photo-material{font-size:11px;font-weight:750}
+      .photo-weight{font-size:11px;font-weight:650;color:#c7d5df}
+      .photo-planned .photo-number,.photo-active .photo-number{text-decoration:underline 2px var(--filament);text-underline-offset:3px}
+      .photo-active .photo-number{filter:drop-shadow(0 0 5px var(--filament))}
       .u1-photo-legend{font-size:10px;color:var(--u1-muted,#8aa);text-align:center}
       .tool-name{font-size:10px;font-weight:800;color:var(--u1-muted,#8aa);line-height:1}
       ha-card.power-off:not(.editor-preview) .u1-photo{width:min(320px,88%)}

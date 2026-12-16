@@ -340,6 +340,28 @@ for (const marker of [
 ]) assert(source.includes(marker), 'Beta.4 photo coverage/framing missing: ' + marker);
 assert(!source.includes('.photo-winding{position:absolute;inset:0;border-radius:999px'),
   'Beta.3 ellipse overlay must not return');
-assert(source.includes('data-photo-material') && source.includes('join(" · ")'),
+assert(source.includes('data-photo-material'),
   'Photo label must show material and grams when available');
 console.log('v0.2.0-beta.4 photo spool coverage, material labels and wide framing verified.');
+
+// v0.2.0-beta.5: stacked plain-text photo labels, visible spool
+// numbering 1-4 (internal T0-T3 + 1), no pill background.
+for (const marker of [
+  'photo-number','photo-meta','photo-material','photo-weight',
+  '<span class="photo-number">${i+1}</span>',
+  '<strong class="tool-name">${i+1}</strong>',
+  '.photo-number{position:absolute;bottom:calc(100% + 3px)',
+  '.photo-meta{position:absolute;top:calc(100% + 4px);display:flex;flex-direction:column',
+  '.photo-meta.label-left{right:calc(100% + 6px);align-items:flex-end',
+  '.photo-meta.label-right{left:calc(100% + 6px);align-items:flex-start',
+  'text-shadow:0 1px 3px #000c',
+  '"Bobina "+(i+1)+": falta filamento"',
+  '"Bobina "+(f.i+1)+": filamento insuficiente ("'
+]) assert(source.includes(marker), 'Beta.5 stacked 1-4 labels missing: ' + marker);
+assert(!source.includes('photo-label'),
+  'Beta.4 pill label must not return');
+assert(!source.includes('join(" · ")') || !source.includes('`T${i}`'),
+  'Photo label must not join number/material/grams on one line');
+assert(!source.includes('<strong class="tool-name">T${i}</strong>'),
+  'Spool block must show 1-4, not internal T0-T3');
+console.log('v0.2.0-beta.5 stacked plain-text labels with 1-4 numbering verified.');
