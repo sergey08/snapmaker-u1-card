@@ -5,14 +5,12 @@ on:
     paths:
       - 'snapmaker-u1-card.js'
       - 'tests/**'
-      - 'custom_components/**'
       - 'hacs.json'
       - '.github/workflows/validate-card.yml'
   pull_request:
     paths:
       - 'snapmaker-u1-card.js'
       - 'tests/**'
-      - 'custom_components/**'
       - 'hacs.json'
       - '.github/workflows/validate-card.yml'
   workflow_dispatch:
@@ -30,18 +28,6 @@ jobs:
         run: node --check snapmaker-u1-card.js
       - name: Regression and recovery tests
         run: node tests/validate-card.cjs
-      - name: History integration tests
-        run: |
-          python3 -m py_compile custom_components/snapmaker_u1_history/*.py tests/test_history_logic.py
-          python3 - <<'PYEOF'
-          import sys
-          sys.path.insert(0, 'tests')
-          import test_history_logic as t
-          for name in sorted(dir(t)):
-              if name.startswith('test_'):
-                  getattr(t, name)()
-                  print(name, 'OK')
-          PYEOF
       - name: HACS manifest and screenshots
         run: |
           python3 - <<'PY'

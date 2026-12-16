@@ -29,26 +29,6 @@ jobs:
         run: |
           node --check snapmaker-u1-card.js
           node tests/validate-card.cjs
-          python3 -m py_compile custom_components/snapmaker_u1_history/*.py tests/test_history_logic.py
-          python3 - <<'PYEOF'
-          import sys
-          sys.path.insert(0, 'tests')
-          import test_history_logic as t
-          for name in sorted(dir(t)):
-              if name.startswith('test_'):
-                  getattr(t, name)()
-          print('history logic tests OK')
-          PYEOF
-          python3 - <<'PYEOF'
-          import zipfile
-          from pathlib import Path
-          root = Path('custom_components/snapmaker_u1_history')
-          with zipfile.ZipFile('snapmaker_u1_history.zip', 'w', zipfile.ZIP_DEFLATED) as z:
-              for path in sorted(root.rglob('*')):
-                  if path.is_file() and '__pycache__' not in path.parts:
-                      z.write(path, Path('custom_components/snapmaker_u1_history') / path.relative_to(root))
-          print('snapmaker_u1_history.zip built')
-          PYEOF
       - name: Require real screenshots for public beta
         run: |
           for file in card-full.png card-compact.png setup-wizard.png spoolman-inventory.png; do
@@ -101,9 +81,9 @@ jobs:
           fi
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release edit "$TAG" --title "Snapmaker U1 Card $TAG" --prerelease --notes-file /tmp/snapmaker-u1-release-notes.md
-            gh release upload "$TAG" snapmaker-u1-card.js snapmaker_u1_history.zip --clobber
+            gh release upload "$TAG" snapmaker-u1-card.js --clobber
           else
-            gh release create "$TAG" snapmaker-u1-card.js snapmaker_u1_history.zip \
+            gh release create "$TAG" snapmaker-u1-card.js \
               --title "Snapmaker U1 Card $TAG" \
               --prerelease \
               --notes-file /tmp/snapmaker-u1-release-notes.md
