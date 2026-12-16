@@ -325,3 +325,21 @@ for (const locale of ['es','en','fr','de','it','pt','nl']) {
   }
 }
 console.log('v0.2.0-beta.3 dynamic printer photo verified.');
+
+// v0.2.0-beta.4: spool overlays must fully cover the photo spools
+// (beta.3 ellipse let the yellow lower-left spool peek out) and the
+// tighter crop must fill the block width.
+for (const marker of [
+  '{left:18.4,top:27.5,width:5.3,height:22.5}',
+  '{left:17.5,top:56.6,width:6.2,height:23.5}',
+  '{left:75.7,top:27.5,width:5.3,height:22.5}',
+  '{left:75.1,top:56.6,width:6.2,height:23.5}',
+  '.photo-winding{position:absolute;inset:0;border-radius:42%/6%;',
+  'width:min(430px,100%);aspect-ratio:1600/1320',
+  'color-mix(in srgb,var(--filament) 84%,#000)'
+]) assert(source.includes(marker), 'Beta.4 photo coverage/framing missing: ' + marker);
+assert(!source.includes('.photo-winding{position:absolute;inset:0;border-radius:999px'),
+  'Beta.3 ellipse overlay must not return');
+assert(source.includes('data-photo-material') && source.includes('join(" · ")'),
+  'Photo label must show material and grams when available');
+console.log('v0.2.0-beta.4 photo spool coverage, material labels and wide framing verified.');
