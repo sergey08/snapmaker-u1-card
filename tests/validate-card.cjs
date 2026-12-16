@@ -312,12 +312,12 @@ assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(["printer","header"])'
   'Existing block_order must keep working and gain the photo block');
 assert(source.includes('@media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after,.photo-carriage.moving,.photo-carriage.moving .photo-nozzle{animation:none}}'),
   'Photo animation must respect prefers-reduced-motion');
-assert(source.includes('const isActive=printing&&active===i'),
+assert(source.includes('const isActive=!isEmpty&&printing&&active===i'),
   'Photo active spool must follow the real active tool only while printing');
 assert(source.includes('plannedTools[i]||active===i'),
   'Photo planned spools must reuse job-estimate planned tools');
-assert(source.includes('if(!hasData)return "";'),
-  'Photo overlay must be hidden when a spool has no data');
+assert(!source.includes('if(!hasData)return "";'),
+  'Photo slot with no spool data must render as empty, not vanish');
 for (const locale of ['es','en','fr','de','it','pt','nl']) {
   for (const key of ['inUse','photoAlt','photoLegend']) {
     const text = vm.runInContext('snapmakerV020Text(' + JSON.stringify(key) + ',' + JSON.stringify(locale) + ')', context);
@@ -416,3 +416,20 @@ for (const marker of [
 assert(!source.includes('photoBgMode==="auto"&&this._hass?.themes?.darkMode'),
   'Auto background must be the transparent cut-out, not a dark/light swap');
 console.log('v0.2.0-beta.8 HA-theme background and carriage animation verified.');
+
+// v0.2.0-beta.9: empty slots show no spool at all. The base photos
+// have the spools erased; winding+flange+hub are drawn only when a
+// spool is loaded, and a slot with no spool data counts as empty.
+for (const marker of [
+  'const isEmpty=data.empty||(!hasGrams&&!valid(data.material))',
+  'data-photo-empty="${isEmpty}"',
+  '${isEmpty?"":`<span class="photo-winding"></span>`}',
+  '.photo-winding::before{content:""',
+  '.photo-winding::after{content:""',
+  '.photo-left .photo-winding::before{right:100%}',
+  '.photo-right .photo-winding::before{left:100%}',
+  'const isActive=!isEmpty&&printing&&active===i'
+]) assert(source.includes(marker), 'Beta.9 empty-slot photo missing: ' + marker);
+assert(!source.includes('.photo-empty .photo-winding{'),
+  'Empty slot must not draw a grey winding');
+console.log('v0.2.0-beta.9 empty spool slots verified.');
