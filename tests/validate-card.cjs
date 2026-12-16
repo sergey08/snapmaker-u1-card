@@ -310,7 +310,7 @@ assert(blockIds.includes('photo'), 'Photo must be its own reorderable block');
 assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(["printer","header"])', context)].slice(0, 3),
   ['printer', 'header', 'photo'],
   'Existing block_order must keep working and gain the photo block');
-assert(source.includes('@media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after{animation:none}}'),
+assert(source.includes('@media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after,.photo-carriage.moving,.photo-carriage.moving .photo-nozzle{animation:none}}'),
   'Photo animation must respect prefers-reduced-motion');
 assert(source.includes('const isActive=printing&&active===i'),
   'Photo active spool must follow the real active tool only while printing');
@@ -383,7 +383,6 @@ console.log('v0.2.0-beta.6 side spool numbers verified.');
 for (const marker of [
   'SNAPMAKER_U1_PHOTO_LIGHT','printer_image_background',
   'photoBgMode','data-photo-background','photo-light','photo-dark',
-  'this._hass?.themes?.darkMode===false',
   'data-photo-bg','Fondo de la imagen de la impresora',
   '.u1-photo.photo-light .photo-number{color:#16222e',
   '.u1-photo.photo-light .photo-meta{color:#1d2c3a',
@@ -391,10 +390,29 @@ for (const marker of [
   '.photo-number.label-left{right:calc(100% + 16px)}',
   '.photo-number.label-right{left:calc(100% + 16px)}'
 ]) assert(source.includes(marker), 'Beta.7 image background missing: ' + marker);
-assert((source.match(/data:image\/webp;base64,/g) || []).length >= 2,
-  'Both dark and light printer photos must be embedded');
+assert((source.match(/data:image\/webp;base64,/g) || []).length >= 3,
+  'Dark, light and transparent cut-out printer photos must be embedded');
 for (const label of ['Printer image background','Fond de l\'image de l\'imprimante',
   'Hintergrund des Druckerbilds','Sfondo dell\'immagine della stampante',
   'Fundo da imagem da impressora','Achtergrond van printerafbeelding'])
   assert(source.includes(label), 'Editor background label i18n missing: ' + label);
 console.log('v0.2.0-beta.7 dark/light image background verified.');
+
+// v0.2.0-beta.8: auto background = transparent cut-out on the HA card
+// background (theme text colours), simulated hotend carriage sweeping
+// the rail only while printing, parked otherwise.
+for (const marker of [
+  'SNAPMAKER_U1_PHOTO_CUTOUT','photo-theme','data-photo-background',
+  'printer_image_background)?c.printer_image_background:"auto"',
+  '.u1-photo.photo-theme{background:transparent;box-shadow:none',
+  '.u1-photo.photo-theme .photo-number{color:var(--primary-text-color',
+  '.u1-photo.photo-theme .photo-meta{color:var(--primary-text-color',
+  '.u1-photo.photo-theme .photo-weight{color:var(--secondary-text-color',
+  'photo-carriage','data-photo-carriage','photo-carriage-sweep',
+  'photo-nozzle-glow','--carriage-phase',
+  'class="photo-carriage ${printing?"moving":""}"',
+  'Automático (fondo de HA)'
+]) assert(source.includes(marker), 'Beta.8 theme background/carriage missing: ' + marker);
+assert(!source.includes('photoBgMode==="auto"&&this._hass?.themes?.darkMode'),
+  'Auto background must be the transparent cut-out, not a dark/light swap');
+console.log('v0.2.0-beta.8 HA-theme background and carriage animation verified.');
