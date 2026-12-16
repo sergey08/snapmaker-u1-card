@@ -351,8 +351,8 @@ for (const marker of [
   '<span class="photo-number ${labelSide}">${i+1}</span>',
   '<strong class="tool-name">${i+1}</strong>',
   '.photo-meta{position:absolute;top:calc(100% + 4px);display:flex;flex-direction:column',
-  '.photo-meta.label-left{right:calc(100% + 6px);align-items:flex-end',
-  '.photo-meta.label-right{left:calc(100% + 6px);align-items:flex-start',
+  '.photo-meta.label-left{right:calc(100% + 14px);align-items:flex-end',
+  '.photo-meta.label-right{left:calc(100% + 14px);align-items:flex-start',
   'text-shadow:0 1px 3px #000c',
   '"Bobina "+(i+1)+": falta filamento"',
   '"Bobina "+(f.i+1)+": filamento insuficiente ("'
@@ -369,8 +369,8 @@ console.log('v0.2.0-beta.5 stacked plain-text labels with 1-4 numbering verified
 // larger and strongly shadowed (above the spool was hard to read).
 for (const marker of [
   '.photo-number{position:absolute;top:50%;transform:translateY(-50%);font-size:19px;font-weight:900',
-  '.photo-number.label-left{right:calc(100% + 16px)}',
-  '.photo-number.label-right{left:calc(100% + 16px)}',
+  '.photo-number.label-left{right:calc(100% + 30px)}',
+  '.photo-number.label-right{left:calc(100% + 30px)}',
   'text-shadow:0 1px 2px #000,0 0 8px #000d'
 ]) assert(source.includes(marker), 'Beta.6 side spool number missing: ' + marker);
 assert(!source.includes('.photo-number{position:absolute;bottom:calc(100% + 3px)'),
@@ -387,8 +387,8 @@ for (const marker of [
   '.u1-photo.photo-light .photo-number{color:#16222e',
   '.u1-photo.photo-light .photo-meta{color:#1d2c3a',
   '.photo-winding{outline:1px solid color-mix(in srgb,var(--filament) 55%,#5a6a78);outline-offset:-1px}',
-  '.photo-number.label-left{right:calc(100% + 16px)}',
-  '.photo-number.label-right{left:calc(100% + 16px)}'
+  '.photo-number.label-left{right:calc(100% + 30px)}',
+  '.photo-number.label-right{left:calc(100% + 30px)}'
 ]) assert(source.includes(marker), 'Beta.7 image background missing: ' + marker);
 assert((source.match(/data:image\/webp;base64,/g) || []).length >= 3,
   'Dark, light and transparent cut-out printer photos must be embedded');
@@ -433,3 +433,18 @@ for (const marker of [
 assert(!source.includes('.photo-empty .photo-winding{'),
   'Empty slot must not draw a grey winding');
 console.log('v0.2.0-beta.9 empty spool slots verified.');
+
+// v0.2.0-beta.10: holder-tab remnants erased from base photos and
+// flange/hub back to realistic proportions so numbers and labels
+// are never covered.
+for (const marker of [
+  '.photo-winding::before{content:"";position:absolute;top:-6%;width:20%;height:112%',
+  '.photo-winding::after{content:"";position:absolute;top:38%;width:34%;height:24%',
+  '.photo-number.label-left{right:calc(100% + 30px)}',
+  '.photo-number.label-right{left:calc(100% + 30px)}',
+  '.photo-meta.label-left{right:calc(100% + 14px)',
+  '.photo-meta.label-right{left:calc(100% + 14px)'
+]) assert(source.includes(marker), 'Beta.10 flange/label fix missing: ' + marker);
+assert(!source.includes('top:-19%;width:32%;height:138%'),
+  'Oversized beta.9 flange must not return');
+console.log('v0.2.0-beta.10 photo artifact/flange cleanup verified.');
