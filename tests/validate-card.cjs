@@ -59,7 +59,12 @@ assert.equal(context.window.customCards.filter(c => c.type === 'snapmaker-u1-car
 const picker = context.window.customCards.find(c => c.type === 'snapmaker-u1-card');
 assert.equal(picker.preview, true, 'Live card picker preview must be enabled');
 assert.deepEqual(Object.keys(registered.get('snapmaker-u1-card').getStubConfig()), [], 'Stub must not persist preview flags or a duplicate type');
-assert(source.includes('<svg class="machine"'), 'Native printer illustration must be present');
+assert(source.includes('<svg class="machine u1-illustration'), 'New native U1 illustration must be present');
+for (const marker of ['u1-status-led','u1-touchscreen','u1-status-dot','u1-toolhead','SNAPMAKER','machineStateColor','head-empty','u1-printed-object']) {
+  assert(source.includes(marker), 'U1 illustration feature missing: ' + marker);
+}
+assert(source.includes('translate(${96+i*56},96)'), 'Four toolheads must render inside the chamber');
+assert(!/<img[^>]+src="https?:/.test(source), 'Illustration must not use external images');
 assert(source.includes("en:\"Empty\""), "English empty slot label missing");
 assert(source.includes("de:\"Leer\""), "German empty slot label missing");
 assert(source.includes("nl:\"Leeg\""), "Dutch empty slot label missing");

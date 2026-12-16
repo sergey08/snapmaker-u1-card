@@ -212,14 +212,21 @@ class SnapmakerU1Card extends HTMLElement {
       const value=spoolData[i].color;
       const v=String(value).trim();return /^#?[0-9a-fA-F]{6}$/.test(v)?(v.startsWith("#")?v:"#"+v):"#808080";
     });
+    const machineState=powerState==="off"||offline?"off":printing?"printing":paused?"paused":"standby";
+    const machineStateColor={off:"#5b6b78",standby:"#58c7f4",printing:"#37c976",paused:"#e8a33d"}[machineState];
     const heads=headColors.map((color,i)=>{
       const highlighted=printing && active===i;
       const planned=plannedTools[i] || ((printing||paused) && active===i);
+      const empty=spoolData[i].empty===true;
       const temp=metric(c["extruder"+(i+1)+"_temperature"]," °C");
-      return `<g class="head ${highlighted?"head-printing":""} ${planned?"head-planned":""}" transform="translate(${105+i*52},29)" style="--head-color:${color}">
-        <text x="0" y="-20" text-anchor="middle" font-size="10" font-weight="700" fill="${highlighted?color:"#e3eff7"}">${this.esc(temp)}</text><rect x="-18" y="-12" width="36" height="30" rx="5" fill="#111c27" stroke="${planned?color:"#667d90"}" stroke-width="2"/><rect x="-12" y="-7" width="24" height="6" rx="2" fill="#344655"/><rect x="-9" y="8" width="18" height="7" rx="2" fill="#263b4b"/><path d="M-14 -10 H14 M-14 16 H14" stroke="#91a5b2" stroke-width="1" opacity=".65"/><rect x="-15" y="-3" width="4" height="14" rx="1" fill="#455f71"/><rect x="11" y="-3" width="4" height="14" rx="1" fill="#455f71"/>
-        <path d="M-6 18 H6 L3 25 H-3Z" fill="${highlighted?color:"#a4b4bf"}"/>
-        <circle cx="0" cy="2" r="5" fill="${color}" stroke="#ffffff44" stroke-width="1"/>
+      return `<g class="head u1-toolhead ${highlighted?"head-printing":""} ${planned?"head-planned":""} ${empty?"head-empty":""}" transform="translate(${96+i*56},96)" style="--head-color:${color}">
+        <text x="0" y="-30" text-anchor="middle" font-size="10.5" font-weight="700" fill="${highlighted?color:"var(--u1-machine-text,#e3eff7)"}">${this.esc(temp)}</text>
+        <rect x="-21" y="-22" width="42" height="40" rx="7" fill="${empty?"none":"#141f2a"}" fill-opacity="${empty?"0":".96"}" stroke="${planned&&!empty?color:"#71879a"}" stroke-width="${highlighted?2.6:1.8}" ${empty?'stroke-dasharray="4 3"':""}/>
+        <rect x="-21" y="-22" width="42" height="9" rx="4.5" fill="${empty?"none":color}" fill-opacity="${empty?"0":".9"}"/>
+        <circle cx="0" cy="2" r="7.5" fill="${empty?"none":color}" stroke="#ffffff55" stroke-width="1.2"/>
+        <circle cx="0" cy="2" r="3" fill="#0d1620" fill-opacity="${empty?".25":".65"}"/>
+        <path d="M-7 18 H7 L3.5 27 H-3.5Z" fill="${highlighted?color:"#9fb2bf"}"/>
+        <text x="0" y="40" text-anchor="middle" font-size="9.5" font-weight="750" fill="var(--u1-machine-text,#cfe0ec)">T${i}</text>
       </g>`;
     }).join("");
     const routePoints=[
@@ -519,7 +526,7 @@ class SnapmakerU1Card extends HTMLElement {
       .camera-zoom-toolbar button{background:#203c53;color:#fff;border:1px solid #64809a;border-radius:8px;padding:8px 12px;cursor:pointer}
       .top{display:flex;align-items:center;justify-content:space-between;gap:12px}.title{font-size:18px;font-weight:750;letter-spacing:.08em}.status{font-size:12px;color:#a5b9c8}
       .scene{margin:12px auto 8px;width:min(360px,100%);height:auto;position:relative;transition:filter .5s,opacity .5s}.machine{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 16px #0007)}
-      .print-carriage{transform-origin:center;will-change:transform}.print-carriage.moving{animation:carriage-sweep 3.2s ease-in-out infinite}@keyframes carriage-sweep{0%,100%{transform:translateX(0)}25%{transform:translateX(73px)}50%{transform:translateX(0)}75%{transform:translateX(-73px)}}.filament-track{stroke-dasharray:7 8;animation:filament-move 1.1s linear infinite;opacity:.9;filter:drop-shadow(0 0 3px #d1e8ff)}@keyframes filament-move{to{stroke-dashoffset:-30}}.head-planned:not(.head-printing){filter:drop-shadow(0 0 2px var(--head-color))}.head-printing{filter:drop-shadow(0 0 6px var(--head-color))}.scene.offline{opacity:.55}.scene-layout.offline .tool{opacity:.55}.scene-layout.offline .filament-overlay{opacity:.5}.printer{height:100%;border:9px solid #506779;border-radius:13px 13px 5px 5px;background:linear-gradient(140deg,#23394c,#0b1722);box-shadow:inset 0 0 0 4px #101b28,0 8px 24px #0008;position:relative}
+      .u1-illustration{--u1-machine-text:#e3eff7}.u1-state-off{filter:saturate(.45) brightness(.82)}.u1-state-printing .u1-status-led,.u1-state-printing .u1-status-dot{animation:pulse 1.6s ease-in-out infinite}.u1-toolhead.head-empty{opacity:.75}.print-carriage{transform-origin:center;will-change:transform}.print-carriage.moving{animation:carriage-sweep 3.2s ease-in-out infinite}@keyframes carriage-sweep{0%,100%{transform:translateX(0)}25%{transform:translateX(73px)}50%{transform:translateX(0)}75%{transform:translateX(-73px)}}.filament-track{stroke-dasharray:7 8;animation:filament-move 1.1s linear infinite;opacity:.9;filter:drop-shadow(0 0 3px #d1e8ff)}@keyframes filament-move{to{stroke-dashoffset:-30}}.head-planned:not(.head-printing){filter:drop-shadow(0 0 2px var(--head-color))}.head-printing{filter:drop-shadow(0 0 6px var(--head-color))}.scene.offline{opacity:.55}.scene-layout.offline .tool{opacity:.55}.scene-layout.offline .filament-overlay{opacity:.5}.printer{height:100%;border:9px solid #506779;border-radius:13px 13px 5px 5px;background:linear-gradient(140deg,#23394c,#0b1722);box-shadow:inset 0 0 0 4px #101b28,0 8px 24px #0008;position:relative}
       .printer:before{content:"";position:absolute;left:12%;right:12%;bottom:19%;height:8px;background:#738e9d;box-shadow:0 4px 9px #000}
       .printer:after{content:"U1";position:absolute;left:46%;top:20%;font-size:13px;background:#152533;padding:12px 5px 20px;border-radius:4px;box-shadow:0 0 12px #5da0ca55}
       .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}.metric{background:#142536;border:1px solid #304658;border-radius:10px;padding:6px 9px;min-height:0}.metric label{display:block;color:#9fb4c4;font-size:11px}.metric b{display:block;font-size:14px;margin-top:2px}
@@ -580,33 +587,56 @@ class SnapmakerU1Card extends HTMLElement {
 .led-control{display:flex;flex-direction:column;gap:8px;margin:4px auto 12px;padding:10px 12px;max-width:420px;border:1px solid var(--u1-line);border-radius:12px;background:var(--u1-tile);font-size:12px}.led-control.on{border-color:#b28b3d}.led-control .led-header{display:flex;align-items:center;gap:9px}.led-control .led-toggle{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--u1-muted);font-size:21px;cursor:pointer}.led-control .led-toggle{filter:grayscale(1) brightness(.65);opacity:.55}.led-control.on .led-toggle{filter:none;opacity:1;color:#eab748;background:color-mix(in srgb,#eab748 13%,transparent)}.led-control .led-toggle:disabled,.led-control input:disabled{opacity:.35;cursor:not-allowed}.led-control input[type=range]{width:100%;accent-color:#d7a73a;cursor:pointer}
 
 </style><ha-card class="${c.display_mode==="compact"?"compact":""} ${powerState==="off"?"power-off":""} ${editorPreview?"editor-preview":""}"><div class="top">${powerEntity?`<button class="power-toggle ${powerState==="on"?"on":""}" type="button" title="${powerState==="on"?"Apagar impresora":"Encender impresora"}" aria-label="${powerState==="on"?"Apagar impresora":"Encender impresora"}" ${!powerReady?"disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M5.6 5.6a9 9 0 1 0 12.8 0"/></svg></button>`:""}${c.title===undefined?`<div class="title">SNAPMAKER U1</div>`:String(c.title).trim()?`<div class="title">${this.esc(c.title)}</div>`:""}${updateAvailable?`<div class="update-notice" title="Actualización disponible">⬆ ${lang==="es"?"Actualización disponible":"Update available"}</div>`:""}<div class="status">${displayStatus}</div></div><div class="scene-layout ${offline?"offline":""}"><svg class="filament-overlay" viewBox="0 0 600 350" preserveAspectRatio="none" aria-hidden="true">${filamentGuides}${filamentPaths}</svg><div class="tools-side">${leftTools}</div><div class="scene ${offline?"offline":""}">
-<svg class="machine" viewBox="0 -20 360 270" role="img" aria-label="Snapmaker U1, vista frontal estilizada">
-<defs><linearGradient id="u1shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6c7984"/><stop offset=".5" stop-color="#303d49"/><stop offset="1" stop-color="#151f29"/></linearGradient><linearGradient id="u1glass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#29485c" stop-opacity=".8"/><stop offset="1" stop-color="#09141e" stop-opacity=".9"/></linearGradient></defs>
-<ellipse cx="181" cy="236" rx="160" ry="11" fill="#000" opacity=".42"/>
-<path d="M30 47 L45 32 V215 L30 218Z" fill="#283847" stroke="#718a9c" stroke-width="1.5"/>
-<path d="M329 32 L344 47 V216 L329 221Z" fill="#182733" stroke="#667c8d" stroke-width="1.5"/>
-<path d="M48 219 H328 L311 238 H44Z" fill="#1d2c39" stroke="#7e94a2" stroke-width="1.5"/>
-<path d="M57 35 L76 19 H300 L313 35Z" fill="#5a6b78" opacity=".55"/>
-<path d="M46 31 L70 12 H312 L329 32 V221 L310 235 H45 L31 217 V46Z" fill="url(#u1shell)" stroke="#8b9aa6" stroke-width="2"/>
-<path d="M50 42 L75 26 H300 L314 42 V203 H50Z" fill="#111b25" stroke="#738796" stroke-width="2"/>
-<path d="M72 48 H294 V190 H72Z" fill="url(#u1glass)" stroke="#415767" stroke-width="2"/><path d="M76 53 H290 V186 H76Z" fill="none" stroke="#9cc0d0" stroke-opacity=".22" stroke-width="2"/><path d="M80 57 L97 57 L97 183" fill="none" stroke="#ffffff" stroke-opacity=".09" stroke-width="4"/>
-<path d="M88 94 V144 M278 94 V144" stroke="#496579" stroke-width="3" opacity=".55"/><path d="M85 61 H281 M85 74 H281" stroke="#6b8799" stroke-width="3" opacity=".6"/><path d="M91 84 H275" stroke="#a8cad6" stroke-width="2" opacity=".25"/>
-<path d="M91 166 L118 151 H265 L284 166 V184 H91Z" fill="#344a59" stroke="#81929d" stroke-width="2"/><path d="M118 151 L132 143 H252 L265 151Z" fill="#617c8d" stroke="#a4b8c3" stroke-width="1.5"/><path d="M131 146 H253" stroke="#d2e4ed" stroke-width="1" opacity=".65"/>
-<path d="M117 155 H266" stroke="#b3bdc3" stroke-width="4"/>
-<path d="M100 163 H276" stroke="#a6c5d7" stroke-width="1.5" opacity=".45"/>
-<path d="M114 166 L132 176 H255 L271 166" fill="none" stroke="#162936" stroke-width="3"/>
-<path d="M92 182 H281" stroke="#4d6777" stroke-width="3" opacity=".65"/>
-<g class="${printing?"print-carriage moving":paused?"print-carriage paused": "print-carriage"}">
-<path d="M158 69 H206 V76 H158Z" fill="#263a49" stroke="#90a9b7" stroke-width="1.5"/><path d="M166 76 H198 V112 L190 121 H173 L166 112Z" fill="#758995" stroke="#b2c2ca" stroke-width="2"/><path d="M171 80 H193 V105 H171Z" fill="#95a8b2" opacity=".28"/><rect x="178" y="84" width="9" height="14" rx="2" fill="#283d4b"/><circle cx="182" cy="103" r="3" fill="#d3e1e9"/>
-<path d="M177 122 L183 136 L189 122" fill="${printing && active!==null ? headColors[active] : "#e7a857"}"/></g>
-<path d="M72 48 V190 M294 48 V190" stroke="#a5b6c2" stroke-width="5" opacity=".75"/>
-<path d="M50 42 L72 26 M314 42 L299 26" stroke="#b4c0c8" stroke-width="4"/>
-<path d="M31 217 H329" stroke="#9baab4" stroke-width="4"/>
-<rect x="151" y="205" width="66" height="21" rx="5" fill="#0d1b27" stroke="#526d80"/>
-<text x="184" y="220" text-anchor="middle" fill="#d8e8f3" font-size="13" font-family="system-ui" font-weight="700">U1</text>
-<g opacity=".8"><rect x="72" y="17" width="40" height="7" rx="2" fill="#283c49"/><rect x="121" y="17" width="40" height="7" rx="2" fill="#283c49"/><rect x="171" y="17" width="40" height="7" rx="2" fill="#283c49"/><rect x="221" y="17" width="40" height="7" rx="2" fill="#283c49"/></g>
-<path d="M102 47 C107 62 105 70 112 78 M154 47 C158 58 157 64 162 72 M206 47 C211 59 211 65 216 72 M258 47 C265 61 268 66 270 78" fill="none" stroke="#647d8e" stroke-width="2" stroke-dasharray="3 4" opacity=".5"/><path d="M99 52 L130 52 M245 52 L275 52" stroke="#b3d6ec" opacity=".3" stroke-width="2"/>
+<svg class="machine u1-illustration u1-state-${machineState}" viewBox="0 0 360 284" role="img" aria-label="Snapmaker U1, vista frontal">
+<defs>
+<linearGradient id="u1shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7d8b97"/><stop offset=".45" stop-color="#39485a"/><stop offset="1" stop-color="#17242f"/></linearGradient>
+<linearGradient id="u1glass" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#3d637e" stop-opacity=".55"/><stop offset=".55" stop-color="#16283a" stop-opacity=".82"/><stop offset="1" stop-color="#0a1622" stop-opacity=".94"/></linearGradient>
+<linearGradient id="u1chamber" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#22384c"/><stop offset="1" stop-color="#0d1a28"/></linearGradient>
+<linearGradient id="u1plate" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5d768a"/><stop offset="1" stop-color="#2a3f52"/></linearGradient>
+<radialGradient id="u1glow" cx=".5" cy=".18" r=".85"><stop stop-color="#bfe6ff" stop-opacity=".5"/><stop offset="1" stop-color="#bfe6ff" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="180" cy="272" rx="150" ry="9" fill="#000" opacity=".4"/>
+<!-- enclosure body with side depth -->
+<path d="M316 34 L338 52 V246 L316 258Z" fill="#1b2a38" stroke="#5f7689" stroke-width="1.5"/>
+<path d="M44 34 L22 52 V246 L44 258Z" fill="#2c3f52" stroke="#6d8598" stroke-width="1.5"/>
+<rect x="42" y="26" width="276" height="234" rx="16" fill="url(#u1shell)" stroke="#93a7b8" stroke-width="2"/>
+<rect x="42" y="26" width="276" height="16" rx="8" fill="#ffffff" opacity=".14"/>
+<!-- status LED strip -->
+<rect class="u1-status-led" x="66" y="35" width="228" height="5" rx="2.5" fill="${machineStateColor}"/>
+<!-- glass door -->
+<rect x="58" y="50" width="244" height="168" rx="12" fill="url(#u1chamber)" stroke="#7e97ab" stroke-width="2"/>
+${machineState!=="off"?`<rect x="58" y="50" width="244" height="168" rx="12" fill="url(#u1glow)"/>`:""}
+<!-- gantry rails -->
+<path d="M66 78 H294" stroke="#8fa9bc" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+<path d="M66 88 H294" stroke="#547086" stroke-width="2" opacity=".7"/>
+<path d="M74 58 V208 M286 58 V208" stroke="#496579" stroke-width="3" opacity=".55"/>
+<!-- filament tubes to toolheads -->
+${headColors.map((color,i)=>spoolData[i].empty?"":`<path d="M${96+i*56} 52 V72" stroke="${color}" stroke-width="3" stroke-linecap="round" opacity=".9"/>`).join("")}
 ${heads}
+<!-- build plate -->
+<path d="M84 196 L112 178 H248 L276 196 V208 H84Z" fill="url(#u1plate)" stroke="#93a9ba" stroke-width="1.8"/>
+<path d="M112 178 L126 169 H234 L248 178Z" fill="#71899e" stroke="#a9bfce" stroke-width="1.2"/>
+<path d="M96 196 H264 M104 188 H256" stroke="#c7dbe8" stroke-width="1" opacity=".35"/>
+${(printing||paused)?`<g class="u1-printed-object"><path d="M158 169 L166 150 H194 L202 169Z" fill="${active!==null?headColors[active]:"#e7a857"}" fill-opacity=".92"/><path d="M162 162 H198 M165 156 H195" stroke="#0d1620" stroke-opacity=".35" stroke-width="1.4"/></g>`:""}
+<!-- glass reflections + door frame/handle -->
+<rect x="58" y="50" width="244" height="168" rx="12" fill="url(#u1glass)" opacity=".55" pointer-events="none"/>
+<path d="M84 58 L118 58 L88 210 L70 210Z" fill="#ffffff" opacity=".07"/>
+<path d="M128 58 L142 58 L112 210 L104 210Z" fill="#ffffff" opacity=".05"/>
+<rect x="58" y="50" width="244" height="168" rx="12" fill="none" stroke="#a9c0d2" stroke-opacity=".55" stroke-width="2"/>
+<rect x="292" y="112" width="7" height="52" rx="3.5" fill="#c3d3df" opacity=".9"/>
+<circle cx="66" cy="74" r="3" fill="#a9bfce"/><circle cx="66" cy="194" r="3" fill="#a9bfce"/>
+<!-- base, brand and touchscreen -->
+<path d="M42 226 H318 V244 a16 16 0 0 1 -16 16 H58 a16 16 0 0 1 -16 -16Z" fill="#101c28" opacity=".55"/>
+<text x="66" y="247" font-size="11" font-weight="800" letter-spacing="2.5" fill="#d9e8f2">SNAPMAKER</text>
+<text x="66" y="259" font-size="8" letter-spacing="1.6" fill="#8fb0c4">U1 · 4 TOOLHEADS</text>
+<g class="u1-touchscreen">
+<rect x="196" y="228" width="98" height="26" rx="6" fill="#0a141f" stroke="#5f7c93" stroke-width="1.6"/>
+<circle class="u1-status-dot" cx="208" cy="238" r="4" fill="${machineStateColor}"/>
+<text x="217" y="242" font-size="9.5" font-weight="700" fill="#dcecf6">${machineState==="printing"?progress.toFixed(0)+"%":machineState==="paused"?"❚❚":machineState==="standby"?"READY":"OFF"}</text>
+<rect x="204" y="247" width="82" height="3.5" rx="1.75" fill="#263d52"/>
+<rect x="204" y="247" width="${(82*progress/100).toFixed(1)}" height="3.5" rx="1.75" fill="${machineStateColor}"/>
+</g>
+<path d="M76 262 h26 M258 262 h26" stroke="#0a141f" stroke-width="5" stroke-linecap="round" opacity=".8"/>
 </svg></div><div class="tools-side">${rightTools}</div></div><div class="progress-top" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="bar"><div style="width:${progress}%"></div></div><div class="foot"><span>${(normalizedState==="standby"?"En espera":normalizedState==="ready"?"Disponible":statusMissing(state)?({es:"Conectando…",en:"Connecting…",fr:"Connexion…",de:"Verbindung wird hergestellt…",it:"Connessione in corso…",pt:"A ligar…",nl:"Verbinden…"}[lang]||"Connecting…"):this.esc(state))}</span><span>${progressValid?progress.toFixed(0)+"%":"—"}</span></div></div><div class="metrics" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="metric"><label>Capa</label><b>${layer} / ${total}</b></div><div class="metric"><label>Tiempo restante</label><b>${remaining}</b></div><div class="metric"><label>${snapmakerV020Text("adaptiveEta",lang)}</label><b>${adaptiveEtaText}</b></div><div class="metric"><label>Cama</label><b>${bed}</b></div><div class="metric"><label>Interior</label><b>${chamber}</b></div></div>${powerState==="off"?"":jobHtml+filamentHtml+warningsHtml+electricityHtml+chartsHtml+controlsHtml+previewHtml+cameraHtml+guiHtml}${powerState!=="off"&&ledEntity?`<div class="led-control ${ledOn?"on":""}"><div class="led-header"><button class="led-toggle" ${ledUnavailable?"disabled":""} aria-label="${ledOn?"Apagar luz LED":"Encender luz LED"}" title="${ledOn?"Apagar":"Encender"}">💡</button></div><input class="led-brightness" type="range" min="0" max="100" value="${ledBrightness}" ${ledUnavailable?"disabled":""} aria-label="${lang==="es"?"Brillo LED":"LED brightness"}"></div>`:""}${inventoryHtml}</ha-card><dialog class="u1-media-dialog" aria-label="${lang==="es"?"Ampliación de imagen":"Image enlargement"}"><div class="u1-media-header"><strong class="u1-media-title"></strong><button class="u1-media-close" type="button" aria-label="${lang==="es"?"Cerrar":"Close"}">✕</button></div><div class="u1-media-content"></div></dialog>`;
     // Move existing card nodes (never clone them) into clearly identified,
     // individually reorderable visual blocks before attaching their listeners.
