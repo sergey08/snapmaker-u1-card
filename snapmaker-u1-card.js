@@ -10,6 +10,54 @@ function translateEditor(root,lang){if(lang==="es")return;const dictionary={...(
 function cardLanguage(config,hass){const selected=config?.language||"auto";const supported=["es","en","fr","de","it","pt","nl"];if(selected!=="auto")return supported.includes(selected)?selected:"en";const detected=(hass?.language||navigator.language||"en").toLowerCase().split(/[-_]/)[0];return supported.includes(detected)?detected:"en";}
 function cardTranslate(text,language){if(language==="es")return text;const map={...CARD_I18N.en,...(CARD_I18N[language]||{}),...(CARD_EXTRA_I18N[language]||{})};return String(text).replace(/Trabajo actual|En este trabajo|Apagada|Imprimiendo|En pausa|Disponible|En espera|Tiempo restante|Finalización estimada|Vista previa de la pieza|Cámara de la impresora|Inventario Spoolman|Miniatura no disponible|La impresora comunica una incidencia|Revisa la conexión de la impresora\.|¿Ejecutar PARADA DE EMERGENCIA\? Puede interrumpir inmediatamente el funcionamiento\.|¿Cancelar la impresión actual\?|No se pudo ejecutar|falta filamento|Emergencia|Reanudar|Pausar|Parar|Potencia|Trabajo|Coste|Interior|Capa|Cama|bobinas|Filamento|Desconocido/g,match=>map[match]||CARD_I18N.en[match]||match);}
 
+
+// v0.2.0 strings in every supported language (es source + en/fr/de/it/pt/nl).
+const SNAPMAKER_V020_I18N={
+ summaryBlock:{es:"Resumen de impresiones y gasto",en:"Print and spending summary",fr:"Résumé des impressions et dépenses",de:"Druck- und Kostenübersicht",it:"Riepilogo stampe e spese",pt:"Resumo de impressões e gastos",nl:"Overzicht van prints en kosten"},
+ historyBlock:{es:"Historial de impresiones",en:"Print history",fr:"Historique des impressions",de:"Druckverlauf",it:"Cronologia stampe",pt:"Histórico de impressões",nl:"Printgeschiedenis"},
+ prints:{es:"Impresiones",en:"Prints",fr:"Impressions",de:"Drucke",it:"Stampe",pt:"Impressões",nl:"Prints"},
+ hours:{es:"Horas",en:"Hours",fr:"Heures",de:"Stunden",it:"Ore",pt:"Horas",nl:"Uren"},
+ filament:{es:"Filamento",en:"Filament",fr:"Filament",de:"Filament",it:"Filamento",pt:"Filamento",nl:"Filament"},
+ electricity:{es:"Electricidad",en:"Electricity",fr:"Électricité",de:"Strom",it:"Elettricità",pt:"Eletricidade",nl:"Elektriciteit"},
+ material:{es:"Material",en:"Material",fr:"Matériau",de:"Material",it:"Materiale",pt:"Material",nl:"Materiaal"},
+ total:{es:"Total",en:"Total",fr:"Total",de:"Gesamt",it:"Totale",pt:"Total",nl:"Totaal"},
+ days:{es:"días",en:"days",fr:"jours",de:"Tage",it:"giorni",pt:"dias",nl:"dagen"},
+ noHistory:{es:"Sin impresiones registradas en el periodo.",en:"No prints recorded in this period.",fr:"Aucune impression enregistrée sur la période.",de:"Keine Drucke in diesem Zeitraum aufgezeichnet.",it:"Nessuna stampa registrata nel periodo.",pt:"Sem impressões registadas no período.",nl:"Geen prints geregistreerd in deze periode."},
+ historyUnavailable:{es:"Historial no disponible: instala y configura la integración Snapmaker U1 History.",en:"History unavailable: install and configure the Snapmaker U1 History integration.",fr:"Historique indisponible : installez et configurez l'intégration Snapmaker U1 History.",de:"Verlauf nicht verfügbar: Snapmaker U1 History Integration installieren und konfigurieren.",it:"Cronologia non disponibile: installa e configura l'integrazione Snapmaker U1 History.",pt:"Histórico indisponível: instale e configure a integração Snapmaker U1 History.",nl:"Geschiedenis niet beschikbaar: installeer en configureer de Snapmaker U1 History-integratie."},
+ pausedLong:{es:"Impresión en pausa desde hace más de 30 min",en:"Print paused for over 30 min",fr:"Impression en pause depuis plus de 30 min",de:"Druck seit über 30 Min. pausiert",it:"Stampa in pausa da oltre 30 min",pt:"Impressão em pausa há mais de 30 min",nl:"Print al meer dan 30 min gepauzeerd"},
+ finishedOn:{es:"Terminada y encendida consumiendo",en:"Finished and still powered on consuming",fr:"Terminée et toujours allumée en consommation",de:"Fertig und verbraucht noch Strom",it:"Terminata e ancora accesa con consumo",pt:"Terminada e ligada a consumir",nl:"Klaar en staat nog aan te verbruiken"},
+ etaPassed:{es:"Hora estimada superada; sigue imprimiendo",en:"Estimated finish passed; still printing",fr:"Fin estimée dépassée ; impression toujours en cours",de:"Geschätztes Ende überschritten; druckt noch",it:"Fine stimata superata; stampa ancora in corso",pt:"Hora estimada ultrapassada; ainda a imprimir",nl:"Geschatte eindtijd verstreken; print nog"},
+ adaptiveEta:{es:"Fin adaptativo",en:"Adaptive finish",fr:"Fin adaptative",de:"Adaptives Ende",it:"Fine adattiva",pt:"Fim adaptativo",nl:"Adaptief einde"},
+ collapse:{es:"Minimizar bloque",en:"Collapse block",fr:"Réduire le bloc",de:"Block einklappen",it:"Comprimi blocco",pt:"Minimizar bloco",nl:"Blok inklappen"},
+ expand:{es:"Expandir bloque",en:"Expand block",fr:"Développer le bloc",de:"Block ausklappen",it:"Espandi blocco",pt:"Expandir bloco",nl:"Blok uitklappen"},
+ hiddenBlock:{es:"Bloque oculto en la tarjeta",en:"Block hidden on the card",fr:"Bloc masqué sur la carte",de:"Block auf der Karte ausgeblendet",it:"Blocco nascosto nella scheda",pt:"Bloco oculto no cartão",nl:"Blok verborgen op de kaart"},
+ searchEditor:{es:"Buscar en el editor…",en:"Search the editor…",fr:"Rechercher dans l'éditeur…",de:"Im Editor suchen…",it:"Cerca nell'editor…",pt:"Pesquisar no editor…",nl:"Zoeken in de editor…"},
+ detected:{es:"Detectada",en:"Detected",fr:"Détectée",de:"Erkannt",it:"Rilevata",pt:"Detetada",nl:"Gedetecteerd"},
+ apply:{es:"Aplicar",en:"Apply",fr:"Appliquer",de:"Übernehmen",it:"Applica",pt:"Aplicar",nl:"Toepassen"},
+ detectEmpty:{es:"Detectar entidades en campos vacíos",en:"Detect entities for empty fields",fr:"Détecter les entités des champs vides",de:"Entitäten für leere Felder erkennen",it:"Rileva entità per i campi vuoti",pt:"Detetar entidades para campos vazios",nl:"Entiteiten detecteren voor lege velden"},
+ hideBlock:{es:"Ocultar bloque",en:"Hide block",fr:"Masquer le bloc",de:"Block ausblenden",it:"Nascondi blocco",pt:"Ocultar bloco",nl:"Blok verbergen"},
+ showBlock:{es:"Mostrar bloque",en:"Show block",fr:"Afficher le bloc",de:"Block anzeigen",it:"Mostra blocco",pt:"Mostrar bloco",nl:"Blok tonen"},
+ collapsedDefault:{es:"Minimizado por defecto",en:"Collapsed by default",fr:"Réduit par défaut",de:"Standardmäßig eingeklappt",it:"Compresso per impostazione predefinita",pt:"Minimizado por omissão",nl:"Standaard ingeklapt"},
+ completed:{es:"Completada",en:"Completed",fr:"Terminée",de:"Abgeschlossen",it:"Completata",pt:"Concluída",nl:"Voltooid"},
+ cancelled:{es:"Cancelada",en:"Cancelled",fr:"Annulée",de:"Abgebrochen",it:"Annullata",pt:"Cancelada",nl:"Geannuleerd"},
+ error:{es:"Error",en:"Error",fr:"Erreur",de:"Fehler",it:"Errore",pt:"Erro",nl:"Fout"}
+};
+function snapmakerV020Text(key,lang){const e=SNAPMAKER_V020_I18N[key]||{};return e[lang]||e.en||e.es||key;}
+function snapmakerSummary(records,days,now=Date.now()){
+  const cutoff=now-days*86400000;
+  const rows=(Array.isArray(records)?records:[]).filter(r=>Number(r?.finished_at??r?.completed_at??0)*1000>=cutoff||Date.parse(r?.finished_at||r?.completed_at||"")>=cutoff);
+  const sum=f=>rows.reduce((a,r)=>a+(Number(f(r))||0),0);
+  return {count:rows.length,hours:sum(r=>r.duration_s)/3600,filament_g:sum(r=>r.filament_g),energy_kwh:sum(r=>r.energy_kwh),electricity_cost:sum(r=>r.electricity_cost),material_cost:sum(r=>r.material_cost),total_cost:sum(r=>r.total_cost??((Number(r.electricity_cost)||0)+(Number(r.material_cost)||0)))};
+}
+function snapmakerAdaptiveRemaining(samples,progress,now=Date.now()){
+  const rows=(Array.isArray(samples)?samples:[]).filter(x=>Number.isFinite(x?.t)&&Number.isFinite(x?.progress)&&x.t>=now-15*60000&&x.t<=now);
+  if(rows.length<2||progress>=100)return null;
+  const first=rows[0],last=rows[rows.length-1];
+  const minutes=(last.t-first.t)/60000,delta=last.progress-first.progress;
+  if(minutes<1||delta<=0)return null;
+  return Math.max(0,(100-progress)/(delta/minutes));
+}
+
 class SnapmakerU1Card extends HTMLElement {
   // Home Assistant sets preview=true in the card editor. Only this
   // temporary preview shows every block while the printer is powered off.
@@ -42,6 +90,7 @@ class SnapmakerU1Card extends HTMLElement {
     this._lastLanguage=language;
     this._lastThemeSignature=themeSignature;
     if(changed)this.render();
+    this._loadHistory();
   }
   connectedCallback() {
     if(!this._energyRefreshTimer)this._energyRefreshTimer=setInterval(()=>{if(this.config&&this._hass)this.render();},10000);
@@ -66,6 +115,36 @@ class SnapmakerU1Card extends HTMLElement {
   static getStubConfig() { return {}; }
   static getConfigElement() { return document.createElement("snapmaker-u1-card-editor"); }
   read(id) { return this._hass?.states?.[id]?.state ?? "unavailable"; }
+  _loadHistory(){
+    if(this.config?.show_print_history===false||!this._hass?.callWS)return;
+    const now=Date.now();
+    if(this._historyLoading||now-(this._historyLoadedAt||0)<60000)return;
+    this._historyLoading=true;
+    this._hass.callWS({type:"snapmaker_u1_history/list",limit:Math.max(1,Math.min(200,Number(this.config.history_limit)||50))})
+      .then(result=>{this._historyRecords=Array.isArray(result?.records)?result.records:[];this._historyError=false;this._historyLoadedAt=Date.now();})
+      .catch(()=>{this._historyRecords=this._historyRecords||[];this._historyError=true;this._historyLoadedAt=Date.now();})
+      .finally(()=>{this._historyLoading=false;if(this.isConnected)this.render();});
+  }
+  async _saveHistoryRecord(record){
+    if(this.config?.show_print_history===false||!this._hass?.callService)return;
+    const key="snapmaker-u1-card-history-saved:"+record.job_id;
+    try{if(localStorage.getItem(key))return;}catch(e){}
+    let thumbnail=null;
+    const thumbState=this._hass?.states?.[this.config.thumbnail_camera];
+    const thumbPath=thumbState?.attributes?.entity_picture;
+    if(typeof thumbPath==="string"&&thumbPath.startsWith("/api/camera_proxy/")){
+      try{
+        const response=await fetch(thumbPath);
+        const blob=await response.blob();
+        thumbnail=await new Promise(resolve=>{const r=new FileReader();r.onload=()=>resolve(String(r.result||"").slice(0,400000));r.onerror=()=>resolve(null);r.readAsDataURL(blob);});
+      }catch(e){}
+    }
+    try{
+      await this._hass.callService("snapmaker_u1_history","save_print",{...record,thumbnail});
+      try{localStorage.setItem(key,"1");}catch(e){}
+      this._historyLoadedAt=0;this._loadHistory();
+    }catch(e){/* Integration may not be installed yet; the card keeps working. */}
+  }
   esc(value) { return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
   render() {
     if (!this.shadowRoot || !this.config) return;
@@ -403,6 +482,26 @@ class SnapmakerU1Card extends HTMLElement {
         (/^sensor\.spoolman_spool_\d+$/.test(configuredWeight)&&!!this._hass?.states?.[configuredWeight]);
     });
     const filamentHtml=hasSpoolmanMapping&&filamentCheck.length?`<div class="filament-check">${filamentCheck.map(f=>`<span class="${f.unused?"unknown":f.unknown?"unknown":f.low?"low":"ok"}">T${f.i}: ${f.unused?"-- / --":(f.available===null?"sin lectura":Math.round(f.available)+" g")+" / "+Math.round(f.needed)+" g "+(f.unknown?"?":f.low?"⚠":"✓")}</span>`).join("")}</div>`:"";
+    // v0.2.0 smart alerts (visual only).
+    const printStateChangedAt=Date.parse(this._hass?.states?.[c.print_state]?.last_changed||"");
+    if(paused&&Number.isFinite(printStateChangedAt)&&Date.now()-printStateChangedAt>30*60000)warnings.push(snapmakerV020Text("pausedLong",lang));
+    if(!trackingActive&&powerState==="on"&&this._jobTracking?.completedAt&&Date.now()-this._jobTracking.completedAt>15*60000&&power!==null&&power>20)warnings.push(snapmakerV020Text("finishedOn",lang));
+    if(printing&&valid(rawEta)&&Number.isFinite(Date.parse(rawEta))&&Date.now()-Date.parse(rawEta)>10*60000)warnings.push(snapmakerV020Text("etaPassed",lang));
+    // Adaptive ETA from real progress rhythm (samples kept in job tracking).
+    if(this._jobTracking&&printing&&progressValid){
+      const t=this._jobTracking;
+      if(!Array.isArray(t.progressSamples))t.progressSamples=[];
+      const layerNow=Number(this.read(c.current_layer));
+      if(!t.progressSamples.length||now-t.progressSamples[t.progressSamples.length-1].t>=30000){
+        t.progressSamples.push({t:now,progress,layer:Number.isFinite(layerNow)?layerNow:null});
+        t.progressSamples=t.progressSamples.filter(x=>x.t>=now-20*60000).slice(-60);
+        try{localStorage.setItem(trackingKey,JSON.stringify(t));}catch(e){}
+      }
+    }
+    const adaptiveMinutes=(printing&&progressValid)?snapmakerAdaptiveRemaining(this._jobTracking?.progressSamples,progress,now):null;
+    const sensorMinutes=(()=>{const n=Number(rawRemaining);if(!Number.isFinite(n)||n<0)return null;const u=this._hass?.states?.[c.time_left]?.attributes?.unit_of_measurement;return u==="h"?n*60:u==="s"?n/60:n;})();
+    const blendedMinutes=adaptiveMinutes!==null&&sensorMinutes!==null?adaptiveMinutes*0.6+sensorMinutes*0.4:(adaptiveMinutes??sensorMinutes);
+    const adaptiveEtaText=blendedMinutes===null?"—":new Intl.DateTimeFormat(lang==="es"?"es-ES":"en-US",{hour:"2-digit",minute:"2-digit"}).format(new Date(now+blendedMinutes*60000));
     const warningsHtml=warnings.length?`<div class="printer-warnings" role="alert">⚠ ${warnings.map(w=>this.esc(w)).join(" · ")}</div>`:"";
     const jobHtml=(printing||paused)&&jobName?`<div class="job-summary">${thumbUrl?`<img class="job-thumbnail-zoom" src="${this.esc(thumbUrl)}" alt="${lang==="es"?"Ampliar imagen del trabajo actual":"Enlarge current job image"}" title="${lang==="es"?"Ampliar imagen":"Enlarge image"}" loading="lazy" tabindex="0" role="button">`:""}<div><small>Trabajo actual</small><strong title="${this.esc(jobName)}">${this.esc(jobName)}</strong><span>Finalización estimada: ${eta}${etaConfidence}</span></div></div>`:"";
     // The current print thumbnail is already shown in the job summary.
@@ -423,6 +522,12 @@ class SnapmakerU1Card extends HTMLElement {
     const cameraAvailable=cameraState&&!["unknown","unavailable"].includes(cameraState.state);
     const cameraHtml=c.show_camera!==false&&cameraAvailable?`<details class="camera-panel" ${this._cameraOpen?"open":""}><summary>📷 ${lang==="es"?"Cámara de la impresora":"Printer camera"}</summary><div class="native-camera-host"></div></details>`:"";
     const guiHtml=c.gui_camera&&powerState==="on"&&guiCameraUrl?`<details class="gui-screen" ${this._guiOpen?"open":""}><summary>🖥️ ${lang==="es"?"Pantalla de la impresora":"Printer screen"}</summary><img src="${this.esc(guiCameraUrl)}" alt="Snapmaker U1 GUI" loading="lazy" style="display:block;width:100%;height:auto;max-height:400px;object-fit:contain;margin-top:10px;border-radius:8px"></details>`:"";
+    const summaryDays=[7,30].includes(Number(this._summaryDays))?Number(this._summaryDays):([7,30].includes(Number(c.summary_days))?Number(c.summary_days):7);
+    const summary=snapmakerSummary(this._historyRecords,summaryDays,now);
+    const money2=v=>v.toLocaleString(lang==="es"?"es-ES":"en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
+    const summaryHtml=c.show_summary===false?"":`<div class="summary-panel"><div class="summary-toggle">${[7,30].map(d=>`<button type="button" data-summary-days="${d}" class="${d===summaryDays?"active":""}">${d} ${snapmakerV020Text("days",lang)}</button>`).join("")}</div>${this._historyError?`<p class="u1-block-placeholder">${snapmakerV020Text("historyUnavailable",lang)}</p>`:summary.count?`<div class="summary-grid"><span>${snapmakerV020Text("prints",lang)}<b>${summary.count}</b></span><span>${snapmakerV020Text("hours",lang)}<b>${summary.hours.toFixed(1)}</b></span><span>${snapmakerV020Text("filament",lang)}<b>${Math.round(summary.filament_g)} g</b></span><span>${snapmakerV020Text("electricity",lang)}<b>${summary.energy_kwh.toFixed(2)} kWh · ${money2(summary.electricity_cost)}</b></span><span>${snapmakerV020Text("material",lang)}<b>${money2(summary.material_cost)}</b></span><span>${snapmakerV020Text("total",lang)}<b>${money2(summary.total_cost)}</b></span></div>`:`<p class="u1-block-placeholder">${snapmakerV020Text("noHistory",lang)}</p>`}</div>`;
+    const historyRows=(Array.isArray(this._historyRecords)?this._historyRecords:[]).slice(0,Math.max(1,Math.min(50,Number(c.history_limit)||10)));
+    const historyHtml=c.show_print_history===false?"":`<div class="history-panel">${this._historyError?`<p class="u1-block-placeholder">${snapmakerV020Text("historyUnavailable",lang)}</p>`:historyRows.length?historyRows.map(r=>{const when=Number(r.finished_at)?new Date(Number(r.finished_at)*1000):new Date(r.finished_at||r.completed_at||"");const status=snapmakerV020Text(["completed","cancelled","error"].includes(r.status)?r.status:"completed",lang);const dur=Number(r.duration_s)?Math.floor(r.duration_s/3600)+"h "+String(Math.floor(r.duration_s%3600/60)).padStart(2,"0")+"m":"—";return `<div class="history-row">${r.thumbnail?`<img src="${this.esc(r.thumbnail)}" alt="">`:`<span class="history-thumb-empty">U1</span>`}<div><strong>${this.esc(r.name||"—")}</strong><small>${Number.isFinite(when.getTime())?when.toLocaleString(lang==="es"?"es-ES":"en-US"):""} · ${status} · ${dur}${Number(r.total_cost)?" · "+money2(Number(r.total_cost)):""}</small></div></div>`;}).join(""):`<p class="u1-block-placeholder">${snapmakerV020Text("noHistory",lang)}</p>`}</div>`;
     const inventoryHtml=showInventory&&inventory.length?`<details class="inventory" ${this._inventoryOpen?"open":""}><summary>Inventario Spoolman <span>${inventory.length} bobinas</span></summary><div class="inventory-grid">${inventory.map(item=>`<div class="inventory-item"><span class="inventory-reel" style="--filament:${item.color}"></span><div class="inventory-info"><b>${this.esc(item.name)}</b><small>${this.esc(item.vendor)}</small><strong>${Math.round(item.grams)} g</strong></div></div>`).join("")}</div></details>`:"";
     this.shadowRoot.innerHTML=`<style>
       :host{display:block;color:#edf5ff;font-family:system-ui,sans-serif}
@@ -461,6 +566,14 @@ class SnapmakerU1Card extends HTMLElement {
       ha-card.power-off:not(.editor-preview) .u1-block:not([data-block="header"]):not([data-block="printer"]):not([data-block="inventory"]){display:none!important}
       ha-card .u1-block-placeholder{padding:10px;border:1px dashed #516879;border-radius:9px;color:#b1c6d3;font-size:12px;line-height:1.5}
       ha-card.editor-preview .u1-block{min-height:42px}
+      ha-card .u1-block-title{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:0;cursor:pointer;text-align:left;font:inherit}
+      ha-card .u1-block-title .u1-collapse-chevron{margin-left:auto;transition:transform .2s}
+      ha-card .u1-block.collapsed .u1-collapse-chevron{transform:rotate(-90deg)}
+      ha-card .u1-block.collapsed .u1-block-body{display:none}
+      ha-card .u1-block.block-hidden{opacity:.55}
+      .summary-toggle{display:flex;gap:6px;margin-bottom:8px}.summary-toggle button{border:1px solid var(--u1-line);border-radius:999px;background:var(--u1-tile);color:var(--u1-text);padding:5px 12px;cursor:pointer}.summary-toggle button.active{background:var(--u1-accent);color:#fff}
+      .summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:7px}.summary-grid span{background:var(--u1-tile);border-radius:12px;padding:8px 10px;font-size:11px;color:var(--u1-muted);display:flex;flex-direction:column;gap:2px}.summary-grid b{color:var(--u1-text);font-size:14px}
+      .history-row{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--u1-line)}.history-row:last-child{border-bottom:0}.history-row img,.history-thumb-empty{width:54px;height:40px;object-fit:contain;border-radius:8px;background:var(--u1-tile);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--u1-muted)}.history-row strong{display:block;font-size:13px}.history-row small{color:var(--u1-muted)}
       .camera-zoom{position:fixed;inset:0;z-index:9999;background:rgba(2,8,15,.96);display:flex;align-items:center;justify-content:center;padding:54px 12px 12px;box-sizing:border-box}
       .camera-zoom-image{max-width:100%;max-height:100%;object-fit:contain}.camera-zoom-toolbar{position:absolute;top:10px;right:14px;display:flex;gap:8px}
       .camera-zoom-toolbar button{background:#203c53;color:#fff;border:1px solid #64809a;border-radius:8px;padding:8px 12px;cursor:pointer}
@@ -554,7 +667,7 @@ class SnapmakerU1Card extends HTMLElement {
 <g opacity=".8"><rect x="72" y="17" width="40" height="7" rx="2" fill="#283c49"/><rect x="121" y="17" width="40" height="7" rx="2" fill="#283c49"/><rect x="171" y="17" width="40" height="7" rx="2" fill="#283c49"/><rect x="221" y="17" width="40" height="7" rx="2" fill="#283c49"/></g>
 <path d="M102 47 C107 62 105 70 112 78 M154 47 C158 58 157 64 162 72 M206 47 C211 59 211 65 216 72 M258 47 C265 61 268 66 270 78" fill="none" stroke="#647d8e" stroke-width="2" stroke-dasharray="3 4" opacity=".5"/><path d="M99 52 L130 52 M245 52 L275 52" stroke="#b3d6ec" opacity=".3" stroke-width="2"/>
 ${heads}
-</svg></div><div class="tools-side">${rightTools}</div></div><div class="progress-top" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="bar"><div style="width:${progress}%"></div></div><div class="foot"><span>${(normalizedState==="standby"?"En espera":normalizedState==="ready"?"Disponible":statusMissing(state)?({es:"Conectando…",en:"Connecting…",fr:"Connexion…",de:"Verbindung wird hergestellt…",it:"Connessione in corso…",pt:"A ligar…",nl:"Verbinden…"}[lang]||"Connecting…"):this.esc(state))}</span><span>${progressValid?progress.toFixed(0)+"%":"—"}</span></div></div><div class="metrics" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="metric"><label>Capa</label><b>${layer} / ${total}</b></div><div class="metric"><label>Tiempo restante</label><b>${remaining}</b></div><div class="metric"><label>Cama</label><b>${bed}</b></div><div class="metric"><label>Interior</label><b>${chamber}</b></div></div>${powerState==="off"?"":jobHtml+filamentHtml+warningsHtml+electricityHtml+chartsHtml+controlsHtml+previewHtml+cameraHtml+guiHtml}${powerState!=="off"&&ledEntity?`<div class="led-control ${ledOn?"on":""}"><div class="led-header"><button class="led-toggle" ${ledUnavailable?"disabled":""} aria-label="${ledOn?"Apagar luz LED":"Encender luz LED"}" title="${ledOn?"Apagar":"Encender"}">💡</button></div><input class="led-brightness" type="range" min="0" max="100" value="${ledBrightness}" ${ledUnavailable?"disabled":""} aria-label="${lang==="es"?"Brillo LED":"LED brightness"}"></div>`:""}${inventoryHtml}</ha-card><dialog class="u1-media-dialog" aria-label="${lang==="es"?"Ampliación de imagen":"Image enlargement"}"><div class="u1-media-header"><strong class="u1-media-title"></strong><button class="u1-media-close" type="button" aria-label="${lang==="es"?"Cerrar":"Close"}">✕</button></div><div class="u1-media-content"></div></dialog>`;
+</svg></div><div class="tools-side">${rightTools}</div></div><div class="progress-top" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="bar"><div style="width:${progress}%"></div></div><div class="foot"><span>${(normalizedState==="standby"?"En espera":normalizedState==="ready"?"Disponible":statusMissing(state)?({es:"Conectando…",en:"Connecting…",fr:"Connexion…",de:"Verbindung wird hergestellt…",it:"Connessione in corso…",pt:"A ligar…",nl:"Verbinden…"}[lang]||"Connecting…"):this.esc(state))}</span><span>${progressValid?progress.toFixed(0)+"%":"—"}</span></div></div><div class="metrics" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="metric"><label>Capa</label><b>${layer} / ${total}</b></div><div class="metric"><label>Tiempo restante</label><b>${remaining}</b></div><div class="metric"><label>${snapmakerV020Text("adaptiveEta",lang)}</label><b>${adaptiveEtaText}</b></div><div class="metric"><label>Cama</label><b>${bed}</b></div><div class="metric"><label>Interior</label><b>${chamber}</b></div></div>${powerState==="off"?"":jobHtml+filamentHtml+warningsHtml+electricityHtml+chartsHtml+controlsHtml+previewHtml+cameraHtml+guiHtml}${powerState!=="off"&&ledEntity?`<div class="led-control ${ledOn?"on":""}"><div class="led-header"><button class="led-toggle" ${ledUnavailable?"disabled":""} aria-label="${ledOn?"Apagar luz LED":"Encender luz LED"}" title="${ledOn?"Apagar":"Encender"}">💡</button></div><input class="led-brightness" type="range" min="0" max="100" value="${ledBrightness}" ${ledUnavailable?"disabled":""} aria-label="${lang==="es"?"Brillo LED":"LED brightness"}"></div>`:""}${summaryHtml}${historyHtml}${inventoryHtml}</ha-card><dialog class="u1-media-dialog" aria-label="${lang==="es"?"Ampliación de imagen":"Image enlargement"}"><div class="u1-media-header"><strong class="u1-media-title"></strong><button class="u1-media-close" type="button" aria-label="${lang==="es"?"Cerrar":"Close"}">✕</button></div><div class="u1-media-content"></div></dialog>`;
     // Move existing card nodes (never clone them) into clearly identified,
     // individually reorderable visual blocks before attaching their listeners.
     const cardSurface=this.shadowRoot.querySelector("ha-card");
@@ -570,26 +683,49 @@ ${heads}
         if(group.length)nodes.set(definition.id,group);
       }
       const blockElements=[];
+      const hiddenBlocks=new Set(Array.isArray(c.hidden_blocks)?c.hidden_blocks:[]);
+      const collapsedKey="snapmaker-u1-card-collapsed-v1:"+String(c.printer_state||c.title||"printer");
+      if(!this._collapsedBlocks){
+        try{const savedCollapsed=JSON.parse(localStorage.getItem(collapsedKey)||"null");this._collapsedBlocks=new Set(Array.isArray(savedCollapsed)?savedCollapsed:(Array.isArray(c.collapsed_blocks)?c.collapsed_blocks:[]));}
+        catch(e){this._collapsedBlocks=new Set(Array.isArray(c.collapsed_blocks)?c.collapsed_blocks:[]);}
+      }
       for(const id of snapmakerBlockOrder(c.block_order)){
         const children=nodes.get(id);
+        const isHidden=hiddenBlocks.has(id);
+        if(isHidden&&!editorPreview)continue;
         if(!children?.length&&!editorPreview)continue;
         const definition=SNAPMAKER_BLOCK_DEFINITIONS.find(item=>item.id===id);
         const section=document.createElement("section");
-        section.className="u1-block";
+        section.className="u1-block"+(isHidden?" block-hidden":"")+(this._collapsedBlocks.has(id)&&!editorPreview?" collapsed":"");
         section.dataset.block=id;
-        const heading=document.createElement("h3");
+        const heading=document.createElement("button");
+        heading.type="button";
         heading.className="u1-block-title";
-        heading.textContent=lang==="es"?definition.es:definition.en;
+        heading.setAttribute("aria-expanded",String(!section.classList.contains("collapsed")));
+        heading.title=snapmakerV020Text(section.classList.contains("collapsed")?"expand":"collapse",lang);
+        const headingText=document.createElement("span");
+        headingText.textContent=(id==="summary"||id==="history")?snapmakerV020Text(id+"Block",lang):(lang==="es"?definition.es:definition.en);
+        const chevron=document.createElement("span");
+        chevron.className="u1-collapse-chevron";chevron.textContent="▾";chevron.setAttribute("aria-hidden","true");
+        heading.append(headingText,chevron);
+        heading.addEventListener("click",()=>{
+          if(this._collapsedBlocks.has(id))this._collapsedBlocks.delete(id);else this._collapsedBlocks.add(id);
+          try{localStorage.setItem(collapsedKey,JSON.stringify([...this._collapsedBlocks]));}catch(e){}
+          this.render();
+        });
         section.appendChild(heading);
-        if(children?.length)section.append(...children);
+        const body=document.createElement("div");
+        body.className="u1-block-body";
+        if(children?.length)body.append(...children);
         else if(editorPreview){
           const placeholder=document.createElement("div");
           placeholder.className="u1-block-placeholder";
-          placeholder.textContent=lang==="es"?
+          placeholder.textContent=isHidden?snapmakerV020Text("hiddenBlock",lang):(lang==="es"?
             "Vista previa: apartado disponible cuando la impresora esté encendida o tenga datos.":
-            "Preview: section available when the printer is powered on or data is present.";
-          section.appendChild(placeholder);
+            "Preview: section available when the printer is powered on or data is present.");
+          body.appendChild(placeholder);
         }
+        section.appendChild(body);
         blockElements.push(section);
       }
       cardSurface.replaceChildren(...blockElements);
@@ -881,6 +1017,11 @@ ${heads}
     });
     const inventoryDetails=this.shadowRoot.querySelector("details.inventory");
     if(inventoryDetails) inventoryDetails.addEventListener("toggle",()=>{this._inventoryOpen=inventoryDetails.open;});
+    for(const button of this.shadowRoot.querySelectorAll("[data-summary-days]"))button.addEventListener("click",()=>{this._summaryDays=Number(button.dataset.summaryDays);this.render();});
+    if(this._jobTracking?.completedAt&&!trackingActive&&!offline&&Number(this._jobTracking.lastProgress)>=99){
+      const t=this._jobTracking;
+      void this._saveHistoryRecord({job_id:String(t.startedAt||t.completedAt)+":"+(t.jobName||jobName||"print"),name:t.jobName||jobName||"",status:"completed",started_at:Math.floor((t.startedAt||t.completedAt)/1000),finished_at:Math.floor(t.completedAt/1000),duration_s:Math.max(0,Math.floor((t.completedAt-(t.startedAt||t.completedAt))/1000)),filament_g:(t.materialRows||[]).reduce((a,r)=>a+(Number(r?.grams)||0),0),energy_kwh:Number(energyUsed)||0,electricity_cost:Number(jobCost)||0,material_cost:Number(materialCost)||0,total_cost:Number(combinedCost)||0});
+    }
   }
 }
 
@@ -897,7 +1038,9 @@ const SNAPMAKER_BLOCK_DEFINITIONS=[
   {id:"camera",es:"Cámara en directo",en:"Live camera",selectors:[".camera-panel"]},
   {id:"gui",es:"Pantalla de la impresora",en:"Printer screen",selectors:[".gui-screen"]},
   {id:"led",es:"Iluminación",en:"Lighting",selectors:[".led-control"]},
-  {id:"inventory",es:"Inventario Spoolman",en:"Spoolman inventory",selectors:[".inventory"]}
+  {id:"inventory",es:"Inventario Spoolman",en:"Spoolman inventory",selectors:[".inventory"]},
+  {id:"summary",es:"Resumen de impresiones y gasto",en:"Print and spending summary",selectors:[".summary-panel"]},
+  {id:"history",es:"Historial de impresiones",en:"Print history",selectors:[".history-panel"]}
 ];
 function snapmakerBlockOrder(order){
   const ids=SNAPMAKER_BLOCK_DEFINITIONS.map(block=>block.id);
@@ -987,7 +1130,19 @@ class SnapmakerU1CardEditor extends HTMLElement {
       up.disabled=index===0;down.disabled=index===order.length-1;
       up.addEventListener("click",()=>this.moveBlock(id,index-1));
       down.addEventListener("click",()=>this.moveBlock(id,index+1));
-      row.append(handle,label,up,down);
+      const hiddenSet=new Set(Array.isArray(this._config.hidden_blocks)?this._config.hidden_blocks:[]);
+      const collapsedSet=new Set(Array.isArray(this._config.collapsed_blocks)?this._config.collapsed_blocks:[]);
+      const eye=document.createElement("button");
+      eye.type="button";eye.textContent=hiddenSet.has(id)?"🙈":"👁";
+      eye.title=snapmakerV020Text(hiddenSet.has(id)?"showBlock":"hideBlock",lang);
+      eye.setAttribute("aria-label",eye.title+" "+label.textContent);
+      eye.addEventListener("click",()=>{const next=new Set(hiddenSet);if(next.has(id))next.delete(id);else next.add(id);this.change("hidden_blocks",[...next]);this.render();});
+      const fold=document.createElement("button");
+      fold.type="button";fold.textContent=collapsedSet.has(id)?"▸":"▾";
+      fold.title=snapmakerV020Text("collapsedDefault",lang);
+      fold.setAttribute("aria-label",fold.title+" "+label.textContent);
+      fold.addEventListener("click",()=>{const next=new Set(collapsedSet);if(next.has(id))next.delete(id);else next.add(id);this.change("collapsed_blocks",[...next]);this.render();});
+      row.append(handle,label,eye,fold,up,down);
       details.appendChild(row);
     });
     return details;
@@ -1015,12 +1170,12 @@ class SnapmakerU1CardEditor extends HTMLElement {
     const required=["printer_state","print_state"];
     return {detected,ambiguous,candidates,required,optional:["Lava","Spoolman","Cámara","Energía"],counts:{printer:printerIds.length,lava:all.filter(x=>x.includes("_lava")).length,spoolman:all.filter(x=>x.includes("spoolman")).length,camera:all.filter(x=>x.startsWith("camera.")&&/snapmaker|u1/i.test(x)).length}};
   }
-  applyDetection(){
+  applyDetection(fromWizard=true){
     const result=this.detectEntities();const changes={};
     for(const [key,id] of Object.entries(result.detected))if(!this._config[key])changes[key]=id;
     if(Object.keys(changes).length){this._config={...this._config,...changes};this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:{...this._config}},bubbles:true,composed:true}));}
     this._detectionResult={...result,applied:Object.keys(changes).length};
-    this.renderWizard();
+    if(fromWizard)this.renderWizard();
   }
   renderWizard(){
     const es=cardLanguage(this._config,this._hass)==="es";
@@ -1206,6 +1361,72 @@ class SnapmakerU1CardEditor extends HTMLElement {
       actions.appendChild(add);
     };
     drawItems();
+    // v0.2.0 editor search, detected-entity suggestions and history options.
+    const v020Lang=cardLanguage(this._config,this._hass);
+    const searchRow=document.createElement("div");
+    searchRow.innerHTML='<input type="search" data-editor-search style="display:block;width:100%;box-sizing:border-box;padding:12px;margin:8px 0;border:1px solid var(--divider-color);border-radius:12px;background:var(--card-background-color);color:var(--primary-text-color)">';
+    const searchInput=searchRow.querySelector("input");
+    searchInput.placeholder=snapmakerV020Text("searchEditor",v020Lang);
+    searchInput.setAttribute("aria-label",searchInput.placeholder);
+    languageRow.after(searchRow);
+    const normalizeSearch=value=>String(value||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+    searchInput.addEventListener("input",()=>{
+      const query=normalizeSearch(searchInput.value.trim());
+      for(const group of this.shadowRoot.querySelectorAll("details.group")){
+        let groupMatch=!query||normalizeSearch(group.querySelector("summary")?.textContent).includes(query);
+        for(const label of group.querySelectorAll("label")){
+          const match=!query||groupMatch||normalizeSearch(label.textContent).includes(query);
+          label.style.display=match?"":"none";
+          const field=label.nextElementSibling;
+          if(field&&(field.tagName==="HA-ENTITY-PICKER"||field.tagName==="INPUT"||field.tagName==="SELECT"))field.style.display=match?"":"none";
+          if(match&&query)groupMatch=true;
+        }
+        group.style.display=groupMatch?"":"none";
+        if(query&&groupMatch)group.open=true;
+      }
+    });
+    const detection=this.detectEntities();
+    for(const picker of this.shadowRoot.querySelectorAll("ha-entity-picker[data-key]")){
+      const key=picker.dataset.key;
+      if(this._config[key]||!detection.detected[key])continue;
+      const chip=document.createElement("button");
+      chip.type="button";
+      chip.style.cssText="display:block;margin:4px 0 10px;padding:7px 12px;border:1px solid var(--primary-color);border-radius:999px;background:transparent;color:var(--primary-color);cursor:pointer;font-size:12px";
+      chip.textContent="✨ "+snapmakerV020Text("detected",v020Lang)+": "+detection.detected[key]+" · "+snapmakerV020Text("apply",v020Lang);
+      chip.addEventListener("click",()=>{this.change(key,detection.detected[key]);this.render();});
+      picker.after(chip);
+    }
+    const detectButton=document.createElement("button");
+    detectButton.type="button";
+    detectButton.style.cssText="display:block;margin:10px 0;padding:11px 16px;border:1px solid var(--primary-color);border-radius:12px;background:transparent;color:var(--primary-color);cursor:pointer;font-weight:650";
+    detectButton.textContent="✨ "+snapmakerV020Text("detectEmpty",v020Lang);
+    detectButton.addEventListener("click",()=>{this.applyDetection(false);this.render();});
+    searchRow.after(detectButton);
+    const historyOptions=document.createElement("details");
+    historyOptions.className="group";historyOptions.dataset.editorGroup="history";
+    historyOptions.open=this._openGroups?.has("history")??false;
+    historyOptions.innerHTML="<summary>"+snapmakerV020Text("historyBlock",v020Lang)+"</summary>";
+    const mkToggle=(key,label,defaultValue)=>{
+      const row=document.createElement("label");
+      row.style.cssText="display:flex;align-items:center;gap:10px;margin:10px 0;padding:12px;border:1px solid var(--divider-color);border-radius:10px";
+      const box=document.createElement("input");box.type="checkbox";box.style.width="auto";
+      box.checked=defaultValue?this._config[key]!==false:this._config[key]===true;
+      box.addEventListener("change",()=>this.change(key,box.checked));
+      row.append(box,document.createTextNode(label));historyOptions.appendChild(row);
+    };
+    mkToggle("show_print_history",snapmakerV020Text("historyBlock",v020Lang),true);
+    mkToggle("show_summary",snapmakerV020Text("summaryBlock",v020Lang),true);
+    const limitLabel=document.createElement("label");limitLabel.textContent="history_limit (1-200)";
+    const limitInput=document.createElement("input");
+    limitInput.type="number";limitInput.min="1";limitInput.max="200";limitInput.value=this._config.history_limit??50;
+    limitInput.addEventListener("change",()=>{const n=Number(limitInput.value);this.change("history_limit",Number.isFinite(n)?Math.max(1,Math.min(200,Math.round(n))):50);});
+    const daysLabel=document.createElement("label");daysLabel.textContent=snapmakerV020Text("summaryBlock",v020Lang)+" · "+snapmakerV020Text("days",v020Lang);
+    const daysSelect=document.createElement("select");
+    daysSelect.innerHTML='<option value="7">7</option><option value="30">30</option>';
+    daysSelect.value=String([7,30].includes(Number(this._config.summary_days))?Number(this._config.summary_days):7);
+    daysSelect.addEventListener("change",()=>this.change("summary_days",Number(daysSelect.value)));
+    historyOptions.append(limitLabel,limitInput,daysLabel,daysSelect);
+    this.shadowRoot.appendChild(historyOptions);
     translateEditor(this.shadowRoot,cardLanguage(this._config,this._hass));
     this.shadowRoot.querySelector("#snapmaker-card-title")?.addEventListener("input",e=>this.change("title",e.target.value));
     for(const section of this.shadowRoot.querySelectorAll("details[data-editor-group]"))section.addEventListener("toggle",()=>{

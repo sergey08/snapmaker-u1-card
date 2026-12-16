@@ -171,14 +171,14 @@ console.log('Live camera and current-job thumbnail lightbox regression checks pa
 
 // Movable blocks must be stable, unique and backwards-compatible.
 const blockIds=vm.runInContext('SNAPMAKER_BLOCK_DEFINITIONS.map(b=>b.id)',context);
-assert.equal(blockIds.length,12,'Expected twelve individually movable card blocks');
-assert.equal(new Set(blockIds).size,12,'Duplicate block identifiers');
+assert.equal(blockIds.length,14,'Expected fourteen individually movable card blocks');
+assert.equal(new Set(blockIds).size,14,'Duplicate block identifiers');
 assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(undefined)',context)], [...blockIds], 'Existing cards must keep current default order');
 const customOrder=vm.runInContext('snapmakerBlockOrder(["camera","progress","camera","unknown"])',context);
 assert.equal(customOrder[0],"camera",'Configured first block must be honored');
 assert.equal(customOrder[1],"progress",'Configured second block must be honored');
-assert.equal([...customOrder].length,12,'Missing blocks must be appended');
-assert.equal([...new Set(customOrder)].length,12,'Invalid and duplicate IDs must be removed');
+assert.equal([...customOrder].length,14,'Missing blocks must be appended');
+assert.equal([...new Set(customOrder)].length,14,'Invalid and duplicate IDs must be removed');
 assert(source.includes('cardSurface.replaceChildren(...blockElements)'), 'Visual blocks must reorder actual live DOM nodes');
 assert(source.includes('this.change("block_order",current)'), 'Editor must persist order in Lovelace configuration');
 assert(source.includes('handle.draggable=true'), 'Six-dot drag handle missing');
@@ -197,7 +197,7 @@ assert(source.includes('powerState==="off"&&!editorPreview'), 'Progress metrics 
 assert(source.includes('if(editorPreview)cardSurface.querySelectorAll'), 'Printer controls must be disabled in editor preview');
 assert(!source.includes('ha-card.power-off .'), 'Unscoped powered-off CSS hides editor preview content');
 console.log('Powered-off visual-editor preview and safe printer controls verified.');
-console.log('Twelve draggable, persistent card blocks verified.');
+console.log('Fourteen draggable, persistent card blocks verified.');
 
 // Prevent obsolete preview settings and missing job-label translations from returning.
 assert(!source.includes('["preview_open_default","Miniatura abierta por defecto"]'), 'Removed preview toggle must not reappear in the editor');
@@ -262,3 +262,37 @@ console.log('Release-candidate copy and translation checks passed.');
   assert.equal(next.jobCost,0,'New job must reset cost');
   console.log('Persistent energy tracker regression checks passed.');
 }
+
+// v0.2.0: collapsible/hideable blocks, editor search/detection, summary,
+// adaptive ETA, smart alerts and print history hooks.
+for (const marker of [
+  'hidden_blocks','collapsed_blocks','snapmaker-u1-card-collapsed-v1',
+  'aria-expanded','data-editor-search','detectEmpty','applyDetection(false)',
+  'snapmakerSummary','snapmakerAdaptiveRemaining','data-summary-days',
+  'snapmaker_u1_history/list','snapmaker_u1_history","save_print',
+  'pausedLong','finishedOn','etaPassed','progressSamples','show_print_history','history_limit'
+]) assert(source.includes(marker), 'v0.2.0 feature missing: ' + marker);
+for (const locale of ['es','en','fr','de','it','pt','nl']) {
+  for (const key of ['summaryBlock','historyBlock','pausedLong','searchEditor','historyUnavailable']) {
+    const text = vm.runInContext('snapmakerV020Text(' + JSON.stringify(key) + ',' + JSON.stringify(locale) + ')', context);
+    assert(text && text !== key, 'Missing v0.2.0 translation: ' + locale + '/' + key);
+  }
+}
+{
+  const now = 1700000000000;
+  const records = [
+    {finished_at: now/1000 - 86400, duration_s: 3600, filament_g: 50, energy_kwh: 0.4, electricity_cost: 0.08, material_cost: 1.2, total_cost: 1.28},
+    {finished_at: now/1000 - 20*86400, duration_s: 7200, filament_g: 100, energy_kwh: 0.8, electricity_cost: 0.16, material_cost: 2.4, total_cost: 2.56}
+  ];
+  const week = vm.runInContext('snapmakerSummary(' + JSON.stringify(records) + ',7,' + now + ')', context);
+  assert.equal(week.count, 1, '7-day summary must exclude older prints');
+  assert.equal(week.filament_g, 50);
+  const month = vm.runInContext('snapmakerSummary(' + JSON.stringify(records) + ',30,' + now + ')', context);
+  assert.equal(month.count, 2, '30-day summary must include both prints');
+  assert.equal(month.hours, 3);
+  const samples = [{t: now-600000, progress: 40}, {t: now, progress: 50}];
+  const remaining = vm.runInContext('snapmakerAdaptiveRemaining(' + JSON.stringify(samples) + ',50,' + now + ')', context);
+  assert.equal(remaining, 50, 'Adaptive ETA: 1%/min at 50% must mean 50 min left');
+  assert.equal(vm.runInContext('snapmakerAdaptiveRemaining([],50,' + now + ')', context), null);
+}
+console.log('v0.2.0 blocks, editor, summary, adaptive ETA, alerts and history hooks verified.');
