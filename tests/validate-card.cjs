@@ -369,10 +369,32 @@ console.log('v0.2.0-beta.5 stacked plain-text labels with 1-4 numbering verified
 // larger and strongly shadowed (above the spool was hard to read).
 for (const marker of [
   '.photo-number{position:absolute;top:50%;transform:translateY(-50%);font-size:19px;font-weight:900',
-  '.photo-number.label-left{right:calc(100% + 8px)}',
-  '.photo-number.label-right{left:calc(100% + 8px)}',
+  '.photo-number.label-left{right:calc(100% + 16px)}',
+  '.photo-number.label-right{left:calc(100% + 16px)}',
   'text-shadow:0 1px 2px #000,0 0 8px #000d'
 ]) assert(source.includes(marker), 'Beta.6 side spool number missing: ' + marker);
 assert(!source.includes('.photo-number{position:absolute;bottom:calc(100% + 3px)'),
   'Beta.5 number above the spool must not return');
 console.log('v0.2.0-beta.6 side spool numbers verified.');
+
+// v0.2.0-beta.7: selectable dark/light printer-image background
+// (auto follows the HA theme), number further from the spool and
+// white filament visible on both backgrounds.
+for (const marker of [
+  'SNAPMAKER_U1_PHOTO_LIGHT','printer_image_background',
+  'photoBgMode','data-photo-background','photo-light','photo-dark',
+  'this._hass?.themes?.darkMode===false',
+  'data-photo-bg','Fondo de la imagen de la impresora',
+  '.u1-photo.photo-light .photo-number{color:#16222e',
+  '.u1-photo.photo-light .photo-meta{color:#1d2c3a',
+  '.photo-winding{outline:1px solid color-mix(in srgb,var(--filament) 55%,#5a6a78);outline-offset:-1px}',
+  '.photo-number.label-left{right:calc(100% + 16px)}',
+  '.photo-number.label-right{left:calc(100% + 16px)}'
+]) assert(source.includes(marker), 'Beta.7 image background missing: ' + marker);
+assert((source.match(/data:image\/webp;base64,/g) || []).length >= 2,
+  'Both dark and light printer photos must be embedded');
+for (const label of ['Printer image background','Fond de l\'image de l\'imprimante',
+  'Hintergrund des Druckerbilds','Sfondo dell\'immagine della stampante',
+  'Fundo da imagem da impressora','Achtergrond van printerafbeelding'])
+  assert(source.includes(label), 'Editor background label i18n missing: ' + label);
+console.log('v0.2.0-beta.7 dark/light image background verified.');
