@@ -350,7 +350,7 @@ for (const marker of [
   'photo-number','photo-meta','photo-material','photo-weight',
   '<span class="photo-number ${labelSide}">${i+1}</span>',
   '<strong class="tool-name">${i+1}</strong>',
-  '.photo-meta{position:absolute;top:calc(100% + 4px);display:flex;flex-direction:column',
+  '.photo-meta{position:absolute;top:calc(100% + 2px);display:flex;flex-direction:column',
   '.photo-meta.label-left{right:calc(100% + 14px);align-items:flex-end',
   '.photo-meta.label-right{left:calc(100% + 14px);align-items:flex-start',
   'text-shadow:0 1px 3px #000c',
@@ -475,3 +475,23 @@ for (const marker of [
 assert(!source.includes('const tubeActive=!empty&&(printing||paused)&&active===i'),
   'Tube must not flow while paused');
 console.log('v0.2.0-beta.12 glowing active filament tube verified.');
+
+// v0.2.0-beta.13: photo labels must not overlap. The upper spool's
+// material/weight stack ended where the lower spool's number began
+// on mobile (fixed-px fonts, shrinking stage). Upper numbers sit
+// higher, lower numbers lower, meta stack tighter to its spool.
+for (const marker of [
+  'photo-upper','photo-lower',
+  '.photo-upper .photo-number{top:42%}',
+  '.photo-lower .photo-number{top:64%}',
+  '.photo-meta{position:absolute;top:calc(100% + 2px);display:flex;flex-direction:column;white-space:nowrap;line-height:1.22'
+]) assert(source.includes(marker), 'Beta.13 label separation missing: ' + marker);
+// Worst case 320px card: photo 240px wide, stage 198px tall.
+// Upper meta bottom = 50% + 2px + 2 lines * 11px * 1.22 = 127.8px.
+// Lower number top = (56.6% + 64% * 23.5%) * 198 - 9.5 = 132.3px.
+const beta13StageH = 240 * 1320 / 1600;
+const beta13MetaBottom = beta13StageH * 0.50 + 2 + 2 * 11 * 1.22;
+const beta13NumberTop = beta13StageH * (0.566 + 0.64 * 0.235) - 9.5;
+assert(beta13NumberTop - beta13MetaBottom > 3,
+  'Beta.13 upper label must clear lower number by >3px at 320px');
+console.log('v0.2.0-beta.13 non-overlapping photo labels verified.');

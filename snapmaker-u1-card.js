@@ -258,7 +258,7 @@ class SnapmakerU1Card extends HTMLElement {
       // below it, plain text with no pill background.
       const labelSide=i<2?"label-left":"label-right";
       const meta=isEmpty?`<span class="photo-material">${this.esc(emptyLabel)}</span>`:[material?`<span class="photo-material">${this.esc(material)}</span>`:"",hasGrams?`<span class="photo-weight">${Math.round(weight)} g</span>`:""].filter(Boolean).join("");
-      return `<div class="photo-spool ${i<2?"photo-left":"photo-right"} ${isEmpty?"photo-empty":""} ${isActive?"photo-active":""} ${isPlanned&&!isActive?"photo-planned":""}" data-photo-tool="${i}" data-photo-empty="${isEmpty}" data-photo-color="${color}"${hasGrams&&!isEmpty?` data-photo-grams="${Math.round(weight)}"`:""}${material&&!isEmpty?` data-photo-material="${this.esc(material)}"`:""} style="left:${box.left}%;top:${box.top}%;width:${box.width}%;height:${box.height}%;--filament:${color};--photo-phase:${photoPhase}">${isEmpty?"":`<span class="photo-winding"></span>`}<span class="photo-number ${labelSide}">${i+1}</span>${meta?`<span class="photo-meta ${labelSide}">${meta}</span>`:""}</div>`;
+      return `<div class="photo-spool ${i<2?"photo-left":"photo-right"} ${i%2===0?"photo-upper":"photo-lower"} ${isEmpty?"photo-empty":""} ${isActive?"photo-active":""} ${isPlanned&&!isActive?"photo-planned":""}" data-photo-tool="${i}" data-photo-empty="${isEmpty}" data-photo-color="${color}"${hasGrams&&!isEmpty?` data-photo-grams="${Math.round(weight)}"`:""}${material&&!isEmpty?` data-photo-material="${this.esc(material)}"`:""} style="left:${box.left}%;top:${box.top}%;width:${box.width}%;height:${box.height}%;--filament:${color};--photo-phase:${photoPhase}">${isEmpty?"":`<span class="photo-winding"></span>`}<span class="photo-number ${labelSide}">${i+1}</span>${meta?`<span class="photo-meta ${labelSide}">${meta}</span>`:""}</div>`;
     }).join("");
     // Glowing PTFE tube overlay (beta.12): paths measured on the
     // 800x660 photo crop, one per toolhead. Only the active tool's
@@ -710,9 +710,11 @@ class SnapmakerU1Card extends HTMLElement {
       @keyframes photo-spool-flow{to{background-position:0 10px;filter:brightness(1.18) drop-shadow(0 0 7px var(--filament))}}
       @keyframes photo-spool-pulse{0%{opacity:.95;transform:scale(.96)}70%{opacity:0;transform:scale(1.14)}100%{opacity:0;transform:scale(1.14)}}
       .photo-number{position:absolute;top:50%;transform:translateY(-50%);font-size:19px;font-weight:900;line-height:1;color:#fff;text-shadow:0 1px 2px #000,0 0 8px #000d,0 0 14px #0009}
+      .photo-upper .photo-number{top:42%}
+      .photo-lower .photo-number{top:64%}
       .photo-number.label-left{right:calc(100% + 30px)}
       .photo-number.label-right{left:calc(100% + 30px)}
-      .photo-meta{position:absolute;top:calc(100% + 4px);display:flex;flex-direction:column;white-space:nowrap;line-height:1.3;color:#eef5fa;text-shadow:0 1px 3px #000c,0 0 7px #000a}
+      .photo-meta{position:absolute;top:calc(100% + 2px);display:flex;flex-direction:column;white-space:nowrap;line-height:1.22;color:#eef5fa;text-shadow:0 1px 3px #000c,0 0 7px #000a}
       .photo-meta.label-left{right:calc(100% + 14px);align-items:flex-end;text-align:right}
       .photo-meta.label-right{left:calc(100% + 14px);align-items:flex-start;text-align:left}
       .photo-material{font-size:11px;font-weight:750}
