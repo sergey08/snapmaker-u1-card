@@ -524,7 +524,7 @@ console.log('v0.2.0-beta.15 printer-image legend removed verified.');
 // carriage only while printing. Stopped/standby/off shows neither
 // and unavailable sensors show nothing instead of a fake value.
 for (const marker of [
-  'const bedTemp=(printing||paused)?tempValue(c.bed_temperature):null',
+  'const bedTemp=tempValue(c.bed_temperature);',
   'const hotendTemp=printing&&active!==null?tempValue(c["extruder"+(active+1)+"_temperature"]):null',
   'data-photo-bed-temp="${bedTemp}"',
   'data-photo-hotend-temp="${hotendTemp}"',
@@ -569,13 +569,13 @@ assert(!source.includes('const photoPiece=printing?'),
 for (const marker of [
   'const jobFinished=["complete","completed","finished","done"].includes(normalizedState)',
   'const idleAfterJob=["standby","ready","idle"].includes(normalizedState)&&Boolean(photoThumbUrl)',
-  'const pieceComplete=!offline&&powerState!=="off"&&!pieceCleared&&(jobFinished||idleAfterJob)',
+  'const pieceComplete=!offline&&powerState!=="off"&&!pieceCleared&&Boolean(photoThumbUrl)&&(jobFinished||idleAfterJob);',
   'const powerCycledSinceJob=!printing&&!paused&&Number.isFinite(switchChangedAt)&&Number.isFinite(pieceStateChangedAt)&&switchChangedAt>pieceStateChangedAt',
   'snapmaker-u1-card-piece-cleared-v1',
   'const pieceCleared=powerCycledSinceJob||(Boolean(currentFile)&&pieceClearedFile===currentFile)',
   'const pieceProgress=pieceComplete?100:(progressValid?progress:0)',
   'data-photo-piece-state="${pieceComplete?"complete":printing?"printing":"paused"}"',
-  'const bedTemp=(printing||paused)?tempValue(c.bed_temperature):null',
+  'const bedTemp=tempValue(c.bed_temperature);',
   'const hotendTemp=printing&&active!==null?tempValue'
 ]) assert(source.includes(marker), 'Beta.16 completed piece missing: ' + marker);
 // Geometry: piece spans 38.5%-61.5% of the photo, clear of the side
@@ -663,3 +663,27 @@ for (const sel of ['selectors:[".energy-charts"]','selectors:[".camera-panel"]',
   'selectors:[".gui-screen"]','selectors:[".inventory"]'])
   assert(source.includes(sel), 'Beta.18 block selector must stay: ' + sel);
 console.log('v0.2.0-beta.18 no redundant inner collapsible verified.');
+
+// v0.2.0-beta.19: (1) bed temperature on the plate always shown
+// when the sensor has data, also stopped/standby after finishing
+// (hotend stays printing-only); (2) if the thumbnail is lost or
+// fails to load, the piece disappears completely, no broken-image
+// icon, also in the completed persistent state; (3) no duplicate
+// "Cama" metric in Progress and temperatures (2x2 grid remains).
+assert(source.includes('const bedTemp=tempValue(c.bed_temperature);'),
+  'Beta.19 bed temperature must show whenever sensor data exists');
+assert(!source.includes('const bedTemp=(printing||paused)'),
+  'Beta.19 bed temperature must not be printing/paused only');
+assert(source.includes('const hotendTemp=printing&&active!==null?tempValue'),
+  'Beta.19 hotend temperature stays printing-only');
+assert(source.includes('Boolean(photoThumbUrl)&&(jobFinished||idleAfterJob)'),
+  'Beta.19 completed piece requires the thumbnail to still exist');
+assert(source.includes('pieceThumb?.addEventListener("error"'),
+  'Beta.19 thumbnail load error must hide the piece');
+assert(source.includes('pieceThumb.closest(".photo-piece")?.remove()'),
+  'Beta.19 broken thumbnail removes the whole piece, no frame');
+assert(!source.includes('<label>Cama</label>'),
+  'Beta.19 duplicate Cama metric must be gone from progress block');
+assert(source.includes('.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))'),
+  'Beta.19 metrics grid stays 2 columns (2x2 with four metrics)');
+console.log('v0.2.0-beta.19 always-on bed temp, lost thumbnail hides piece, no duplicate Cama verified.');

@@ -165,7 +165,7 @@ class SnapmakerU1Card extends HTMLElement {
     const layer=(printing||paused)?metric(c.current_layer):"—", total=(printing||paused)?metric(c.total_layers):"—";
     const rawRemaining=this.read(c.time_left);
     const remaining=(!printing && !paused)?"—":(()=>{const n=Number(rawRemaining);if(!Number.isFinite(n)||n<0||["unknown","unavailable",""].includes(rawRemaining))return "—";const unit=this._hass?.states?.[c.time_left]?.attributes?.unit_of_measurement;const minutes=unit==="s"?Math.ceil(n/60):unit==="h"?Math.ceil(n*60):Math.ceil(n);return `${Math.floor(minutes/60)} h ${String(minutes%60).padStart(2,"0")} min`;})();
-    const bed=metric(c.bed_temperature," °C"), chamber=metric(c.chamber_temperature," °C");
+    const chamber=metric(c.chamber_temperature," °C");
     const plannedTools=[0,1,2,3].map(i=>{
       const raw=this.read(c["tool"+i+"_job_estimated"]);
       return (printing||paused) && Number.isFinite(Number(raw)) && Number(raw)>0;
@@ -277,14 +277,16 @@ class SnapmakerU1Card extends HTMLElement {
     // sweeping while printing, tinted with the active filament colour.
     const carriagePhase=(-(Date.now()%4800)/1000).toFixed(2)+"s";
     const carriageColor=active!==null?headColors[active]:"#f59e0b";
-    // Live temperatures on the photo (beta.16): bed temperature on
-    // the build plate while a job is printing or paused, active
+    // Live temperatures on the photo (beta.16, bed amended
+    // beta.19): bed temperature on the build plate whenever the
+    // sensor has data, also stopped/standby after finishing;
+    // off with no data shows nothing, never invented. Active
     // hotend temperature riding with the simulated carriage only
     // while printing. Stopped/standby/off shows neither, and a
     // missing or unavailable sensor shows nothing instead of a
     // fictitious value. Same entities the card already uses.
     const tempValue=(id)=>{const raw=this.read(id);if(!valid(raw))return null;const n=Number(raw);return Number.isFinite(n)?Math.round(n):null;};
-    const bedTemp=(printing||paused)?tempValue(c.bed_temperature):null;
+    const bedTemp=tempValue(c.bed_temperature);
     const hotendTemp=printing&&active!==null?tempValue(c["extruder"+(active+1)+"_temperature"]):null;
     const photoBedTemp=bedTemp===null?"":`<div class="photo-bed-temp" data-photo-bed-temp="${bedTemp}" aria-hidden="true">${bedTemp} °C</div>`;
     // Growing piece on the build plate (beta.16): the real job
@@ -319,7 +321,11 @@ class SnapmakerU1Card extends HTMLElement {
     if(printing){if(pieceClearedFile){try{localStorage.removeItem(pieceClearedKey);}catch(e){}pieceClearedFile="";}}
     else if(powerState==="off"){if(currentFile&&pieceClearedFile!==currentFile){try{localStorage.setItem(pieceClearedKey,currentFile);}catch(e){}pieceClearedFile=currentFile;}}
     const pieceCleared=powerCycledSinceJob||(Boolean(currentFile)&&pieceClearedFile===currentFile);
-    const pieceComplete=!offline&&powerState!=="off"&&!pieceCleared&&(jobFinished||idleAfterJob);
+    // Completed piece persists only while its thumbnail is still
+    // available (beta.19): if the thumbnail goes away, the whole
+    // piece disappears and the plate is empty, no broken-image
+    // icon or frame. (Printing/paused keep the benchy fallback.)
+    const pieceComplete=!offline&&powerState!=="off"&&!pieceCleared&&Boolean(photoThumbUrl)&&(jobFinished||idleAfterJob);
     const pieceProgress=pieceComplete?100:(progressValid?progress:0);
     const pieceReveal=Math.max(3,Math.min(100,pieceProgress));
     const benchySvg=`<svg class="photo-benchy" viewBox="0 0 100 82" aria-hidden="true"><path d="M8 62 L92 62 L82 76 L20 76 Z" fill="var(--filament,#f59e0b)"/><path d="M14 62 L24 46 L58 46 L58 62 Z" fill="var(--filament,#f59e0b)" opacity=".82"/><path d="M30 46 L30 30 L52 30 L52 46 Z" fill="var(--filament,#f59e0b)"/><rect x="62" y="18" width="9" height="28" rx="2" fill="var(--filament,#f59e0b)" opacity=".9"/><path d="M58 46 Q78 34 84 50 L84 62 L74 62 L74 52 Q70 44 58 50 Z" fill="var(--filament,#f59e0b)" opacity=".72"/><rect x="36" y="35" width="10" height="8" rx="1.5" fill="#10161c" opacity=".55"/><circle cx="41" cy="55" r="4.5" fill="#10161c" opacity=".55"/></svg>`;
@@ -821,7 +827,7 @@ class SnapmakerU1Card extends HTMLElement {
 <g opacity=".8"><rect x="72" y="17" width="40" height="7" rx="2" fill="#283c49"/><rect x="121" y="17" width="40" height="7" rx="2" fill="#283c49"/><rect x="171" y="17" width="40" height="7" rx="2" fill="#283c49"/><rect x="221" y="17" width="40" height="7" rx="2" fill="#283c49"/></g>
 <path d="M102 47 C107 62 105 70 112 78 M154 47 C158 58 157 64 162 72 M206 47 C211 59 211 65 216 72 M258 47 C265 61 268 66 270 78" fill="none" stroke="#647d8e" stroke-width="2" stroke-dasharray="3 4" opacity=".5"/><path d="M99 52 L130 52 M245 52 L275 52" stroke="#b3d6ec" opacity=".3" stroke-width="2"/>
 ${heads}
-</svg></div><div class="tools-side">${rightTools}</div></div><div class="progress-top" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="bar"><div style="width:${progress}%"></div></div><div class="foot"><span>${(normalizedState==="standby"?"En espera":normalizedState==="ready"?"Disponible":statusMissing(state)?({es:"Conectando…",en:"Connecting…",fr:"Connexion…",de:"Verbindung wird hergestellt…",it:"Connessione in corso…",pt:"A ligar…",nl:"Verbinden…"}[lang]||"Connecting…"):this.esc(state))}</span><span>${progressValid?progress.toFixed(0)+"%":"—"}</span></div></div><div class="metrics" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="metric"><label>Capa</label><b>${layer} / ${total}</b></div><div class="metric"><label>Tiempo restante</label><b>${remaining}</b></div><div class="metric"><label>${snapmakerV020Text("adaptiveEta",lang)}</label><b>${adaptiveEtaText}</b></div><div class="metric"><label>Cama</label><b>${bed}</b></div><div class="metric"><label>Interior</label><b>${chamber}</b></div></div>${powerState==="off"?"":jobHtml+filamentHtml+warningsHtml+electricityHtml+chartsHtml+controlsHtml+previewHtml+cameraHtml+guiHtml}${powerState!=="off"&&ledEntity?`<div class="led-control ${ledOn?"on":""}"><div class="led-header"><button class="led-toggle" ${ledUnavailable?"disabled":""} aria-label="${ledOn?"Apagar luz LED":"Encender luz LED"}" title="${ledOn?"Apagar":"Encender"}">💡</button></div><input class="led-brightness" type="range" min="0" max="100" value="${ledBrightness}" ${ledUnavailable?"disabled":""} aria-label="${lang==="es"?"Brillo LED":"LED brightness"}"></div>`:""}${inventoryHtml}</ha-card><dialog class="u1-media-dialog" aria-label="${lang==="es"?"Ampliación de imagen":"Image enlargement"}"><div class="u1-media-header"><strong class="u1-media-title"></strong><button class="u1-media-close" type="button" aria-label="${lang==="es"?"Cerrar":"Close"}">✕</button></div><div class="u1-media-content"></div></dialog>`;
+</svg></div><div class="tools-side">${rightTools}</div></div><div class="progress-top" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="bar"><div style="width:${progress}%"></div></div><div class="foot"><span>${(normalizedState==="standby"?"En espera":normalizedState==="ready"?"Disponible":statusMissing(state)?({es:"Conectando…",en:"Connecting…",fr:"Connexion…",de:"Verbindung wird hergestellt…",it:"Connessione in corso…",pt:"A ligar…",nl:"Verbinden…"}[lang]||"Connecting…"):this.esc(state))}</span><span>${progressValid?progress.toFixed(0)+"%":"—"}</span></div></div><div class="metrics" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="metric"><label>Capa</label><b>${layer} / ${total}</b></div><div class="metric"><label>Tiempo restante</label><b>${remaining}</b></div><div class="metric"><label>${snapmakerV020Text("adaptiveEta",lang)}</label><b>${adaptiveEtaText}</b></div><div class="metric"><label>Interior</label><b>${chamber}</b></div></div>${powerState==="off"?"":jobHtml+filamentHtml+warningsHtml+electricityHtml+chartsHtml+controlsHtml+previewHtml+cameraHtml+guiHtml}${powerState!=="off"&&ledEntity?`<div class="led-control ${ledOn?"on":""}"><div class="led-header"><button class="led-toggle" ${ledUnavailable?"disabled":""} aria-label="${ledOn?"Apagar luz LED":"Encender luz LED"}" title="${ledOn?"Apagar":"Encender"}">💡</button></div><input class="led-brightness" type="range" min="0" max="100" value="${ledBrightness}" ${ledUnavailable?"disabled":""} aria-label="${lang==="es"?"Brillo LED":"LED brightness"}"></div>`:""}${inventoryHtml}</ha-card><dialog class="u1-media-dialog" aria-label="${lang==="es"?"Ampliación de imagen":"Image enlargement"}"><div class="u1-media-header"><strong class="u1-media-title"></strong><button class="u1-media-close" type="button" aria-label="${lang==="es"?"Cerrar":"Close"}">✕</button></div><div class="u1-media-content"></div></dialog>`;
     // Move existing card nodes (never clone them) into clearly identified,
     // individually reorderable visual blocks before attaching their listeners.
     const cardSurface=this.shadowRoot.querySelector("ha-card");
@@ -1161,6 +1167,12 @@ ${heads}
       if(e.key==="Enter"||e.key===" "){e.preventDefault();openMedia("thumbnail");}
     });
     // Same enlarged viewer from the piece on the build plate.
+    // If the thumbnail fails to load, the piece disappears
+    // completely instead of showing a broken-image icon.
+    const pieceThumb=this.shadowRoot.querySelector(".photo-piece-thumb");
+    pieceThumb?.addEventListener("error",()=>{
+      pieceThumb.closest(".photo-piece")?.remove();
+    });
     const pieceZoom=this.shadowRoot.querySelector(".photo-piece-zoom");
     pieceZoom?.addEventListener("click",()=>openMedia("thumbnail"));
     pieceZoom?.addEventListener("keydown",e=>{
