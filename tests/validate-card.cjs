@@ -59,7 +59,7 @@ assert.equal(context.window.customCards.filter(c => c.type === 'snapmaker-u1-car
 const picker = context.window.customCards.find(c => c.type === 'snapmaker-u1-card');
 assert.equal(picker.preview, true, 'Live card picker preview must be enabled');
 assert.deepEqual(Object.keys(registered.get('snapmaker-u1-card').getStubConfig()), [], 'Stub must not persist preview flags or a duplicate type');
-assert(source.includes('<svg class="machine"'), 'Native printer illustration must be present');
+assert(!source.includes('<svg class="machine"'), 'Old native printer illustration removed in beta.20');
 assert(source.includes("en:\"Empty\""), "English empty slot label missing");
 assert(source.includes("de:\"Leer\""), "German empty slot label missing");
 assert(source.includes("nl:\"Leeg\""), "Dutch empty slot label missing");
@@ -138,7 +138,7 @@ console.log('Wizard requirements and detection translations verified.');
 assert(source.includes('const previewHtml="";'), 'Redundant preview panel must remain hidden');
 assert(source.includes('.job-summary{background:var(--u1-surface)'), 'Current-job panel must use the theme surface');
 assert(source.includes('.filament-check .ok{background:color-mix'), 'Filament status must use the cyan theme');
-assert(source.includes('tool-active-label'), 'Active T0-T3 label must remain visible');
+assert(source.includes('photo-active'), 'Active spool must remain visible on the photo');
 console.log('Approved UI regression checks passed.');
 
 // Chart visibility must be controlled by editor configuration, not a separate card button.
@@ -163,22 +163,22 @@ assert(source.includes('dialog.u1-media-dialog.u1-camera-dialog'), 'Camera dialo
 assert(source.includes('width:fit-content'), 'Image dialog must size to its content');
 assert(source.includes('const uniform=corners.every'), 'Opaque uniform backgrounds should be identified for cropping');
 assert(source.includes('output.style.width=Math.round(width*scale)'), 'The enlarged thumbnail must scale proportionally');
-assert(source.includes('"/api/camera_proxy_stream/"+c.live_camera'), 'MJPEG camera must use Home Assistant MJPEG proxy endpoint');
-assert(source.includes('const isMjpegCamera='), 'MJPEG camera fallback detection missing');
-assert(source.includes('stream.src=mjpegUrl'), 'MJPEG stream must be used by live camera and zoom');
+assert(source.includes('"/api/camera_proxy_stream/"+entity+"?token="'), 'MJPEG camera must use Home Assistant MJPEG proxy endpoint');
+assert(source.includes('const mjpegUrlFor=entity=>'), 'MJPEG camera fallback detection missing');
+assert(source.includes('stream.src=streamUrl') && source.includes('stream.src=zoomMjpegUrl'), 'MJPEG stream must be used by live camera and zoom');
 assert(source.includes('stream.addEventListener("error"'), 'MJPEG stream must gracefully fall back to native camera');
 console.log('Live camera and current-job thumbnail lightbox regression checks passed.');
 
 // Movable blocks must be stable, unique and backwards-compatible.
 const blockIds=vm.runInContext('SNAPMAKER_BLOCK_DEFINITIONS.map(b=>b.id)',context);
-assert.equal(blockIds.length,13,'Expected thirteen individually movable card blocks');
-assert.equal(new Set(blockIds).size,13,'Duplicate block identifiers');
+assert.equal(blockIds.length,12,'Expected twelve individually movable card blocks');
+assert.equal(new Set(blockIds).size,12,'Duplicate block identifiers');
 assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(undefined)',context)], [...blockIds], 'Existing cards must keep current default order');
 const customOrder=vm.runInContext('snapmakerBlockOrder(["camera","progress","camera","unknown"])',context);
 assert.equal(customOrder[0],"camera",'Configured first block must be honored');
 assert.equal(customOrder[1],"progress",'Configured second block must be honored');
-assert.equal([...customOrder].length,13,'Missing blocks must be appended');
-assert.equal([...new Set(customOrder)].length,13,'Invalid and duplicate IDs must be removed');
+assert.equal([...customOrder].length,12,'Missing blocks must be appended');
+assert.equal([...new Set(customOrder)].length,12,'Invalid and duplicate IDs must be removed');
 assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(["summary","history","camera"])',context)].slice(0,1),['camera'],'Removed summary/history block IDs in old configs must be ignored');
 assert(source.includes('cardSurface.replaceChildren(...blockElements)'), 'Visual blocks must reorder actual live DOM nodes');
 assert(source.includes('this.change("block_order",current)'), 'Editor must persist order in Lovelace configuration');
@@ -203,7 +203,7 @@ console.log('Twelve draggable, persistent card blocks verified.');
 // Prevent obsolete preview settings and missing job-label translations from returning.
 assert(!source.includes('["preview_open_default","Miniatura abierta por defecto"]'), 'Removed preview toggle must not reappear in the editor');
 for (const locale of ['en', 'fr', 'de', 'it', 'pt', 'nl']) {
-  for (const label of ['Trabajo actual', 'En este trabajo']) {
+  for (const label of ['Trabajo actual']) {
     const actual = vm.runInContext('cardTranslate(' + JSON.stringify(label) + ',' + JSON.stringify(locale) + ')', context);
     assert.notEqual(actual, label, 'Untranslated job label: ' + locale + ' / ' + label);
   }
@@ -212,7 +212,6 @@ console.log('Job labels and obsolete preview setting verified.');
 
 // Validate translated labels and registration with a simulated browser context.
 assert.equal(vm.runInContext('cardTranslate("Trabajo actual","en")', context), 'Current job');
-assert.equal(vm.runInContext('cardTranslate("En este trabajo","en")', context), 'Used in this job');
 assert.equal(vm.runInContext('cardTranslate("Finalización estimada","de")', context), 'Voraussichtliches Ende');
 assert(!source.includes('early preview, read-only'), 'Outdated read-only banner');
 console.log('Release-candidate copy and translation checks passed.');
@@ -303,13 +302,12 @@ for (const marker of [
   'SNAPMAKER_U1_PHOTO','data:image/webp;base64,','u1-photo-wrap',
   'photoSpoolBoxes','data-photo-tool','data-photo-color','data-photo-grams',
   'photo-active','photo-planned','photo-empty','photo-spool-blink',
-  'photo-spool-pulse','--photo-phase','tool-active-label',
-  'tool-name'
+  'photo-spool-pulse','--photo-phase'
 ]) assert(source.includes(marker), 'Dynamic photo feature missing: ' + marker);
 assert(blockIds.includes('photo'), 'Photo must be its own reorderable block');
 assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(["printer","header"])', context)].slice(0, 3),
-  ['printer', 'header', 'photo'],
-  'Existing block_order must keep working and gain the photo block');
+  ['header', 'photo', 'progress'],
+  'Old printer block ID in existing block_order must be ignored (beta.20)');
 assert(source.includes('@media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after,.photo-carriage.moving,.photo-carriage.moving .photo-nozzle,.photo-tube-active{animation:none}.photo-piece-reveal{transition:none}.photo-active .photo-winding{filter:brightness(1.3) drop-shadow(0 0 14px var(--filament)) drop-shadow(0 0 5px var(--filament))}.photo-active::after{opacity:.9}}'),
   'Photo animation must respect prefers-reduced-motion');
 assert(source.includes('const isActive=!isEmpty&&printing&&active===i'),
@@ -319,7 +317,7 @@ assert(source.includes('plannedTools[i]||active===i'),
 assert(!source.includes('if(!hasData)return "";'),
   'Photo slot with no spool data must render as empty, not vanish');
 for (const locale of ['es','en','fr','de','it','pt','nl']) {
-  for (const key of ['inUse','photoAlt']) {
+  for (const key of ['photoAlt']) {
     const text = vm.runInContext('snapmakerV020Text(' + JSON.stringify(key) + ',' + JSON.stringify(locale) + ')', context);
     assert(text && text !== key, 'Missing beta.3 translation: ' + locale + '/' + key);
   }
@@ -349,7 +347,6 @@ console.log('v0.2.0-beta.4 photo spool coverage, material labels and wide framin
 for (const marker of [
   'photo-number','photo-meta','photo-material','photo-weight',
   '<span class="photo-number ${labelSide}">${i+1}</span>',
-  '<strong class="tool-name">${i+1}</strong>',
   '.photo-meta{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column',
   '.photo-meta.label-left{right:calc(100% + 36px);align-items:flex-end',
   '.photo-meta.label-right{left:calc(100% + 36px);align-items:flex-start',
@@ -362,7 +359,7 @@ assert(!source.includes('photo-label'),
 assert(!source.includes('join(" · ")') || !source.includes('`T${i}`'),
   'Photo label must not join number/material/grams on one line');
 assert(!source.includes('<strong class="tool-name">T${i}</strong>'),
-  'Spool block must show 1-4, not internal T0-T3');
+  'Old spool block numbering must not return');
 console.log('v0.2.0-beta.5 stacked plain-text labels with 1-4 numbering verified.');
 
 // v0.2.0-beta.6: spool number beside the spool in the outer margin,
@@ -649,7 +646,8 @@ console.log('v0.2.0-beta.17 steady glow for job spools, blink for printing spool
 // *_open_default options are ignored gracefully.
 for (const marker of [
   '<div class="energy-charts">',
-  '<div class="camera-panel"><div class="native-camera-host"></div></div>',
+  '<div class="camera-panel">',
+  'class="native-camera-host" data-camera-entity=',
   '<div class="gui-screen">',
   '<div class="inventory"><div class="inventory-count">'
 ]) assert(source.includes(marker), 'Beta.18 direct block content missing: ' + marker);
@@ -687,3 +685,84 @@ assert(!source.includes('<label>Cama</label>'),
 assert(source.includes('.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))'),
   'Beta.19 metrics grid stays 2 columns (2x2 with four metrics)');
 console.log('v0.2.0-beta.19 always-on bed temp, lost thumbnail hides piece, no duplicate Cama verified.');
+
+// v0.2.0-beta.20: old "Printer and spools" diagram block removed
+// (code preserved in GitHub branch archive/old-printer-spools-block
+// at the beta.19 commit). Twelve blocks remain; old configs with
+// the "printer" ID in block_order/hidden_blocks/collapsed_blocks
+// keep working because unknown IDs are ignored. Spool properties
+// click moved to the dynamic photo spools. Light at 100% when
+// switching on from this card only.
+assert(!blockIds.includes('printer'), 'Beta.20 old printer/spools block must be gone');
+for (const gone of ['scene-layout','tools-side','spool-side','filament-overlay',
+  'filamentGuides','leftTools','rightTools','data-spool-tool',
+  'Impresora y bobinas','Printer and spools'])
+  assert(!source.includes(gone), 'Beta.20 old diagram must be gone: ' + gone);
+assert.deepEqual(
+  [...vm.runInContext('snapmakerBlockOrder(["printer","photo","summary","history"])', context)].slice(0, 2),
+  ['photo', 'header'],
+  'Beta.20 old printer/summary/history IDs in block_order must be ignored');
+assert(source.includes('querySelectorAll("[data-photo-tool]")'),
+  'Beta.20 spool properties click must live on the photo spools');
+assert(source.includes('el.dataset.photoEmpty==="true")continue'),
+  'Beta.20 empty photo slot must not open spool properties');
+// Light simulation: no pending order (panel open / external
+// power-on) fires nothing; unavailable light keeps the order
+// pending; once it answers, turn_on + brightness_pct 100 fire;
+// no light entity configured fires nothing.
+const ledCalls = [];
+const ledCard = new CardClass();
+ledCard.config = {power_switch_entity: 'switch.u1', led_light_entity: 'light.u1'};
+ledCard._hass = {states: {'switch.u1': {state: 'on'}, 'light.u1': {state: 'unavailable'}},
+  callService: (domain, service, data) => { ledCalls.push([domain, service, data]); return Promise.resolve(); }};
+ledCard.maybeApplyLedFullOnPowerOn();
+assert.equal(ledCalls.length, 0, 'Beta.20 opening the panel must not fire the light');
+ledCard._ledFullPendingUntil = Date.now() + 180000;
+ledCard.maybeApplyLedFullOnPowerOn();
+assert.equal(ledCalls.length, 0, 'Beta.20 unavailable light must keep the order pending');
+assert(ledCard._ledFullPendingUntil > Date.now(), 'Beta.20 pending order must survive boot');
+ledCard._hass.states['light.u1'] = {state: 'off'};
+ledCard.maybeApplyLedFullOnPowerOn();
+assert.equal(JSON.stringify(ledCalls[0]), JSON.stringify(['light', 'turn_on', {entity_id: 'light.u1'}]),
+  'Beta.20 light must turn on after power-on from the card');
+setTimeout(() => {
+  assert.equal(JSON.stringify(ledCalls[1]), JSON.stringify(['light', 'turn_on', {entity_id: 'light.u1', brightness_pct: 100}]),
+    'Beta.20 light must go to 100% after power-on from the card');
+  console.log('v0.2.0-beta.20 light-at-100% service simulation verified.');
+}, 0);
+const noLedCard = new CardClass();
+noLedCard.config = {power_switch_entity: 'switch.u1'};
+noLedCard._hass = ledCard._hass;
+noLedCard._ledFullPendingUntil = Date.now() + 180000;
+noLedCard.maybeApplyLedFullOnPowerOn();
+assert.equal(ledCalls.length, 1, 'Beta.20 no light entity configured must fire nothing');
+assert(source.includes('if(!turningOff&&c.led_light_entity){this._ledFullPendingUntil=Date.now()+180000'),
+  'Beta.20 pending light order must only be set by the card power button');
+console.log('v0.2.0-beta.20 old printer/spools block removed, 12 blocks, old configs safe verified.');
+
+// v0.2.0-beta.20 multi-camera: legacy single live_camera keeps
+// working untouched; live_cameras accepts strings and
+// {entity, name} objects, dedupes and ignores invalid entries;
+// unavailable cameras render a tile without breaking the block.
+const camList = cfg => JSON.parse(JSON.stringify(
+  vm.runInContext('snapmakerLiveCameras(' + JSON.stringify(cfg) + ')', context)));
+assert.deepEqual(camList({live_camera: 'camera.u1'}),
+  [{entity: 'camera.u1', name: ''}], 'Beta.20 legacy single camera config must keep working');
+assert.deepEqual(camList({live_cameras: ['camera.a', {entity: 'camera.b', name: 'Lateral'}, 'camera.c'],
+    live_camera: 'camera.a'}),
+  [{entity: 'camera.a', name: ''}, {entity: 'camera.b', name: 'Lateral'}, {entity: 'camera.c', name: ''}],
+  'Beta.20 three cameras with optional names, legacy first camera deduped');
+assert.deepEqual(camList({live_cameras: ['sensor.nope', '', null, {entity: 'camera.ok'}]}),
+  [{entity: 'camera.ok', name: ''}], 'Beta.20 invalid camera entries must be ignored');
+assert.deepEqual(camList({}), [], 'Beta.20 no cameras configured must be an empty list');
+for (const marker of ['camera-grid','camera-tile','camera-unavailable-box',
+  'data-camera-entity','liveCameras.some(cam=>cam.available)',
+  'openMedia("camera",cameraHost.dataset.cameraEntity',
+  'picker.includeDomains=["camera"]','config.live_cameras=','config.live_camera=clean[0].entity'])
+  assert(source.includes(marker), 'Beta.20 multi-camera missing: ' + marker);
+for (const locale of ['es','en','fr','de','it','pt','nl'])
+  for (const key of ['liveCameras','addCamera','cameraName','removeCamera','cameraUnavailable','enlargeCamera']) {
+    const text = vm.runInContext('snapmakerV020Text(' + JSON.stringify(key) + ',' + JSON.stringify(locale) + ')', context);
+    assert(text && text !== key, 'Missing beta.20 camera translation: ' + locale + '/' + key);
+  }
+console.log('v0.2.0-beta.20 multi-camera live block verified.');
