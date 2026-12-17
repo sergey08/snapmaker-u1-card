@@ -759,10 +759,14 @@ class SnapmakerU1Card extends HTMLElement {
       .photo-left .photo-winding::after{right:calc(100% + 18%)}
       .photo-right .photo-winding::before{left:100%}
       .photo-right .photo-winding::after{left:calc(100% + 18%)}
-      .photo-planned .photo-winding{outline:2px solid var(--filament);outline-offset:2px;filter:drop-shadow(0 0 5px var(--filament))}
-      .photo-active .photo-winding{animation:photo-spool-flow 1.2s linear infinite;animation-delay:var(--photo-phase,0s);outline:2px solid var(--filament);outline-offset:2px}
+      /* Job spools glow steadily, no blinking; only the spool
+         printing right now blinks/pulses (beta.17). No number
+         underline at all. Paused: fixed glow on the job spools,
+         no pulse. Stopped/off: no glow. */
+      .photo-planned .photo-winding{outline:2px solid var(--filament);outline-offset:2px;filter:drop-shadow(0 0 9px var(--filament)) drop-shadow(0 0 3px var(--filament))}
+      .photo-active .photo-winding{animation:photo-spool-blink 1.2s ease-in-out infinite;animation-delay:var(--photo-phase,0s);outline:2px solid var(--filament);outline-offset:2px}
       .photo-active::after{content:"";position:absolute;inset:-7px;border-radius:42%/6%;border:2px solid var(--filament);animation:photo-spool-pulse 1.6s ease-out infinite;animation-delay:var(--photo-phase,0s)}
-      @keyframes photo-spool-flow{to{background-position:0 10px;filter:brightness(1.18) drop-shadow(0 0 7px var(--filament))}}
+      @keyframes photo-spool-blink{0%,100%{background-position:0 0;filter:brightness(1) drop-shadow(0 0 5px var(--filament))}50%{background-position:0 10px;filter:brightness(1.35) drop-shadow(0 0 13px var(--filament)) drop-shadow(0 0 4px var(--filament))}}
       @keyframes photo-spool-pulse{0%{opacity:.95;transform:scale(.96)}70%{opacity:0;transform:scale(1.14)}100%{opacity:0;transform:scale(1.14)}}
       .photo-number{position:absolute;top:50%;transform:translateY(-50%);font-size:19px;font-weight:900;line-height:1;color:#fff;text-shadow:0 1px 2px #000,0 0 8px #000d,0 0 14px #0009}
       /* Beta.14 columns, outside-in: material/weight, number, spool.
@@ -775,12 +779,6 @@ class SnapmakerU1Card extends HTMLElement {
       .photo-meta.label-right{left:calc(100% + 36px);align-items:flex-start;text-align:left}
       .photo-material{font-size:11px;font-weight:750}
       .photo-weight{font-size:11px;font-weight:650;color:#c7d5df}
-      /* Number underline means "printing right now" only (beta.17):
-         in a multicolour job several spools are in the job (marked
-         border) but just one prints at a time, like the glowing
-         tube and the spool pulse. Paused: no underline, coherent
-         with the still tube/pulse. */
-      .photo-active .photo-number{text-decoration:underline 2px var(--filament);text-underline-offset:3px}
       .photo-active .photo-number{filter:drop-shadow(0 0 5px var(--filament))}
       .tool-name{font-size:10px;font-weight:800;color:var(--u1-muted,#8aa);line-height:1}
       ha-card.power-off:not(.editor-preview) .u1-photo{width:min(320px,calc(100% - 96px))}
@@ -799,7 +797,7 @@ class SnapmakerU1Card extends HTMLElement {
       .photo-benchy{display:block;width:100%;height:100%}
       .photo-bed-temp{position:absolute;left:50%;top:84.2%;transform:translate(-50%,-50%);padding:2px 8px;border-radius:999px;background:#10161cd9;border:1px solid #ffffff38;color:#fff;font-size:12px;font-weight:800;line-height:1.35;white-space:nowrap;pointer-events:none;box-shadow:0 2px 7px #0008}
       .photo-hotend-temp{position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%);padding:2px 7px;border-radius:999px;background:#10161cd9;border:1px solid color-mix(in srgb,var(--filament,#f59e0b) 65%,#fff);color:#fff;font-size:11px;font-weight:800;line-height:1.35;white-space:nowrap;pointer-events:none;box-shadow:0 2px 7px #0008,0 0 7px color-mix(in srgb,var(--filament,#f59e0b) 55%,transparent)}
-      @media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after,.photo-carriage.moving,.photo-carriage.moving .photo-nozzle,.photo-tube-active{animation:none}.photo-piece-reveal{transition:none}}
+      @media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after,.photo-carriage.moving,.photo-carriage.moving .photo-nozzle,.photo-tube-active{animation:none}.photo-piece-reveal{transition:none}.photo-active .photo-winding{filter:brightness(1.3) drop-shadow(0 0 14px var(--filament)) drop-shadow(0 0 5px var(--filament))}.photo-active::after{opacity:.9}}
 
 </style><ha-card class="${c.display_mode==="compact"?"compact":""} ${powerState==="off"?"power-off":""} ${editorPreview?"editor-preview":""}"><div class="top">${powerEntity?`<button class="power-toggle ${powerState==="on"?"on":""}" type="button" title="${powerState==="on"?"Apagar impresora":"Encender impresora"}" aria-label="${powerState==="on"?"Apagar impresora":"Encender impresora"}" ${!powerReady?"disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M5.6 5.6a9 9 0 1 0 12.8 0"/></svg></button>`:""}${c.title===undefined?`<div class="title">SNAPMAKER U1</div>`:String(c.title).trim()?`<div class="title">${this.esc(c.title)}</div>`:""}${updateAvailable?`<div class="update-notice" title="Actualización disponible">⬆ ${lang==="es"?"Actualización disponible":"Update available"}</div>`:""}<div class="status">${displayStatus}</div></div>${photoHtml}<div class="scene-layout ${offline?"offline":""}"><svg class="filament-overlay" viewBox="0 0 600 350" preserveAspectRatio="none" aria-hidden="true">${filamentGuides}${filamentPaths}</svg><div class="tools-side">${leftTools}</div><div class="scene ${offline?"offline":""}">
 <svg class="machine" viewBox="0 -20 360 270" role="img" aria-label="Snapmaker U1, vista frontal estilizada">

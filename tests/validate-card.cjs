@@ -302,7 +302,7 @@ console.log('v0.2.0 visual-only blocks, editor, adaptive ETA and alerts verified
 for (const marker of [
   'SNAPMAKER_U1_PHOTO','data:image/webp;base64,','u1-photo-wrap',
   'photoSpoolBoxes','data-photo-tool','data-photo-color','data-photo-grams',
-  'photo-active','photo-planned','photo-empty','photo-spool-flow',
+  'photo-active','photo-planned','photo-empty','photo-spool-blink',
   'photo-spool-pulse','--photo-phase','tool-active-label',
   'tool-name'
 ]) assert(source.includes(marker), 'Dynamic photo feature missing: ' + marker);
@@ -310,7 +310,7 @@ assert(blockIds.includes('photo'), 'Photo must be its own reorderable block');
 assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(["printer","header"])', context)].slice(0, 3),
   ['printer', 'header', 'photo'],
   'Existing block_order must keep working and gain the photo block');
-assert(source.includes('@media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after,.photo-carriage.moving,.photo-carriage.moving .photo-nozzle,.photo-tube-active{animation:none}.photo-piece-reveal{transition:none}}'),
+assert(source.includes('@media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after,.photo-carriage.moving,.photo-carriage.moving .photo-nozzle,.photo-tube-active{animation:none}.photo-piece-reveal{transition:none}.photo-active .photo-winding{filter:brightness(1.3) drop-shadow(0 0 14px var(--filament)) drop-shadow(0 0 5px var(--filament))}.photo-active::after{opacity:.9}}'),
   'Photo animation must respect prefers-reduced-motion');
 assert(source.includes('const isActive=!isEmpty&&printing&&active===i'),
   'Photo active spool must follow the real active tool only while printing');
@@ -618,10 +618,18 @@ console.log('v0.2.0-beta.17 piece click-to-enlarge verified.');
 // (.photo-active, same spool as the glowing tube and pulse).
 // Paused: isActive requires printing, so no underline, coherent
 // with the still tube/pulse.
-assert(source.includes('.photo-active .photo-number{text-decoration:underline 2px var(--filament)'),
-  'Beta.17 active number must be underlined');
-assert(!source.includes('.photo-planned .photo-number'),
-  'Beta.17 planned-but-not-printing numbers must not be underlined');
+assert(!source.includes('text-decoration:underline'),
+  'Beta.17 no number underline at all');
+for (const marker of [
+  '.photo-planned .photo-winding{outline:2px solid var(--filament);outline-offset:2px;filter:drop-shadow(0 0 9px var(--filament))',
+  '.photo-active .photo-winding{animation:photo-spool-blink 1.2s ease-in-out infinite',
+  '@keyframes photo-spool-blink',
+  '.photo-active::after{content:"";position:absolute;inset:-7px',
+  'animation:photo-spool-pulse 1.6s ease-out infinite',
+  '.photo-active .photo-winding{filter:brightness(1.3) drop-shadow(0 0 14px var(--filament))'
+]) assert(source.includes(marker), 'Beta.17 glow/blink missing: ' + marker);
+assert(!/\.photo-planned \.photo-winding\{[^}]*animation/.test(source),
+  'Beta.17 job spools must glow steadily without blinking');
 assert(source.includes('const isActive=!isEmpty&&printing&&active===i'),
   'Beta.17 underline must require printing, not paused');
 // Multicolour simulation: spools 1 and 3 in the job, spool 3 active.
@@ -631,4 +639,4 @@ assert(beta17Underlined.length===1&&beta17Underlined[0]===2,
   'Beta.17 exactly one underlined number in a multicolour job');
 assert(beta17Planned.filter(Boolean).length===2,
   'Beta.17 both job spools keep the marked border');
-console.log('v0.2.0-beta.17 underline only for printing spool verified.');
+console.log('v0.2.0-beta.17 steady glow for job spools, blink for printing spool, no underline verified.');
