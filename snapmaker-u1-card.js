@@ -28,7 +28,6 @@ const SNAPMAKER_V020_I18N={
  showBlock:{es:"Mostrar bloque",en:"Show block",fr:"Afficher le bloc",de:"Block anzeigen",it:"Mostra blocco",pt:"Mostrar bloco",nl:"Blok tonen"},
  inUse:{es:"En uso",en:"In use",fr:"En cours d'utilisation",de:"In Verwendung",it:"In uso",pt:"Em uso",nl:"In gebruik"},
  photoAlt:{es:"Snapmaker U1 con las bobinas cargadas",en:"Snapmaker U1 with loaded spools",fr:"Snapmaker U1 avec les bobines chargées",de:"Snapmaker U1 mit geladenen Spulen",it:"Snapmaker U1 con le bobine caricate",pt:"Snapmaker U1 com as bobinas carregadas",nl:"Snapmaker U1 met geladen spoelen"},
- photoLegend:{es:"Bobina y tubo animados: en uso · borde marcado: en este trabajo · carro en movimiento: imprimiendo",en:"Animated spool and tube: in use · marked outline: used in this job · moving carriage: printing",fr:"Bobine et tube animés : en cours · contour marqué : utilisée pour cette impression · chariot en mouvement : impression",de:"Animierte Spule und Schlauch: in Verwendung · markierte Kontur: für diesen Druck · bewegter Wagen: Druck läuft",it:"Bobina e tubo animati: in uso · bordo marcato: usata in questa stampa · carrello in movimento: stampa in corso",pt:"Bobina e tubo animados: em uso · contorno marcado: usada neste trabalho · carro em movimento: a imprimir",nl:"Geanimeerde spoel en buis: in gebruik · gemarkeerde rand: gebruikt voor deze print · bewegende wagen: printen"},
  collapsedDefault:{es:"Minimizado por defecto",en:"Collapsed by default",fr:"Réduit par défaut",de:"Standardmäßig eingeklappt",it:"Compresso per impostazione predefinita",pt:"Minimizado por omissão",nl:"Standaard ingeklapt"},
 };
 function snapmakerV020Text(key,lang){const e=SNAPMAKER_V020_I18N[key]||{};return e[lang]||e.en||e.es||key;}
@@ -278,7 +277,6 @@ class SnapmakerU1Card extends HTMLElement {
       if(!tubeActive&&!tubePlanned)return "";
       return `<path class="photo-tube ${tubeActive?"photo-tube-active":"photo-tube-planned"}" data-photo-tube="${i}" data-photo-tube-state="${tubeActive?"active":"planned"}" d="${photoTubePaths[i]}" style="--filament:${headColors[i]}"/>`;
     }).join("")}</svg>`;
-    const photoLegend=(printing||paused)&&[0,1,2,3].some(i=>plannedTools[i]||active===i)?`<div class="u1-photo-legend">${this.esc(snapmakerV020Text("photoLegend",lang))}</div>`:"";
     const photoBgMode=["dark","light","auto"].includes(c.printer_image_background)?c.printer_image_background:"auto";
     const photoTheme=photoBgMode==="auto";
     const photoLight=photoBgMode==="light";
@@ -289,7 +287,7 @@ class SnapmakerU1Card extends HTMLElement {
     const carriagePhase=(-(Date.now()%4800)/1000).toFixed(2)+"s";
     const carriageColor=active!==null?headColors[active]:"#f59e0b";
     const photoCarriage=`<div class="photo-carriage ${printing?"moving":""}" data-photo-carriage="${printing?"moving":"parked"}" aria-hidden="true" style="--filament:${carriageColor};--carriage-phase:${carriagePhase}"><span class="photo-carriage-dot"></span><span class="photo-nozzle"></span></div>`;
-    const photoHtml=`<div class="u1-photo-wrap"><div class="u1-photo photo-${photoBgName} ${offline?"photo-offline":""}" data-photo-background="${photoBgName}"><img src="${photoSrc}" alt="${this.esc(snapmakerV020Text("photoAlt",lang))}" draggable="false">${photoTubes}${photoCarriage}${photoSpools}</div>${photoLegend}</div>`;
+    const photoHtml=`<div class="u1-photo-wrap"><div class="u1-photo photo-${photoBgName} ${offline?"photo-offline":""}" data-photo-background="${photoBgName}"><img src="${photoSrc}" alt="${this.esc(snapmakerV020Text("photoAlt",lang))}" draggable="false">${photoTubes}${photoCarriage}${photoSpools}</div></div>`;
     const heads=headColors.map((color,i)=>{
       const highlighted=printing && active===i;
       const planned=plannedTools[i] || ((printing||paused) && active===i);
@@ -663,7 +661,7 @@ class SnapmakerU1Card extends HTMLElement {
          48px of label gutter is reserved on each side inside the
          card width, so the outer material/weight column, the number
          and the spool all fit without clipping on mobile. */
-      .u1-photo-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden}
+      .u1-photo-wrap{display:flex;flex-direction:column;align-items:center;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden}
       .u1-photo{position:relative;width:min(430px,calc(100% - 96px));aspect-ratio:1600/1320;border-radius:14px;overflow:hidden;background:#101216;box-shadow:0 8px 22px #0006}
       .u1-photo.photo-dark{background:#101216}
       .u1-photo img{display:block;width:100%;height:100%;object-fit:cover;user-select:none}
@@ -723,7 +721,6 @@ class SnapmakerU1Card extends HTMLElement {
       .photo-weight{font-size:11px;font-weight:650;color:#c7d5df}
       .photo-planned .photo-number,.photo-active .photo-number{text-decoration:underline 2px var(--filament);text-underline-offset:3px}
       .photo-active .photo-number{filter:drop-shadow(0 0 5px var(--filament))}
-      .u1-photo-legend{font-size:10px;color:var(--u1-muted,#8aa);text-align:center}
       .tool-name{font-size:10px;font-weight:800;color:var(--u1-muted,#8aa);line-height:1}
       ha-card.power-off:not(.editor-preview) .u1-photo{width:min(320px,calc(100% - 96px))}
       .compact .u1-photo{width:min(320px,calc(100% - 96px))}

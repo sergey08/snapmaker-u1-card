@@ -303,7 +303,7 @@ for (const marker of [
   'SNAPMAKER_U1_PHOTO','data:image/webp;base64,','u1-photo-wrap',
   'photoSpoolBoxes','data-photo-tool','data-photo-color','data-photo-grams',
   'photo-active','photo-planned','photo-empty','photo-spool-flow',
-  'photo-spool-pulse','--photo-phase','photoLegend','tool-active-label',
+  'photo-spool-pulse','--photo-phase','tool-active-label',
   'tool-name'
 ]) assert(source.includes(marker), 'Dynamic photo feature missing: ' + marker);
 assert(blockIds.includes('photo'), 'Photo must be its own reorderable block');
@@ -319,7 +319,7 @@ assert(source.includes('plannedTools[i]||active===i'),
 assert(!source.includes('if(!hasData)return "";'),
   'Photo slot with no spool data must render as empty, not vanish');
 for (const locale of ['es','en','fr','de','it','pt','nl']) {
-  for (const key of ['inUse','photoAlt','photoLegend']) {
+  for (const key of ['inUse','photoAlt']) {
     const text = vm.runInContext('snapmakerV020Text(' + JSON.stringify(key) + ',' + JSON.stringify(locale) + ')', context);
     assert(text && text !== key, 'Missing beta.3 translation: ' + locale + '/' + key);
   }
@@ -454,7 +454,7 @@ console.log('v0.2.0-beta.10 photo artifact/flange cleanup verified.');
 // width, so mobile dashboards never clip the right-hand labels.
 for (const marker of [
   '.u1-photo{position:relative;width:min(430px,calc(100% - 96px))',
-  '.u1-photo-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden}',
+  '.u1-photo-wrap{display:flex;flex-direction:column;align-items:center;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden}',
   'ha-card.power-off:not(.editor-preview) .u1-photo{width:min(320px,calc(100% - 96px))}',
   '.compact .u1-photo{width:min(320px,calc(100% - 96px))}',
   '.photo-winding::before{content:"";position:absolute;top:-3%;width:24%;height:106%;border-radius:50%/4%'
@@ -469,8 +469,7 @@ for (const marker of [
   'photoTubePaths','photo-tubes','photo-tube-active','photo-tube-planned',
   'data-photo-tube-state','photo-tube-flow','stroke-dasharray:11 9',
   'const tubeActive=!empty&&printing&&active===i',
-  'const tubePlanned=!empty&&!tubeActive&&(printing||paused)&&plannedTools[i]',
-  'Bobina y tubo animados: en uso','Animated spool and tube: in use'
+  'const tubePlanned=!empty&&!tubeActive&&(printing||paused)&&plannedTools[i]'
 ]) assert(source.includes(marker), 'Beta.12 glowing tube missing: ' + marker);
 assert(!source.includes('const tubeActive=!empty&&(printing||paused)&&active===i'),
   'Tube must not flow while paused');
@@ -506,3 +505,15 @@ const beta14StageH = beta14Photo * 1320 / 1600;
 const beta14Gap = (0.6835 - 0.3875) * beta14StageH - 2 * 11 * 1.22;
 assert(beta14Gap > 20, 'Beta.14 upper/lower labels must stay far apart');
 console.log('v0.2.0-beta.14 outside-in photo labels verified.');
+
+// v0.2.0-beta.15: no caption under the printer image in any state.
+// The legend text, its i18n strings, markup and CSS are gone, and the
+// wrap keeps no gap that would leave dead space under the photo.
+for (const gone of ['photoLegend','u1-photo-legend','Bobina y tubo animados','Animated spool and tube']) {
+  assert(!source.includes(gone), 'Beta.15 legend must stay removed: ' + gone);
+}
+assert(source.includes('.u1-photo-wrap{display:flex;flex-direction:column;align-items:center;width:100%'),
+  'Beta.15 photo wrap must have no caption gap');
+assert(!source.includes('align-items:center;gap:6px;width:100%'),
+  'Beta.15 dead caption gap must not return');
+console.log('v0.2.0-beta.15 printer-image legend removed verified.');
