@@ -27,6 +27,7 @@ const SNAPMAKER_V020_I18N={
  hideBlock:{es:"Ocultar bloque",en:"Hide block",fr:"Masquer le bloc",de:"Block ausblenden",it:"Nascondi blocco",pt:"Ocultar bloco",nl:"Blok verbergen"},
  showBlock:{es:"Mostrar bloque",en:"Show block",fr:"Afficher le bloc",de:"Block anzeigen",it:"Mostra blocco",pt:"Mostrar bloco",nl:"Blok tonen"},
  inUse:{es:"En uso",en:"In use",fr:"En cours d'utilisation",de:"In Verwendung",it:"In uso",pt:"Em uso",nl:"In gebruik"},
+ enlargePiece:{es:"Ampliar imagen de la pieza",en:"Enlarge piece image",fr:"Agrandir l'image de la pièce",de:"Bild des Teils vergrößern",it:"Ingrandisci immagine del pezzo",pt:"Ampliar imagem da peça",nl:"Afbeelding van het onderdeel vergroten"},
  photoAlt:{es:"Snapmaker U1 con las bobinas cargadas",en:"Snapmaker U1 with loaded spools",fr:"Snapmaker U1 avec les bobines chargées",de:"Snapmaker U1 mit geladenen Spulen",it:"Snapmaker U1 con le bobine caricate",pt:"Snapmaker U1 com as bobinas carregadas",nl:"Snapmaker U1 met geladen spoelen"},
  collapsedDefault:{es:"Minimizado por defecto",en:"Collapsed by default",fr:"Réduit par défaut",de:"Standardmäßig eingeklappt",it:"Compresso per impostazione predefinita",pt:"Minimizado por omissão",nl:"Standaard ingeklapt"},
 };
@@ -332,7 +333,14 @@ class SnapmakerU1Card extends HTMLElement {
     const pieceProgress=pieceComplete?100:(progressValid?progress:0);
     const pieceReveal=Math.max(3,Math.min(100,pieceProgress));
     const benchySvg=`<svg class="photo-benchy" viewBox="0 0 100 82" aria-hidden="true"><path d="M8 62 L92 62 L82 76 L20 76 Z" fill="var(--filament,#f59e0b)"/><path d="M14 62 L24 46 L58 46 L58 62 Z" fill="var(--filament,#f59e0b)" opacity=".82"/><path d="M30 46 L30 30 L52 30 L52 46 Z" fill="var(--filament,#f59e0b)"/><rect x="62" y="18" width="9" height="28" rx="2" fill="var(--filament,#f59e0b)" opacity=".9"/><path d="M58 46 Q78 34 84 50 L84 62 L74 62 L74 52 Q70 44 58 50 Z" fill="var(--filament,#f59e0b)" opacity=".72"/><rect x="36" y="35" width="10" height="8" rx="1.5" fill="#10161c" opacity=".55"/><circle cx="41" cy="55" r="4.5" fill="#10161c" opacity=".55"/></svg>`;
-    const photoPiece=(printing||paused||pieceComplete)?`<div class="photo-piece" data-photo-piece="${photoThumbUrl?"thumbnail":"benchy"}" data-photo-piece-state="${pieceComplete?"complete":printing?"printing":"paused"}" data-photo-piece-progress="${pieceProgress.toFixed(0)}" aria-hidden="true" style="--piece-reveal:${pieceReveal}%;--filament:${carriageColor}">${photoThumbUrl?`<img class="photo-piece-thumb" src="${this.esc(photoThumbUrl)}" alt="" draggable="false" loading="lazy">`:benchySvg}</div>`:"";
+    // Clicking the piece opens the same enlarged thumbnail viewer
+    // as "Current job and alerts" (beta.17). Only the real
+    // thumbnail is clickable; the drawn benchy fallback is not, so
+    // it never opens an empty viewer. The reveal clip lives on an
+    // inner wrapper so the whole piece box stays tappable even at
+    // low progress, when only its base is visible.
+    const pieceLabel=this.esc(snapmakerV020Text("enlargePiece",lang));
+    const photoPiece=(printing||paused||pieceComplete)?`<div class="photo-piece${photoThumbUrl?" photo-piece-zoom":""}" data-photo-piece="${photoThumbUrl?"thumbnail":"benchy"}" data-photo-piece-state="${pieceComplete?"complete":printing?"printing":"paused"}" data-photo-piece-progress="${pieceProgress.toFixed(0)}"${photoThumbUrl?` role="button" tabindex="0" aria-label="${pieceLabel}" title="${pieceLabel}"`:` aria-hidden="true"`} style="--piece-reveal:${pieceReveal}%;--filament:${carriageColor}"><div class="photo-piece-reveal" aria-hidden="true">${photoThumbUrl?`<img class="photo-piece-thumb" src="${this.esc(photoThumbUrl)}" alt="" draggable="false" loading="lazy">`:benchySvg}</div></div>`:"";
     const photoHotendTemp=hotendTemp===null?"":`<span class="photo-hotend-temp" data-photo-hotend-temp="${hotendTemp}" data-photo-hotend-tool="${active}">${hotendTemp} °C</span>`;
     const photoCarriage=`<div class="photo-carriage ${printing?"moving":""}" data-photo-carriage="${printing?"moving":"parked"}" aria-hidden="true" style="--filament:${carriageColor};--carriage-phase:${carriagePhase}">${photoHotendTemp}<span class="photo-carriage-dot"></span><span class="photo-nozzle"></span></div>`;
     const photoHtml=`<div class="u1-photo-wrap"><div class="u1-photo photo-${photoBgName} ${offline?"photo-offline":""}" data-photo-background="${photoBgName}"><img src="${photoSrc}" alt="${this.esc(snapmakerV020Text("photoAlt",lang))}" draggable="false">${photoTubes}${photoCarriage}${photoSpools}${photoPiece}${photoBedTemp}</div></div>`;
@@ -778,12 +786,15 @@ class SnapmakerU1Card extends HTMLElement {
          under the front edge of the build plate, clear of the
          growing piece; hotend chip rides above the moving
          carriage so it always points at the printing head. */
-      .photo-piece{position:absolute;left:50%;bottom:20.5%;width:23%;height:29%;transform:translateX(-50%);clip-path:inset(calc(100% - var(--piece-reveal,3%)) 0 0 0);transition:clip-path 1.2s linear;pointer-events:none;filter:drop-shadow(0 4px 5px #0009)}
+      .photo-piece{position:absolute;left:50%;bottom:20.5%;width:23%;height:29%;transform:translateX(-50%);pointer-events:none}
+      .photo-piece-reveal{width:100%;height:100%;clip-path:inset(calc(100% - var(--piece-reveal,3%)) 0 0 0);transition:clip-path 1.2s linear;filter:drop-shadow(0 4px 5px #0009)}
+      .photo-piece-zoom{pointer-events:auto;cursor:zoom-in}
+      .photo-piece-zoom:focus-visible{outline:3px solid var(--u1-accent,#65c9ff);outline-offset:2px;border-radius:6px}
       .photo-piece-thumb{display:block;width:100%;height:100%;object-fit:contain;object-position:bottom center}
       .photo-benchy{display:block;width:100%;height:100%}
       .photo-bed-temp{position:absolute;left:50%;top:84.2%;transform:translate(-50%,-50%);padding:2px 8px;border-radius:999px;background:#10161cd9;border:1px solid #ffffff38;color:#fff;font-size:12px;font-weight:800;line-height:1.35;white-space:nowrap;pointer-events:none;box-shadow:0 2px 7px #0008}
       .photo-hotend-temp{position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%);padding:2px 7px;border-radius:999px;background:#10161cd9;border:1px solid color-mix(in srgb,var(--filament,#f59e0b) 65%,#fff);color:#fff;font-size:11px;font-weight:800;line-height:1.35;white-space:nowrap;pointer-events:none;box-shadow:0 2px 7px #0008,0 0 7px color-mix(in srgb,var(--filament,#f59e0b) 55%,transparent)}
-      @media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after,.photo-carriage.moving,.photo-carriage.moving .photo-nozzle,.photo-tube-active{animation:none}.photo-piece{transition:none}}
+      @media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after,.photo-carriage.moving,.photo-carriage.moving .photo-nozzle,.photo-tube-active{animation:none}.photo-piece-reveal{transition:none}}
 
 </style><ha-card class="${c.display_mode==="compact"?"compact":""} ${powerState==="off"?"power-off":""} ${editorPreview?"editor-preview":""}"><div class="top">${powerEntity?`<button class="power-toggle ${powerState==="on"?"on":""}" type="button" title="${powerState==="on"?"Apagar impresora":"Encender impresora"}" aria-label="${powerState==="on"?"Apagar impresora":"Encender impresora"}" ${!powerReady?"disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M5.6 5.6a9 9 0 1 0 12.8 0"/></svg></button>`:""}${c.title===undefined?`<div class="title">SNAPMAKER U1</div>`:String(c.title).trim()?`<div class="title">${this.esc(c.title)}</div>`:""}${updateAvailable?`<div class="update-notice" title="Actualización disponible">⬆ ${lang==="es"?"Actualización disponible":"Update available"}</div>`:""}<div class="status">${displayStatus}</div></div>${photoHtml}<div class="scene-layout ${offline?"offline":""}"><svg class="filament-overlay" viewBox="0 0 600 350" preserveAspectRatio="none" aria-hidden="true">${filamentGuides}${filamentPaths}</svg><div class="tools-side">${leftTools}</div><div class="scene ${offline?"offline":""}">
 <svg class="machine" viewBox="0 -20 360 270" role="img" aria-label="Snapmaker U1, vista frontal estilizada">
@@ -1159,6 +1170,12 @@ ${heads}
     const thumbnail=this.shadowRoot.querySelector(".job-thumbnail-zoom");
     thumbnail?.addEventListener("click",()=>openMedia("thumbnail"));
     thumbnail?.addEventListener("keydown",e=>{
+      if(e.key==="Enter"||e.key===" "){e.preventDefault();openMedia("thumbnail");}
+    });
+    // Same enlarged viewer from the piece on the build plate.
+    const pieceZoom=this.shadowRoot.querySelector(".photo-piece-zoom");
+    pieceZoom?.addEventListener("click",()=>openMedia("thumbnail"));
+    pieceZoom?.addEventListener("keydown",e=>{
       if(e.key==="Enter"||e.key===" "){e.preventDefault();openMedia("thumbnail");}
     });
     const inventoryDetails=this.shadowRoot.querySelector("details.inventory");

@@ -310,7 +310,7 @@ assert(blockIds.includes('photo'), 'Photo must be its own reorderable block');
 assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(["printer","header"])', context)].slice(0, 3),
   ['printer', 'header', 'photo'],
   'Existing block_order must keep working and gain the photo block');
-assert(source.includes('@media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after,.photo-carriage.moving,.photo-carriage.moving .photo-nozzle,.photo-tube-active{animation:none}.photo-piece{transition:none}}'),
+assert(source.includes('@media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after,.photo-carriage.moving,.photo-carriage.moving .photo-nozzle,.photo-tube-active{animation:none}.photo-piece-reveal{transition:none}}'),
   'Photo animation must respect prefers-reduced-motion');
 assert(source.includes('const isActive=!isEmpty&&printing&&active===i'),
   'Photo active spool must follow the real active tool only while printing');
@@ -559,7 +559,7 @@ for (const marker of [
   'clip-path:inset(calc(100% - var(--piece-reveal,3%)) 0 0 0)',
   '.photo-piece{position:absolute;left:50%;bottom:20.5%;width:23%;height:29%',
   'photo-piece-thumb','photo-benchy',
-  '.photo-piece{transition:none}'
+  '.photo-piece-reveal{transition:none}'
 ]) assert(source.includes(marker), 'Beta.16 growing piece missing: ' + marker);
 assert(!source.includes('const photoPiece=printing?'),
   'Piece must stay at its percentage while paused');
@@ -587,3 +587,27 @@ const beta16StageH = beta16Photo * 1320 / 1600;
 assert(0.842 * beta16StageH - 11 >= 0.795 * beta16StageH - 6,
   'Beta.16 bed chip must sit below the piece base');
 console.log('v0.2.0-beta.16 growing piece on the plate verified.');
+
+// v0.2.0-beta.17: clicking the piece on the build plate opens the
+// same enlarged thumbnail viewer as "Current job and alerts". Only
+// the real thumbnail is clickable; the benchy fallback is not, so
+// it never opens an empty viewer. The reveal clip moved to an
+// inner wrapper so the whole piece box stays tappable at low
+// progress.
+for (const marker of [
+  'enlargePiece:{es:"Ampliar imagen de la pieza"',
+  'class="photo-piece${photoThumbUrl?" photo-piece-zoom":""}"',
+  'role="button" tabindex="0" aria-label="${pieceLabel}"',
+  'class="photo-piece-reveal"',
+  '.photo-piece-zoom{pointer-events:auto;cursor:zoom-in}',
+  '.photo-piece-zoom:focus-visible{outline:3px solid',
+  'const pieceZoom=this.shadowRoot.querySelector(".photo-piece-zoom")',
+  'pieceZoom?.addEventListener("click",()=>openMedia("thumbnail"))',
+  'pieceZoom?.addEventListener("keydown"'
+]) assert(source.includes(marker), 'Beta.17 piece zoom missing: ' + marker);
+assert(!source.includes('photo-piece${photoThumbUrl?"":" photo-piece-zoom"}'),
+  'Benchy fallback must not be clickable');
+// Piece zoom reuses the existing dialog: exactly one media dialog.
+assert((source.match(/<dialog class="u1-media-dialog"/g) || []).length === 1,
+  'Beta.17 must reuse the single existing media dialog');
+console.log('v0.2.0-beta.17 piece click-to-enlarge verified.');
