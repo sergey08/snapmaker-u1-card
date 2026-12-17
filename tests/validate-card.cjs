@@ -59,7 +59,7 @@ assert.equal(context.window.customCards.filter(c => c.type === 'snapmaker-u1-car
 const picker = context.window.customCards.find(c => c.type === 'snapmaker-u1-card');
 assert.equal(picker.preview, true, 'Live card picker preview must be enabled');
 assert.deepEqual(Object.keys(registered.get('snapmaker-u1-card').getStubConfig()), [], 'Stub must not persist preview flags or a duplicate type');
-assert(!source.includes('<svg class="machine"'), 'Old native printer illustration removed in beta.20');
+assert(source.includes('<svg class="machine"'), 'Classic diagram recovered as optional style in beta.21');
 assert(source.includes("en:\"Empty\""), "English empty slot label missing");
 assert(source.includes("de:\"Leer\""), "German empty slot label missing");
 assert(source.includes("nl:\"Leeg\""), "Dutch empty slot label missing");
@@ -694,16 +694,18 @@ console.log('v0.2.0-beta.19 always-on bed temp, lost thumbnail hides piece, no d
 // click moved to the dynamic photo spools. Light at 100% when
 // switching on from this card only.
 assert(!blockIds.includes('printer'), 'Beta.20 old printer/spools block must be gone');
-for (const gone of ['scene-layout','tools-side','spool-side','filament-overlay',
-  'filamentGuides','leftTools','rightTools','data-spool-tool',
-  'Impresora y bobinas','Printer and spools'])
-  assert(!source.includes(gone), 'Beta.20 old diagram must be gone: ' + gone);
+// Beta.21 supersedes the removal: the diagram is back as the
+// optional classic style of the image block (see beta.21 tests
+// below), still not as its own block.
+for (const back of ['scene-layout','tools-side','spool-side','filament-overlay',
+  'filamentGuides','leftTools','rightTools','data-spool-tool'])
+  assert(source.includes(back), 'Beta.21 classic diagram piece missing: ' + back);
 assert.deepEqual(
   [...vm.runInContext('snapmakerBlockOrder(["printer","photo","summary","history"])', context)].slice(0, 2),
   ['photo', 'header'],
   'Beta.20 old printer/summary/history IDs in block_order must be ignored');
-assert(source.includes('querySelectorAll("[data-photo-tool]")'),
-  'Beta.20 spool properties click must live on the photo spools');
+assert(source.includes('querySelectorAll("[data-photo-tool],[data-spool-tool]")'),
+  'Beta.21 spool properties click lives on photo and classic spools');
 assert(source.includes('el.dataset.photoEmpty==="true")continue'),
   'Beta.20 empty photo slot must not open spool properties');
 // Light simulation: no pending order (panel open / external
@@ -766,3 +768,35 @@ for (const locale of ['es','en','fr','de','it','pt','nl'])
     assert(text && text !== key, 'Missing beta.20 camera translation: ' + locale + '/' + key);
   }
 console.log('v0.2.0-beta.20 multi-camera live block verified.');
+
+// v0.2.0-beta.21: classic diagram recovered as an optional style
+// of the same image block. Only one image shows at a time; the
+// choice is a visual-editor menu (no YAML editing needed), stored
+// as printer_image_style: photo (default) | classic. Existing
+// configs without the option keep the dynamic photo.
+assert(source.includes('const printerImageStyle=c.printer_image_style==="classic"?"classic":"photo";'),
+  'Beta.21 default must be the dynamic photo, classic only when chosen');
+assert(source.includes('${printerImageStyle==="classic"?classicHtml:photoHtml}'),
+  'Beta.21 only one image at a time, never both');
+assert(source.includes('data-printer-image-style="classic"') &&
+  source.includes('data-printer-image-style="photo"'),
+  'Beta.21 both styles must be marked');
+assert(source.includes('<select data-image-style>') &&
+  source.includes('<option value="photo">Foto dinámica (nueva)</option>') &&
+  source.includes('<option value="classic">Diagrama clásico (antigua)</option>') &&
+  source.includes('this.change("printer_image_style",imageStyle.value)'),
+  'Beta.21 choice must be a visual editor menu, no YAML editing');
+assert(!blockIds.includes('printer'),
+  'Beta.21 classic is a style of the image block, not a separate block');
+assert.equal(blockIds.length, 12, 'Beta.21 still 12 blocks');
+for (const marker of ['class="scene-layout','filamentGuides','filamentPaths',
+  'tool-active-label','head-printing','print-carriage moving',
+  'querySelectorAll("[data-photo-tool],[data-spool-tool]")',
+  '@media(prefers-reduced-motion:reduce){.feeding'])
+  assert(source.includes(marker), 'Beta.21 classic missing: ' + marker);
+for (const locale of ['es','en','fr','de','it','pt','nl'])
+  for (const key of ['inUse','imageStyle','imageStylePhoto','imageStyleClassic']) {
+    const text = vm.runInContext('snapmakerV020Text(' + JSON.stringify(key) + ',' + JSON.stringify(locale) + ')', context);
+    assert(text && text !== key, 'Missing beta.21 translation: ' + locale + '/' + key);
+  }
+console.log('v0.2.0-beta.21 classic diagram as optional image style verified.');
