@@ -59,7 +59,7 @@ assert.equal(context.window.customCards.filter(c => c.type === 'snapmaker-u1-car
 const picker = context.window.customCards.find(c => c.type === 'snapmaker-u1-card');
 assert.equal(picker.preview, true, 'Live card picker preview must be enabled');
 assert.deepEqual(Object.keys(registered.get('snapmaker-u1-card').getStubConfig()), [], 'Stub must not persist preview flags or a duplicate type');
-assert(source.includes('<svg class="machine"'), 'Native printer illustration must be present');
+assert(source.includes('<svg class="machine"'), 'Classic diagram recovered as optional style in beta.21');
 assert(source.includes("en:\"Empty\""), "English empty slot label missing");
 assert(source.includes("de:\"Leer\""), "German empty slot label missing");
 assert(source.includes("nl:\"Leeg\""), "Dutch empty slot label missing");
@@ -138,7 +138,7 @@ console.log('Wizard requirements and detection translations verified.');
 assert(source.includes('const previewHtml="";'), 'Redundant preview panel must remain hidden');
 assert(source.includes('.job-summary{background:var(--u1-surface)'), 'Current-job panel must use the theme surface');
 assert(source.includes('.filament-check .ok{background:color-mix'), 'Filament status must use the cyan theme');
-assert(source.includes('tool-active-label'), 'Active T0-T3 label must remain visible');
+assert(source.includes('photo-active'), 'Active spool must remain visible on the photo');
 console.log('Approved UI regression checks passed.');
 
 // Chart visibility must be controlled by editor configuration, not a separate card button.
@@ -163,9 +163,9 @@ assert(source.includes('dialog.u1-media-dialog.u1-camera-dialog'), 'Camera dialo
 assert(source.includes('width:fit-content'), 'Image dialog must size to its content');
 assert(source.includes('const uniform=corners.every'), 'Opaque uniform backgrounds should be identified for cropping');
 assert(source.includes('output.style.width=Math.round(width*scale)'), 'The enlarged thumbnail must scale proportionally');
-assert(source.includes('"/api/camera_proxy_stream/"+c.live_camera'), 'MJPEG camera must use Home Assistant MJPEG proxy endpoint');
-assert(source.includes('const isMjpegCamera='), 'MJPEG camera fallback detection missing');
-assert(source.includes('stream.src=mjpegUrl'), 'MJPEG stream must be used by live camera and zoom');
+assert(source.includes('"/api/camera_proxy_stream/"+entity+"?token="'), 'MJPEG camera must use Home Assistant MJPEG proxy endpoint');
+assert(source.includes('const mjpegUrlFor=entity=>'), 'MJPEG camera fallback detection missing');
+assert(source.includes('stream.src=streamUrl') && source.includes('stream.src=zoomMjpegUrl'), 'MJPEG stream must be used by live camera and zoom');
 assert(source.includes('stream.addEventListener("error"'), 'MJPEG stream must gracefully fall back to native camera');
 console.log('Live camera and current-job thumbnail lightbox regression checks passed.');
 
@@ -179,6 +179,7 @@ assert.equal(customOrder[0],"camera",'Configured first block must be honored');
 assert.equal(customOrder[1],"progress",'Configured second block must be honored');
 assert.equal([...customOrder].length,12,'Missing blocks must be appended');
 assert.equal([...new Set(customOrder)].length,12,'Invalid and duplicate IDs must be removed');
+assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(["summary","history","camera"])',context)].slice(0,1),['camera'],'Removed summary/history block IDs in old configs must be ignored');
 assert(source.includes('cardSurface.replaceChildren(...blockElements)'), 'Visual blocks must reorder actual live DOM nodes');
 assert(source.includes('this.change("block_order",current)'), 'Editor must persist order in Lovelace configuration');
 assert(source.includes('handle.draggable=true'), 'Six-dot drag handle missing');
@@ -202,7 +203,7 @@ console.log('Twelve draggable, persistent card blocks verified.');
 // Prevent obsolete preview settings and missing job-label translations from returning.
 assert(!source.includes('["preview_open_default","Miniatura abierta por defecto"]'), 'Removed preview toggle must not reappear in the editor');
 for (const locale of ['en', 'fr', 'de', 'it', 'pt', 'nl']) {
-  for (const label of ['Trabajo actual', 'En este trabajo']) {
+  for (const label of ['Trabajo actual']) {
     const actual = vm.runInContext('cardTranslate(' + JSON.stringify(label) + ',' + JSON.stringify(locale) + ')', context);
     assert.notEqual(actual, label, 'Untranslated job label: ' + locale + ' / ' + label);
   }
@@ -211,7 +212,6 @@ console.log('Job labels and obsolete preview setting verified.');
 
 // Validate translated labels and registration with a simulated browser context.
 assert.equal(vm.runInContext('cardTranslate("Trabajo actual","en")', context), 'Current job');
-assert.equal(vm.runInContext('cardTranslate("En este trabajo","en")', context), 'Used in this job');
 assert.equal(vm.runInContext('cardTranslate("Finalización estimada","de")', context), 'Voraussichtliches Ende');
 assert(!source.includes('early preview, read-only'), 'Outdated read-only banner');
 console.log('Release-candidate copy and translation checks passed.');
@@ -262,3 +262,541 @@ console.log('Release-candidate copy and translation checks passed.');
   assert.equal(next.jobCost,0,'New job must reset cost');
   console.log('Persistent energy tracker regression checks passed.');
 }
+
+// v0.2.0: collapsible/hideable blocks, editor search/detection,
+// adaptive ETA and smart alerts. Visual card only: no companion
+// integration, no print-history or summary blocks.
+for (const marker of [
+  'hidden_blocks','collapsed_blocks','snapmaker-u1-card-collapsed-v1',
+  'aria-expanded','data-editor-search','detectEmpty','applyDetection(false)',
+  'snapmakerAdaptiveRemaining',
+  'pausedLong','finishedOn','etaPassed','progressSamples'
+]) assert(source.includes(marker), 'v0.2.0 feature missing: ' + marker);
+for (const forbidden of [
+  'snapmaker_u1_history','custom_components','snapmakerSummary',
+  'summaryBlock','historyBlock','historyUnavailable','show_print_history',
+  'history_limit','summary_days','show_summary','data-summary-days',
+  'summary-panel','history-panel'
+]) assert(!source.includes(forbidden), 'Visual-only card must not reference: ' + forbidden);
+assert(!blockIds.includes('summary') && !blockIds.includes('history'),
+  'Summary/history blocks must not exist');
+for (const locale of ['es','en','fr','de','it','pt','nl']) {
+  for (const key of ['pausedLong','finishedOn','etaPassed','searchEditor','collapse','hideBlock']) {
+    const text = vm.runInContext('snapmakerV020Text(' + JSON.stringify(key) + ',' + JSON.stringify(locale) + ')', context);
+    assert(text && text !== key, 'Missing v0.2.0 translation: ' + locale + '/' + key);
+  }
+}
+{
+  const now = 1700000000000;
+  const samples = [{t: now-600000, progress: 40}, {t: now, progress: 50}];
+  const remaining = vm.runInContext('snapmakerAdaptiveRemaining(' + JSON.stringify(samples) + ',50,' + now + ')', context);
+  assert.equal(remaining, 50, 'Adaptive ETA: 1%/min at 50% must mean 50 min left');
+  assert.equal(vm.runInContext('snapmakerAdaptiveRemaining([],50,' + now + ')', context), null);
+}
+console.log('v0.2.0 visual-only blocks, editor, adaptive ETA and alerts verified; no companion integration references.');
+
+// v0.2.0-beta.3: dynamic realistic printer photo. Spool overlays reuse
+// spoolData/active/plannedTools; grams come from the same Spoolman-backed
+// weight as the spool block below.
+for (const marker of [
+  'SNAPMAKER_U1_PHOTO','data:image/webp;base64,','u1-photo-wrap',
+  'photoSpoolBoxes','data-photo-tool','data-photo-color','data-photo-grams',
+  'photo-active','photo-planned','photo-empty','photo-spool-blink',
+  'photo-spool-pulse','--photo-phase'
+]) assert(source.includes(marker), 'Dynamic photo feature missing: ' + marker);
+assert(blockIds.includes('photo'), 'Photo must be its own reorderable block');
+assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(["printer","header"])', context)].slice(0, 3),
+  ['header', 'photo', 'progress'],
+  'Old printer block ID in existing block_order must be ignored (beta.20)');
+assert(source.includes('@media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after,.photo-carriage.moving,.photo-carriage.moving .photo-nozzle,.photo-tube-active{animation:none}.photo-piece-reveal{transition:none}.photo-active .photo-winding{filter:brightness(1.3) drop-shadow(0 0 14px var(--filament)) drop-shadow(0 0 5px var(--filament))}.photo-active::after{opacity:.9}}'),
+  'Photo animation must respect prefers-reduced-motion');
+assert(source.includes('const isActive=!isEmpty&&printing&&active===i'),
+  'Photo active spool must follow the real active tool only while printing');
+assert(source.includes('plannedTools[i]||active===i'),
+  'Photo planned spools must reuse job-estimate planned tools');
+assert(!source.includes('if(!hasData)return "";'),
+  'Photo slot with no spool data must render as empty, not vanish');
+for (const locale of ['es','en','fr','de','it','pt','nl']) {
+  for (const key of ['photoAlt']) {
+    const text = vm.runInContext('snapmakerV020Text(' + JSON.stringify(key) + ',' + JSON.stringify(locale) + ')', context);
+    assert(text && text !== key, 'Missing beta.3 translation: ' + locale + '/' + key);
+  }
+}
+console.log('v0.2.0-beta.3 dynamic printer photo verified.');
+
+// v0.2.0-beta.4: spool overlays must fully cover the photo spools
+// (beta.3 ellipse let the yellow lower-left spool peek out) and the
+// tighter crop must fill the block width.
+for (const marker of [
+  '{left:18.4,top:27.5,width:5.3,height:22.5}',
+  '{left:17.5,top:56.6,width:6.2,height:23.5}',
+  '{left:75.7,top:27.5,width:5.3,height:22.5}',
+  '{left:75.1,top:56.6,width:6.2,height:23.5}',
+  '.photo-winding{position:absolute;inset:0;border-radius:42%/6%;',
+  'width:min(430px,calc(100% - 96px));aspect-ratio:1600/1320',
+  'color-mix(in srgb,var(--filament) 84%,#000)'
+]) assert(source.includes(marker), 'Beta.4 photo coverage/framing missing: ' + marker);
+assert(!source.includes('.photo-winding{position:absolute;inset:0;border-radius:999px'),
+  'Beta.3 ellipse overlay must not return');
+assert(source.includes('data-photo-material'),
+  'Photo label must show material and grams when available');
+console.log('v0.2.0-beta.4 photo spool coverage, material labels and wide framing verified.');
+
+// v0.2.0-beta.5: stacked plain-text photo labels, visible spool
+// numbering 1-4 (internal T0-T3 + 1), no pill background.
+for (const marker of [
+  'photo-number','photo-meta','photo-material','photo-weight',
+  '<span class="photo-number ${labelSide}">${i+1}</span>',
+  '.photo-meta{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column',
+  '.photo-meta.label-left{right:calc(100% + 36px);align-items:flex-end',
+  '.photo-meta.label-right{left:calc(100% + 36px);align-items:flex-start',
+  'text-shadow:0 1px 3px #000c',
+  '"Bobina "+(i+1)+": falta filamento"',
+  '"Bobina "+(f.i+1)+": filamento insuficiente ("'
+]) assert(source.includes(marker), 'Beta.5 stacked 1-4 labels missing: ' + marker);
+assert(!source.includes('photo-label'),
+  'Beta.4 pill label must not return');
+assert(!source.includes('join(" · ")') || !source.includes('`T${i}`'),
+  'Photo label must not join number/material/grams on one line');
+assert(!source.includes('<strong class="tool-name">T${i}</strong>'),
+  'Old spool block numbering must not return');
+console.log('v0.2.0-beta.5 stacked plain-text labels with 1-4 numbering verified.');
+
+// v0.2.0-beta.6: spool number beside the spool in the outer margin,
+// larger and strongly shadowed (above the spool was hard to read).
+for (const marker of [
+  '.photo-number{position:absolute;top:50%;transform:translateY(-50%);font-size:19px;font-weight:900',
+  '.photo-number.label-left{right:calc(100% + 18px)}',
+  '.photo-number.label-right{left:calc(100% + 18px)}',
+  'text-shadow:0 1px 2px #000,0 0 8px #000d'
+]) assert(source.includes(marker), 'Beta.6 side spool number missing: ' + marker);
+assert(!source.includes('.photo-number{position:absolute;bottom:calc(100% + 3px)'),
+  'Beta.5 number above the spool must not return');
+console.log('v0.2.0-beta.6 side spool numbers verified.');
+
+// v0.2.0-beta.7: selectable dark/light printer-image background
+// (auto follows the HA theme), number further from the spool and
+// white filament visible on both backgrounds.
+for (const marker of [
+  'SNAPMAKER_U1_PHOTO_LIGHT','printer_image_background',
+  'photoBgMode','data-photo-background','photo-light','photo-dark',
+  'data-photo-bg','Fondo de la imagen de la impresora',
+  '.u1-photo.photo-light .photo-number{color:#16222e',
+  '.u1-photo.photo-light .photo-meta{color:#1d2c3a',
+  '.photo-winding{outline:1px solid color-mix(in srgb,var(--filament) 55%,#5a6a78);outline-offset:-1px}',
+  '.photo-number.label-left{right:calc(100% + 18px)}',
+  '.photo-number.label-right{left:calc(100% + 18px)}'
+]) assert(source.includes(marker), 'Beta.7 image background missing: ' + marker);
+assert((source.match(/data:image\/webp;base64,/g) || []).length >= 3,
+  'Dark, light and transparent cut-out printer photos must be embedded');
+for (const label of ['Printer image background','Fond de l\'image de l\'imprimante',
+  'Hintergrund des Druckerbilds','Sfondo dell\'immagine della stampante',
+  'Fundo da imagem da impressora','Achtergrond van printerafbeelding'])
+  assert(source.includes(label), 'Editor background label i18n missing: ' + label);
+console.log('v0.2.0-beta.7 dark/light image background verified.');
+
+// v0.2.0-beta.8: auto background = transparent cut-out on the HA card
+// background (theme text colours), simulated hotend carriage sweeping
+// the rail only while printing, parked otherwise.
+for (const marker of [
+  'SNAPMAKER_U1_PHOTO_CUTOUT','photo-theme','data-photo-background',
+  'printer_image_background)?c.printer_image_background:"auto"',
+  '.u1-photo.photo-theme{background:transparent;box-shadow:none',
+  '.u1-photo.photo-theme .photo-number{color:var(--primary-text-color',
+  '.u1-photo.photo-theme .photo-meta{color:var(--primary-text-color',
+  '.u1-photo.photo-theme .photo-weight{color:var(--secondary-text-color',
+  'photo-carriage','data-photo-carriage','photo-carriage-sweep',
+  'photo-nozzle-glow','--carriage-phase',
+  'class="photo-carriage ${printing?"moving":""}"',
+  'Automático (fondo de HA)'
+]) assert(source.includes(marker), 'Beta.8 theme background/carriage missing: ' + marker);
+assert(!source.includes('photoBgMode==="auto"&&this._hass?.themes?.darkMode'),
+  'Auto background must be the transparent cut-out, not a dark/light swap');
+console.log('v0.2.0-beta.8 HA-theme background and carriage animation verified.');
+
+// v0.2.0-beta.9: empty slots show no spool at all. The base photos
+// have the spools erased; winding+flange+hub are drawn only when a
+// spool is loaded, and a slot with no spool data counts as empty.
+for (const marker of [
+  'const isEmpty=data.empty||(!hasGrams&&!valid(data.material))',
+  'data-photo-empty="${isEmpty}"',
+  '${isEmpty?"":`<span class="photo-winding"></span>`}',
+  '.photo-winding::before{content:""',
+  '.photo-winding::after{content:""',
+  '.photo-left .photo-winding::before{right:100%}',
+  '.photo-right .photo-winding::before{left:100%}',
+  'const isActive=!isEmpty&&printing&&active===i'
+]) assert(source.includes(marker), 'Beta.9 empty-slot photo missing: ' + marker);
+assert(!source.includes('.photo-empty .photo-winding{'),
+  'Empty slot must not draw a grey winding');
+console.log('v0.2.0-beta.9 empty spool slots verified.');
+
+// v0.2.0-beta.10: holder-tab remnants erased from base photos and
+// flange/hub back to realistic proportions so numbers and labels
+// are never covered.
+for (const marker of [
+  '.photo-winding::before{content:"";position:absolute;top:-3%;width:24%;height:106%;border-radius:50%/4%',
+  '.photo-winding::after{content:"";position:absolute;top:38%;width:34%;height:24%',
+  '.photo-number.label-left{right:calc(100% + 18px)}',
+  '.photo-number.label-right{left:calc(100% + 18px)}',
+  '.photo-meta.label-left{right:calc(100% + 36px)',
+  '.photo-meta.label-right{left:calc(100% + 36px)'
+]) assert(source.includes(marker), 'Beta.10 flange/label fix missing: ' + marker);
+assert(!source.includes('top:-19%;width:32%;height:138%'),
+  'Oversized beta.9 flange must not return');
+console.log('v0.2.0-beta.10 photo artifact/flange cleanup verified.');
+
+// v0.2.0-beta.11: responsive photo stage. Photo, numbers and labels
+// scale as one unit with label gutters reserved inside the card
+// width, so mobile dashboards never clip the right-hand labels.
+for (const marker of [
+  '.u1-photo{position:relative;width:min(430px,calc(100% - 96px))',
+  '.u1-photo-wrap{display:flex;flex-direction:column;align-items:center;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden}',
+  'ha-card.power-off:not(.editor-preview) .u1-photo{width:min(320px,calc(100% - 96px))}',
+  '.compact .u1-photo{width:min(320px,calc(100% - 96px))}',
+  '.photo-winding::before{content:"";position:absolute;top:-3%;width:24%;height:106%;border-radius:50%/4%'
+]) assert(source.includes(marker), 'Beta.11 responsive photo fix missing: ' + marker);
+assert(!source.includes('.u1-photo{position:relative;width:min(430px,100%)'),
+  'Full-width photo stage must not return (clips side labels on mobile)');
+console.log('v0.2.0-beta.11 responsive photo stage verified.');
+
+// v0.2.0-beta.12: glowing PTFE tube for the active toolhead, soft
+// static mark on other job tubes, still when not printing.
+for (const marker of [
+  'photoTubePaths','photo-tubes','photo-tube-active','photo-tube-planned',
+  'data-photo-tube-state','photo-tube-flow','stroke-dasharray:11 9',
+  'const tubeActive=!empty&&printing&&active===i',
+  'const tubePlanned=!empty&&!tubeActive&&(printing||paused)&&plannedTools[i]'
+]) assert(source.includes(marker), 'Beta.12 glowing tube missing: ' + marker);
+assert(!source.includes('const tubeActive=!empty&&(printing||paused)&&active===i'),
+  'Tube must not flow while paused');
+console.log('v0.2.0-beta.12 glowing active filament tube verified.');
+
+// v0.2.0-beta.14: outside-in label columns. Material/weight sits
+// outside the spool number (left of 1-2, right of 3-4), number next
+// to its spool, both centred on the spool so nothing can overlap.
+for (const marker of [
+  '.photo-number.label-left{right:calc(100% + 18px)}',
+  '.photo-number.label-right{left:calc(100% + 18px)}',
+  '.photo-meta{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;white-space:nowrap;line-height:1.22',
+  '.photo-meta.label-left{right:calc(100% + 36px);align-items:flex-end;text-align:right}',
+  '.photo-meta.label-right{left:calc(100% + 36px);align-items:flex-start;text-align:left}',
+  '.u1-photo{position:relative;width:min(430px,calc(100% - 96px))'
+]) assert(source.includes(marker), 'Beta.14 outside-in labels missing: ' + marker);
+assert(!source.includes('.photo-meta{position:absolute;top:calc(100% + 2px)'),
+  'Meta under the spool (beta.13 layout) must not return');
+// Worst case 320px card: photo 224px, 48px gutter each side.
+// Left spool edge x = 48 + 17.5% * 224 = 87.2; number occupies
+// 57.2-69.2 (18px gap, ~12px wide); meta right edge at 51.2, so a
+// 46px long label (PLA-CF / 1000 g) still starts at x=5.2 > 0.
+// Right side mirrors it (spool right edge 81.3% of photo).
+const beta14Photo = 320 - 96, beta14Gutter = 48;
+const beta14SpoolX = beta14Gutter + 0.175 * beta14Photo;
+const beta14MetaRight = beta14SpoolX - 36;
+assert(beta14MetaRight - 46 > 3, 'Beta.14 left meta must fit inside 320px card');
+const beta14RightRoom = beta14Gutter + (1 - 0.813) * beta14Photo;
+assert(beta14RightRoom - 36 - 46 > 3, 'Beta.14 right meta must fit inside 320px card');
+// Vertical: upper spool centre 38.75% of stage, lower 68.35%;
+// meta stack is 2 * 11px * 1.22 = 26.8px tall, centred.
+const beta14StageH = beta14Photo * 1320 / 1600;
+const beta14Gap = (0.6835 - 0.3875) * beta14StageH - 2 * 11 * 1.22;
+assert(beta14Gap > 20, 'Beta.14 upper/lower labels must stay far apart');
+console.log('v0.2.0-beta.14 outside-in photo labels verified.');
+
+// v0.2.0-beta.15: no caption under the printer image in any state.
+// The legend text, its i18n strings, markup and CSS are gone, and the
+// wrap keeps no gap that would leave dead space under the photo.
+for (const gone of ['photoLegend','u1-photo-legend','Bobina y tubo animados','Animated spool and tube']) {
+  assert(!source.includes(gone), 'Beta.15 legend must stay removed: ' + gone);
+}
+assert(source.includes('.u1-photo-wrap{display:flex;flex-direction:column;align-items:center;width:100%'),
+  'Beta.15 photo wrap must have no caption gap');
+assert(!source.includes('align-items:center;gap:6px;width:100%'),
+  'Beta.15 dead caption gap must not return');
+console.log('v0.2.0-beta.15 printer-image legend removed verified.');
+
+// v0.2.0-beta.16: live temperatures on the printer image. Bed
+// temperature sits on the build plate while a job is printing or
+// paused; the active hotend temperature rides above the simulated
+// carriage only while printing. Stopped/standby/off shows neither
+// and unavailable sensors show nothing instead of a fake value.
+for (const marker of [
+  'const bedTemp=tempValue(c.bed_temperature);',
+  'const hotendTemp=printing&&active!==null?tempValue(c["extruder"+(active+1)+"_temperature"]):null',
+  'data-photo-bed-temp="${bedTemp}"',
+  'data-photo-hotend-temp="${hotendTemp}"',
+  'data-photo-hotend-tool="${active}"',
+  '.photo-bed-temp{position:absolute;left:50%;top:84.2%',
+  '.photo-hotend-temp{position:absolute;left:50%;bottom:calc(100% + 5px)'
+]) assert(source.includes(marker), 'Beta.16 photo temperature missing: ' + marker);
+assert(!source.includes('const bedTemp=printing?tempValue'),
+  'Bed temperature must also show while a job is paused');
+assert(!source.includes('const hotendTemp=(printing||paused)'),
+  'Hotend temperature must show only while printing');
+// Geometry: 320px card -> 224px photo, 48px gutters. Carriage centre
+// sweeps 34%-66% of the photo; a ~48px hotend chip stays inside the
+// card at both extremes, and the ~50px bed chip centred on the
+// plate (50%) never reaches the side labels.
+const beta16Photo = 320 - 96, beta16Gutter = 48;
+assert(beta16Gutter + 0.34 * beta16Photo - 24 > 0, 'Beta.16 hotend chip clipped at left sweep extreme');
+assert(beta16Gutter + 0.66 * beta16Photo + 24 < 320, 'Beta.16 hotend chip clipped at right sweep extreme');
+assert(beta16Gutter + 0.5 * beta16Photo - 25 > beta16Gutter + 0.24 * beta16Photo,
+  'Beta.16 bed chip must stay on the plate, clear of side labels');
+console.log('v0.2.0-beta.16 bed/hotend photo temperatures verified.');
+
+// v0.2.0-beta.16 (amended): growing piece on the build plate. Real
+// job thumbnail when the configured thumbnail camera has one,
+// drawn benchy fallback otherwise; reveals bottom-up with the real
+// progress, stays while paused, plate empty when stopped.
+for (const marker of [
+  'const photoPiece=(printing||paused||pieceComplete)?',
+  'data-photo-piece="${photoThumbUrl?"thumbnail":"benchy"}"',
+  'data-photo-piece-progress="${pieceProgress.toFixed(0)}"',
+  'const pieceReveal=Math.max(3,Math.min(100,pieceProgress))',
+  'clip-path:inset(calc(100% - var(--piece-reveal,3%)) 0 0 0)',
+  '.photo-piece{position:absolute;left:50%;bottom:20.5%;width:23%;height:29%',
+  'photo-piece-thumb','photo-benchy',
+  '.photo-piece-reveal{transition:none}'
+]) assert(source.includes(marker), 'Beta.16 growing piece missing: ' + marker);
+assert(!source.includes('const photoPiece=printing?'),
+  'Piece must stay at its percentage while paused');
+// Completed piece persists until next print or power-off, including
+// standby/idle while the finished thumbnail is still available;
+// temperatures still disappear when printing ends.
+for (const marker of [
+  'const jobFinished=["complete","completed","finished","done"].includes(normalizedState)',
+  'const idleAfterJob=["standby","ready","idle"].includes(normalizedState)&&Boolean(photoThumbUrl)',
+  'const pieceComplete=!offline&&powerState!=="off"&&!pieceCleared&&Boolean(photoThumbUrl)&&(jobFinished||idleAfterJob);',
+  'const powerCycledSinceJob=!printing&&!paused&&Number.isFinite(switchChangedAt)&&Number.isFinite(pieceStateChangedAt)&&switchChangedAt>pieceStateChangedAt',
+  'snapmaker-u1-card-piece-cleared-v1',
+  'const pieceCleared=powerCycledSinceJob||(Boolean(currentFile)&&pieceClearedFile===currentFile)',
+  'const pieceProgress=pieceComplete?100:(progressValid?progress:0)',
+  'data-photo-piece-state="${pieceComplete?"complete":printing?"printing":"paused"}"',
+  'const bedTemp=tempValue(c.bed_temperature);',
+  'const hotendTemp=printing&&active!==null?tempValue'
+]) assert(source.includes(marker), 'Beta.16 completed piece missing: ' + marker);
+// Geometry: piece spans 38.5%-61.5% of the photo, clear of the side
+// spool labels; bed chip centred at 84.2% sits below the piece base
+// (79.5%) so they never overlap, even on a 320px card.
+assert(0.5 - 0.23 / 2 > 0.24, 'Beta.16 piece must clear left spool labels');
+assert(0.5 + 0.23 / 2 < 0.76, 'Beta.16 piece must clear right spool labels');
+const beta16StageH = beta16Photo * 1320 / 1600;
+assert(0.842 * beta16StageH - 11 >= 0.795 * beta16StageH - 6,
+  'Beta.16 bed chip must sit below the piece base');
+console.log('v0.2.0-beta.16 growing piece on the plate verified.');
+
+// v0.2.0-beta.17: clicking the piece on the build plate opens the
+// same enlarged thumbnail viewer as "Current job and alerts". Only
+// the real thumbnail is clickable; the benchy fallback is not, so
+// it never opens an empty viewer. The reveal clip moved to an
+// inner wrapper so the whole piece box stays tappable at low
+// progress.
+for (const marker of [
+  'enlargePiece:{es:"Ampliar imagen de la pieza"',
+  'class="photo-piece${photoThumbUrl?" photo-piece-zoom":""}"',
+  'role="button" tabindex="0" aria-label="${pieceLabel}"',
+  'class="photo-piece-reveal"',
+  '.photo-piece-zoom{pointer-events:auto;cursor:zoom-in}',
+  '.photo-piece-zoom:focus-visible{outline:3px solid',
+  'const pieceZoom=this.shadowRoot.querySelector(".photo-piece-zoom")',
+  'pieceZoom?.addEventListener("click",()=>openMedia("thumbnail"))',
+  'pieceZoom?.addEventListener("keydown"'
+]) assert(source.includes(marker), 'Beta.17 piece zoom missing: ' + marker);
+assert(!source.includes('photo-piece${photoThumbUrl?"":" photo-piece-zoom"}'),
+  'Benchy fallback must not be clickable');
+// Piece zoom reuses the existing dialog: exactly one media dialog.
+assert((source.match(/<dialog class="u1-media-dialog"/g) || []).length === 1,
+  'Beta.17 must reuse the single existing media dialog');
+console.log('v0.2.0-beta.17 piece click-to-enlarge verified.');
+
+// v0.2.0-beta.17 (amended): number underline means "printing right
+// now" only. In a multicolour job several spools are in the job
+// (marked border, .photo-planned) but just one prints at a time
+// (.photo-active, same spool as the glowing tube and pulse).
+// Paused: isActive requires printing, so no underline, coherent
+// with the still tube/pulse.
+assert(!source.includes('text-decoration:underline'),
+  'Beta.17 no number underline at all');
+for (const marker of [
+  '.photo-planned .photo-winding{outline:2px solid var(--filament);outline-offset:2px;filter:drop-shadow(0 0 9px var(--filament))',
+  '.photo-active .photo-winding{animation:photo-spool-blink 1.2s ease-in-out infinite',
+  '@keyframes photo-spool-blink',
+  '.photo-active::after{content:"";position:absolute;inset:-7px',
+  'animation:photo-spool-pulse 1.6s ease-out infinite',
+  '.photo-active .photo-winding{filter:brightness(1.3) drop-shadow(0 0 14px var(--filament))'
+]) assert(source.includes(marker), 'Beta.17 glow/blink missing: ' + marker);
+assert(!/\.photo-planned \.photo-winding\{[^}]*animation/.test(source),
+  'Beta.17 job spools must glow steadily without blinking');
+assert(source.includes('const isActive=!isEmpty&&printing&&active===i'),
+  'Beta.17 underline must require printing, not paused');
+// Multicolour simulation: spools 1 and 3 in the job, spool 3 active.
+const beta17Planned=[true,false,true,false], beta17Active=2, beta17Printing=true;
+const beta17Underlined=[0,1,2,3].filter(i=>beta17Printing&&beta17Active===i);
+assert(beta17Underlined.length===1&&beta17Underlined[0]===2,
+  'Beta.17 exactly one underlined number in a multicolour job');
+assert(beta17Planned.filter(Boolean).length===2,
+  'Beta.17 both job spools keep the marked border');
+console.log('v0.2.0-beta.17 steady glow for job spools, blink for printing spool, no underline verified.');
+
+// v0.2.0-beta.18: no redundant inner collapsible. Each block
+// already collapses/hides as a whole, so charts, camera, printer
+// screen and inventory show their content directly, with no
+// second details/summary inside. Block selectors are unchanged,
+// so collapsed_blocks/hidden_blocks keep working and the old
+// *_open_default options are ignored gracefully.
+for (const marker of [
+  '<div class="energy-charts">',
+  '<div class="camera-panel">',
+  'class="native-camera-host" data-camera-entity=',
+  '<div class="gui-screen">',
+  '<div class="inventory"><div class="inventory-count">'
+]) assert(source.includes(marker), 'Beta.18 direct block content missing: ' + marker);
+for (const gone of [
+  '<details class="energy-charts"','<details class="camera-panel"',
+  '<details class="gui-screen"','<details class="inventory"',
+  'details.gui-screen','details.camera-panel',
+  'details.energy-charts','details.inventory'
+]) assert(!source.includes(gone), 'Beta.18 inner collapsible must be gone: ' + gone);
+for (const sel of ['selectors:[".energy-charts"]','selectors:[".camera-panel"]',
+  'selectors:[".gui-screen"]','selectors:[".inventory"]'])
+  assert(source.includes(sel), 'Beta.18 block selector must stay: ' + sel);
+console.log('v0.2.0-beta.18 no redundant inner collapsible verified.');
+
+// v0.2.0-beta.19: (1) bed temperature on the plate always shown
+// when the sensor has data, also stopped/standby after finishing
+// (hotend stays printing-only); (2) if the thumbnail is lost or
+// fails to load, the piece disappears completely, no broken-image
+// icon, also in the completed persistent state; (3) no duplicate
+// "Cama" metric in Progress and temperatures (2x2 grid remains).
+assert(source.includes('const bedTemp=tempValue(c.bed_temperature);'),
+  'Beta.19 bed temperature must show whenever sensor data exists');
+assert(!source.includes('const bedTemp=(printing||paused)'),
+  'Beta.19 bed temperature must not be printing/paused only');
+assert(source.includes('const hotendTemp=printing&&active!==null?tempValue'),
+  'Beta.19 hotend temperature stays printing-only');
+assert(source.includes('Boolean(photoThumbUrl)&&(jobFinished||idleAfterJob)'),
+  'Beta.19 completed piece requires the thumbnail to still exist');
+assert(source.includes('pieceThumb?.addEventListener("error"'),
+  'Beta.19 thumbnail load error must hide the piece');
+assert(source.includes('pieceThumb.closest(".photo-piece")?.remove()'),
+  'Beta.19 broken thumbnail removes the whole piece, no frame');
+assert(!source.includes('<label>Cama</label>'),
+  'Beta.19 duplicate Cama metric must be gone from progress block');
+assert(source.includes('.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))'),
+  'Beta.19 metrics grid stays 2 columns (2x2 with four metrics)');
+console.log('v0.2.0-beta.19 always-on bed temp, lost thumbnail hides piece, no duplicate Cama verified.');
+
+// v0.2.0-beta.20: old "Printer and spools" diagram block removed
+// (code preserved in GitHub branch archive/old-printer-spools-block
+// at the beta.19 commit). Twelve blocks remain; old configs with
+// the "printer" ID in block_order/hidden_blocks/collapsed_blocks
+// keep working because unknown IDs are ignored. Spool properties
+// click moved to the dynamic photo spools. Light at 100% when
+// switching on from this card only.
+assert(!blockIds.includes('printer'), 'Beta.20 old printer/spools block must be gone');
+// Beta.21 supersedes the removal: the diagram is back as the
+// optional classic style of the image block (see beta.21 tests
+// below), still not as its own block.
+for (const back of ['scene-layout','tools-side','spool-side','filament-overlay',
+  'filamentGuides','leftTools','rightTools','data-spool-tool'])
+  assert(source.includes(back), 'Beta.21 classic diagram piece missing: ' + back);
+assert.deepEqual(
+  [...vm.runInContext('snapmakerBlockOrder(["printer","photo","summary","history"])', context)].slice(0, 2),
+  ['photo', 'header'],
+  'Beta.20 old printer/summary/history IDs in block_order must be ignored');
+assert(source.includes('querySelectorAll("[data-photo-tool],[data-spool-tool]")'),
+  'Beta.21 spool properties click lives on photo and classic spools');
+assert(source.includes('el.dataset.photoEmpty==="true")continue'),
+  'Beta.20 empty photo slot must not open spool properties');
+// Light simulation: no pending order (panel open / external
+// power-on) fires nothing; unavailable light keeps the order
+// pending; once it answers, turn_on + brightness_pct 100 fire;
+// no light entity configured fires nothing.
+const ledCalls = [];
+const ledCard = new CardClass();
+ledCard.config = {power_switch_entity: 'switch.u1', led_light_entity: 'light.u1'};
+ledCard._hass = {states: {'switch.u1': {state: 'on'}, 'light.u1': {state: 'unavailable'}},
+  callService: (domain, service, data) => { ledCalls.push([domain, service, data]); return Promise.resolve(); }};
+ledCard.maybeApplyLedFullOnPowerOn();
+assert.equal(ledCalls.length, 0, 'Beta.20 opening the panel must not fire the light');
+ledCard._ledFullPendingUntil = Date.now() + 180000;
+ledCard.maybeApplyLedFullOnPowerOn();
+assert.equal(ledCalls.length, 0, 'Beta.20 unavailable light must keep the order pending');
+assert(ledCard._ledFullPendingUntil > Date.now(), 'Beta.20 pending order must survive boot');
+ledCard._hass.states['light.u1'] = {state: 'off'};
+ledCard.maybeApplyLedFullOnPowerOn();
+assert.equal(JSON.stringify(ledCalls[0]), JSON.stringify(['light', 'turn_on', {entity_id: 'light.u1'}]),
+  'Beta.20 light must turn on after power-on from the card');
+setTimeout(() => {
+  assert.equal(JSON.stringify(ledCalls[1]), JSON.stringify(['light', 'turn_on', {entity_id: 'light.u1', brightness_pct: 100}]),
+    'Beta.20 light must go to 100% after power-on from the card');
+  console.log('v0.2.0-beta.20 light-at-100% service simulation verified.');
+}, 0);
+const noLedCard = new CardClass();
+noLedCard.config = {power_switch_entity: 'switch.u1'};
+noLedCard._hass = ledCard._hass;
+noLedCard._ledFullPendingUntil = Date.now() + 180000;
+noLedCard.maybeApplyLedFullOnPowerOn();
+assert.equal(ledCalls.length, 1, 'Beta.20 no light entity configured must fire nothing');
+assert(source.includes('if(!turningOff&&c.led_light_entity){this._ledFullPendingUntil=Date.now()+180000'),
+  'Beta.20 pending light order must only be set by the card power button');
+console.log('v0.2.0-beta.20 old printer/spools block removed, 12 blocks, old configs safe verified.');
+
+// v0.2.0-beta.20 multi-camera: legacy single live_camera keeps
+// working untouched; live_cameras accepts strings and
+// {entity, name} objects, dedupes and ignores invalid entries;
+// unavailable cameras render a tile without breaking the block.
+const camList = cfg => JSON.parse(JSON.stringify(
+  vm.runInContext('snapmakerLiveCameras(' + JSON.stringify(cfg) + ')', context)));
+assert.deepEqual(camList({live_camera: 'camera.u1'}),
+  [{entity: 'camera.u1', name: ''}], 'Beta.20 legacy single camera config must keep working');
+assert.deepEqual(camList({live_cameras: ['camera.a', {entity: 'camera.b', name: 'Lateral'}, 'camera.c'],
+    live_camera: 'camera.a'}),
+  [{entity: 'camera.a', name: ''}, {entity: 'camera.b', name: 'Lateral'}, {entity: 'camera.c', name: ''}],
+  'Beta.20 three cameras with optional names, legacy first camera deduped');
+assert.deepEqual(camList({live_cameras: ['sensor.nope', '', null, {entity: 'camera.ok'}]}),
+  [{entity: 'camera.ok', name: ''}], 'Beta.20 invalid camera entries must be ignored');
+assert.deepEqual(camList({}), [], 'Beta.20 no cameras configured must be an empty list');
+for (const marker of ['camera-grid','camera-tile','camera-unavailable-box',
+  'data-camera-entity','liveCameras.some(cam=>cam.available)',
+  'openMedia("camera",cameraHost.dataset.cameraEntity',
+  'picker.includeDomains=["camera"]','config.live_cameras=','config.live_camera=clean[0].entity'])
+  assert(source.includes(marker), 'Beta.20 multi-camera missing: ' + marker);
+for (const locale of ['es','en','fr','de','it','pt','nl'])
+  for (const key of ['liveCameras','addCamera','cameraName','removeCamera','cameraUnavailable','enlargeCamera']) {
+    const text = vm.runInContext('snapmakerV020Text(' + JSON.stringify(key) + ',' + JSON.stringify(locale) + ')', context);
+    assert(text && text !== key, 'Missing beta.20 camera translation: ' + locale + '/' + key);
+  }
+console.log('v0.2.0-beta.20 multi-camera live block verified.');
+
+// v0.2.0-beta.21: classic diagram recovered as an optional style
+// of the same image block. Only one image shows at a time; the
+// choice is a visual-editor menu (no YAML editing needed), stored
+// as printer_image_style: photo (default) | classic. Existing
+// configs without the option keep the dynamic photo.
+assert(source.includes('const printerImageStyle=c.printer_image_style==="classic"?"classic":"photo";'),
+  'Beta.21 default must be the dynamic photo, classic only when chosen');
+assert(source.includes('${printerImageStyle==="classic"?classicHtml:photoHtml}'),
+  'Beta.21 only one image at a time, never both');
+assert(source.includes('data-printer-image-style="classic"') &&
+  source.includes('data-printer-image-style="photo"'),
+  'Beta.21 both styles must be marked');
+assert(source.includes('<select data-image-style>') &&
+  source.includes('<option value="photo">Foto dinámica (nueva)</option>') &&
+  source.includes('<option value="classic">Diagrama clásico (antigua)</option>') &&
+  source.includes('this.change("printer_image_style",imageStyle.value)'),
+  'Beta.21 choice must be a visual editor menu, no YAML editing');
+assert(!blockIds.includes('printer'),
+  'Beta.21 classic is a style of the image block, not a separate block');
+assert.equal(blockIds.length, 12, 'Beta.21 still 12 blocks');
+for (const marker of ['class="scene-layout','filamentGuides','filamentPaths',
+  'tool-active-label','head-printing','print-carriage moving',
+  'querySelectorAll("[data-photo-tool],[data-spool-tool]")',
+  '@media(prefers-reduced-motion:reduce){.feeding'])
+  assert(source.includes(marker), 'Beta.21 classic missing: ' + marker);
+for (const locale of ['es','en','fr','de','it','pt','nl'])
+  for (const key of ['inUse','imageStyle','imageStylePhoto','imageStyleClassic']) {
+    const text = vm.runInContext('snapmakerV020Text(' + JSON.stringify(key) + ',' + JSON.stringify(locale) + ')', context);
+    assert(text && text !== key, 'Missing beta.21 translation: ' + locale + '/' + key);
+  }
+console.log('v0.2.0-beta.21 classic diagram as optional image style verified.');

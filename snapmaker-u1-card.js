@@ -1,15 +1,85 @@
 /* Snapmaker U1 Card — MIT License. */
 const DEFAULTS = {};
-const CARD_EXTRA_I18N={"en":{"Trabajo actual":"Current job","En este trabajo":"Used in this job"},"fr":{"Trabajo actual":"Impression en cours","En este trabajo":"Utilisé pour cette impression","Finalización estimada":"Fin estimée"},"de":{"Trabajo actual":"Aktueller Druck","En este trabajo":"Für diesen Druck","Finalización estimada":"Voraussichtliches Ende"},"it":{"Trabajo actual":"Stampa attuale","En este trabajo":"Usato in questa stampa","Finalización estimada":"Fine prevista"},"pt":{"Trabajo actual":"Impressão atual","En este trabajo":"Usado nesta impressão","Finalización estimada":"Conclusão prevista"},"nl":{"Trabajo actual":"Huidige print","En este trabajo":"Gebruikt voor deze print","Finalización estimada":"Verwacht einde"}};
+const CARD_EXTRA_I18N={"en":{"Trabajo actual":"Current job","En este trabajo":"Used in this job"},"fr":{"Trabajo actual":"Impression en cours","Finalización estimada":"Fin estimée","En este trabajo":"Utilisé pour cette impression"},"de":{"Trabajo actual":"Aktueller Druck","Finalización estimada":"Voraussichtliches Ende","En este trabajo":"Für diesen Druck"},"it":{"Trabajo actual":"Stampa attuale","Finalización estimada":"Fine prevista","En este trabajo":"Usato in questa stampa"},"pt":{"Trabajo actual":"Impressão atual","Finalización estimada":"Conclusão prevista","En este trabajo":"Usado nesta impressão"},"nl":{"Trabajo actual":"Huidige print","Finalización estimada":"Verwacht einde","En este trabajo":"Gebruikt voor deze print"}};
 const CARD_I18N={...{"fr":{"Apagada":"Hors ligne","Imprimiendo":"Impression","En pausa":"En pause","Disponible":"Disponible","En espera":"En attente","Capa":"Couche","Tiempo restante":"Temps restant","Cama":"Plateau","Interior":"Chambre","Pausar":"Pause","Reanudar":"Reprendre","Parar":"Arrêter","Emergencia":"Urgence","Vista previa de la pieza":"Aperçu de l'impression","Cámara de la impresora":"Caméra de l'imprimante","Inventario Spoolman":"Inventaire Spoolman","bobinas":"bobines","Potencia":"Puissance","Trabajo":"Travail","Coste":"Coût"},"de":{"Apagada":"Offline","Imprimiendo":"Druckt","En pausa":"Pausiert","Disponible":"Bereit","En espera":"Standby","Capa":"Schicht","Tiempo restante":"Restzeit","Cama":"Druckbett","Interior":"Bauraum","Pausar":"Pause","Reanudar":"Fortsetzen","Parar":"Stoppen","Emergencia":"Not-Aus","Vista previa de la pieza":"Druckvorschau","Cámara de la impresora":"Druckerkamera","Inventario Spoolman":"Spoolman-Bestand","bobinas":"Spulen","Potencia":"Leistung","Trabajo":"Auftrag","Coste":"Kosten"},"it":{"Apagada":"Offline","Imprimiendo":"In stampa","En pausa":"In pausa","Disponible":"Disponibile","En espera":"In attesa","Capa":"Strato","Tiempo restante":"Tempo rimanente","Cama":"Piano","Interior":"Camera","Pausar":"Pausa","Reanudar":"Riprendi","Parar":"Ferma","Emergencia":"Emergenza","Vista previa de la pieza":"Anteprima stampa","Cámara de la impresora":"Fotocamera stampante","Inventario Spoolman":"Inventario Spoolman","bobinas":"bobine","Potencia":"Potenza","Trabajo":"Lavoro","Coste":"Costo"},"pt":{"Apagada":"Desligada","Imprimiendo":"A imprimir","En pausa":"Em pausa","Disponible":"Disponível","En espera":"Em espera","Capa":"Camada","Tiempo restante":"Tempo restante","Cama":"Mesa","Interior":"Câmara","Pausar":"Pausar","Reanudar":"Retomar","Parar":"Parar","Emergencia":"Emergência","Vista previa de la pieza":"Pré-visualização","Cámara de la impresora":"Câmara da impressora","Inventario Spoolman":"Inventário Spoolman","bobinas":"bobinas","Potencia":"Potência","Trabajo":"Trabalho","Coste":"Custo"},"nl":{"Apagada":"Offline","Imprimiendo":"Bezig met printen","En pausa":"Gepauzeerd","Disponible":"Beschikbaar","En espera":"Stand-by","Capa":"Laag","Tiempo restante":"Resterende tijd","Cama":"Printbed","Interior":"Kamer","Pausar":"Pauzeren","Reanudar":"Hervatten","Parar":"Stoppen","Emergencia":"Noodstop","Vista previa de la pieza":"Afdrukvoorbeeld","Cámara de la impresora":"Printercamera","Inventario Spoolman":"Spoolman-voorraad","bobinas":"spoelen","Potencia":"Vermogen","Trabajo":"Taak","Coste":"Kosten"}},en:{"Apagada":"Offline","Imprimiendo":"Printing","En pausa":"Paused","Disponible":"Available","En espera":"Standby","Capa":"Layer","Tiempo restante":"Time left","Cama":"Bed","Interior":"Chamber","Pausar":"Pause","Reanudar":"Resume","Parar":"Stop","Emergencia":"Emergency","Vista previa de la pieza":"Print preview","Cámara de la impresora":"Printer camera","Inventario Spoolman":"Spoolman inventory","bobinas":"spools","Potencia":"Power","Trabajo":"Job","Coste":"Cost","Finalización estimada":"Estimated finish","Miniatura no disponible":"Thumbnail unavailable","La impresora comunica una incidencia":"The printer reports an issue","falta filamento":"filament missing","Filamento":"Filament","Completo":"Full","Compacto":"Compact","Desconocido":"Unknown","No se pudo ejecutar":"Could not execute","Revisa la conexión de la impresora.":"Check the printer connection.","¿Cancelar la impresión actual?":"Cancel the current print?","¿Ejecutar PARADA DE EMERGENCIA? Puede interrumpir inmediatamente el funcionamiento.":"Execute EMERGENCY STOP? This may immediately interrupt operation."}};
 const CARD_WIZARD_EXTRA_I18N={"fr":{"Para utilizar todas las funciones necesitas Moonraker y Lava. Spoolman es opcional.":"Pour profiter de toutes les fonctions, configurez Moonraker et Lava. Spoolman est facultatif.","Detectadas y aplicadas":"Détectées et attribuées","Revisión manual":"Vérification manuelle","Las coincidencias ambiguas no se asignan.":"Les correspondances ambiguës ne sont pas attribuées."},"de":{"Para utilizar todas las funciones necesitas Moonraker y Lava. Spoolman es opcional.":"Für alle Funktionen werden Moonraker und Lava benötigt. Spoolman ist optional.","Detectadas y aplicadas":"Erkannt und zugeordnet","Revisión manual":"Manuelle Prüfung","Las coincidencias ambiguas no se asignan.":"Mehrdeutige Treffer werden nicht zugeordnet."},"it":{"Para utilizar todas las funciones necesitas Moonraker y Lava. Spoolman es opcional.":"Per tutte le funzioni servono Moonraker e Lava. Spoolman è opzionale.","Detectadas y aplicadas":"Rilevate e assegnate","Revisión manual":"Verifica manuale","Las coincidencias ambiguas no se asignan.":"Le corrispondenze ambigue non vengono assegnate."},"pt":{"Para utilizar todas las funciones necesitas Moonraker y Lava. Spoolman es opcional.":"Para todas as funcionalidades, configure Moonraker e Lava. Spoolman é opcional.","Detectadas y aplicadas":"Detetadas e atribuídas","Revisión manual":"Revisão manual","Las coincidencias ambiguas no se asignan.":"As correspondências ambíguas não são atribuídas."},"nl":{"Para utilizar todas las funciones necesitas Moonraker y Lava. Spoolman es opcional.":"Voor alle functies zijn Moonraker en Lava nodig. Spoolman is optioneel.","Detectadas y aplicadas":"Gedetecteerd en toegewezen","Revisión manual":"Handmatige controle","Las coincidencias ambiguas no se asignan.":"Onduidelijke overeenkomsten worden niet toegewezen."}};
 const CARD_WIZARD_I18N={"en":{"Configuración inicial":"Initial setup","1. Impresora":"1. Printer","2. Cabezales":"2. Toolheads","3. Funciones opcionales":"3. Optional features","Detectar entidades automáticamente":"Auto-detect entities","Anterior":"Back","Siguiente":"Next","Terminar":"Finish","Paso":"Step","de":"of","Selecciona las entidades principales para mostrar el estado de la Snapmaker U1.":"Select the main entities to display your Snapmaker U1 status.","Asigna los sensores de temperatura. Puedes completar otros sensores más adelante.":"Assign the temperature sensors. You can configure additional sensors later.","La cámara, Spoolman y la electricidad se pueden configurar después en el editor avanzado.":"Camera, Spoolman and electricity can also be configured later in the advanced editor."},"pt":{"Configuración inicial":"Configuração inicial","1. Impresora":"1. Impressora","2. Cabezales":"2. Cabeças","3. Funciones opcionales":"3. Funções opcionais","Detectar entidades automáticamente":"Detetar entidades automaticamente","Anterior":"Anterior","Siguiente":"Seguinte","Terminar":"Concluir","Paso":"Passo","de":"de","Selecciona las entidades principales para mostrar el estado de la Snapmaker U1.":"Selecione as entidades principais para mostrar o estado da Snapmaker U1.","Asigna los sensores de temperatura. Puedes completar otros sensores más adelante.":"Associe os sensores de temperatura. Pode configurar outros sensores mais tarde.","La cámara, Spoolman y la electricidad se pueden configurar después en el editor avanzado.":"A câmara, Spoolman e a eletricidade podem ser configurados depois no editor avançado."},"fr":{"Configuración inicial":"Configuration initiale","1. Impresora":"1. Imprimante","2. Cabezales":"2. Têtes d'impression","3. Funciones opcionales":"3. Fonctions facultatives","Detectar entidades automáticamente":"Détecter automatiquement les entités","Anterior":"Précédent","Siguiente":"Suivant","Terminar":"Terminer","Paso":"Étape","de":"sur","Selecciona las entidades principales para mostrar el estado de la Snapmaker U1.":"Sélectionnez les entités principales pour afficher l'état de la Snapmaker U1.","Asigna los sensores de temperatura. Puedes completar otros sensores más adelante.":"Associez les capteurs de température. Vous pourrez compléter les autres capteurs plus tard.","La cámara, Spoolman y la electricidad se pueden configurar después en el editor avanzado.":"La caméra, Spoolman et l'électricité pourront être configurés dans l'éditeur avancé."},"de":{"Configuración inicial":"Ersteinrichtung","1. Impresora":"1. Drucker","2. Cabezales":"2. Druckköpfe","3. Funciones opcionales":"3. Optionale Funktionen","Detectar entidades automáticamente":"Entitäten automatisch erkennen","Anterior":"Zurück","Siguiente":"Weiter","Terminar":"Fertigstellen","Paso":"Schritt","de":"von","Selecciona las entidades principales para mostrar el estado de la Snapmaker U1.":"Wähle die wichtigsten Entitäten für den Status deiner Snapmaker U1.","Asigna los sensores de temperatura. Puedes completar otros sensores más adelante.":"Ordne die Temperatursensoren zu. Weitere Sensoren kannst du später konfigurieren.","La cámara, Spoolman y la electricidad se pueden configurar después en el editor avanzado.":"Kamera, Spoolman und Strom lassen sich später im erweiterten Editor konfigurieren."},"it":{"Configuración inicial":"Configurazione iniziale","1. Impresora":"1. Stampante","2. Cabezales":"2. Testine","3. Funciones opcionales":"3. Funzioni opzionali","Detectar entidades automáticamente":"Rileva automaticamente le entità","Anterior":"Indietro","Siguiente":"Avanti","Terminar":"Fine","Paso":"Passo","de":"di","Selecciona las entidades principales para mostrar el estado de la Snapmaker U1.":"Seleziona le entità principali per mostrare lo stato della Snapmaker U1.","Asigna los sensores de temperatura. Puedes completar otros sensores más adelante.":"Assegna i sensori di temperatura. Potrai configurare altri sensori in seguito.","La cámara, Spoolman y la electricidad se pueden configurar después en el editor avanzado.":"Fotocamera, Spoolman ed elettricità si possono configurare nell'editor avanzato."},"nl":{"Configuración inicial":"Eerste configuratie","1. Impresora":"1. Printer","2. Cabezales":"2. Printkoppen","3. Funciones opcionales":"3. Optionele functies","Detectar entidades automáticamente":"Entiteiten automatisch detecteren","Anterior":"Vorige","Siguiente":"Volgende","Terminar":"Voltooien","Paso":"Stap","de":"van","Selecciona las entidades principales para mostrar el estado de la Snapmaker U1.":"Selecteer de belangrijkste entiteiten om de status van de Snapmaker U1 te tonen.","Asigna los sensores de temperatura. Puedes completar otros sensores más adelante.":"Koppel de temperatuursensoren. Andere sensoren kun je later instellen.","La cámara, Spoolman y la electricidad se pueden configurar después en el editor avanzado.":"Camera, Spoolman en elektriciteit kunnen later in de geavanceerde editor worden ingesteld."}};
-const CARD_EDITOR_EXTRA_I18N={"en":{"Spoolman (opcional)":"Spoolman (optional)","Introduce el ID de cada bobina de Spoolman. Si no utilizas Spoolman, deja estos campos vacíos.":"Enter each Spoolman spool ID. Leave these fields empty if you do not use Spoolman.","Bobina T":"Spool T","Sin Spoolman":"No Spoolman","Mostrar inventario completo de Spoolman (opcional)":"Show full Spoolman inventory (optional)","Control de filamento":"Filament monitoring","Margen de seguridad (%)":"Safety margin (%)","0 % = comparación exacta; puedes añadir un margen si lo deseas.":"0% = exact comparison; you can add a safety margin.","Visualización y electricidad":"Display and electricity","Modo de tarjeta":"Card display mode","Completo":"Full","Compacto":"Compact","Origen del precio eléctrico":"Electricity price source","Sensor de Home Assistant":"Home Assistant sensor","Precio fijo":"Fixed price","Sensor de precio (€/kWh)":"Price sensor (€/kWh)","Precio fijo (€/kWh)":"Fixed price (€/kWh)","Miniatura abierta por defecto":"Thumbnail expanded by default","Cámara abierta por defecto":"Camera expanded by default"},"pt":{"Spoolman (opcional)":"Spoolman (opcional)","Control de filamento":"Monitorização do filamento","Margen de seguridad (%)":"Margem de segurança (%)","Modo de tarjeta":"Modo do cartão","Sensor de Home Assistant":"Sensor do Home Assistant","Precio fijo":"Preço fixo","Miniatura abierta por defecto":"Miniatura aberta por predefinição","Cámara abierta por defecto":"Câmara aberta por predefinição"},"fr":{"Spoolman (opcional)":"Spoolman (facultatif)","Control de filamento":"Surveillance du filament","Margen de seguridad (%)":"Marge de sécurité (%)","Modo de tarjeta":"Mode de la carte","Sensor de Home Assistant":"Capteur Home Assistant","Precio fijo":"Prix fixe","Miniatura abierta por defecto":"Miniature ouverte par défaut","Cámara abierta por defecto":"Caméra ouverte par défaut"},"de":{"Spoolman (opcional)":"Spoolman (optional)","Control de filamento":"Filamentüberwachung","Margen de seguridad (%)":"Sicherheitszuschlag (%)","Modo de tarjeta":"Kartenansicht","Sensor de Home Assistant":"Home Assistant-Sensor","Precio fijo":"Festpreis","Miniatura abierta por defecto":"Vorschaubild standardmäßig geöffnet","Cámara abierta por defecto":"Kamera standardmäßig geöffnet"},"it":{"Spoolman (opcional)":"Spoolman (opzionale)","Control de filamento":"Monitoraggio filamento","Margen de seguridad (%)":"Margine di sicurezza (%)","Modo de tarjeta":"Modalità scheda","Sensor de Home Assistant":"Sensore Home Assistant","Precio fijo":"Prezzo fisso","Miniatura abierta por defecto":"Anteprima aperta per impostazione predefinita","Cámara abierta por defecto":"Fotocamera aperta per impostazione predefinita"},"nl":{"Spoolman (opcional)":"Spoolman (optioneel)","Control de filamento":"Filamentbewaking","Margen de seguridad (%)":"Veiligheidsmarge (%)","Modo de tarjeta":"Kaartweergave","Sensor de Home Assistant":"Home Assistant-sensor","Precio fijo":"Vaste prijs","Miniatura abierta por defecto":"Miniatuur standaard geopend","Cámara abierta por defecto":"Camera standaard geopend"}};
+const CARD_EDITOR_EXTRA_I18N={"en":{"Fondo de la imagen de la impresora":"Printer image background","Oscuro":"Dark","Claro":"Light","Automático (fondo de HA)":"Automatic (HA background)","Spoolman (opcional)":"Spoolman (optional)","Introduce el ID de cada bobina de Spoolman. Si no utilizas Spoolman, deja estos campos vacíos.":"Enter each Spoolman spool ID. Leave these fields empty if you do not use Spoolman.","Bobina T":"Spool T","Sin Spoolman":"No Spoolman","Mostrar inventario completo de Spoolman (opcional)":"Show full Spoolman inventory (optional)","Control de filamento":"Filament monitoring","Margen de seguridad (%)":"Safety margin (%)","0 % = comparación exacta; puedes añadir un margen si lo deseas.":"0% = exact comparison; you can add a safety margin.","Visualización y electricidad":"Display and electricity","Modo de tarjeta":"Card display mode","Completo":"Full","Compacto":"Compact","Origen del precio eléctrico":"Electricity price source","Sensor de Home Assistant":"Home Assistant sensor","Precio fijo":"Fixed price","Sensor de precio (€/kWh)":"Price sensor (€/kWh)","Precio fijo (€/kWh)":"Fixed price (€/kWh)","Miniatura abierta por defecto":"Thumbnail expanded by default","Cámara abierta por defecto":"Camera expanded by default","Estilo de imagen de la impresora":"Printer image style","Foto dinámica (nueva)":"Dynamic photo (new)","Diagrama clásico (antigua)":"Classic diagram (old)"},"pt":{"Fondo de la imagen de la impresora":"Fundo da imagem da impressora","Oscuro":"Escuro","Claro":"Claro","Automático (fondo de HA)":"Automático (fundo do HA)","Spoolman (opcional)":"Spoolman (opcional)","Control de filamento":"Monitorização do filamento","Margen de seguridad (%)":"Margem de segurança (%)","Modo de tarjeta":"Modo do cartão","Sensor de Home Assistant":"Sensor do Home Assistant","Precio fijo":"Preço fixo","Miniatura abierta por defecto":"Miniatura aberta por predefinição","Cámara abierta por defecto":"Câmara aberta por predefinição","Estilo de imagen de la impresora":"Estilo da imagem da impressora","Foto dinámica (nueva)":"Foto dinâmica (nova)","Diagrama clásico (antigua)":"Diagrama clássico (antigo)"},"fr":{"Fondo de la imagen de la impresora":"Fond de l'image de l'imprimante","Oscuro":"Sombre","Claro":"Clair","Automático (fondo de HA)":"Automatique (fond HA)","Spoolman (opcional)":"Spoolman (facultatif)","Control de filamento":"Surveillance du filament","Margen de seguridad (%)":"Marge de sécurité (%)","Modo de tarjeta":"Mode de la carte","Sensor de Home Assistant":"Capteur Home Assistant","Precio fijo":"Prix fixe","Miniatura abierta por defecto":"Miniature ouverte par défaut","Cámara abierta por defecto":"Caméra ouverte par défaut","Estilo de imagen de la impresora":"Style d'image de l'imprimante","Foto dinámica (nueva)":"Photo dynamique (nouvelle)","Diagrama clásico (antigua)":"Schéma classique (ancien)"},"de":{"Fondo de la imagen de la impresora":"Hintergrund des Druckerbilds","Oscuro":"Dunkel","Claro":"Hell","Automático (fondo de HA)":"Automatisch (HA-Hintergrund)","Spoolman (opcional)":"Spoolman (optional)","Control de filamento":"Filamentüberwachung","Margen de seguridad (%)":"Sicherheitszuschlag (%)","Modo de tarjeta":"Kartenansicht","Sensor de Home Assistant":"Home Assistant-Sensor","Precio fijo":"Festpreis","Miniatura abierta por defecto":"Vorschaubild standardmäßig geöffnet","Cámara abierta por defecto":"Kamera standardmäßig geöffnet","Estilo de imagen de la impresora":"Bildstil des Druckers","Foto dinámica (nueva)":"Dynamisches Foto (neu)","Diagrama clásico (antigua)":"Klassisches Diagramm (alt)"},"it":{"Fondo de la imagen de la impresora":"Sfondo dell'immagine della stampante","Oscuro":"Scuro","Claro":"Chiaro","Automático (fondo de HA)":"Automatico (sfondo HA)","Spoolman (opcional)":"Spoolman (opzionale)","Control de filamento":"Monitoraggio filamento","Margen de seguridad (%)":"Margine di sicurezza (%)","Modo de tarjeta":"Modalità scheda","Sensor de Home Assistant":"Sensore Home Assistant","Precio fijo":"Prezzo fisso","Miniatura abierta por defecto":"Anteprima aperta per impostazione predefinita","Cámara abierta por defecto":"Fotocamera aperta per impostazione predefinita","Estilo de imagen de la impresora":"Stile immagine stampante","Foto dinámica (nueva)":"Foto dinamica (nuova)","Diagrama clásico (antigua)":"Diagramma classico (vecchio)"},"nl":{"Fondo de la imagen de la impresora":"Achtergrond van printerafbeelding","Oscuro":"Donker","Claro":"Licht","Automático (fondo de HA)":"Automatisch (HA-achtergrond)","Spoolman (opcional)":"Spoolman (optioneel)","Control de filamento":"Filamentbewaking","Margen de seguridad (%)":"Veiligheidsmarge (%)","Modo de tarjeta":"Kaartweergave","Sensor de Home Assistant":"Home Assistant-sensor","Precio fijo":"Vaste prijs","Miniatura abierta por defecto":"Miniatuur standaard geopend","Cámara abierta por defecto":"Camera standaard geopend","Estilo de imagen de la impresora":"Afbeeldingsstijl van de printer","Foto dinámica (nueva)":"Dynamische foto (nieuw)","Diagrama clásico (antigua)":"Klassiek diagram (oud)"}};
 const CARD_EDITOR_I18N={"en":{"Impresora y estado":"Printer and status","Estado de la impresora":"Printer status","Estado de impresión":"Print status","Herramienta activa":"Active toolhead","Progreso":"Progress","Capa actual":"Current layer","Capas totales":"Total layers","Tiempo restante":"Time remaining","Temperatura de cama":"Bed temperature","Temperatura interior":"Chamber temperature","Archivo de impresión":"Print filename","Hora de finalización":"Estimated finish","Cabezales y temperaturas":"Toolheads and temperatures","Control de filamento":"Filament monitoring","Visualización y electricidad":"Display and electricity","Modo de tarjeta":"Card display mode","Origen del precio eléctrico":"Electricity price source","Completo":"Full","Compacto":"Compact"},"fr":{"Impresora y estado":"Imprimante et état","Estado de la impresora":"État de l’imprimante","Estado de impresión":"État de l’impression","Herramienta activa":"Tête active","Progreso":"Progression","Capa actual":"Couche actuelle","Capas totales":"Nombre de couches","Tiempo restante":"Temps restant","Temperatura de cama":"Température du plateau","Temperatura interior":"Température de la chambre","Archivo de impresión":"Fichier d’impression","Hora de finalización":"Fin estimée","Cabezales y temperaturas":"Têtes et températures","Control de filamento":"Suivi du filament","Visualización y electricidad":"Affichage et électricité","Modo de tarjeta":"Mode d’affichage","Origen del precio eléctrico":"Source du prix électrique","Completo":"Complet","Compacto":"Compact"},"de":{"Impresora y estado":"Drucker und Status","Estado de la impresora":"Druckerstatus","Estado de impresión":"Druckstatus","Herramienta activa":"Aktiver Druckkopf","Progreso":"Fortschritt","Capa actual":"Aktuelle Schicht","Capas totales":"Schichten gesamt","Tiempo restante":"Restzeit","Temperatura de cama":"Druckbetttemperatur","Temperatura interior":"Bauraumtemperatur","Archivo de impresión":"Druckdatei","Hora de finalización":"Voraussichtliches Ende","Cabezales y temperaturas":"Druckköpfe und Temperaturen","Control de filamento":"Filamentüberwachung","Visualización y electricidad":"Anzeige und Strom","Modo de tarjeta":"Kartenansicht","Origen del precio eléctrico":"Strompreisquelle","Completo":"Vollständig","Compacto":"Kompakt"},"it":{"Impresora y estado":"Stampante e stato","Estado de la impresora":"Stato stampante","Estado de impresión":"Stato stampa","Herramienta activa":"Testina attiva","Progreso":"Avanzamento","Capa actual":"Strato attuale","Capas totales":"Strati totali","Tiempo restante":"Tempo rimanente","Temperatura de cama":"Temperatura piano","Temperatura interior":"Temperatura camera","Archivo de impresión":"File di stampa","Hora de finalización":"Fine prevista","Cabezales y temperaturas":"Testine e temperature","Control de filamento":"Monitoraggio filamento","Visualización y electricidad":"Visualizzazione ed elettricità","Modo de tarjeta":"Modalità scheda","Origen del precio eléctrico":"Fonte prezzo energia","Completo":"Completo","Compacto":"Compatto"},"pt":{"Impresora y estado":"Impressora e estado","Estado de la impresora":"Estado da impressora","Estado de impresión":"Estado da impressão","Herramienta activa":"Cabeça ativa","Progreso":"Progresso","Capa actual":"Camada atual","Capas totales":"Total de camadas","Tiempo restante":"Tempo restante","Temperatura de cama":"Temperatura da mesa","Temperatura interior":"Temperatura da câmara","Archivo de impresión":"Ficheiro de impressão","Hora de finalización":"Fim previsto","Cabezales y temperaturas":"Cabeças e temperaturas","Control de filamento":"Monitorização do filamento","Visualización y electricidad":"Visualização e eletricidade","Modo de tarjeta":"Modo do cartão","Origen del precio eléctrico":"Origem do preço da eletricidade","Completo":"Completo","Compacto":"Compacto"},"nl":{"Impresora y estado":"Printer en status","Estado de la impresora":"Printerstatus","Estado de impresión":"Afdrukstatus","Herramienta activa":"Actieve printkop","Progreso":"Voortgang","Capa actual":"Huidige laag","Capas totales":"Totaal lagen","Tiempo restante":"Resterende tijd","Temperatura de cama":"Bedtemperatuur","Temperatura interior":"Kamertemperatuur","Archivo de impresión":"Afdrukbestand","Hora de finalización":"Verwachte eindtijd","Cabezales y temperaturas":"Printkoppen en temperaturen","Control de filamento":"Filamentbewaking","Visualización y electricidad":"Weergave en elektriciteit","Modo de tarjeta":"Kaartweergave","Origen del precio eléctrico":"Bron elektriciteitsprijs","Completo":"Volledig","Compacto":"Compact"}};
 function translateEditor(root,lang){if(lang==="es")return;const dictionary={...(CARD_EDITOR_I18N.en||{}),...(CARD_EDITOR_EXTRA_I18N.en||{}),...(CARD_EDITOR_I18N[lang]||{}),...(CARD_EDITOR_EXTRA_I18N[lang]||{})};const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;while((node=walker.nextNode())){if(node.parentElement?.closest("style,script"))continue;let text=node.nodeValue;for(const [source,target] of Object.entries(dictionary).sort((a,b)=>b[0].length-a[0].length))text=text.split(source).join(target);node.nodeValue=text;}for(const element of root.querySelectorAll("[placeholder],[title],[aria-label]")){for(const attr of ["placeholder","title","aria-label"]){const original=element.getAttribute(attr);if(!original)continue;let translated=original;for(const [source,target] of Object.entries(dictionary).sort((a,b)=>b[0].length-a[0].length))translated=translated.split(source).join(target);if(translated!==original)element.setAttribute(attr,translated);}}}
 function cardLanguage(config,hass){const selected=config?.language||"auto";const supported=["es","en","fr","de","it","pt","nl"];if(selected!=="auto")return supported.includes(selected)?selected:"en";const detected=(hass?.language||navigator.language||"en").toLowerCase().split(/[-_]/)[0];return supported.includes(detected)?detected:"en";}
 function cardTranslate(text,language){if(language==="es")return text;const map={...CARD_I18N.en,...(CARD_I18N[language]||{}),...(CARD_EXTRA_I18N[language]||{})};return String(text).replace(/Trabajo actual|En este trabajo|Apagada|Imprimiendo|En pausa|Disponible|En espera|Tiempo restante|Finalización estimada|Vista previa de la pieza|Cámara de la impresora|Inventario Spoolman|Miniatura no disponible|La impresora comunica una incidencia|Revisa la conexión de la impresora\.|¿Ejecutar PARADA DE EMERGENCIA\? Puede interrumpir inmediatamente el funcionamiento\.|¿Cancelar la impresión actual\?|No se pudo ejecutar|falta filamento|Emergencia|Reanudar|Pausar|Parar|Potencia|Trabajo|Coste|Interior|Capa|Cama|bobinas|Filamento|Desconocido/g,match=>map[match]||CARD_I18N.en[match]||match);}
 
+
+// v0.2.0 strings in every supported language (es source + en/fr/de/it/pt/nl).
+const SNAPMAKER_V020_I18N={
+ pausedLong:{es:"Impresión en pausa desde hace más de 30 min",en:"Print paused for over 30 min",fr:"Impression en pause depuis plus de 30 min",de:"Druck seit über 30 Min. pausiert",it:"Stampa in pausa da oltre 30 min",pt:"Impressão em pausa há mais de 30 min",nl:"Print al meer dan 30 min gepauzeerd"},
+ finishedOn:{es:"Terminada y encendida consumiendo",en:"Finished and still powered on consuming",fr:"Terminée et toujours allumée en consommation",de:"Fertig und verbraucht noch Strom",it:"Terminata e ancora accesa con consumo",pt:"Terminada e ligada a consumir",nl:"Klaar en staat nog aan te verbruiken"},
+ etaPassed:{es:"Hora estimada superada; sigue imprimiendo",en:"Estimated finish passed; still printing",fr:"Fin estimée dépassée ; impression toujours en cours",de:"Geschätztes Ende überschritten; druckt noch",it:"Fine stimata superata; stampa ancora in corso",pt:"Hora estimada ultrapassada; ainda a imprimir",nl:"Geschatte eindtijd verstreken; print nog"},
+ adaptiveEta:{es:"Fin adaptativo",en:"Adaptive finish",fr:"Fin adaptative",de:"Adaptives Ende",it:"Fine adattiva",pt:"Fim adaptativo",nl:"Adaptief einde"},
+ collapse:{es:"Minimizar bloque",en:"Collapse block",fr:"Réduire le bloc",de:"Block einklappen",it:"Comprimi blocco",pt:"Minimizar bloco",nl:"Blok inklappen"},
+ expand:{es:"Expandir bloque",en:"Expand block",fr:"Développer le bloc",de:"Block ausklappen",it:"Espandi blocco",pt:"Expandir bloco",nl:"Blok uitklappen"},
+ hiddenBlock:{es:"Bloque oculto en la tarjeta",en:"Block hidden on the card",fr:"Bloc masqué sur la carte",de:"Block auf der Karte ausgeblendet",it:"Blocco nascosto nella scheda",pt:"Bloco oculto no cartão",nl:"Blok verborgen op de kaart"},
+ searchEditor:{es:"Buscar en el editor…",en:"Search the editor…",fr:"Rechercher dans l'éditeur…",de:"Im Editor suchen…",it:"Cerca nell'editor…",pt:"Pesquisar no editor…",nl:"Zoeken in de editor…"},
+ detected:{es:"Detectada",en:"Detected",fr:"Détectée",de:"Erkannt",it:"Rilevata",pt:"Detetada",nl:"Gedetecteerd"},
+ apply:{es:"Aplicar",en:"Apply",fr:"Appliquer",de:"Übernehmen",it:"Applica",pt:"Aplicar",nl:"Toepassen"},
+ detectEmpty:{es:"Detectar entidades en campos vacíos",en:"Detect entities for empty fields",fr:"Détecter les entités des champs vides",de:"Entitäten für leere Felder erkennen",it:"Rileva entità per i campi vuoti",pt:"Detetar entidades para campos vazios",nl:"Entiteiten detecteren voor lege velden"},
+ hideBlock:{es:"Ocultar bloque",en:"Hide block",fr:"Masquer le bloc",de:"Block ausblenden",it:"Nascondi blocco",pt:"Ocultar bloco",nl:"Blok verbergen"},
+ showBlock:{es:"Mostrar bloque",en:"Show block",fr:"Afficher le bloc",de:"Block anzeigen",it:"Mostra blocco",pt:"Mostrar bloco",nl:"Blok tonen"},
+ inUse:{es:"En uso",en:"In use",fr:"En cours d'utilisation",de:"In Verwendung",it:"In uso",pt:"Em uso",nl:"In gebruik"},
+ imageStyle:{es:"Estilo de imagen de la impresora",en:"Printer image style",fr:"Style d'image de l'imprimante",de:"Bildstil des Druckers",it:"Stile immagine stampante",pt:"Estilo da imagem da impressora",nl:"Afbeeldingsstijl van de printer"},
+ imageStylePhoto:{es:"Foto dinámica (nueva)",en:"Dynamic photo (new)",fr:"Photo dynamique (nouvelle)",de:"Dynamisches Foto (neu)",it:"Foto dinamica (nuova)",pt:"Foto dinâmica (nova)",nl:"Dynamische foto (nieuw)"},
+ imageStyleClassic:{es:"Diagrama clásico (antigua)",en:"Classic diagram (old)",fr:"Schéma classique (ancien)",de:"Klassisches Diagramm (alt)",it:"Diagramma classico (vecchio)",pt:"Diagrama clássico (antigo)",nl:"Klassiek diagram (oud)"},
+ enlargePiece:{es:"Ampliar imagen de la pieza",en:"Enlarge piece image",fr:"Agrandir l'image de la pièce",de:"Bild des Teils vergrößern",it:"Ingrandisci immagine del pezzo",pt:"Ampliar imagem da peça",nl:"Afbeelding van het onderdeel vergroten"},
+ photoAlt:{es:"Snapmaker U1 con las bobinas cargadas",en:"Snapmaker U1 with loaded spools",fr:"Snapmaker U1 avec les bobines chargées",de:"Snapmaker U1 mit geladenen Spulen",it:"Snapmaker U1 con le bobine caricate",pt:"Snapmaker U1 com as bobinas carregadas",nl:"Snapmaker U1 met geladen spoelen"},
+ liveCameras:{es:"Cámaras en directo",en:"Live cameras",fr:"Caméras en direct",de:"Live-Kameras",it:"Telecamere live",pt:"Câmaras ao vivo",nl:"Live camera's"},
+ addCamera:{es:"Añadir cámara",en:"Add camera",fr:"Ajouter une caméra",de:"Kamera hinzufügen",it:"Aggiungi telecamera",pt:"Adicionar câmara",nl:"Camera toevoegen"},
+ cameraName:{es:"Nombre (opcional)",en:"Name (optional)",fr:"Nom (facultatif)",de:"Name (optional)",it:"Nome (facoltativo)",pt:"Nome (opcional)",nl:"Naam (optioneel)"},
+ removeCamera:{es:"Quitar cámara",en:"Remove camera",fr:"Retirer la caméra",de:"Kamera entfernen",it:"Rimuovi telecamera",pt:"Remover câmara",nl:"Camera verwijderen"},
+ cameraUnavailable:{es:"No disponible",en:"Unavailable",fr:"Indisponible",de:"Nicht verfügbar",it:"Non disponibile",pt:"Indisponível",nl:"Niet beschikbaar"},
+ enlargeCamera:{es:"Ampliar cámara",en:"Enlarge camera",fr:"Agrandir la caméra",de:"Kamera vergrößern",it:"Ingrandisci telecamera",pt:"Ampliar câmara",nl:"Camera vergroten"},
+ collapsedDefault:{es:"Minimizado por defecto",en:"Collapsed by default",fr:"Réduit par défaut",de:"Standardmäßig eingeklappt",it:"Compresso per impostazione predefinita",pt:"Minimizado por omissão",nl:"Standaard ingeklapt"},
+};
+function snapmakerV020Text(key,lang){const e=SNAPMAKER_V020_I18N[key]||{};return e[lang]||e.en||e.es||key;}
+/* Realistic U1 front (maintainer-chosen option 1), cropped and optimised
+   to 640px WebP (~22 KB) and embedded so the HACS plugin stays one file.
+   Spool overlays are positioned in % over this exact crop (1120x1600). */
+const SNAPMAKER_U1_PHOTO="data:image/webp;base64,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";
+/* Same exact crop/geometry with a light neutral background
+   (background replaced by flood fill from the embedded dark photo),
+   so spool overlays and labels stay aligned in both variants. */
+const SNAPMAKER_U1_PHOTO_LIGHT="data:image/webp;base64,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";
+/* Same exact crop/geometry as a transparent cut-out (alpha), so in
+   auto mode the printer sits directly on the HA card background and
+   blends with any theme. The photo carriage is inpainted out in all
+   variants; a CSS carriage overlay parks/moves over the rail. */
+const SNAPMAKER_U1_PHOTO_CUTOUT="data:image/webp;base64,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NpB1h4GwtipAJz5fdAGd+AwzDYZGPr7psI2XadbxIuyep41o5uHW4jMPtxafSla7sA1k3WEbiIrBOAi7yjYIu8o2UIOusg2u1jzGwVLHZxx0fNaBv+k//vvvv//++++///7777///vvvv//++++///7777///vvvv//++++///7777///vvvv//++++///7777///vvvv//++++///7777///vvfYYd5sNTx13nc9w3mqi3GgWI4jANZ3/Qf//3333///ffff/83zkcqNxkHBc3y2AY51Wyxj/siG/tgfUcgf2HZZR+wj8D6jiSCrG/6j//++78uBUeXhY2taJYlgV3cd0ajLfAfu7jtvkZbgB2mcdt9dQxFpI+K42nkG9r4gj6+oZAbJyt1fMM0bryvzYUZkWncF4i95QE4DNVqG9GD9r0Tg28YptVPoodH519td6BNH4+tRBtIQwXP/y4fmuTopQ29Gfw/uM6/l49sSdFLG6wzT7QyOQN8TNu27muHtqYopg3v6d5K8QzkMeaCdmLXZIrGWrmftjvopnUcIkadKeQEnr5aSaFImxA0qEqXdr6HiMmmeRprZYsibQrRwCrRdiKIiKGzNvAn2iYdDaxCie0MEZ8WBlgh0jIP2fQf//33H/8YAgBWUDggRjsAABB5AZ0BKiADlAI+YTCVR6QjIiEiM5oIgAwJaW734R6TvTtirw/7/mBf9O0K7f/0uB1l0XifO9/0LWvzHnAsn/g/4WrcRNe3/NeJDMh0T/nP0JenvxR+lP5h9yA6oz0HemI8oDVJvVn+m9NXlN+t+3f1L/Hfrn9F+Z/+E5+vXXbv/d/sP64/9b/M/tF6c/KP+69Q72p/tuAv2X/Yegj7bfWP+B/gfyr9Q//b9F/sZ/4P8f8AX8z/rv/L9eP9X43H0X/pewP/Mf8D/6/2M+HX+//9v+l/yv7S++b89/2P7M/3v5GP5v/cf+//deFY/dAbThOJ+SQSjk2XT6DxKAWSLxHwDgUAHH7p5x0W/QVCfJ+4or/+6BDNvc73GrEg24o+wn61e6zh9iblD/eLSep1cGQgXCPgXCPhTaI0YkNIpJEGYtay67/F9DUiDRbuFP7n4RyxtyGtUNaGM4sOXwQKdOuJ+SQSjk3COuj5kszW4mqgRmcSAH6Mb/949H5QrW2G0WwJob+da3i0nrOH2JuUP94Erifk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";
+function snapmakerAdaptiveRemaining(samples,progress,now=Date.now()){
+  const rows=(Array.isArray(samples)?samples:[]).filter(x=>Number.isFinite(x?.t)&&Number.isFinite(x?.progress)&&x.t>=now-15*60000&&x.t<=now);
+  if(rows.length<2||progress>=100)return null;
+  const first=rows[0],last=rows[rows.length-1];
+  const minutes=(last.t-first.t)/60000,delta=last.progress-first.progress;
+  if(minutes<1||delta<=0)return null;
+  return Math.max(0,(100-progress)/(delta/minutes));
+}
+
+// Live cameras (beta.20): live_cameras is a list of camera entity
+// IDs or {entity, name} objects. The legacy single live_camera
+// keeps working untouched and is merged in if not already listed.
+function snapmakerLiveCameras(config){
+  const out=[];const seen=new Set();
+  const add=(entity,name)=>{
+    entity=String(entity||"").trim();
+    if(!/^camera\.[a-z0-9_]+$/i.test(entity)||seen.has(entity))return;
+    seen.add(entity);out.push({entity,name:String(name||"").trim()});
+  };
+  if(Array.isArray(config?.live_cameras))for(const item of config.live_cameras){
+    if(typeof item==="string")add(item,"");
+    else if(item&&typeof item==="object")add(item.entity,item.name);
+  }
+  add(config?.live_camera,"");
+  return out;
+}
 class SnapmakerU1Card extends HTMLElement {
   // Home Assistant sets preview=true in the card editor. Only this
   // temporary preview shows every block while the printer is powered off.
@@ -23,7 +93,6 @@ class SnapmakerU1Card extends HTMLElement {
   setConfig(config) {
     this.config = { ...DEFAULTS, ...config };
     this._previewOpen=undefined;
-    this._cameraOpen=undefined;
     this._cameraZoomOpen=false;
     this.attachShadowOnce();
     this.render();
@@ -34,6 +103,7 @@ class SnapmakerU1Card extends HTMLElement {
     if(!this.config)return;
     const c=this.config;
     const ids=new Set(Object.values(c).filter(v=>typeof v==="string"&&/^(sensor|binary_sensor|camera|button|switch|light|number|input_boolean)\./.test(v)));
+    for(const cam of snapmakerLiveCameras(c))ids.add(cam.entity);
     if(c.show_spoolman_inventory===true)for(const id of Object.keys(hass.states))if(/^sensor\.spoolman_spool_\d+(?:_color_hex|_filament_name|_vendor)?$/.test(id))ids.add(id);
     const language=cardLanguage(c,hass);
     const themeSignature=JSON.stringify([hass.themes?.darkMode,hass.themes?.theme,hass.themes?.themes?.[hass.themes?.theme]]);
@@ -41,12 +111,13 @@ class SnapmakerU1Card extends HTMLElement {
     this._lastHass=hass;
     this._lastLanguage=language;
     this._lastThemeSignature=themeSignature;
+    this.maybeApplyLedFullOnPowerOn();
     if(changed)this.render();
   }
   connectedCallback() {
     if(!this._energyRefreshTimer)this._energyRefreshTimer=setInterval(()=>{if(this.config&&this._hass)this.render();},10000);
     if(!this._cameraRefreshTimer)this._cameraRefreshTimer=setInterval(()=>{
-      const img=this.shadowRoot?.querySelector("details.camera-panel[open] img.camera-image");
+      const img=this.shadowRoot?.querySelector(".camera-panel img.camera-image");
       const zoomImg=this.shadowRoot?.querySelector(".camera-zoom:not([hidden]) img.camera-zoom-image");
       const activeImg=zoomImg||img;
       if(activeImg&&activeImg.dataset.cameraBase&&this._hass?.states?.[this.config?.live_camera]?.state!=="unavailable"){
@@ -67,6 +138,26 @@ class SnapmakerU1Card extends HTMLElement {
   static getConfigElement() { return document.createElement("snapmaker-u1-card-editor"); }
   read(id) { return this._hass?.states?.[id]?.state ?? "unavailable"; }
   esc(value) { return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+  // Light at 100% when switching the printer on from this card
+  // (beta.20). The pending flag is only set by the power button in
+  // this card; opening the panel or switching on elsewhere never
+  // fires a service. The light entity is usually unavailable while
+  // the printer boots, so the order stays pending (max 3 minutes)
+  // until the entity answers on/off, then fires once. Without a
+  // configured light entity nothing happens.
+  maybeApplyLedFullOnPowerOn(){
+    if(!this._ledFullPendingUntil||this._ledFullApplying)return;
+    if(Date.now()>this._ledFullPendingUntil){this._ledFullPendingUntil=0;return;}
+    const c=this.config||{};
+    const ledEntity=c.led_light_entity;
+    if(!ledEntity){this._ledFullPendingUntil=0;return;}
+    const powerState=c.power_switch_entity?this._hass?.states?.[c.power_switch_entity]?.state:"unavailable";
+    if(powerState==="off"){this._ledFullPendingUntil=0;return;}
+    const ledState=this._hass?.states?.[ledEntity]?.state;
+    if(!["on","off"].includes(ledState))return;
+    this._ledFullPendingUntil=0;this._ledFullApplying=true;
+    (async()=>{try{await this._hass.callService("light","turn_on",{entity_id:ledEntity});await this._hass.callService("light","turn_on",{entity_id:ledEntity,brightness_pct:100});}catch(error){console.error("Snapmaker LED full-on after power-on failed",error);}finally{this._ledFullApplying=false;}})();
+  }
   render() {
     if (!this.shadowRoot || !this.config) return;
     const editorPreview=this.preview===true;
@@ -91,18 +182,9 @@ class SnapmakerU1Card extends HTMLElement {
       }
       return;
     }
-    const existingInventory=this.shadowRoot.querySelector("details.inventory");
-    if(existingInventory) this._inventoryOpen=existingInventory.open;
     const existingPreview=this.shadowRoot.querySelector("details.preview-panel");
     if(existingPreview) this._previewOpen=existingPreview.open;
-    const existingCamera=this.shadowRoot.querySelector("details.camera-panel");
-    if(existingCamera) this._cameraOpen=existingCamera.open;
     if(this._previewOpen===undefined)this._previewOpen=this.config.preview_open_default===true;
-    if(this._cameraOpen===undefined)this._cameraOpen=this.config.camera_open_default===true;
-    const existingGui=this.shadowRoot.querySelector("details.gui-screen");
-    if(existingGui)this._guiOpen=existingGui.open;
-    if(this._guiOpen===undefined)this._guiOpen=this.config.gui_open_default===true;
-    if(this._chartsOpen===undefined)this._chartsOpen=this.config.charts_open_default!==false;
     const c=this.config, lang=cardLanguage(c,this._hass), printer=this.read(c.printer_state), state=this.read(c.print_state);
     // Treat either missing status feed as disconnected; never show stale print controls.
     const statusMissing=value=>["unknown","unavailable","none",""].includes(String(value).trim().toLowerCase());
@@ -131,7 +213,7 @@ class SnapmakerU1Card extends HTMLElement {
     const layer=(printing||paused)?metric(c.current_layer):"—", total=(printing||paused)?metric(c.total_layers):"—";
     const rawRemaining=this.read(c.time_left);
     const remaining=(!printing && !paused)?"—":(()=>{const n=Number(rawRemaining);if(!Number.isFinite(n)||n<0||["unknown","unavailable",""].includes(rawRemaining))return "—";const unit=this._hass?.states?.[c.time_left]?.attributes?.unit_of_measurement;const minutes=unit==="s"?Math.ceil(n/60):unit==="h"?Math.ceil(n*60):Math.ceil(n);return `${Math.floor(minutes/60)} h ${String(minutes%60).padStart(2,"0")} min`;})();
-    const bed=metric(c.bed_temperature," °C"), chamber=metric(c.chamber_temperature," °C");
+    const chamber=metric(c.chamber_temperature," °C");
     const plannedTools=[0,1,2,3].map(i=>{
       const raw=this.read(c["tool"+i+"_job_estimated"]);
       return (printing||paused) && Number.isFinite(Number(raw)) && Number(raw)>0;
@@ -163,8 +245,142 @@ class SnapmakerU1Card extends HTMLElement {
       return {color:"#FFFFFF",weight:"",material:""};
     });
     if(!offline) { try {localStorage.setItem(spoolCacheKey,JSON.stringify(saved));}catch(e){} }
+    const headColors=[0,1,2,3].map(i=>{
+      const value=spoolData[i].color;
+      const v=String(value).trim();return /^#?[0-9a-fA-F]{6}$/.test(v)?(v.startsWith("#")?v:"#"+v):"#808080";
+    });
+    // Dynamic printer photo: spool overlays reuse spoolData,
+    // active tool and planned-tools data.
+    // Mapping matches the card layout: T0 upper-left, T1 lower-left,
+    // T2 upper-right, T3 lower-right.
+    // Boxes measured on the tighter crop; sized to fully cover the
+    // original spool winding (beta.3 ellipse let the photo's yellow
+    // lower-left spool peek out around a white overlay).
+    const photoSpoolBoxes=[
+      {left:18.4,top:27.5,width:5.3,height:22.5},
+      {left:17.5,top:56.6,width:6.2,height:23.5},
+      {left:75.7,top:27.5,width:5.3,height:22.5},
+      {left:75.1,top:56.6,width:6.2,height:23.5}
+    ];
+    const photoPhase=(-(Date.now()%2400)/1000).toFixed(2)+"s";
+    const photoSpools=[0,1,2,3].map(i=>{
+      const box=photoSpoolBoxes[i],data=spoolData[i];
+      const rawWeight=data.weight,weight=Number(rawWeight);
+      const hasGrams=rawWeight!==""&&valid(rawWeight)&&Number.isFinite(weight);
+      const isEmpty=data.empty||(!hasGrams&&!valid(data.material));
+      const color=headColors[i];
+      const isActive=!isEmpty&&printing&&active===i;
+      const isPlanned=!isEmpty&&(printing||paused)&&(plannedTools[i]||active===i);
+      const emptyLabel=({es:"Libre",en:"Empty",fr:"Vide",de:"Leer",it:"Vuoto",pt:"Vazio",nl:"Leeg"})[lang]||"Empty";
+      const material=valid(data.material)?String(data.material).trim():"";
+      // Visible spool numbering is 1-4 (internal tool index + 1):
+      // big number beside the spool, material and weight stacked in
+      // the column outside the number (beta.14), plain text with no
+      // pill background.
+      const labelSide=i<2?"label-left":"label-right";
+      const meta=isEmpty?`<span class="photo-material">${this.esc(emptyLabel)}</span>`:[material?`<span class="photo-material">${this.esc(material)}</span>`:"",hasGrams?`<span class="photo-weight">${Math.round(weight)} g</span>`:""].filter(Boolean).join("");
+      return `<div class="photo-spool ${i<2?"photo-left":"photo-right"} ${i%2===0?"photo-upper":"photo-lower"} ${isEmpty?"photo-empty":""} ${isActive?"photo-active":""} ${isPlanned&&!isActive?"photo-planned":""}" data-photo-tool="${i}" data-photo-empty="${isEmpty}" data-photo-color="${color}"${hasGrams&&!isEmpty?` data-photo-grams="${Math.round(weight)}"`:""}${material&&!isEmpty?` data-photo-material="${this.esc(material)}"`:""} style="left:${box.left}%;top:${box.top}%;width:${box.width}%;height:${box.height}%;--filament:${color};--photo-phase:${photoPhase}">${isEmpty?"":`<span class="photo-winding"></span>`}<span class="photo-number ${labelSide}">${i+1}</span>${meta?`<span class="photo-meta ${labelSide}">${meta}</span>`:""}</div>`;
+    }).join("");
+    // Glowing PTFE tube overlay (beta.12): paths measured on the
+    // 800x660 photo crop, one per toolhead. Only the active tool's
+    // tube flows/glows in its filament colour while printing; tubes
+    // of other job spools get a soft static mark, never competing.
+    const photoTubePaths=[
+      "M316 -6 C314 34 311 74 310 128",
+      "M368 -6 C367 34 366 74 365 128",
+      "M433 -6 C431 34 428 74 426 128",
+      "M488 -6 C487 34 486 74 485 128"
+    ];
+    const photoTubes=`<svg class="photo-tubes" viewBox="0 0 800 660" preserveAspectRatio="none" aria-hidden="true" style="--photo-phase:${photoPhase}">${[0,1,2,3].map(i=>{
+      const data=spoolData[i],weight=Number(data.weight);
+      const empty=data.empty||(!(data.weight!==""&&valid(data.weight)&&Number.isFinite(weight))&&!valid(data.material));
+      const tubeActive=!empty&&printing&&active===i;
+      const tubePlanned=!empty&&!tubeActive&&(printing||paused)&&plannedTools[i];
+      if(!tubeActive&&!tubePlanned)return "";
+      return `<path class="photo-tube ${tubeActive?"photo-tube-active":"photo-tube-planned"}" data-photo-tube="${i}" data-photo-tube-state="${tubeActive?"active":"planned"}" d="${photoTubePaths[i]}" style="--filament:${headColors[i]}"/>`;
+    }).join("")}</svg>`;
+    const photoBgMode=["dark","light","auto"].includes(c.printer_image_background)?c.printer_image_background:"auto";
+    const photoTheme=photoBgMode==="auto";
+    const photoLight=photoBgMode==="light";
+    const photoSrc=photoTheme?SNAPMAKER_U1_PHOTO_CUTOUT:photoLight?SNAPMAKER_U1_PHOTO_LIGHT:SNAPMAKER_U1_PHOTO;
+    const photoBgName=photoTheme?"theme":photoLight?"light":"dark";
+    // CSS carriage over the rail: parked centred when idle/paused,
+    // sweeping while printing, tinted with the active filament colour.
+    const carriagePhase=(-(Date.now()%4800)/1000).toFixed(2)+"s";
+    const carriageColor=active!==null?headColors[active]:"#f59e0b";
+    // Live temperatures on the photo (beta.16, bed amended
+    // beta.19): bed temperature on the build plate whenever the
+    // sensor has data, also stopped/standby after finishing;
+    // off with no data shows nothing, never invented. Active
+    // hotend temperature riding with the simulated carriage only
+    // while printing. Stopped/standby/off shows neither, and a
+    // missing or unavailable sensor shows nothing instead of a
+    // fictitious value. Same entities the card already uses.
+    const tempValue=(id)=>{const raw=this.read(id);if(!valid(raw))return null;const n=Number(raw);return Number.isFinite(n)?Math.round(n):null;};
+    const bedTemp=tempValue(c.bed_temperature);
+    const hotendTemp=printing&&active!==null?tempValue(c["extruder"+(active+1)+"_temperature"]):null;
+    const photoBedTemp=bedTemp===null?"":`<div class="photo-bed-temp" data-photo-bed-temp="${bedTemp}" aria-hidden="true">${bedTemp} °C</div>`;
+    // Growing piece on the build plate (beta.16): the real job
+    // thumbnail when the configured thumbnail camera has one,
+    // otherwise a drawn benchy in the active filament colour. It
+    // reveals bottom-up with the real print progress, stays at its
+    // percentage while paused, stays complete on the plate after
+    // finishing until the next print or power-off, and the plate
+    // is empty when stopped with no finished job.
+    const thumbState=this._hass?.states?.[c.thumbnail_camera];
+    const thumbPath=thumbState?.attributes?.entity_picture;
+    const photoThumbUrl=thumbState&&!["unknown","unavailable"].includes(thumbState.state)&&typeof thumbPath==="string"&&thumbPath.startsWith("/api/camera_proxy/")?thumbPath:"";
+    // On completion the finished piece stays complete on the plate
+    // until the next print starts or the printer is switched off:
+    // a complete/finished state, or standby/ready/idle while the
+    // finished job thumbnail (and its file/progress) is still
+    // there, keeps it at 100%. Temperatures still disappear.
+    const jobFinished=["complete","completed","finished","done"].includes(normalizedState);
+    const idleAfterJob=["standby","ready","idle"].includes(normalizedState)&&Boolean(photoThumbUrl)&&(progress>=99||valid(this.read(c.filename)));
+    // Power cycle clears the finished piece: after switching off
+    // and back on, the plate is empty again instead of resurrecting
+    // the previous job. Two signals, most reliable first: the power
+    // switch turned on after the print state last changed (works
+    // even if the card was closed during the cycle), and a latch
+    // recorded when this card itself sees the printer switched off.
+    const pieceStateChangedAt=Date.parse(this._hass?.states?.[c.print_state]?.last_changed||"");
+    const powerCycledSinceJob=!printing&&!paused&&Number.isFinite(switchChangedAt)&&Number.isFinite(pieceStateChangedAt)&&switchChangedAt>pieceStateChangedAt;
+    const pieceClearedKey="snapmaker-u1-card-piece-cleared-v1";
+    let pieceClearedFile="";
+    try{pieceClearedFile=localStorage.getItem(pieceClearedKey)||"";}catch(e){}
+    const currentFile=valid(this.read(c.filename))?String(this.read(c.filename)):"";
+    if(printing){if(pieceClearedFile){try{localStorage.removeItem(pieceClearedKey);}catch(e){}pieceClearedFile="";}}
+    else if(powerState==="off"){if(currentFile&&pieceClearedFile!==currentFile){try{localStorage.setItem(pieceClearedKey,currentFile);}catch(e){}pieceClearedFile=currentFile;}}
+    const pieceCleared=powerCycledSinceJob||(Boolean(currentFile)&&pieceClearedFile===currentFile);
+    // Completed piece persists only while its thumbnail is still
+    // available (beta.19): if the thumbnail goes away, the whole
+    // piece disappears and the plate is empty, no broken-image
+    // icon or frame. (Printing/paused keep the benchy fallback.)
+    const pieceComplete=!offline&&powerState!=="off"&&!pieceCleared&&Boolean(photoThumbUrl)&&(jobFinished||idleAfterJob);
+    const pieceProgress=pieceComplete?100:(progressValid?progress:0);
+    const pieceReveal=Math.max(3,Math.min(100,pieceProgress));
+    const benchySvg=`<svg class="photo-benchy" viewBox="0 0 100 82" aria-hidden="true"><path d="M8 62 L92 62 L82 76 L20 76 Z" fill="var(--filament,#f59e0b)"/><path d="M14 62 L24 46 L58 46 L58 62 Z" fill="var(--filament,#f59e0b)" opacity=".82"/><path d="M30 46 L30 30 L52 30 L52 46 Z" fill="var(--filament,#f59e0b)"/><rect x="62" y="18" width="9" height="28" rx="2" fill="var(--filament,#f59e0b)" opacity=".9"/><path d="M58 46 Q78 34 84 50 L84 62 L74 62 L74 52 Q70 44 58 50 Z" fill="var(--filament,#f59e0b)" opacity=".72"/><rect x="36" y="35" width="10" height="8" rx="1.5" fill="#10161c" opacity=".55"/><circle cx="41" cy="55" r="4.5" fill="#10161c" opacity=".55"/></svg>`;
+    // Clicking the piece opens the same enlarged thumbnail viewer
+    // as "Current job and alerts" (beta.17). Only the real
+    // thumbnail is clickable; the drawn benchy fallback is not, so
+    // it never opens an empty viewer. The reveal clip lives on an
+    // inner wrapper so the whole piece box stays tappable even at
+    // low progress, when only its base is visible.
+    const pieceLabel=this.esc(snapmakerV020Text("enlargePiece",lang));
+    const photoPiece=(printing||paused||pieceComplete)?`<div class="photo-piece${photoThumbUrl?" photo-piece-zoom":""}" data-photo-piece="${photoThumbUrl?"thumbnail":"benchy"}" data-photo-piece-state="${pieceComplete?"complete":printing?"printing":"paused"}" data-photo-piece-progress="${pieceProgress.toFixed(0)}"${photoThumbUrl?` role="button" tabindex="0" aria-label="${pieceLabel}" title="${pieceLabel}"`:` aria-hidden="true"`} style="--piece-reveal:${pieceReveal}%;--filament:${carriageColor}"><div class="photo-piece-reveal" aria-hidden="true">${photoThumbUrl?`<img class="photo-piece-thumb" src="${this.esc(photoThumbUrl)}" alt="" draggable="false" loading="lazy">`:benchySvg}</div></div>`:"";
+    const photoHotendTemp=hotendTemp===null?"":`<span class="photo-hotend-temp" data-photo-hotend-temp="${hotendTemp}" data-photo-hotend-tool="${active}">${hotendTemp} °C</span>`;
+    const photoCarriage=`<div class="photo-carriage ${printing?"moving":""}" data-photo-carriage="${printing?"moving":"parked"}" aria-hidden="true" style="--filament:${carriageColor};--carriage-phase:${carriagePhase}">${photoHotendTemp}<span class="photo-carriage-dot"></span><span class="photo-nozzle"></span></div>`;
+    // Classic printer diagram (beta.21): the pre-beta.20
+    // "Printer and spools" SVG scene, recovered from the archive
+    // branch archive/old-printer-spools-block (beta.19 commit)
+    // with everything it had. It is a style of this same image
+    // block, chosen with printer_image_style: photo (default,
+    // dynamic photo) or classic. Same spoolData/active/planned
+    // data, so colours, grams, material, in-use/planned labels,
+    // animated filament lines and head temperatures match.
+    const printerImageStyle=c.printer_image_style==="classic"?"classic":"photo";
     const spool=(i)=>{
-      if(spoolData[i].empty){const emptyLabel=({es:"Libre",en:"Empty",fr:"Vide",de:"Leer",it:"Vuoto",pt:"Vazio",nl:"Leeg"})[lang]||"Empty";return `<div class="tool empty"><div class="empty-slot">T${i}<small>${emptyLabel}</small></div></div>`;}
+      if(spoolData[i].empty){const emptyLabel=({es:"Libre",en:"Empty",fr:"Vide",de:"Leer",it:"Vuoto",pt:"Vazio",nl:"Leeg"})[lang]||"Empty";return `<div class="tool empty"><div class="empty-slot">${i+1}<small>${emptyLabel}</small></div></div>`;}
       const color=spoolData[i].color;
       const normalizedColor=String(color).trim();
       const safeColor=/^#?[0-9a-fA-F]{6}$/.test(normalizedColor)?(normalizedColor.startsWith("#")?normalizedColor:"#"+normalizedColor):"#808080";
@@ -177,13 +393,9 @@ class SnapmakerU1Card extends HTMLElement {
       const selected=!offline && active===i && (printing||paused);
       const feeding=printing && selected;
       const planned=plannedTools[i] || selected;
-      return `<div data-spool-tool="${i}" role="button" tabindex="0" title="${lang==="es"?"Ver propiedades de la bobina":"View spool properties"}" class="tool ${selected?"selected":""} ${feeding?"feeding":""} ${planned?"planned":""}" style="--filament:${safeColor}"><div class="spool-side"><div class="spool-rim"></div><div class="spool-winding"></div><div class="spool-rim rear"></div></div><small>${material}</small><span>${grams}</span>${feeding?"":planned?`<em class="tool-planned">${this.esc(cardTranslate("En este trabajo",lang))}</em>`:""}</div>`;
+      return `<div data-spool-tool="${i}" role="button" tabindex="0" title="${lang==="es"?"Ver propiedades de la bobina":"View spool properties"}" class="tool ${selected?"selected":""} ${feeding?"feeding":""} ${planned?"planned":""}" style="--filament:${safeColor}"><strong class="tool-name">${i+1}</strong><div class="spool-side"><div class="spool-rim"></div><div class="spool-winding"></div><div class="spool-rim rear"></div></div><small>${material}</small><span>${grams}</span>${feeding?`<em class="tool-active-label">${this.esc(snapmakerV020Text("inUse",lang))}</em>`:planned?`<em class="tool-planned">${this.esc(cardTranslate("En este trabajo",lang))}</em>`:""}</div>`;
     };
     const leftTools=spool(0)+spool(1),rightTools=spool(2)+spool(3);
-    const headColors=[0,1,2,3].map(i=>{
-      const value=spoolData[i].color;
-      const v=String(value).trim();return /^#?[0-9a-fA-F]{6}$/.test(v)?(v.startsWith("#")?v:"#"+v):"#808080";
-    });
     const heads=headColors.map((color,i)=>{
       const highlighted=printing && active===i;
       const planned=plannedTools[i] || ((printing||paused) && active===i);
@@ -218,6 +430,36 @@ class SnapmakerU1Card extends HTMLElement {
       if(!printing || active!==i || spoolData[i].empty) return "";
       return `<path class="filament-track" d="${filamentRoute(i)}" fill="none" stroke="${color}" stroke-width="3.5" stroke-linecap="round"/>`;
     }).join("");
+    const classicHtml=`<div class="u1-photo-wrap u1-classic-wrap" data-printer-image-style="classic"><div class="scene-layout ${offline?"offline":""}"><svg class="filament-overlay" viewBox="0 0 600 350" preserveAspectRatio="none" aria-hidden="true">${filamentGuides}${filamentPaths}</svg><div class="tools-side">${leftTools}</div><div class="scene ${offline?"offline":""}">
+<svg class="machine" viewBox="0 -20 360 270" role="img" aria-label="Snapmaker U1, vista frontal estilizada">
+<defs><linearGradient id="u1shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6c7984"/><stop offset=".5" stop-color="#303d49"/><stop offset="1" stop-color="#151f29"/></linearGradient><linearGradient id="u1glass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#29485c" stop-opacity=".8"/><stop offset="1" stop-color="#09141e" stop-opacity=".9"/></linearGradient></defs>
+<ellipse cx="181" cy="236" rx="160" ry="11" fill="#000" opacity=".42"/>
+<path d="M30 47 L45 32 V215 L30 218Z" fill="#283847" stroke="#718a9c" stroke-width="1.5"/>
+<path d="M329 32 L344 47 V216 L329 221Z" fill="#182733" stroke="#667c8d" stroke-width="1.5"/>
+<path d="M48 219 H328 L311 238 H44Z" fill="#1d2c39" stroke="#7e94a2" stroke-width="1.5"/>
+<path d="M57 35 L76 19 H300 L313 35Z" fill="#5a6b78" opacity=".55"/>
+<path d="M46 31 L70 12 H312 L329 32 V221 L310 235 H45 L31 217 V46Z" fill="url(#u1shell)" stroke="#8b9aa6" stroke-width="2"/>
+<path d="M50 42 L75 26 H300 L314 42 V203 H50Z" fill="#111b25" stroke="#738796" stroke-width="2"/>
+<path d="M72 48 H294 V190 H72Z" fill="url(#u1glass)" stroke="#415767" stroke-width="2"/><path d="M76 53 H290 V186 H76Z" fill="none" stroke="#9cc0d0" stroke-opacity=".22" stroke-width="2"/><path d="M80 57 L97 57 L97 183" fill="none" stroke="#ffffff" stroke-opacity=".09" stroke-width="4"/>
+<path d="M88 94 V144 M278 94 V144" stroke="#496579" stroke-width="3" opacity=".55"/><path d="M85 61 H281 M85 74 H281" stroke="#6b8799" stroke-width="3" opacity=".6"/><path d="M91 84 H275" stroke="#a8cad6" stroke-width="2" opacity=".25"/>
+<path d="M91 166 L118 151 H265 L284 166 V184 H91Z" fill="#344a59" stroke="#81929d" stroke-width="2"/><path d="M118 151 L132 143 H252 L265 151Z" fill="#617c8d" stroke="#a4b8c3" stroke-width="1.5"/><path d="M131 146 H253" stroke="#d2e4ed" stroke-width="1" opacity=".65"/>
+<path d="M117 155 H266" stroke="#b3bdc3" stroke-width="4"/>
+<path d="M100 163 H276" stroke="#a6c5d7" stroke-width="1.5" opacity=".45"/>
+<path d="M114 166 L132 176 H255 L271 166" fill="none" stroke="#162936" stroke-width="3"/>
+<path d="M92 182 H281" stroke="#4d6777" stroke-width="3" opacity=".65"/>
+<g class="${printing?"print-carriage moving":paused?"print-carriage paused": "print-carriage"}">
+<path d="M158 69 H206 V76 H158Z" fill="#263a49" stroke="#90a9b7" stroke-width="1.5"/><path d="M166 76 H198 V112 L190 121 H173 L166 112Z" fill="#758995" stroke="#b2c2ca" stroke-width="2"/><path d="M171 80 H193 V105 H171Z" fill="#95a8b2" opacity=".28"/><rect x="178" y="84" width="9" height="14" rx="2" fill="#283d4b"/><circle cx="182" cy="103" r="3" fill="#d3e1e9"/>
+<path d="M177 122 L183 136 L189 122" fill="${printing && active!==null ? headColors[active] : "#e7a857"}"/></g>
+<path d="M72 48 V190 M294 48 V190" stroke="#a5b6c2" stroke-width="5" opacity=".75"/>
+<path d="M50 42 L72 26 M314 42 L299 26" stroke="#b4c0c8" stroke-width="4"/>
+<path d="M31 217 H329" stroke="#9baab4" stroke-width="4"/>
+<rect x="151" y="205" width="66" height="21" rx="5" fill="#0d1b27" stroke="#526d80"/>
+<text x="184" y="220" text-anchor="middle" fill="#d8e8f3" font-size="13" font-family="system-ui" font-weight="700">U1</text>
+<g opacity=".8"><rect x="72" y="17" width="40" height="7" rx="2" fill="#283c49"/><rect x="121" y="17" width="40" height="7" rx="2" fill="#283c49"/><rect x="171" y="17" width="40" height="7" rx="2" fill="#283c49"/><rect x="221" y="17" width="40" height="7" rx="2" fill="#283c49"/></g>
+<path d="M102 47 C107 62 105 70 112 78 M154 47 C158 58 157 64 162 72 M206 47 C211 59 211 65 216 72 M258 47 C265 61 268 66 270 78" fill="none" stroke="#647d8e" stroke-width="2" stroke-dasharray="3 4" opacity=".5"/><path d="M99 52 L130 52 M245 52 L275 52" stroke="#b3d6ec" opacity=".3" stroke-width="2"/>
+${heads}
+</svg></div><div class="tools-side">${rightTools}</div></div></div>`;
+    const photoHtml=`<div class="u1-photo-wrap" data-printer-image-style="photo"><div class="u1-photo photo-${photoBgName} ${offline?"photo-offline":""}" data-photo-background="${photoBgName}"><img src="${photoSrc}" alt="${this.esc(snapmakerV020Text("photoAlt",lang))}" draggable="false">${photoTubes}${photoCarriage}${photoSpools}${photoPiece}${photoBedTemp}</div></div>`;
     const controls=[
       {key:"pause",label:"Pausar",icon:"⏸",entity:c.pause_button,enabled:printing},
       {key:"resume",label:"Reanudar",icon:"▶",entity:c.resume_button,enabled:paused},
@@ -242,7 +484,6 @@ class SnapmakerU1Card extends HTMLElement {
     const jobName=valid(fileName)?String(fileName).split("/").pop():"";
     const picture=(id)=>{const state=this._hass?.states?.[id];const path=state?.attributes?.entity_picture;return state&&!["unknown","unavailable"].includes(state.state)&&typeof path==="string"&&path.startsWith("/api/camera_proxy/")?path:"";};
     const thumbUrl=picture(c.thumbnail_camera);
-    const cameraUrl=picture(c.live_camera);
     const guiCameraUrl=picture(c.gui_camera);
     const rawEta=this.read(c.print_eta);
     let eta="—";
@@ -263,16 +504,16 @@ class SnapmakerU1Card extends HTMLElement {
         if(typeof detail==="string"){try{detail=JSON.parse(detail);}catch(e){}}
         const message=typeof detail==="object"&&detail!==null?String(detail.message??""):String(detail??"");
         const match=message.match(/e([0-3])_filament[ _-]?runout/i);
-        if(match){const tool=Number(match[1]);const relevant=(printing||paused)&&(active===tool||plannedTools[tool]);warnings.push((lang==="es"?"Aviso de filamento en T":"Filament warning on T")+tool+(relevant?(lang==="es"?" · Revisa el filamento":" · Check filament"):(lang==="es"?" · Puede ser de una impresión anterior":" · May be from a previous print")));}
+        if(match){const tool=Number(match[1]);const relevant=(printing||paused)&&(active===tool||plannedTools[tool]);warnings.push((lang==="es"?"Aviso de filamento en la bobina ":"Filament warning on spool ")+(tool+1)+(relevant?(lang==="es"?" · Revisa el filamento":" · Check filament"):(lang==="es"?" · Puede ser de una impresión anterior":" · May be from a previous print")));}
         else warnings.push(message||(lang==="es"?"La impresora comunica una incidencia":"Printer reports an issue"));
       }
     }
-    if(printing||paused){for(let i=0;i<4;i++)if(slotPresent[i]===false&&(plannedTools[i]||active===i))warnings.push("T"+i+": falta filamento");}
+    if(printing||paused){for(let i=0;i<4;i++)if(slotPresent[i]===false&&(plannedTools[i]||active===i))warnings.push("Bobina "+(i+1)+": falta filamento");}
     const required=[0,1,2,3].map(i=>{const v=this.read(c["tool"+i+"_job_estimated"]);const n=Number(v);return valid(v)&&Number.isFinite(n)&&n>0?n:null;});
     const marginRaw=Number(c.filament_safety_margin??0);
     const filamentMargin=Number.isFinite(marginRaw)?Math.max(0,Math.min(100,marginRaw)):0;
     const filamentCheck=(printing||paused)?required.map((need,i)=>{if(need===null||!Number.isFinite(need)||need<=0)return {i,unused:true,low:false,unknown:false};const raw=spoolData[i].weight;const available=raw!==null&&raw!==undefined&&String(raw).trim()!==""&&valid(raw)&&Number.isFinite(Number(raw))?Number(raw):null;const needed=need*(1+filamentMargin/100);if(available===null||spoolData[i].empty)return {i,need,needed,available:null,low:false,unknown:true};return {i,need,needed,available,low:available<needed,unknown:false};}).filter(Boolean):[];
-    for(const f of filamentCheck)if(f.low)warnings.push("T"+f.i+": filamento insuficiente ("+Math.round(f.available)+" g / "+Math.round(f.needed)+" g con margen)");
+    for(const f of filamentCheck)if(f.low)warnings.push("Bobina "+(f.i+1)+": filamento insuficiente ("+Math.round(f.available)+" g / "+Math.round(f.needed)+" g con margen)");
     const powerRaw=this.read(c.power_sensor);
     const power=valid(powerRaw)&&Number.isFinite(Number(powerRaw))?Number(powerRaw):null;
     const dailyEnergyRaw=this.read(c.daily_energy_sensor);
@@ -384,9 +625,13 @@ class SnapmakerU1Card extends HTMLElement {
       const unit=entity?.attributes?.unit_of_measurement||"";
       return `<div><small>${this.esc(label)}${unit?" ("+this.esc(unit)+")":""}</small>${spark("value",color,history)}</div>`;
     }).join("");
-    // Print charts visibility is controlled exclusively by the visual editor.
-    // The standard details header still allows expanding/collapsing the panel.
-    const chartsHtml=c.show_print_charts===false?"":`<details class="energy-charts" ${this._chartsOpen?"open":""}><summary>${lang==="es"?"📈 Gráficos de impresión":"📈 Print charts"}</summary><div class="chart-grid">${chartItems}</div><small class="chart-note">${lang==="es"?"Muestras tomadas mientras la tarjeta está abierta":"Samples collected while the card is open"}</small></details>`;
+    // No inner collapsible (beta.18): each block already collapses
+    // and hides as a whole, so a second details/summary inside the
+    // charts, camera, printer-screen and inventory blocks was
+    // redundant. Content shows directly; collapsed_blocks and
+    // hidden_blocks keep working, and the old *_open_default
+    // options are simply ignored.
+    const chartsHtml=c.show_print_charts===false?"":`<div class="energy-charts"><div class="chart-grid">${chartItems}</div><small class="chart-note">${lang==="es"?"Muestras tomadas mientras la tarjeta está abierta":"Samples collected while the card is open"}</small></div>`;
     const energyLabel=lang==="es"?"Energía impresión":"Print energy";
     const energyText=energyUsed===null?"—":energyUsed.toLocaleString(lang==="es"?"es-ES":"en-US",{minimumFractionDigits:3,maximumFractionDigits:3})+" kWh";
     // Electricity visibility is configured in the visual editor (show_energy).
@@ -402,43 +647,71 @@ class SnapmakerU1Card extends HTMLElement {
       return (id>0&&!!this._hass?.states?.[spoolEntity])||
         (/^sensor\.spoolman_spool_\d+$/.test(configuredWeight)&&!!this._hass?.states?.[configuredWeight]);
     });
-    const filamentHtml=hasSpoolmanMapping&&filamentCheck.length?`<div class="filament-check">${filamentCheck.map(f=>`<span class="${f.unused?"unknown":f.unknown?"unknown":f.low?"low":"ok"}">T${f.i}: ${f.unused?"-- / --":(f.available===null?"sin lectura":Math.round(f.available)+" g")+" / "+Math.round(f.needed)+" g "+(f.unknown?"?":f.low?"⚠":"✓")}</span>`).join("")}</div>`:"";
+    const filamentHtml=hasSpoolmanMapping&&filamentCheck.length?`<div class="filament-check">${filamentCheck.map(f=>`<span class="${f.unused?"unknown":f.unknown?"unknown":f.low?"low":"ok"}">${f.i+1}: ${f.unused?"-- / --":(f.available===null?"sin lectura":Math.round(f.available)+" g")+" / "+Math.round(f.needed)+" g "+(f.unknown?"?":f.low?"⚠":"✓")}</span>`).join("")}</div>`:"";
+    // v0.2.0 smart alerts (visual only).
+    const printStateChangedAt=Date.parse(this._hass?.states?.[c.print_state]?.last_changed||"");
+    if(paused&&Number.isFinite(printStateChangedAt)&&Date.now()-printStateChangedAt>30*60000)warnings.push(snapmakerV020Text("pausedLong",lang));
+    if(!trackingActive&&powerState==="on"&&this._jobTracking?.completedAt&&Date.now()-this._jobTracking.completedAt>15*60000&&power!==null&&power>20)warnings.push(snapmakerV020Text("finishedOn",lang));
+    if(printing&&valid(rawEta)&&Number.isFinite(Date.parse(rawEta))&&Date.now()-Date.parse(rawEta)>10*60000)warnings.push(snapmakerV020Text("etaPassed",lang));
+    // Adaptive ETA from real progress rhythm (samples kept in job tracking).
+    if(this._jobTracking&&printing&&progressValid){
+      const t=this._jobTracking;
+      if(!Array.isArray(t.progressSamples))t.progressSamples=[];
+      const layerNow=Number(this.read(c.current_layer));
+      if(!t.progressSamples.length||now-t.progressSamples[t.progressSamples.length-1].t>=30000){
+        t.progressSamples.push({t:now,progress,layer:Number.isFinite(layerNow)?layerNow:null});
+        t.progressSamples=t.progressSamples.filter(x=>x.t>=now-20*60000).slice(-60);
+        try{localStorage.setItem(trackingKey,JSON.stringify(t));}catch(e){}
+      }
+    }
+    const adaptiveMinutes=(printing&&progressValid)?snapmakerAdaptiveRemaining(this._jobTracking?.progressSamples,progress,now):null;
+    const sensorMinutes=(()=>{const n=Number(rawRemaining);if(!Number.isFinite(n)||n<0)return null;const u=this._hass?.states?.[c.time_left]?.attributes?.unit_of_measurement;return u==="h"?n*60:u==="s"?n/60:n;})();
+    const blendedMinutes=adaptiveMinutes!==null&&sensorMinutes!==null?adaptiveMinutes*0.6+sensorMinutes*0.4:(adaptiveMinutes??sensorMinutes);
+    const adaptiveEtaText=blendedMinutes===null?"—":new Intl.DateTimeFormat(lang==="es"?"es-ES":"en-US",{hour:"2-digit",minute:"2-digit"}).format(new Date(now+blendedMinutes*60000));
     const warningsHtml=warnings.length?`<div class="printer-warnings" role="alert">⚠ ${warnings.map(w=>this.esc(w)).join(" · ")}</div>`:"";
     const jobHtml=(printing||paused)&&jobName?`<div class="job-summary">${thumbUrl?`<img class="job-thumbnail-zoom" src="${this.esc(thumbUrl)}" alt="${lang==="es"?"Ampliar imagen del trabajo actual":"Enlarge current job image"}" title="${lang==="es"?"Ampliar imagen":"Enlarge image"}" loading="lazy" tabindex="0" role="button">`:""}<div><small>Trabajo actual</small><strong title="${this.esc(jobName)}">${this.esc(jobName)}</strong><span>Finalización estimada: ${eta}${etaConfidence}</span></div></div>`:"";
     // The current print thumbnail is already shown in the job summary.
     // Do not render a duplicate preview panel, including when idle.
     const previewHtml="";
-    // A valid camera entity is independent from the printer's smart-plug state.
-    // Home Assistant's native picture-entity card supports streaming cameras whose
-    // picture URL is absent, non-proxy, or not suitable for a plain <img> tag.
-    const cameraState=c.live_camera?this._hass?.states?.[c.live_camera]:null;
-    // Cameras without the HA STREAM feature (notably MJPEG IP Camera)
-    // need the MJPEG proxy, not the picture-entity snapshot fallback.
-    const cameraPlatform=this._hass?.entities?.[c.live_camera]?.platform;
-    const isMjpegCamera=c.live_camera&&cameraPlatform==="mjpeg"||
-      (c.live_camera&&!cameraPlatform&&Number(cameraState?.attributes?.supported_features)===0);
-    const accessToken=cameraState?.attributes?.access_token;
-    const mjpegUrl=isMjpegCamera&&accessToken&&/^camera\.[a-z0-9_]+$/.test(c.live_camera)?
-      "/api/camera_proxy_stream/"+c.live_camera+"?token="+encodeURIComponent(accessToken):"";
-    const cameraAvailable=cameraState&&!["unknown","unavailable"].includes(cameraState.state);
-    const cameraHtml=c.show_camera!==false&&cameraAvailable?`<details class="camera-panel" ${this._cameraOpen?"open":""}><summary>📷 ${lang==="es"?"Cámara de la impresora":"Printer camera"}</summary><div class="native-camera-host"></div></details>`:"";
-    const guiHtml=c.gui_camera&&powerState==="on"&&guiCameraUrl?`<details class="gui-screen" ${this._guiOpen?"open":""}><summary>🖥️ ${lang==="es"?"Pantalla de la impresora":"Printer screen"}</summary><img src="${this.esc(guiCameraUrl)}" alt="Snapmaker U1 GUI" loading="lazy" style="display:block;width:100%;height:auto;max-height:400px;object-fit:contain;margin-top:10px;border-radius:8px"></details>`:"";
-    const inventoryHtml=showInventory&&inventory.length?`<details class="inventory" ${this._inventoryOpen?"open":""}><summary>Inventario Spoolman <span>${inventory.length} bobinas</span></summary><div class="inventory-grid">${inventory.map(item=>`<div class="inventory-item"><span class="inventory-reel" style="--filament:${item.color}"></span><div class="inventory-info"><b>${this.esc(item.name)}</b><small>${this.esc(item.vendor)}</small><strong>${Math.round(item.grams)} g</strong></div></div>`).join("")}</div></details>`:"";
+    // Live cameras (beta.20): one camera renders exactly as
+    // before; several render as a named grid. An unavailable
+    // camera shows its tile as unavailable without breaking the
+    // block; the block hides only when no camera is available.
+    // A valid camera entity is independent from the printer's
+    // smart-plug state. Home Assistant's native picture-entity
+    // card supports streaming cameras whose picture URL is
+    // absent, non-proxy, or not suitable for a plain <img> tag.
+    const liveCameras=snapmakerLiveCameras(c).map(cam=>{
+      const state=this._hass?.states?.[cam.entity];
+      const available=Boolean(state&&!["unknown","unavailable"].includes(state.state));
+      const name=cam.name||state?.attributes?.friendly_name||cam.entity;
+      return {...cam,available,name};
+    });
+    const mjpegUrlFor=entity=>{
+      const state=this._hass?.states?.[entity];
+      const platform=this._hass?.entities?.[entity]?.platform;
+      const isMjpeg=platform==="mjpeg"||(!platform&&Number(state?.attributes?.supported_features)===0);
+      const token=state?.attributes?.access_token;
+      return isMjpeg&&token&&/^camera\.[a-z0-9_]+$/.test(entity)?"/api/camera_proxy_stream/"+entity+"?token="+encodeURIComponent(token):"";
+    };
+    const cameraHtml=c.show_camera!==false&&liveCameras.some(cam=>cam.available)?`<div class="camera-panel"><div class="camera-grid${liveCameras.length>1?" multi":""}">${liveCameras.map(cam=>cam.available?`<figure class="camera-tile"><div class="native-camera-host" data-camera-entity="${this.esc(cam.entity)}" data-camera-name="${this.esc(cam.name)}"></div>${liveCameras.length>1?`<figcaption>${this.esc(cam.name)}</figcaption>`:""}</figure>`:`<figure class="camera-tile camera-unavailable"><div class="camera-unavailable-box"><span>${this.esc(cam.name)}</span><small>${this.esc(snapmakerV020Text("cameraUnavailable",lang))}</small></div></figure>`).join("")}</div></div>`:"";
+    const guiHtml=c.gui_camera&&powerState==="on"&&guiCameraUrl?`<div class="gui-screen"><img src="${this.esc(guiCameraUrl)}" alt="Snapmaker U1 GUI" loading="lazy" style="display:block;width:100%;height:auto;max-height:400px;object-fit:contain;margin-top:10px;border-radius:8px"></div>`:"";
+    const inventoryHtml=showInventory&&inventory.length?`<div class="inventory"><div class="inventory-count"><span>${inventory.length} bobinas</span></div><div class="inventory-grid">${inventory.map(item=>`<div class="inventory-item"><span class="inventory-reel" style="--filament:${item.color}"></span><div class="inventory-info"><b>${this.esc(item.name)}</b><small>${this.esc(item.vendor)}</small><strong>${Math.round(item.grams)} g</strong></div></div>`).join("")}</div></div>`:"";
     this.shadowRoot.innerHTML=`<style>
       :host{display:block;color:#edf5ff;font-family:system-ui,sans-serif}
       ha-card{background:linear-gradient(145deg,#152536,#09111b);color:inherit;border:1px solid #31485c;border-radius:20px;padding:20px;overflow:hidden}
-      /* Powered-off minimalist view: keep only the power control, printer illustration, spools and Spoolman inventory. */
+      /* Powered-off minimalist view: keep only the power control, printer image and Spoolman inventory. */
       ha-card.power-off:not(.editor-preview) .top>:not(.power-toggle){display:none!important}
       ha-card.power-off:not(.editor-preview) .top{justify-content:flex-start}
       ha-card.power-off:not(.editor-preview) .progress-top,ha-card.power-off:not(.editor-preview) .metrics,ha-card.power-off:not(.editor-preview) .job,ha-card.power-off:not(.editor-preview) .filament,ha-card.power-off:not(.editor-preview) .warnings,ha-card.power-off:not(.editor-preview) .electricity,ha-card.power-off:not(.editor-preview) .controls,ha-card.power-off:not(.editor-preview) .preview,ha-card.power-off:not(.editor-preview) .gui-screen,ha-card.power-off:not(.editor-preview) .led-control{display:none!important}
-      .inventory{margin-top:16px;border:1px solid #334a5b;border-radius:12px;padding:10px 12px;background:#0c1a27}.inventory summary{cursor:pointer;font-size:13px;font-weight:700;display:flex;justify-content:space-between;align-items:center}.inventory summary span{color:#91afc1;font-size:11px}.inventory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px;margin-top:12px}.inventory-item{display:flex;align-items:center;gap:10px;padding:9px;background:#172a3a;border-radius:10px;min-width:0}.inventory-reel{width:34px;height:34px;flex:none;border-radius:50%;background:radial-gradient(circle at center,#152535 0 20%,#7c8790 22% 29%,var(--filament) 31% 70%,#647584 72% 78%,#1b2b38 80%);box-shadow:0 2px 8px #0007}.inventory-info{display:flex;flex-direction:column;min-width:0;gap:2px}.inventory-info b{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inventory-info small{font-size:10px;color:#9cb2c2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inventory-info strong{font-size:11px;color:#d7e8f3}
-      .electricity{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:11px}.electricity-usage,.electricity-costs{display:flex;flex-wrap:wrap;gap:8px;width:100%}.electricity-costs span{flex:1 1 80px;min-width:0}@media(max-width:550px){.electricity-costs{flex-wrap:nowrap;gap:5px}.electricity-costs span{font-size:10px;padding:7px 5px;white-space:nowrap;text-align:center}}.electricity span{background:#162c3e;border:1px solid #33495c;border-radius:8px;padding:8px}.chart-toggle-row{margin-top:9px}.chart-visibility-toggle{padding:7px 11px;background:var(--u1-tile,#172a3a);border:1px solid var(--u1-line,#33495c);color:var(--u1-text,#edf5ff);border-radius:8px;font:inherit;font-size:11px;cursor:pointer}.chart-visibility-toggle:focus-visible{outline:2px solid var(--u1-accent,#65c9ff);outline-offset:2px}.filament-check{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:11px}.filament-check span{padding:6px 8px;border-radius:7px;background:#193b30}.filament-check .low{background:#603223;color:#ffe3bf}.compact{padding:11px!important}.compact .top{margin-bottom:2px}.compact .title{font-size:14px;letter-spacing:.055em}.compact .status{font-size:11px}.compact .scene-layout{grid-template-columns:minmax(44px,1fr) minmax(0,2.8fr) minmax(44px,1fr);gap:2px;max-width:320px;margin:0 auto}.compact .scene{max-width:205px;margin:1px auto 0}.compact .tool{transform:scale(.82);transform-origin:center center}.compact .tools-side{gap:2px}.compact .filament-overlay{opacity:.8}.compact .metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:3px}.compact .metric{padding:5px 4px;border-radius:7px}.compact .metric label{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.compact .metric b{font-size:11px;white-space:nowrap}.compact .electricity{gap:4px;margin-top:5px;font-size:10px}.compact .electricity span{padding:5px}.compact .printer-controls{gap:4px;margin-top:6px}.compact .printer-action{padding:6px 2px;font-size:10px;gap:2px;border-radius:7px}.compact .printer-action span{font-size:16px}.compact .preview-panel,.compact .camera-panel,.compact .inventory{margin-top:5px;padding:7px;border-radius:8px}.compact .filament-check{margin-top:4px;gap:4px}.compact .bar{margin-top:7px}.compact .foot{font-size:10px}.compact .inventory[open]{padding:8px}@media(max-width:350px){.compact .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.compact .scene{max-width:180px}.compact .tool{transform:scale(.74)}}
-      .preview-panel{margin-top:10px;border:1px solid #344b5e;border-radius:10px;padding:10px;background:#102131}.preview-panel summary{cursor:pointer;font-size:12px;font-weight:650}.preview-body{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px;color:#b5c7d8;font-size:12px}.preview-body img{width:100%;max-height:260px;object-fit:contain;border-radius:8px;background:#06121b}.preview-body strong{max-width:100%;overflow-wrap:anywhere}.preview-body small{color:#a7bece}
-      .empty-slot{width:43px;height:78px;border:1px dashed #516778;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#8ba3b6;font-size:13px}.empty-slot small{font-size:10px}.printer-warnings{margin-top:10px;padding:10px;border:1px solid #d48b50;border-radius:10px;background:#4b2b20;color:#ffe1c1;font-size:12px}.job-summary{display:flex;align-items:center;gap:10px;margin-top:10px;padding:9px;border:1px solid #304658;border-radius:10px;background:#132536;min-width:0}.job-summary img{width:70px;height:70px;object-fit:contain;border-radius:7px;background:#081522}.job-summary>div{display:flex;flex-direction:column;gap:4px;min-width:0}.job-summary small,.job-summary span{font-size:11px;color:#a7bece}.job-summary strong{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.camera-panel{margin-top:10px;border:1px solid #344b5e;border-radius:10px;padding:10px;background:#102131}.camera-panel summary{cursor:pointer;font-size:12px;font-weight:650}.energy-charts{margin:10px 0;padding:12px;border:1px solid var(--divider-color,#344b5e);border-radius:12px;background:var(--secondary-background-color,#1d2935);color:var(--primary-text-color,#edf5ff)}.energy-charts summary{cursor:pointer;font-weight:650;color:var(--primary-text-color,#edf5ff)}.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}.chart-grid>div{min-width:0}.chart-grid small{display:block;color:var(--primary-text-color,#b5cbd9)}.chart-with-axis{display:flex;align-items:stretch;gap:4px;margin-top:4px}.chart-y-axis{display:flex;flex-direction:column;justify-content:space-between;flex:0 0 auto;font-size:9px;line-height:1.1;color:var(--secondary-text-color,#93a8b8);text-align:right;min-width:24px}.chart-grid svg{width:100%;min-width:0;flex:1;height:75px;display:block;background:var(--card-background-color,#071723);border-radius:6px}.chart-note{color:var(--secondary-text-color,#93a8b8);display:block;margin-top:8px}
+      .inventory{margin-top:16px;border:1px solid #334a5b;border-radius:12px;padding:10px 12px;background:#0c1a27}.inventory-count{display:flex;justify-content:flex-end;margin-bottom:6px}.inventory-count span{color:#91afc1;font-size:11px}.inventory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px;margin-top:12px}.inventory-item{display:flex;align-items:center;gap:10px;padding:9px;background:#172a3a;border-radius:10px;min-width:0}.inventory-reel{width:34px;height:34px;flex:none;border-radius:50%;background:radial-gradient(circle at center,#152535 0 20%,#7c8790 22% 29%,var(--filament) 31% 70%,#647584 72% 78%,#1b2b38 80%);box-shadow:0 2px 8px #0007}.inventory-info{display:flex;flex-direction:column;min-width:0;gap:2px}.inventory-info b{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inventory-info small{font-size:10px;color:#9cb2c2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inventory-info strong{font-size:11px;color:#d7e8f3}
+      .electricity{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:11px}.electricity-usage,.electricity-costs{display:flex;flex-wrap:wrap;gap:8px;width:100%}.electricity-costs span{flex:1 1 80px;min-width:0}@media(max-width:550px){.electricity-costs{flex-wrap:nowrap;gap:5px}.electricity-costs span{font-size:10px;padding:7px 5px;white-space:nowrap;text-align:center}}.electricity span{background:#162c3e;border:1px solid #33495c;border-radius:8px;padding:8px}.chart-toggle-row{margin-top:9px}.chart-visibility-toggle{padding:7px 11px;background:var(--u1-tile,#172a3a);border:1px solid var(--u1-line,#33495c);color:var(--u1-text,#edf5ff);border-radius:8px;font:inherit;font-size:11px;cursor:pointer}.chart-visibility-toggle:focus-visible{outline:2px solid var(--u1-accent,#65c9ff);outline-offset:2px}.filament-check{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:11px}.filament-check span{padding:6px 8px;border-radius:7px;background:#193b30}.filament-check .low{background:#603223;color:#ffe3bf}.compact{padding:11px!important}.compact .top{margin-bottom:2px}.compact .title{font-size:14px;letter-spacing:.055em}.compact .status{font-size:11px}.compact .metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:3px}.compact .metric{padding:5px 4px;border-radius:7px}.compact .metric label{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.compact .metric b{font-size:11px;white-space:nowrap}.compact .electricity{gap:4px;margin-top:5px;font-size:10px}.compact .electricity span{padding:5px}.compact .printer-controls{gap:4px;margin-top:6px}.compact .printer-action{padding:6px 2px;font-size:10px;gap:2px;border-radius:7px}.compact .printer-action span{font-size:16px}.compact .preview-panel,.compact .camera-panel,.compact .inventory{margin-top:5px;padding:7px;border-radius:8px}.compact .filament-check{margin-top:4px;gap:4px}.compact .bar{margin-top:7px}.compact .foot{font-size:10px}.compact .inventory[open]{padding:8px}@media(max-width:350px){.compact .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+      .preview-panel{margin-top:10px;border:1px solid #344b5e;border-radius:10px;padding:10px;background:#102131}.preview-panel summary{cursor:pointer;font-size:12px;font-weight:650}.preview-body{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px;color:#b5c7d8;font-size:12px}.preview-body img{width:100%;max-height:260px;object-fit:contain;border-radius:8px;background:#06121b}.preview-body strong{max-width:100%;overflow-wrap:anywhere}.preview-body small{color:#a7bece}.printer-warnings{margin-top:10px;padding:10px;border:1px solid #d48b50;border-radius:10px;background:#4b2b20;color:#ffe1c1;font-size:12px}.job-summary{display:flex;align-items:center;gap:10px;margin-top:10px;padding:9px;border:1px solid #304658;border-radius:10px;background:#132536;min-width:0}.job-summary img{width:70px;height:70px;object-fit:contain;border-radius:7px;background:#081522}.job-summary>div{display:flex;flex-direction:column;gap:4px;min-width:0}.job-summary small,.job-summary span{font-size:11px;color:#a7bece}.job-summary strong{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.camera-panel{margin-top:10px;border:1px solid #344b5e;border-radius:10px;padding:10px;background:#102131}.camera-panel summary{cursor:pointer;font-size:12px;font-weight:650}.energy-charts{margin:10px 0;padding:12px;border:1px solid var(--divider-color,#344b5e);border-radius:12px;background:var(--secondary-background-color,#1d2935);color:var(--primary-text-color,#edf5ff)}.energy-charts summary{cursor:pointer;font-weight:650;color:var(--primary-text-color,#edf5ff)}.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}.chart-grid>div{min-width:0}.chart-grid small{display:block;color:var(--primary-text-color,#b5cbd9)}.chart-with-axis{display:flex;align-items:stretch;gap:4px;margin-top:4px}.chart-y-axis{display:flex;flex-direction:column;justify-content:space-between;flex:0 0 auto;font-size:9px;line-height:1.1;color:var(--secondary-text-color,#93a8b8);text-align:right;min-width:24px}.chart-grid svg{width:100%;min-width:0;flex:1;height:75px;display:block;background:var(--card-background-color,#071723);border-radius:6px}.chart-note{color:var(--secondary-text-color,#93a8b8);display:block;margin-top:8px}
       .camera-image{width:100%;height:auto;max-height:300px;object-fit:contain;margin-top:10px;border-radius:8px;background:#06121b;cursor:zoom-in}
       .camera-zoom[hidden]{display:none!important}.job-thumbnail-zoom{cursor:zoom-in}.job-thumbnail-zoom:focus-visible,.camera-enlarge-trigger:focus-visible{outline:3px solid var(--u1-accent,#65c9ff);outline-offset:2px}
       .native-camera-host{position:relative;min-height:70px}
       .native-camera-host .camera-enlarge-trigger{position:absolute;inset:0;width:100%;height:100%;z-index:3;border:0;background:transparent;cursor:zoom-in}
+      .camera-grid{display:grid;gap:8px}.camera-grid.multi{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.camera-tile{margin:0;min-width:0}.camera-tile figcaption{text-align:center;font-size:11px;color:var(--u1-muted,#8aa);padding:4px 2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.camera-unavailable-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:90px;border:1px dashed var(--u1-line,#33495c);border-radius:8px;color:var(--u1-muted,#8aa);font-size:12px;text-align:center;padding:8px}
       dialog.u1-media-dialog{position:fixed;inset:0;box-sizing:border-box;width:fit-content;max-width:94vw;height:fit-content;max-height:92vh;padding:12px;border-radius:14px;border:1px solid #526b82;background:#0b1621;color:#f2f6fb;box-shadow:0 14px 60px #000a;overflow:auto}
       dialog.u1-media-dialog::backdrop{background:rgba(0,0,0,.88)}
       dialog.u1-media-dialog.u1-camera-dialog{width:min(92vw,940px);max-height:92vh}
@@ -456,24 +729,23 @@ class SnapmakerU1Card extends HTMLElement {
       ha-card .u1-block{position:relative;min-width:0;margin-top:12px;padding:10px;border:1px solid #31485c;border-radius:13px;background:color-mix(in srgb,var(--u1-surface,#142536) 48%,transparent)}
       ha-card .u1-block:first-child{margin-top:0}
       ha-card .u1-block-title{margin:0 0 9px;font-size:12px;font-weight:750;letter-spacing:.025em;color:var(--u1-accent-strong,#58c7f4)}
-      ha-card .u1-block .scene-layout{margin-top:0}
       ha-card .u1-block .job-summary,ha-card .u1-block .inventory,ha-card .u1-block .energy-charts,ha-card .u1-block .camera-panel{margin-top:0}
-      ha-card.power-off:not(.editor-preview) .u1-block:not([data-block="header"]):not([data-block="printer"]):not([data-block="inventory"]){display:none!important}
+      ha-card.power-off:not(.editor-preview) .u1-block:not([data-block="header"]):not([data-block="photo"]):not([data-block="inventory"]){display:none!important}
       ha-card .u1-block-placeholder{padding:10px;border:1px dashed #516879;border-radius:9px;color:#b1c6d3;font-size:12px;line-height:1.5}
       ha-card.editor-preview .u1-block{min-height:42px}
+      ha-card .u1-block-title{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:0;cursor:pointer;text-align:left;font:inherit}
+      ha-card .u1-block-title .u1-collapse-chevron{margin-left:auto;transition:transform .2s}
+      ha-card .u1-block.collapsed .u1-collapse-chevron{transform:rotate(-90deg)}
+      ha-card .u1-block.collapsed .u1-block-body{display:none}
+      ha-card .u1-block.block-hidden{opacity:.55}
       .camera-zoom{position:fixed;inset:0;z-index:9999;background:rgba(2,8,15,.96);display:flex;align-items:center;justify-content:center;padding:54px 12px 12px;box-sizing:border-box}
       .camera-zoom-image{max-width:100%;max-height:100%;object-fit:contain}.camera-zoom-toolbar{position:absolute;top:10px;right:14px;display:flex;gap:8px}
       .camera-zoom-toolbar button{background:#203c53;color:#fff;border:1px solid #64809a;border-radius:8px;padding:8px 12px;cursor:pointer}
       .top{display:flex;align-items:center;justify-content:space-between;gap:12px}.title{font-size:18px;font-weight:750;letter-spacing:.08em}.status{font-size:12px;color:#a5b9c8}
-      .scene{margin:12px auto 8px;width:min(360px,100%);height:auto;position:relative;transition:filter .5s,opacity .5s}.machine{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 16px #0007)}
-      .print-carriage{transform-origin:center;will-change:transform}.print-carriage.moving{animation:carriage-sweep 3.2s ease-in-out infinite}@keyframes carriage-sweep{0%,100%{transform:translateX(0)}25%{transform:translateX(73px)}50%{transform:translateX(0)}75%{transform:translateX(-73px)}}.filament-track{stroke-dasharray:7 8;animation:filament-move 1.1s linear infinite;opacity:.9;filter:drop-shadow(0 0 3px #d1e8ff)}@keyframes filament-move{to{stroke-dashoffset:-30}}.head-planned:not(.head-printing){filter:drop-shadow(0 0 2px var(--head-color))}.head-printing{filter:drop-shadow(0 0 6px var(--head-color))}.scene.offline{opacity:.55}.scene-layout.offline .tool{opacity:.55}.scene-layout.offline .filament-overlay{opacity:.5}.printer{height:100%;border:9px solid #506779;border-radius:13px 13px 5px 5px;background:linear-gradient(140deg,#23394c,#0b1722);box-shadow:inset 0 0 0 4px #101b28,0 8px 24px #0008;position:relative}
-      .printer:before{content:"";position:absolute;left:12%;right:12%;bottom:19%;height:8px;background:#738e9d;box-shadow:0 4px 9px #000}
-      .printer:after{content:"U1";position:absolute;left:46%;top:20%;font-size:13px;background:#152533;padding:12px 5px 20px;border-radius:4px;box-shadow:0 0 12px #5da0ca55}
       .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}.metric{background:#142536;border:1px solid #304658;border-radius:10px;padding:6px 9px;min-height:0}.metric label{display:block;color:#9fb4c4;font-size:11px}.metric b{display:block;font-size:14px;margin-top:2px}
-      .hot-active{border-color:#73b9e5;background:#1b3245}.printer-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:10px}.printer-action{border:1px solid #47637a;border-radius:10px;background:#1a3449;color:#e9f6ff;padding:10px 3px;font:600 11px system-ui;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}.printer-action span{font-size:19px}.printer-action.cancel{border-color:#a37d51}.printer-action.emergency{background:#69262b;border-color:#d66a6a;color:white}.printer-action:disabled{opacity:.35;cursor:not-allowed}.scene-layout{position:relative;display:grid;grid-template-columns:minmax(68px,1fr) minmax(0,4.1fr) minmax(68px,1fr);gap:5px;align-items:center;margin-top:14px;isolation:isolate}.scene-layout .tools-side:first-child{margin-right:0;z-index:2}.scene-layout .tools-side:last-child{margin-left:0;z-index:2}.filament-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:visible}.scene-layout .scene{z-index:1;transform:scale(1.02);filter:drop-shadow(0 9px 10px #0008)}.tools-side{display:flex;flex-direction:column;gap:12px;min-width:0}.scene-layout .scene{width:100%;margin:0}.tool{border:0;border-radius:9px;padding:5px 1px;background:transparent;display:flex;align-items:center;flex-direction:column;gap:5px;min-width:0}
-      .tool.planned:not(.selected) .spool-side{filter:drop-shadow(0 0 5px var(--filament))}.tool-planned{font-style:normal;font-size:9px;color:#a8cde4;white-space:nowrap}.tool.selected{background:transparent;box-shadow:none}.spool-side{position:relative;width:43px;height:78px;transform:perspective(160px) rotateY(-17deg);filter:drop-shadow(0 3px 5px #0008)}.tools-side:last-child .spool-side{transform:perspective(160px) rotateY(17deg)}.spool-winding{position:absolute;left:5px;right:5px;top:7px;bottom:7px;border-radius:8px;background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--filament) 72%,#111) 0px,var(--filament) 3px,color-mix(in srgb,var(--filament) 60%,#000) 5px);box-shadow:inset 3px 0 5px #0007,inset -3px 0 4px #fff3}.spool-rim{position:absolute;z-index:2;left:0;top:1px;bottom:1px;width:6px;border-radius:45%;background:linear-gradient(90deg,#aeb7bc,#414b54);border:1px solid #8b979f}.spool-side:after{content:"";position:absolute;inset:12px 8px;border:1px solid #ffffff24;border-radius:4px;pointer-events:none}.spool-rim.rear{left:auto;right:0;background:linear-gradient(90deg,#48515a,#a4b0b8)}.feeding .spool-winding{animation:filament-flow 1.8s linear infinite}.feeding .spool-side{filter:drop-shadow(0 0 8px var(--filament))}@keyframes filament-flow{50%{filter:brightness(1.35);background-position:0 8px}}.tool small{font-size:10px;color:#a7b8c8;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tool span{font-size:11px}.bar{height:7px;border-radius:8px;background:#304456;margin-top:18px;overflow:hidden}.bar>div{height:100%;background:#49b8fa;transition:width .4s}.foot{margin-top:8px;color:#b8c9d7;font-size:12px;display:flex;justify-content:space-between}
-      @media(prefers-reduced-motion:reduce){.feeding,.feeding .spool-winding,.filament-track,.print-carriage.moving{animation:none}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{opacity:.35}}
-      @media(max-width:480px){ha-card{padding:12px}.scene-layout{grid-template-columns:minmax(57px,1fr) minmax(0,3.8fr) minmax(57px,1fr);gap:3px}.spool-side{width:28px;height:56px}.spool-winding{top:5px;bottom:5px}.tool{padding:6px 2px}.tool small{font-size:9px}.tool span{font-size:9px}}
+      .hot-active{border-color:#73b9e5;background:#1b3245}.printer-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:10px}.printer-action{border:1px solid #47637a;border-radius:10px;background:#1a3449;color:#e9f6ff;padding:10px 3px;font:600 11px system-ui;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}.printer-action span{font-size:19px}.printer-action.cancel{border-color:#a37d51}.printer-action.emergency{background:#69262b;border-color:#d66a6a;color:white}.printer-action:disabled{opacity:.35;cursor:not-allowed}.bar{height:7px;border-radius:8px;background:#304456;margin-top:18px;overflow:hidden}.bar>div{height:100%;background:#49b8fa;transition:width .4s}.foot{margin-top:8px;color:#b8c9d7;font-size:12px;display:flex;justify-content:space-between}
+      
+      @media(max-width:480px){ha-card{padding:12px}}
     
       /* Neutral theme-aware surfaces inspired by EV Builder Card. */
       :host{--u1-surface:var(--card-background-color,#fff);--u1-text:var(--primary-text-color,#222);--u1-muted:var(--secondary-text-color,#666);--u1-tile:var(--secondary-background-color,#e8e8e8);--u1-line:var(--divider-color,#d6d6d6);--u1-accent:var(--primary-color,#03a9d8);color:var(--u1-text)}
@@ -520,41 +792,103 @@ class SnapmakerU1Card extends HTMLElement {
       .filament-check .ok{background:color-mix(in srgb,var(--u1-accent) 9%,var(--u1-surface));border-color:color-mix(in srgb,var(--u1-accent) 38%,var(--u1-line));color:var(--u1-accent-strong)}
       .filament-check .unknown{background:var(--u1-tile);color:var(--u1-muted)}
       .filament-check .low{background:color-mix(in srgb,#d67b22 13%,var(--u1-surface));border-color:#c77a25;color:var(--u1-text)}
-      .tool.selected{background:transparent;border:0;box-shadow:none;padding:5px 1px}
-      .tool-active-label{display:block;color:var(--u1-accent-strong);font-size:10px;font-weight:800;line-height:1.2;text-align:center;white-space:nowrap}
-      .tool.selected .spool-side{filter:drop-shadow(0 0 5px var(--u1-accent))}
       .power-toggle{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;flex:none;border:1px solid var(--u1-line);border-radius:9px;background:var(--u1-tile);color:var(--u1-muted);cursor:pointer;padding:3px;transition:background .2s,color .2s,border-color .2s}.power-toggle:hover{background:var(--u1-surface)}.power-toggle.on{color:#37c976;border-color:color-mix(in srgb,#37c976 35%,var(--u1-line));background:color-mix(in srgb,#37c976 9%,var(--u1-tile))}.power-toggle:disabled{opacity:.45;cursor:not-allowed}.power-toggle svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.update-notice{font-size:11px;font-weight:700;color:#ffe2a0;background:#6b451d;border:1px solid #a87834;border-radius:8px;padding:4px 8px;white-space:nowrap}
 .led-control{display:flex;flex-direction:column;gap:8px;margin:4px auto 12px;padding:10px 12px;max-width:420px;border:1px solid var(--u1-line);border-radius:12px;background:var(--u1-tile);font-size:12px}.led-control.on{border-color:#b28b3d}.led-control .led-header{display:flex;align-items:center;gap:9px}.led-control .led-toggle{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--u1-muted);font-size:21px;cursor:pointer}.led-control .led-toggle{filter:grayscale(1) brightness(.65);opacity:.55}.led-control.on .led-toggle{filter:none;opacity:1;color:#eab748;background:color-mix(in srgb,#eab748 13%,transparent)}.led-control .led-toggle:disabled,.led-control input:disabled{opacity:.35;cursor:not-allowed}.led-control input[type=range]{width:100%;accent-color:#d7a73a;cursor:pointer}
 
-</style><ha-card class="${c.display_mode==="compact"?"compact":""} ${powerState==="off"?"power-off":""} ${editorPreview?"editor-preview":""}"><div class="top">${powerEntity?`<button class="power-toggle ${powerState==="on"?"on":""}" type="button" title="${powerState==="on"?"Apagar impresora":"Encender impresora"}" aria-label="${powerState==="on"?"Apagar impresora":"Encender impresora"}" ${!powerReady?"disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M5.6 5.6a9 9 0 1 0 12.8 0"/></svg></button>`:""}${c.title===undefined?`<div class="title">SNAPMAKER U1</div>`:String(c.title).trim()?`<div class="title">${this.esc(c.title)}</div>`:""}${updateAvailable?`<div class="update-notice" title="Actualización disponible">⬆ ${lang==="es"?"Actualización disponible":"Update available"}</div>`:""}<div class="status">${displayStatus}</div></div><div class="scene-layout ${offline?"offline":""}"><svg class="filament-overlay" viewBox="0 0 600 350" preserveAspectRatio="none" aria-hidden="true">${filamentGuides}${filamentPaths}</svg><div class="tools-side">${leftTools}</div><div class="scene ${offline?"offline":""}">
-<svg class="machine" viewBox="0 -20 360 270" role="img" aria-label="Snapmaker U1, vista frontal estilizada">
-<defs><linearGradient id="u1shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6c7984"/><stop offset=".5" stop-color="#303d49"/><stop offset="1" stop-color="#151f29"/></linearGradient><linearGradient id="u1glass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#29485c" stop-opacity=".8"/><stop offset="1" stop-color="#09141e" stop-opacity=".9"/></linearGradient></defs>
-<ellipse cx="181" cy="236" rx="160" ry="11" fill="#000" opacity=".42"/>
-<path d="M30 47 L45 32 V215 L30 218Z" fill="#283847" stroke="#718a9c" stroke-width="1.5"/>
-<path d="M329 32 L344 47 V216 L329 221Z" fill="#182733" stroke="#667c8d" stroke-width="1.5"/>
-<path d="M48 219 H328 L311 238 H44Z" fill="#1d2c39" stroke="#7e94a2" stroke-width="1.5"/>
-<path d="M57 35 L76 19 H300 L313 35Z" fill="#5a6b78" opacity=".55"/>
-<path d="M46 31 L70 12 H312 L329 32 V221 L310 235 H45 L31 217 V46Z" fill="url(#u1shell)" stroke="#8b9aa6" stroke-width="2"/>
-<path d="M50 42 L75 26 H300 L314 42 V203 H50Z" fill="#111b25" stroke="#738796" stroke-width="2"/>
-<path d="M72 48 H294 V190 H72Z" fill="url(#u1glass)" stroke="#415767" stroke-width="2"/><path d="M76 53 H290 V186 H76Z" fill="none" stroke="#9cc0d0" stroke-opacity=".22" stroke-width="2"/><path d="M80 57 L97 57 L97 183" fill="none" stroke="#ffffff" stroke-opacity=".09" stroke-width="4"/>
-<path d="M88 94 V144 M278 94 V144" stroke="#496579" stroke-width="3" opacity=".55"/><path d="M85 61 H281 M85 74 H281" stroke="#6b8799" stroke-width="3" opacity=".6"/><path d="M91 84 H275" stroke="#a8cad6" stroke-width="2" opacity=".25"/>
-<path d="M91 166 L118 151 H265 L284 166 V184 H91Z" fill="#344a59" stroke="#81929d" stroke-width="2"/><path d="M118 151 L132 143 H252 L265 151Z" fill="#617c8d" stroke="#a4b8c3" stroke-width="1.5"/><path d="M131 146 H253" stroke="#d2e4ed" stroke-width="1" opacity=".65"/>
-<path d="M117 155 H266" stroke="#b3bdc3" stroke-width="4"/>
-<path d="M100 163 H276" stroke="#a6c5d7" stroke-width="1.5" opacity=".45"/>
-<path d="M114 166 L132 176 H255 L271 166" fill="none" stroke="#162936" stroke-width="3"/>
-<path d="M92 182 H281" stroke="#4d6777" stroke-width="3" opacity=".65"/>
-<g class="${printing?"print-carriage moving":paused?"print-carriage paused": "print-carriage"}">
-<path d="M158 69 H206 V76 H158Z" fill="#263a49" stroke="#90a9b7" stroke-width="1.5"/><path d="M166 76 H198 V112 L190 121 H173 L166 112Z" fill="#758995" stroke="#b2c2ca" stroke-width="2"/><path d="M171 80 H193 V105 H171Z" fill="#95a8b2" opacity=".28"/><rect x="178" y="84" width="9" height="14" rx="2" fill="#283d4b"/><circle cx="182" cy="103" r="3" fill="#d3e1e9"/>
-<path d="M177 122 L183 136 L189 122" fill="${printing && active!==null ? headColors[active] : "#e7a857"}"/></g>
-<path d="M72 48 V190 M294 48 V190" stroke="#a5b6c2" stroke-width="5" opacity=".75"/>
-<path d="M50 42 L72 26 M314 42 L299 26" stroke="#b4c0c8" stroke-width="4"/>
-<path d="M31 217 H329" stroke="#9baab4" stroke-width="4"/>
-<rect x="151" y="205" width="66" height="21" rx="5" fill="#0d1b27" stroke="#526d80"/>
-<text x="184" y="220" text-anchor="middle" fill="#d8e8f3" font-size="13" font-family="system-ui" font-weight="700">U1</text>
-<g opacity=".8"><rect x="72" y="17" width="40" height="7" rx="2" fill="#283c49"/><rect x="121" y="17" width="40" height="7" rx="2" fill="#283c49"/><rect x="171" y="17" width="40" height="7" rx="2" fill="#283c49"/><rect x="221" y="17" width="40" height="7" rx="2" fill="#283c49"/></g>
-<path d="M102 47 C107 62 105 70 112 78 M154 47 C158 58 157 64 162 72 M206 47 C211 59 211 65 216 72 M258 47 C265 61 268 66 270 78" fill="none" stroke="#647d8e" stroke-width="2" stroke-dasharray="3 4" opacity=".5"/><path d="M99 52 L130 52 M245 52 L275 52" stroke="#b3d6ec" opacity=".3" stroke-width="2"/>
-${heads}
-</svg></div><div class="tools-side">${rightTools}</div></div><div class="progress-top" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="bar"><div style="width:${progress}%"></div></div><div class="foot"><span>${(normalizedState==="standby"?"En espera":normalizedState==="ready"?"Disponible":statusMissing(state)?({es:"Conectando…",en:"Connecting…",fr:"Connexion…",de:"Verbindung wird hergestellt…",it:"Connessione in corso…",pt:"A ligar…",nl:"Verbinden…"}[lang]||"Connecting…"):this.esc(state))}</span><span>${progressValid?progress.toFixed(0)+"%":"—"}</span></div></div><div class="metrics" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="metric"><label>Capa</label><b>${layer} / ${total}</b></div><div class="metric"><label>Tiempo restante</label><b>${remaining}</b></div><div class="metric"><label>Cama</label><b>${bed}</b></div><div class="metric"><label>Interior</label><b>${chamber}</b></div></div>${powerState==="off"?"":jobHtml+filamentHtml+warningsHtml+electricityHtml+chartsHtml+controlsHtml+previewHtml+cameraHtml+guiHtml}${powerState!=="off"&&ledEntity?`<div class="led-control ${ledOn?"on":""}"><div class="led-header"><button class="led-toggle" ${ledUnavailable?"disabled":""} aria-label="${ledOn?"Apagar luz LED":"Encender luz LED"}" title="${ledOn?"Apagar":"Encender"}">💡</button></div><input class="led-brightness" type="range" min="0" max="100" value="${ledBrightness}" ${ledUnavailable?"disabled":""} aria-label="${lang==="es"?"Brillo LED":"LED brightness"}"></div>`:""}${inventoryHtml}</ha-card><dialog class="u1-media-dialog" aria-label="${lang==="es"?"Ampliación de imagen":"Image enlargement"}"><div class="u1-media-header"><strong class="u1-media-title"></strong><button class="u1-media-close" type="button" aria-label="${lang==="es"?"Cerrar":"Close"}">✕</button></div><div class="u1-media-content"></div></dialog>`;
+      /* Dynamic realistic printer photo with recoloured spool overlays. */
+      /* Responsive stage (beta.11, gutter widened in beta.14): the
+         photo plus its side numbers and labels scale as one unit.
+         48px of label gutter is reserved on each side inside the
+         card width, so the outer material/weight column, the number
+         and the spool all fit without clipping on mobile. */
+      /* Classic diagram style (beta.21, recovered from archive branch) */
+      .empty-slot{width:43px;height:78px;border:1px dashed #516778;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#8ba3b6;font-size:13px}.empty-slot small{font-size:10px}ha-card .u1-block .scene-layout{margin-top:0}.scene{margin:12px auto 8px;width:min(360px,100%);height:auto;position:relative;transition:filter .5s,opacity .5s}.machine{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 16px #0007)}.print-carriage{transform-origin:center;will-change:transform}.print-carriage.moving{animation:carriage-sweep 3.2s ease-in-out infinite}.filament-track{stroke-dasharray:7 8;animation:filament-move 1.1s linear infinite;opacity:.9;filter:drop-shadow(0 0 3px #d1e8ff)}.head-planned:not(.head-printing){filter:drop-shadow(0 0 2px var(--head-color))}.head-printing{filter:drop-shadow(0 0 6px var(--head-color))}.scene.offline{opacity:.55}.scene-layout.offline .tool{opacity:.55}.scene-layout.offline .filament-overlay{opacity:.5}.printer{height:100%;border:9px solid #506779;border-radius:13px 13px 5px 5px;background:linear-gradient(140deg,#23394c,#0b1722);box-shadow:inset 0 0 0 4px #101b28,0 8px 24px #0008;position:relative}.scene-layout{position:relative;display:grid;grid-template-columns:minmax(68px,1fr) minmax(0,4.1fr) minmax(68px,1fr);gap:5px;align-items:center;margin-top:14px;isolation:isolate}.scene-layout .tools-side:first-child{margin-right:0;z-index:2}.scene-layout .tools-side:last-child{margin-left:0;z-index:2}.filament-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:visible}.scene-layout .scene{z-index:1;transform:scale(1.02);filter:drop-shadow(0 9px 10px #0008)}.tools-side{display:flex;flex-direction:column;gap:12px;min-width:0}.scene-layout .scene{width:100%;margin:0}.tool{border:0;border-radius:9px;padding:5px 1px;background:transparent;display:flex;align-items:center;flex-direction:column;gap:5px;min-width:0}.tool.planned:not(.selected) .spool-side{filter:drop-shadow(0 0 5px var(--filament))}.tool-planned{font-style:normal;font-size:9px;color:#a8cde4;white-space:nowrap}.tool.selected{background:transparent;box-shadow:none}.spool-side{position:relative;width:43px;height:78px;transform:perspective(160px) rotateY(-17deg);filter:drop-shadow(0 3px 5px #0008)}.tools-side:last-child .spool-side{transform:perspective(160px) rotateY(17deg)}.spool-winding{position:absolute;left:5px;right:5px;top:7px;bottom:7px;border-radius:8px;background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--filament) 72%,#111) 0px,var(--filament) 3px,color-mix(in srgb,var(--filament) 60%,#000) 5px);box-shadow:inset 3px 0 5px #0007,inset -3px 0 4px #fff3}.spool-rim{position:absolute;z-index:2;left:0;top:1px;bottom:1px;width:6px;border-radius:45%;background:linear-gradient(90deg,#aeb7bc,#414b54);border:1px solid #8b979f}.spool-side:after{content:"";position:absolute;inset:12px 8px;border:1px solid #ffffff24;border-radius:4px;pointer-events:none}.spool-rim.rear{left:auto;right:0;background:linear-gradient(90deg,#48515a,#a4b0b8)}.feeding .spool-winding{animation:filament-flow 1.8s linear infinite}.feeding .spool-side{filter:drop-shadow(0 0 8px var(--filament))}.tool small{font-size:10px;color:#a7b8c8;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tool span{font-size:11px}.tool.selected{background:transparent;border:0;box-shadow:none;padding:5px 1px}.tool-active-label{display:block;color:var(--u1-accent-strong);font-size:10px;font-weight:800;line-height:1.2;text-align:center;white-space:nowrap}.tool.selected .spool-side{filter:drop-shadow(0 0 5px var(--u1-accent))}.tool-name{font-size:10px;font-weight:800;color:var(--u1-muted,#8aa);line-height:1}
+      @keyframes carriage-sweep{0%,100%{transform:translateX(0)}25%{transform:translateX(73px)}50%{transform:translateX(0)}75%{transform:translateX(-73px)}}@keyframes filament-move{to{stroke-dashoffset:-30}}@keyframes filament-flow{50%{filter:brightness(1.35);background-position:0 8px}}
+      .compact .scene-layout{grid-template-columns:minmax(44px,1fr) minmax(0,2.8fr) minmax(44px,1fr);gap:2px;max-width:320px;margin:0 auto}.compact .scene{max-width:205px;margin:1px auto 0}.compact .tool{transform:scale(.82);transform-origin:center center}.compact .tools-side{gap:2px}.compact .filament-overlay{opacity:.8}.compact .scene{max-width:180px}.compact .tool{transform:scale(.74)}
+      @media(max-width:480px){.scene-layout{grid-template-columns:minmax(57px,1fr) minmax(0,3.8fr) minmax(57px,1fr);gap:3px}.spool-side{width:28px;height:56px}.spool-winding{top:5px;bottom:5px}.tool{padding:6px 2px}.tool small{font-size:9px}.tool span{font-size:9px}}
+      @media(prefers-reduced-motion:reduce){.feeding,.feeding .spool-winding,.filament-track,.print-carriage.moving{animation:none}}
+      .u1-photo-wrap{display:flex;flex-direction:column;align-items:center;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden}
+      .u1-photo{position:relative;width:min(430px,calc(100% - 96px));aspect-ratio:1600/1320;border-radius:14px;overflow:hidden;background:#101216;box-shadow:0 8px 22px #0006}
+      .u1-photo.photo-dark{background:#101216}
+      .u1-photo img{display:block;width:100%;height:100%;object-fit:cover;user-select:none}
+      .u1-photo.photo-offline img{filter:grayscale(.55) brightness(.72)}
+      .photo-spool{position:absolute;pointer-events:none}
+      .photo-winding{position:absolute;inset:0;border-radius:42%/6%;background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--filament) 84%,#000) 0 2px,var(--filament) 2px 4px,color-mix(in srgb,var(--filament) 88%,#fff) 4px 5px);box-shadow:inset 2px 0 4px #0006,inset -2px 0 3px #fff3,inset 0 5px 7px #fff2,inset 0 -7px 9px #0006;opacity:1}
+      .u1-photo.photo-light{background:#e7edf2;box-shadow:0 8px 22px #0003,inset 0 0 0 1px #b9c6d2}
+      /* Auto: transparent cut-out directly on the HA card background,
+         labels in theme text colours so they read on any theme. */
+      .u1-photo.photo-theme{background:transparent;box-shadow:none;border-radius:0;overflow:visible}
+      .u1-photo.photo-theme .photo-number{color:var(--primary-text-color,#eef5fa);text-shadow:0 1px 2px color-mix(in srgb,var(--primary-text-color,#000) 25%,transparent)}
+      .u1-photo.photo-theme .photo-meta{color:var(--primary-text-color,#eef5fa);text-shadow:none}
+      .u1-photo.photo-theme .photo-weight{color:var(--secondary-text-color,#c7d5df)}
+      /* Simulated hotend carriage sweeping the rail while printing. */
+      /* Glowing filament tube for the active toolhead (beta.12). */
+      .photo-tubes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+      .photo-tube{fill:none;stroke:var(--filament);stroke-linecap:round}
+      .photo-tube-planned{stroke-width:5;opacity:.38;filter:drop-shadow(0 0 3px var(--filament))}
+      .photo-tube-active{stroke-width:7;stroke-dasharray:11 9;opacity:.95;filter:drop-shadow(0 0 5px var(--filament)) drop-shadow(0 0 11px var(--filament));animation:photo-tube-flow 1.1s linear infinite;animation-delay:var(--photo-phase,0s)}
+      @keyframes photo-tube-flow{to{stroke-dashoffset:-40}}
+      .photo-carriage{position:absolute;left:46.6%;top:22.2%;width:6.8%;height:13%;border-radius:22% 22% 10% 10%;background:linear-gradient(180deg,#fdfdfd,#dfe3e6 70%,#c9ced3);box-shadow:inset -2px 0 4px #0003,inset 2px 0 4px #fff,0 3px 7px #0007;pointer-events:none;will-change:transform}
+      .photo-carriage-dot{position:absolute;left:50%;bottom:9%;width:58%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 38% 34%,#ffb347,#f58a07 62%,#c25e00);box-shadow:inset 0 0 0 2px #8a4a0033}
+      .photo-nozzle{position:absolute;left:50%;bottom:-7%;width:16%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:var(--filament,#f59e0b);opacity:.0}
+      .photo-carriage.moving{animation:photo-carriage-sweep 4.8s ease-in-out infinite;animation-delay:var(--carriage-phase,0s)}
+      .photo-carriage.moving .photo-nozzle{opacity:1;box-shadow:0 0 9px 3px var(--filament,#f59e0b);animation:photo-nozzle-glow 1.2s ease-in-out infinite;animation-delay:var(--photo-phase,0s)}
+      @keyframes photo-carriage-sweep{0%,100%{transform:translateX(-235%)}50%{transform:translateX(235%)}}
+      @keyframes photo-nozzle-glow{50%{filter:brightness(1.45)}}
+      .u1-photo.photo-light .photo-number{color:#16222e;text-shadow:0 1px 2px #fff,0 0 8px #fffd,0 0 14px #fff9}
+      .u1-photo.photo-light .photo-meta{color:#1d2c3a;text-shadow:0 1px 3px #fffc,0 0 7px #fffa}
+      .u1-photo.photo-light .photo-weight{color:#3d5266}
+      /* White/light filament stays visible on both backgrounds:
+         soft grey edge around the winding, clean white inside. */
+      .photo-winding{outline:1px solid color-mix(in srgb,var(--filament) 55%,#5a6a78);outline-offset:-1px}
+      /* Base photo has no spools: flange and holder hub are drawn
+         with the winding, so an empty slot shows nothing at all. */
+      .photo-winding::before{content:"";position:absolute;top:-3%;width:24%;height:106%;border-radius:50%/4%;background:linear-gradient(90deg,#8a6a4e,#c8a37e 45%,#a37f5c);box-shadow:inset -2px 0 3px #0005,0 2px 5px #0006}
+      .photo-winding::after{content:"";position:absolute;top:38%;width:34%;height:24%;border-radius:22%;background:linear-gradient(180deg,#fdfdfd,#d8dde1 70%,#b9c0c7);box-shadow:inset -2px 0 3px #0003,0 2px 5px #0006}
+      .photo-left .photo-winding::before{right:100%}
+      .photo-left .photo-winding::after{right:calc(100% + 18%)}
+      .photo-right .photo-winding::before{left:100%}
+      .photo-right .photo-winding::after{left:calc(100% + 18%)}
+      /* Job spools glow steadily, no blinking; only the spool
+         printing right now blinks/pulses (beta.17). No number
+         underline at all. Paused: fixed glow on the job spools,
+         no pulse. Stopped/off: no glow. */
+      .photo-planned .photo-winding{outline:2px solid var(--filament);outline-offset:2px;filter:drop-shadow(0 0 9px var(--filament)) drop-shadow(0 0 3px var(--filament))}
+      .photo-active .photo-winding{animation:photo-spool-blink 1.2s ease-in-out infinite;animation-delay:var(--photo-phase,0s);outline:2px solid var(--filament);outline-offset:2px}
+      .photo-active::after{content:"";position:absolute;inset:-7px;border-radius:42%/6%;border:2px solid var(--filament);animation:photo-spool-pulse 1.6s ease-out infinite;animation-delay:var(--photo-phase,0s)}
+      @keyframes photo-spool-blink{0%,100%{background-position:0 0;filter:brightness(1) drop-shadow(0 0 5px var(--filament))}50%{background-position:0 10px;filter:brightness(1.35) drop-shadow(0 0 13px var(--filament)) drop-shadow(0 0 4px var(--filament))}}
+      @keyframes photo-spool-pulse{0%{opacity:.95;transform:scale(.96)}70%{opacity:0;transform:scale(1.14)}100%{opacity:0;transform:scale(1.14)}}
+      .photo-number{position:absolute;top:50%;transform:translateY(-50%);font-size:19px;font-weight:900;line-height:1;color:#fff;text-shadow:0 1px 2px #000,0 0 8px #000d,0 0 14px #0009}
+      /* Beta.14 columns, outside-in: material/weight, number, spool.
+         Both text columns centre on their spool, so upper and lower
+         labels can never meet. */
+      .photo-number.label-left{right:calc(100% + 18px)}
+      .photo-number.label-right{left:calc(100% + 18px)}
+      .photo-meta{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;white-space:nowrap;line-height:1.22;color:#eef5fa;text-shadow:0 1px 3px #000c,0 0 7px #000a}
+      .photo-meta.label-left{right:calc(100% + 36px);align-items:flex-end;text-align:right}
+      .photo-meta.label-right{left:calc(100% + 36px);align-items:flex-start;text-align:left}
+      .photo-material{font-size:11px;font-weight:750}
+      .photo-weight{font-size:11px;font-weight:650;color:#c7d5df}
+      .photo-active .photo-number{filter:drop-shadow(0 0 5px var(--filament))}
+      ha-card.power-off:not(.editor-preview) .u1-photo{width:min(320px,calc(100% - 96px))}
+      .compact .u1-photo{width:min(320px,calc(100% - 96px))}
+      /* Live temperatures (beta.16): dark translucent chips stay
+         legible on the plate and over the toolheads in every theme
+         and photo-background variant. Bed chip sits centred just
+         under the front edge of the build plate, clear of the
+         growing piece; hotend chip rides above the moving
+         carriage so it always points at the printing head. */
+      .photo-piece{position:absolute;left:50%;bottom:20.5%;width:23%;height:29%;transform:translateX(-50%);pointer-events:none}
+      .photo-piece-reveal{width:100%;height:100%;clip-path:inset(calc(100% - var(--piece-reveal,3%)) 0 0 0);transition:clip-path 1.2s linear;filter:drop-shadow(0 4px 5px #0009)}
+      .photo-piece-zoom{pointer-events:auto;cursor:zoom-in}
+      .photo-piece-zoom:focus-visible{outline:3px solid var(--u1-accent,#65c9ff);outline-offset:2px;border-radius:6px}
+      .photo-piece-thumb{display:block;width:100%;height:100%;object-fit:contain;object-position:bottom center}
+      .photo-benchy{display:block;width:100%;height:100%}
+      .photo-bed-temp{position:absolute;left:50%;top:84.2%;transform:translate(-50%,-50%);padding:2px 8px;border-radius:999px;background:#10161cd9;border:1px solid #ffffff38;color:#fff;font-size:12px;font-weight:800;line-height:1.35;white-space:nowrap;pointer-events:none;box-shadow:0 2px 7px #0008}
+      .photo-hotend-temp{position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%);padding:2px 7px;border-radius:999px;background:#10161cd9;border:1px solid color-mix(in srgb,var(--filament,#f59e0b) 65%,#fff);color:#fff;font-size:11px;font-weight:800;line-height:1.35;white-space:nowrap;pointer-events:none;box-shadow:0 2px 7px #0008,0 0 7px color-mix(in srgb,var(--filament,#f59e0b) 55%,transparent)}
+      @media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after,.photo-carriage.moving,.photo-carriage.moving .photo-nozzle,.photo-tube-active{animation:none}.photo-piece-reveal{transition:none}.photo-active .photo-winding{filter:brightness(1.3) drop-shadow(0 0 14px var(--filament)) drop-shadow(0 0 5px var(--filament))}.photo-active::after{opacity:.9}}
+
+</style><ha-card class="${c.display_mode==="compact"?"compact":""} ${powerState==="off"?"power-off":""} ${editorPreview?"editor-preview":""}"><div class="top">${powerEntity?`<button class="power-toggle ${powerState==="on"?"on":""}" type="button" title="${powerState==="on"?"Apagar impresora":"Encender impresora"}" aria-label="${powerState==="on"?"Apagar impresora":"Encender impresora"}" ${!powerReady?"disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M5.6 5.6a9 9 0 1 0 12.8 0"/></svg></button>`:""}${c.title===undefined?`<div class="title">SNAPMAKER U1</div>`:String(c.title).trim()?`<div class="title">${this.esc(c.title)}</div>`:""}${updateAvailable?`<div class="update-notice" title="Actualización disponible">⬆ ${lang==="es"?"Actualización disponible":"Update available"}</div>`:""}<div class="status">${displayStatus}</div></div>${printerImageStyle==="classic"?classicHtml:photoHtml}<div class="progress-top" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="bar"><div style="width:${progress}%"></div></div><div class="foot"><span>${(normalizedState==="standby"?"En espera":normalizedState==="ready"?"Disponible":statusMissing(state)?({es:"Conectando…",en:"Connecting…",fr:"Connexion…",de:"Verbindung wird hergestellt…",it:"Connessione in corso…",pt:"A ligar…",nl:"Verbinden…"}[lang]||"Connecting…"):this.esc(state))}</span><span>${progressValid?progress.toFixed(0)+"%":"—"}</span></div></div><div class="metrics" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="metric"><label>Capa</label><b>${layer} / ${total}</b></div><div class="metric"><label>Tiempo restante</label><b>${remaining}</b></div><div class="metric"><label>${snapmakerV020Text("adaptiveEta",lang)}</label><b>${adaptiveEtaText}</b></div><div class="metric"><label>Interior</label><b>${chamber}</b></div></div>${powerState==="off"?"":jobHtml+filamentHtml+warningsHtml+electricityHtml+chartsHtml+controlsHtml+previewHtml+cameraHtml+guiHtml}${powerState!=="off"&&ledEntity?`<div class="led-control ${ledOn?"on":""}"><div class="led-header"><button class="led-toggle" ${ledUnavailable?"disabled":""} aria-label="${ledOn?"Apagar luz LED":"Encender luz LED"}" title="${ledOn?"Apagar":"Encender"}">💡</button></div><input class="led-brightness" type="range" min="0" max="100" value="${ledBrightness}" ${ledUnavailable?"disabled":""} aria-label="${lang==="es"?"Brillo LED":"LED brightness"}"></div>`:""}${inventoryHtml}</ha-card><dialog class="u1-media-dialog" aria-label="${lang==="es"?"Ampliación de imagen":"Image enlargement"}"><div class="u1-media-header"><strong class="u1-media-title"></strong><button class="u1-media-close" type="button" aria-label="${lang==="es"?"Cerrar":"Close"}">✕</button></div><div class="u1-media-content"></div></dialog>`;
     // Move existing card nodes (never clone them) into clearly identified,
     // individually reorderable visual blocks before attaching their listeners.
     const cardSurface=this.shadowRoot.querySelector("ha-card");
@@ -570,43 +904,70 @@ ${heads}
         if(group.length)nodes.set(definition.id,group);
       }
       const blockElements=[];
+      const hiddenBlocks=new Set(Array.isArray(c.hidden_blocks)?c.hidden_blocks:[]);
+      const collapsedKey="snapmaker-u1-card-collapsed-v1:"+String(c.printer_state||c.title||"printer");
+      if(!this._collapsedBlocks){
+        try{const savedCollapsed=JSON.parse(localStorage.getItem(collapsedKey)||"null");this._collapsedBlocks=new Set(Array.isArray(savedCollapsed)?savedCollapsed:(Array.isArray(c.collapsed_blocks)?c.collapsed_blocks:[]));}
+        catch(e){this._collapsedBlocks=new Set(Array.isArray(c.collapsed_blocks)?c.collapsed_blocks:[]);}
+      }
       for(const id of snapmakerBlockOrder(c.block_order)){
         const children=nodes.get(id);
+        const isHidden=hiddenBlocks.has(id);
+        if(isHidden&&!editorPreview)continue;
         if(!children?.length&&!editorPreview)continue;
         const definition=SNAPMAKER_BLOCK_DEFINITIONS.find(item=>item.id===id);
         const section=document.createElement("section");
-        section.className="u1-block";
+        section.className="u1-block"+(isHidden?" block-hidden":"")+(this._collapsedBlocks.has(id)&&!editorPreview?" collapsed":"");
         section.dataset.block=id;
-        const heading=document.createElement("h3");
+        const heading=document.createElement("button");
+        heading.type="button";
         heading.className="u1-block-title";
-        heading.textContent=lang==="es"?definition.es:definition.en;
+        heading.setAttribute("aria-expanded",String(!section.classList.contains("collapsed")));
+        heading.title=snapmakerV020Text(section.classList.contains("collapsed")?"expand":"collapse",lang);
+        const headingText=document.createElement("span");
+        headingText.textContent=lang==="es"?definition.es:definition.en;
+        const chevron=document.createElement("span");
+        chevron.className="u1-collapse-chevron";chevron.textContent="▾";chevron.setAttribute("aria-hidden","true");
+        heading.append(headingText,chevron);
+        heading.addEventListener("click",()=>{
+          if(this._collapsedBlocks.has(id))this._collapsedBlocks.delete(id);else this._collapsedBlocks.add(id);
+          try{localStorage.setItem(collapsedKey,JSON.stringify([...this._collapsedBlocks]));}catch(e){}
+          this.render();
+        });
         section.appendChild(heading);
-        if(children?.length)section.append(...children);
+        const body=document.createElement("div");
+        body.className="u1-block-body";
+        if(children?.length)body.append(...children);
         else if(editorPreview){
           const placeholder=document.createElement("div");
           placeholder.className="u1-block-placeholder";
-          placeholder.textContent=lang==="es"?
+          placeholder.textContent=isHidden?snapmakerV020Text("hiddenBlock",lang):(lang==="es"?
             "Vista previa: apartado disponible cuando la impresora esté encendida o tenga datos.":
-            "Preview: section available when the printer is powered on or data is present.";
-          section.appendChild(placeholder);
+            "Preview: section available when the printer is powered on or data is present.");
+          body.appendChild(placeholder);
         }
+        section.appendChild(body);
         blockElements.push(section);
       }
       cardSurface.replaceChildren(...blockElements);
       // The editing preview is for layout only, never for printer actions.
       if(editorPreview)cardSurface.querySelectorAll(".power-toggle,.printer-action,.led-toggle,.led-brightness").forEach(control=>{control.disabled=true;});
     }
-    const chartsPanel=this.shadowRoot.querySelector(".energy-charts");
-    if(chartsPanel){chartsPanel.addEventListener("toggle",()=>{this._chartsOpen=chartsPanel.open;});}
     if(lang!=="es"){
       const walker=document.createTreeWalker(this.shadowRoot,NodeFilter.SHOW_TEXT);
       let node;while((node=walker.nextNode())){if(node.parentElement?.closest("style,script,svg"))continue;const next=cardTranslate(node.nodeValue,lang);if(next!==node.nodeValue)node.nodeValue=next;}
       for(const el of this.shadowRoot.querySelectorAll("[title]"))el.title=cardTranslate(el.title,lang);
     }
-    // Open the complete Home Assistant entity details for the selected spool.
-    for(const el of this.shadowRoot.querySelectorAll("[data-spool-tool]")){
+    // Open the complete Home Assistant entity details for the selected
+    // spool. This lived on the old printer/spools diagram; since
+    // beta.20 the dynamic photo spools carry it; beta.21 the
+    // recovered classic diagram spools carry it too.
+    for(const el of this.shadowRoot.querySelectorAll("[data-photo-tool],[data-spool-tool]")){
+      if(el.dataset.photoEmpty==="true")continue;
+      el.setAttribute("role","button");el.tabIndex=0;
+      el.title=lang==="es"?"Ver propiedades de la bobina":"View spool properties";
       const openSpool=()=>{
-        const i=Number(el.dataset.spoolTool);
+        const i=Number(el.dataset.photoTool??el.dataset.spoolTool);
         const id=Number(Array.isArray(c.spoolman_spool_ids)?c.spoolman_spool_ids[i]:null);
         const entity=id>0?"sensor.spoolman_spool_"+id:c["tool"+i+"_weight"];
         if(!entity||!this._hass?.states?.[entity])return;
@@ -615,10 +976,6 @@ ${heads}
       el.addEventListener("click",openSpool);
       el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openSpool();}});
       el.style.cursor="pointer";
-    }
-    const guiDetails=this.shadowRoot.querySelector("details.gui-screen");
-    if(guiDetails){
-      guiDetails.addEventListener("toggle",()=>{this._guiOpen=guiDetails.open;});
     }
     const powerButton=this.shadowRoot.querySelector("button.power-toggle");
     powerButton?.addEventListener("click",async()=>{
@@ -630,7 +987,7 @@ ${heads}
         if(!window.confirm(lang==="es"?"¿Apagar la impresora Snapmaker U1?":"Turn off the Snapmaker U1 printer?"))return;
       }
       this._commandPending=true;powerButton.disabled=true;
-      try{await this._hass.callService("switch",turningOff?"turn_off":"turn_on",{entity_id:powerEntity});}
+      try{await this._hass.callService("switch",turningOff?"turn_off":"turn_on",{entity_id:powerEntity});if(!turningOff&&c.led_light_entity){this._ledFullPendingUntil=Date.now()+180000;this.maybeApplyLedFullOnPowerOn();}}
       catch(error){console.error("Snapmaker U1 power control failed",error);window.alert(lang==="es"?"No se pudo cambiar la alimentación de la impresora.":"Could not change printer power.");}
       finally{this._commandPending=false;}
     });
@@ -697,50 +1054,51 @@ ${heads}
     }
     const previewDetails=this.shadowRoot.querySelector("details.preview-panel");
     if(previewDetails)previewDetails.addEventListener("toggle",()=>{this._previewOpen=previewDetails.open;});
-    const chartDetails=this.shadowRoot.querySelector("details.energy-charts");
-    chartDetails?.addEventListener("toggle",()=>{this._chartsOpen=chartDetails.open;});
-    const cameraDetails=this.shadowRoot.querySelector("details.camera-panel");
+    const cameraDetails=this.shadowRoot.querySelector(".camera-panel");
+    // Mount each live camera in its own host (beta.20). Native
+    // cards and MJPEG streams are cached per entity and reused
+    // between renders so streams do not reconnect on updates.
     if(cameraDetails){
-      cameraDetails.addEventListener("toggle",()=>{this._cameraOpen=cameraDetails.open;});
-      const host=cameraDetails.querySelector(".native-camera-host");
-      if(host&&c.live_camera){
+      if(!this._nativeCameraCards)this._nativeCameraCards=new Map();
+      if(!this._nativeMjpegImages)this._nativeMjpegImages=new Map();
+      for(const host of cameraDetails.querySelectorAll(".native-camera-host[data-camera-entity]")){
+        const entity=host.dataset.cameraEntity;
         const mountNative=()=>{
           try{
-            let nativeCamera=this._nativeCameraCard;
-            if(!nativeCamera||this._nativeCameraEntity!==c.live_camera){
+            let nativeCamera=this._nativeCameraCards.get(entity);
+            if(!nativeCamera){
               nativeCamera=document.createElement("hui-picture-entity-card");
-              nativeCamera.setConfig({type:"picture-entity",entity:c.live_camera,camera_view:"live",show_name:false,show_state:false});
-              this._nativeCameraCard=nativeCamera;
-              this._nativeCameraEntity=c.live_camera;
+              nativeCamera.setConfig({type:"picture-entity",entity,camera_view:"live",show_name:false,show_state:false});
+              this._nativeCameraCards.set(entity,nativeCamera);
             }
             nativeCamera.hass=this._hass;
             host.appendChild(nativeCamera);
           }catch(error){
-            if(cameraUrl){
+            const fallbackUrl=picture(entity);
+            if(fallbackUrl){
               const fallback=document.createElement("img");
               fallback.className="camera-image";
-              fallback.src=cameraUrl;fallback.alt="Snapmaker U1";
+              fallback.src=fallbackUrl;fallback.alt=host.dataset.cameraName||entity;
               fallback.style.cssText="display:block;width:100%;height:auto;border-radius:8px";
               host.appendChild(fallback);
             }
           }
         };
-        if(mjpegUrl){
-          // Render the authenticated multipart MJPEG stream. Unlike the
-          // generic picture-entity component, this does not freeze on a still.
-          // Reuse the same image node between card renders: replacing it would
-          // repeatedly disconnect the multipart stream while the printer updates.
-          let stream=this._nativeMjpegImage;
-          if(!stream||this._nativeMjpegEntity!==c.live_camera){
+        const streamUrl=mjpegUrlFor(entity);
+        if(streamUrl){
+          // Cameras without the HA STREAM feature (notably MJPEG
+          // IP Camera) need the MJPEG proxy, not the
+          // picture-entity snapshot fallback.
+          let stream=this._nativeMjpegImages.get(entity);
+          if(!stream){
             stream=document.createElement("img");
-            this._nativeMjpegImage=stream;
-            this._nativeMjpegEntity=c.live_camera;
+            this._nativeMjpegImages.set(entity,stream);
           }
           stream.className="u1-mjpeg-stream";
-          stream.alt=lang==="es"?"Cámara en directo":"Live camera";
+          stream.alt=host.dataset.cameraName||entity;
           stream.style.cssText="display:block;width:100%;height:auto;border-radius:8px";
           stream.onerror=()=>{if(stream.isConnected){stream.remove();mountNative();}};
-          if(stream.src!==new URL(mjpegUrl,document.baseURI).href)stream.src=mjpegUrl;
+          if(stream.src!==new URL(streamUrl,document.baseURI).href)stream.src=streamUrl;
           host.appendChild(stream);
         }else mountNative();
       }
@@ -759,36 +1117,39 @@ ${heads}
         if(this.isConnected)this.render();
       });
     }
-    const openMedia=kind=>{
+    const openMedia=(kind,cameraEntity,cameraName)=>{
       if(!mediaDialog||!mediaContent||mediaDialog.open)return;
       mediaContent.replaceChildren();
       mediaDialog.classList.toggle("u1-thumbnail-dialog",kind==="thumbnail");
       mediaDialog.classList.toggle("u1-camera-dialog",kind==="camera");
       this._zoomCameraCard=null;
       if(kind==="camera"){
-        if(!c.live_camera||!this._hass?.states?.[c.live_camera])return;
-        mediaTitle.textContent=lang==="es"?"Cámara de la impresora":"Printer camera";
+        const entity=cameraEntity||snapmakerLiveCameras(c)[0]?.entity;
+        if(!entity||!this._hass?.states?.[entity])return;
+        mediaTitle.textContent=cameraName||this._hass.states[entity]?.attributes?.friendly_name||(lang==="es"?"Cámara de la impresora":"Printer camera");
         const mountNative=()=>{
           try{
             const live=document.createElement("hui-picture-entity-card");
-            live.setConfig({type:"picture-entity",entity:c.live_camera,camera_view:"live",show_name:false,show_state:false});
+            live.setConfig({type:"picture-entity",entity,camera_view:"live",show_name:false,show_state:false});
             live.hass=this._hass;
             mediaContent.appendChild(live);
             this._zoomCameraCard=live;
           }catch(error){
-            if(cameraUrl){
+            const fallbackUrl=picture(entity);
+            if(fallbackUrl){
               const img=document.createElement("img");
-              img.src=cameraUrl;img.alt=mediaTitle.textContent;
+              img.src=fallbackUrl;img.alt=mediaTitle.textContent;
               mediaContent.appendChild(img);
             }
           }
         };
-        if(mjpegUrl){
+        const zoomMjpegUrl=mjpegUrlFor(entity);
+        if(zoomMjpegUrl){
           const stream=document.createElement("img");
           stream.className="u1-mjpeg-stream";
           stream.alt=mediaTitle.textContent;
           stream.addEventListener("error",()=>{stream.remove();mountNative();},{once:true});
-          stream.src=mjpegUrl;
+          stream.src=zoomMjpegUrl;
           mediaContent.appendChild(stream);
         }else mountNative();
       }else{
@@ -864,30 +1225,40 @@ ${heads}
         mediaDialog.querySelector(".u1-media-close")?.focus();
       }
     };
-    const cameraHost=cameraDetails?.querySelector(".native-camera-host");
-    if(cameraHost){
+    for(const cameraHost of cameraDetails?.querySelectorAll(".native-camera-host[data-camera-entity]")||[]){
       const trigger=document.createElement("button");
       trigger.type="button";
       trigger.className="camera-enlarge-trigger";
-      trigger.setAttribute("aria-label",lang==="es"?"Ampliar cámara":"Enlarge camera");
-      trigger.title=lang==="es"?"Ampliar cámara":"Enlarge camera";
+      const label=snapmakerV020Text("enlargeCamera",lang)+(cameraHost.dataset.cameraName?": "+cameraHost.dataset.cameraName:"");
+      trigger.setAttribute("aria-label",label);
+      trigger.title=label;
       cameraHost.appendChild(trigger);
-      trigger.addEventListener("click",e=>{e.stopPropagation();openMedia("camera");});
+      trigger.addEventListener("click",e=>{e.stopPropagation();openMedia("camera",cameraHost.dataset.cameraEntity,cameraHost.dataset.cameraName);});
     }
     const thumbnail=this.shadowRoot.querySelector(".job-thumbnail-zoom");
     thumbnail?.addEventListener("click",()=>openMedia("thumbnail"));
     thumbnail?.addEventListener("keydown",e=>{
       if(e.key==="Enter"||e.key===" "){e.preventDefault();openMedia("thumbnail");}
     });
-    const inventoryDetails=this.shadowRoot.querySelector("details.inventory");
-    if(inventoryDetails) inventoryDetails.addEventListener("toggle",()=>{this._inventoryOpen=inventoryDetails.open;});
+    // Same enlarged viewer from the piece on the build plate.
+    // If the thumbnail fails to load, the piece disappears
+    // completely instead of showing a broken-image icon.
+    const pieceThumb=this.shadowRoot.querySelector(".photo-piece-thumb");
+    pieceThumb?.addEventListener("error",()=>{
+      pieceThumb.closest(".photo-piece")?.remove();
+    });
+    const pieceZoom=this.shadowRoot.querySelector(".photo-piece-zoom");
+    pieceZoom?.addEventListener("click",()=>openMedia("thumbnail"));
+    pieceZoom?.addEventListener("keydown",e=>{
+      if(e.key==="Enter"||e.key===" "){e.preventDefault();openMedia("thumbnail");}
+    });
   }
 }
 
 // Stable block IDs persist independently in each Lovelace card configuration.
 const SNAPMAKER_BLOCK_DEFINITIONS=[
   {id:"header",es:"Estado y encendido",en:"Status and power",selectors:[".top"]},
-  {id:"printer",es:"Impresora y bobinas",en:"Printer and spools",selectors:[".scene-layout"]},
+  {id:"photo",es:"Imagen de la impresora",en:"Printer image",selectors:[".u1-photo-wrap"]},
   {id:"progress",es:"Progreso y temperaturas",en:"Progress and temperatures",selectors:[".progress-top",".metrics"]},
   {id:"job",es:"Trabajo actual y avisos",en:"Current job and alerts",selectors:[".job-summary",".printer-warnings"]},
   {id:"filament",es:"Filamento del trabajo",en:"Job filament",selectors:[".filament-check"]},
@@ -987,7 +1358,19 @@ class SnapmakerU1CardEditor extends HTMLElement {
       up.disabled=index===0;down.disabled=index===order.length-1;
       up.addEventListener("click",()=>this.moveBlock(id,index-1));
       down.addEventListener("click",()=>this.moveBlock(id,index+1));
-      row.append(handle,label,up,down);
+      const hiddenSet=new Set(Array.isArray(this._config.hidden_blocks)?this._config.hidden_blocks:[]);
+      const collapsedSet=new Set(Array.isArray(this._config.collapsed_blocks)?this._config.collapsed_blocks:[]);
+      const eye=document.createElement("button");
+      eye.type="button";eye.textContent=hiddenSet.has(id)?"🙈":"👁";
+      eye.title=snapmakerV020Text(hiddenSet.has(id)?"showBlock":"hideBlock",lang);
+      eye.setAttribute("aria-label",eye.title+" "+label.textContent);
+      eye.addEventListener("click",()=>{const next=new Set(hiddenSet);if(next.has(id))next.delete(id);else next.add(id);this.change("hidden_blocks",[...next]);this.render();});
+      const fold=document.createElement("button");
+      fold.type="button";fold.textContent=collapsedSet.has(id)?"▸":"▾";
+      fold.title=snapmakerV020Text("collapsedDefault",lang);
+      fold.setAttribute("aria-label",fold.title+" "+label.textContent);
+      fold.addEventListener("click",()=>{const next=new Set(collapsedSet);if(next.has(id))next.delete(id);else next.add(id);this.change("collapsed_blocks",[...next]);this.render();});
+      row.append(handle,label,eye,fold,up,down);
       details.appendChild(row);
     });
     return details;
@@ -1015,12 +1398,12 @@ class SnapmakerU1CardEditor extends HTMLElement {
     const required=["printer_state","print_state"];
     return {detected,ambiguous,candidates,required,optional:["Lava","Spoolman","Cámara","Energía"],counts:{printer:printerIds.length,lava:all.filter(x=>x.includes("_lava")).length,spoolman:all.filter(x=>x.includes("spoolman")).length,camera:all.filter(x=>x.startsWith("camera.")&&/snapmaker|u1/i.test(x)).length}};
   }
-  applyDetection(){
+  applyDetection(fromWizard=true){
     const result=this.detectEntities();const changes={};
     for(const [key,id] of Object.entries(result.detected))if(!this._config[key])changes[key]=id;
     if(Object.keys(changes).length){this._config={...this._config,...changes};this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:{...this._config}},bubbles:true,composed:true}));}
     this._detectionResult={...result,applied:Object.keys(changes).length};
-    this.renderWizard();
+    if(fromWizard)this.renderWizard();
   }
   renderWizard(){
     const es=cardLanguage(this._config,this._hass)==="es";
@@ -1069,7 +1452,7 @@ class SnapmakerU1CardEditor extends HTMLElement {
         ["active_tool","Herramienta activa"],["progress","Progreso"],
         ["current_layer","Capa actual"],["total_layers","Capas totales"],
         ["time_left","Tiempo restante"],["bed_temperature","Temperatura de cama"],
-        ["chamber_temperature","Temperatura interior"],["filename","Archivo de impresión"],["print_eta","Hora de finalización"],["thumbnail_camera","Cámara de miniatura"],["live_camera","Cámara interior"],["gui_camera","Pantalla GUI de la impresora"],["exception_sensor","Sensor de errores"],["led_light_entity","Luz LED de la impresora"],["update_available_sensor","Actualización disponible (Lava)"],["power_sensor","Potencia eléctrica (W)"],["daily_energy_sensor","Consumo diario (kWh)"],["energy_sensor","Energía acumulada (kWh)"]
+        ["chamber_temperature","Temperatura interior"],["filename","Archivo de impresión"],["print_eta","Hora de finalización"],["thumbnail_camera","Cámara de miniatura"],["gui_camera","Pantalla GUI de la impresora"],["exception_sensor","Sensor de errores"],["led_light_entity","Luz LED de la impresora"],["update_available_sensor","Actualización disponible (Lava)"],["power_sensor","Potencia eléctrica (W)"],["daily_energy_sensor","Consumo diario (kWh)"],["energy_sensor","Energía acumulada (kWh)"]
       ]],
       ["Controles de impresión", [["pause_button","Botón de pausa"],["resume_button","Botón de reanudación"],["cancel_button","Botón de cancelar"],["emergency_button","Botón de emergencia"]]],
       ["Presencia de filamento", [0,1,2,3].map(i=>["tool"+i+"_present","Filamento presente en T"+i])],
@@ -1108,9 +1491,11 @@ class SnapmakerU1CardEditor extends HTMLElement {
     marginRow.dataset.editorGroup="filament";marginRow.open=this._openGroups?.has("filament")??false;this.shadowRoot.appendChild(marginRow);
     const marginInput=marginRow.querySelector("[data-margin]");marginInput.value=this._config.filament_safety_margin??0;
     marginInput.addEventListener("change",()=>{const n=Number(marginInput.value);this.change("filament_safety_margin",Number.isFinite(n)?Math.max(0,Math.min(100,n)):0);});
-    const extra=document.createElement("details");extra.className="group";extra.innerHTML='<summary>Visualización y electricidad</summary><label>Modo de tarjeta</label><select data-display><option value="full">Completo</option><option value="compact">Compacto</option></select><label>Origen del precio eléctrico</label><select data-price-mode><option value="sensor">Sensor de Home Assistant</option><option value="fixed">Precio fijo</option></select><div data-sensor-row><label>Sensor de precio (€/kWh)</label><ha-entity-picker data-price-sensor allow-custom-entity></ha-entity-picker></div><div data-fixed-row><label>Precio fijo (€/kWh)</label><input data-rate type="number" min="0" step="0.0001" placeholder="0.0753"></input></div>';
+    const extra=document.createElement("details");extra.className="group";extra.innerHTML='<summary>Visualización y electricidad</summary><label>Modo de tarjeta</label><select data-display><option value="full">Completo</option><option value="compact">Compacto</option></select><label>Estilo de imagen de la impresora</label><select data-image-style><option value="photo">Foto dinámica (nueva)</option><option value="classic">Diagrama clásico (antigua)</option></select><label>Fondo de la imagen de la impresora</label><select data-photo-bg><option value="auto">Automático (fondo de HA)</option><option value="dark">Oscuro</option><option value="light">Claro</option></select><label>Origen del precio eléctrico</label><select data-price-mode><option value="sensor">Sensor de Home Assistant</option><option value="fixed">Precio fijo</option></select><div data-sensor-row><label>Sensor de precio (€/kWh)</label><ha-entity-picker data-price-sensor allow-custom-entity></ha-entity-picker></div><div data-fixed-row><label>Precio fijo (€/kWh)</label><input data-rate type="number" min="0" step="0.0001" placeholder="0.0753"></input></div>';
     extra.dataset.editorGroup="electricity";extra.open=this._openGroups?.has("electricity")??false;this.shadowRoot.appendChild(extra);
     const display=extra.querySelector("[data-display]");display.value=this._config.display_mode||"full";display.addEventListener("change",()=>this.change("display_mode",display.value));
+    const imageStyle=extra.querySelector("[data-image-style]");imageStyle.value=this._config.printer_image_style==="classic"?"classic":"photo";imageStyle.addEventListener("change",()=>this.change("printer_image_style",imageStyle.value));
+    const photoBg=extra.querySelector("[data-photo-bg]");photoBg.value=["dark","light","auto"].includes(this._config.printer_image_background)?this._config.printer_image_background:"auto";photoBg.addEventListener("change",()=>this.change("printer_image_background",photoBg.value));
     const mode=extra.querySelector("[data-price-mode]");mode.value=this._config.electricity_price_mode||"sensor";
     const sensorPicker=extra.querySelector("[data-price-sensor]");sensorPicker.hass=this._hass;sensorPicker.value=this._config.electricity_price_sensor||"";
     sensorPicker.addEventListener("value-changed",ev=>{if(ev.detail?.value!==undefined)this.change("electricity_price_sensor",ev.detail.value);});
@@ -1206,6 +1591,144 @@ class SnapmakerU1CardEditor extends HTMLElement {
       actions.appendChild(add);
     };
     drawItems();
+    // Live cameras list editor (beta.20): add/remove cameras with
+    // an optional name each. Saves live_cameras plus live_camera
+    // (first camera) so older card versions keep working.
+    const cameraEditor=document.createElement("details");
+    cameraEditor.className="group";
+    cameraEditor.dataset.editorGroup="cameras";
+    cameraEditor.open=this._openGroups?.has("cameras")??false;
+    cameraEditor.addEventListener("toggle",()=>{if(!this._openGroups)this._openGroups=new Set();if(cameraEditor.open)this._openGroups.add("cameras");else this._openGroups.delete("cameras");});
+    const camLang=cardLanguage(this._config,this._hass);
+    cameraEditor.innerHTML='<summary>'+snapmakerV020Text("liveCameras",camLang)+'</summary><div data-camera-rows></div><div data-camera-suggestions></div><div data-camera-actions></div>';
+    this.shadowRoot.appendChild(cameraEditor);
+    const saveCameras=list=>{
+      const config={...this._config};
+      const clean=list.filter(cam=>/^camera\.[a-z0-9_]+$/i.test(cam.entity||""));
+      if(clean.length){
+        config.live_cameras=clean.map(cam=>cam.name?{entity:cam.entity,name:cam.name}:cam.entity);
+        config.live_camera=clean[0].entity;
+      }else{delete config.live_cameras;delete config.live_camera;}
+      this._config=config;
+      this.dispatchEvent(new CustomEvent("config-changed",{detail:{config},bubbles:true,composed:true}));
+      drawCameras();
+    };
+    const drawCameras=()=>{
+      const container=cameraEditor.querySelector("[data-camera-rows]");
+      container.replaceChildren();
+      const items=snapmakerLiveCameras(this._config);
+      if(this._pendingCameraRow)items.push({entity:"",name:""});
+      items.forEach((cam,index)=>{
+        const row=document.createElement("div");
+        row.style.cssText="padding:8px 10px;margin:6px 0;border:1px solid var(--divider-color);border-radius:12px;background:var(--card-background-color)";
+        const picker=document.createElement("ha-entity-picker");
+        picker.style.cssText="display:block;width:100%";
+        picker.hass=this._hass;
+        picker.label=snapmakerV020Text("liveCameras",camLang)+" "+(index+1);
+        picker.value=cam.entity||"";
+        picker.includeDomains=["camera"];
+        picker.allowCustomEntity=true;
+        picker.addEventListener("value-changed",ev=>{
+          const value=ev.detail?.value;
+          if(value===undefined)return;
+          this._pendingCameraRow=false;
+          const next=snapmakerLiveCameras(this._config);
+          if(index<next.length)next[index]={...next[index],entity:value};
+          else if(value)next.push({entity:value,name:""});
+          saveCameras(next);
+        });
+        row.appendChild(picker);
+        const nameRow=document.createElement("div");
+        nameRow.style.cssText="display:flex;align-items:center;gap:8px;margin-top:6px";
+        const nameInput=document.createElement("input");
+        nameInput.type="text";
+        nameInput.placeholder=snapmakerV020Text("cameraName",camLang);
+        nameInput.value=cam.name||"";
+        nameInput.style.cssText="flex:1;min-width:0;padding:9px;border:1px solid var(--divider-color);border-radius:9px;background:var(--card-background-color);color:var(--primary-text-color)";
+        nameInput.addEventListener("change",()=>{
+          const next=snapmakerLiveCameras(this._config);
+          if(index>=next.length)return;
+          next[index]={...next[index],name:nameInput.value.trim()};
+          saveCameras(next);
+        });
+        const remove=document.createElement("button");
+        remove.type="button";
+        remove.textContent="✕";
+        remove.title=snapmakerV020Text("removeCamera",camLang);
+        remove.setAttribute("aria-label",remove.title);
+        remove.style.cssText="flex:0 0 36px;height:36px;cursor:pointer;border:1px solid var(--divider-color);border-radius:8px;background:var(--card-background-color);color:var(--primary-text-color)";
+        remove.addEventListener("click",()=>{
+          this._pendingCameraRow=false;
+          const next=snapmakerLiveCameras(this._config);
+          next.splice(index,1);
+          saveCameras(next);
+        });
+        nameRow.append(nameInput,remove);
+        row.appendChild(nameRow);
+        container.appendChild(row);
+      });
+      // Suggestions: cameras available in HA not yet in the list.
+      const suggestions=cameraEditor.querySelector("[data-camera-suggestions]");
+      suggestions.replaceChildren();
+      const listed=new Set(snapmakerLiveCameras(this._config).map(cam=>cam.entity));
+      for(const id of Object.keys(this._hass?.states||{}).filter(id=>id.startsWith("camera.")&&!listed.has(id)).sort()){
+        const chip=document.createElement("button");
+        chip.type="button";
+        chip.style.cssText="display:inline-block;margin:4px 6px 4px 0;padding:7px 12px;border:1px solid var(--primary-color);border-radius:999px;background:transparent;color:var(--primary-color);cursor:pointer;font-size:12px";
+        chip.textContent="✨ "+(this._hass.states[id]?.attributes?.friendly_name||id)+" · "+snapmakerV020Text("addCamera",camLang);
+        chip.addEventListener("click",()=>{this._pendingCameraRow=false;saveCameras([...snapmakerLiveCameras(this._config),{entity:id,name:""}]);});
+        suggestions.appendChild(chip);
+      }
+      const actions=cameraEditor.querySelector("[data-camera-actions]");
+      actions.replaceChildren();
+      const add=document.createElement("ha-button");
+      add.textContent=snapmakerV020Text("addCamera",camLang);
+      add.style.cssText="margin-top:8px";
+      add.addEventListener("click",()=>{this._pendingCameraRow=true;drawCameras();});
+      actions.appendChild(add);
+    };
+    drawCameras();
+    // v0.2.0 editor search and detected-entity suggestions.
+    const v020Lang=cardLanguage(this._config,this._hass);
+    const searchRow=document.createElement("div");
+    searchRow.innerHTML='<input type="search" data-editor-search style="display:block;width:100%;box-sizing:border-box;padding:12px;margin:8px 0;border:1px solid var(--divider-color);border-radius:12px;background:var(--card-background-color);color:var(--primary-text-color)">';
+    const searchInput=searchRow.querySelector("input");
+    searchInput.placeholder=snapmakerV020Text("searchEditor",v020Lang);
+    searchInput.setAttribute("aria-label",searchInput.placeholder);
+    languageRow.after(searchRow);
+    const normalizeSearch=value=>String(value||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+    searchInput.addEventListener("input",()=>{
+      const query=normalizeSearch(searchInput.value.trim());
+      for(const group of this.shadowRoot.querySelectorAll("details.group")){
+        let groupMatch=!query||normalizeSearch(group.querySelector("summary")?.textContent).includes(query);
+        for(const label of group.querySelectorAll("label")){
+          const match=!query||groupMatch||normalizeSearch(label.textContent).includes(query);
+          label.style.display=match?"":"none";
+          const field=label.nextElementSibling;
+          if(field&&(field.tagName==="HA-ENTITY-PICKER"||field.tagName==="INPUT"||field.tagName==="SELECT"))field.style.display=match?"":"none";
+          if(match&&query)groupMatch=true;
+        }
+        group.style.display=groupMatch?"":"none";
+        if(query&&groupMatch)group.open=true;
+      }
+    });
+    const detection=this.detectEntities();
+    for(const picker of this.shadowRoot.querySelectorAll("ha-entity-picker[data-key]")){
+      const key=picker.dataset.key;
+      if(this._config[key]||!detection.detected[key])continue;
+      const chip=document.createElement("button");
+      chip.type="button";
+      chip.style.cssText="display:block;margin:4px 0 10px;padding:7px 12px;border:1px solid var(--primary-color);border-radius:999px;background:transparent;color:var(--primary-color);cursor:pointer;font-size:12px";
+      chip.textContent="✨ "+snapmakerV020Text("detected",v020Lang)+": "+detection.detected[key]+" · "+snapmakerV020Text("apply",v020Lang);
+      chip.addEventListener("click",()=>{this.change(key,detection.detected[key]);this.render();});
+      picker.after(chip);
+    }
+    const detectButton=document.createElement("button");
+    detectButton.type="button";
+    detectButton.style.cssText="display:block;margin:10px 0;padding:11px 16px;border:1px solid var(--primary-color);border-radius:12px;background:transparent;color:var(--primary-color);cursor:pointer;font-weight:650";
+    detectButton.textContent="✨ "+snapmakerV020Text("detectEmpty",v020Lang);
+    detectButton.addEventListener("click",()=>{this.applyDetection(false);this.render();});
+    searchRow.after(detectButton);
     translateEditor(this.shadowRoot,cardLanguage(this._config,this._hass));
     this.shadowRoot.querySelector("#snapmaker-card-title")?.addEventListener("input",e=>this.change("title",e.target.value));
     for(const section of this.shadowRoot.querySelectorAll("details[data-editor-group]"))section.addEventListener("toggle",()=>{

@@ -54,6 +54,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag || github.ref_name }}
         run: |
+          if [ -s "docs/releases/$TAG.md" ]; then
+            cp "docs/releases/$TAG.md" /tmp/snapmaker-u1-release-notes.md
+          else
           cat > /tmp/snapmaker-u1-release-notes.md <<'NOTES'
           ## Español
 
@@ -75,6 +78,7 @@ jobs:
 
           **Note:** this is a beta. Verify entity mappings before using printer controls. Moonraker and Lava are required for the full experience; Spoolman is optional.
           NOTES
+          fi
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release edit "$TAG" --title "Snapmaker U1 Card $TAG" --prerelease --notes-file /tmp/snapmaker-u1-release-notes.md
             gh release upload "$TAG" snapmaker-u1-card.js --clobber
