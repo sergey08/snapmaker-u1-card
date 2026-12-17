@@ -335,7 +335,7 @@ for (const marker of [
   '{left:75.7,top:27.5,width:5.3,height:22.5}',
   '{left:75.1,top:56.6,width:6.2,height:23.5}',
   '.photo-winding{position:absolute;inset:0;border-radius:42%/6%;',
-  'width:min(430px,calc(100% - 80px));aspect-ratio:1600/1320',
+  'width:min(430px,calc(100% - 96px));aspect-ratio:1600/1320',
   'color-mix(in srgb,var(--filament) 84%,#000)'
 ]) assert(source.includes(marker), 'Beta.4 photo coverage/framing missing: ' + marker);
 assert(!source.includes('.photo-winding{position:absolute;inset:0;border-radius:999px'),
@@ -350,9 +350,9 @@ for (const marker of [
   'photo-number','photo-meta','photo-material','photo-weight',
   '<span class="photo-number ${labelSide}">${i+1}</span>',
   '<strong class="tool-name">${i+1}</strong>',
-  '.photo-meta{position:absolute;top:calc(100% + 2px);display:flex;flex-direction:column',
-  '.photo-meta.label-left{right:calc(100% + 14px);align-items:flex-end',
-  '.photo-meta.label-right{left:calc(100% + 14px);align-items:flex-start',
+  '.photo-meta{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column',
+  '.photo-meta.label-left{right:calc(100% + 36px);align-items:flex-end',
+  '.photo-meta.label-right{left:calc(100% + 36px);align-items:flex-start',
   'text-shadow:0 1px 3px #000c',
   '"Bobina "+(i+1)+": falta filamento"',
   '"Bobina "+(f.i+1)+": filamento insuficiente ("'
@@ -369,8 +369,8 @@ console.log('v0.2.0-beta.5 stacked plain-text labels with 1-4 numbering verified
 // larger and strongly shadowed (above the spool was hard to read).
 for (const marker of [
   '.photo-number{position:absolute;top:50%;transform:translateY(-50%);font-size:19px;font-weight:900',
-  '.photo-number.label-left{right:calc(100% + 30px)}',
-  '.photo-number.label-right{left:calc(100% + 30px)}',
+  '.photo-number.label-left{right:calc(100% + 18px)}',
+  '.photo-number.label-right{left:calc(100% + 18px)}',
   'text-shadow:0 1px 2px #000,0 0 8px #000d'
 ]) assert(source.includes(marker), 'Beta.6 side spool number missing: ' + marker);
 assert(!source.includes('.photo-number{position:absolute;bottom:calc(100% + 3px)'),
@@ -387,8 +387,8 @@ for (const marker of [
   '.u1-photo.photo-light .photo-number{color:#16222e',
   '.u1-photo.photo-light .photo-meta{color:#1d2c3a',
   '.photo-winding{outline:1px solid color-mix(in srgb,var(--filament) 55%,#5a6a78);outline-offset:-1px}',
-  '.photo-number.label-left{right:calc(100% + 30px)}',
-  '.photo-number.label-right{left:calc(100% + 30px)}'
+  '.photo-number.label-left{right:calc(100% + 18px)}',
+  '.photo-number.label-right{left:calc(100% + 18px)}'
 ]) assert(source.includes(marker), 'Beta.7 image background missing: ' + marker);
 assert((source.match(/data:image\/webp;base64,/g) || []).length >= 3,
   'Dark, light and transparent cut-out printer photos must be embedded');
@@ -440,10 +440,10 @@ console.log('v0.2.0-beta.9 empty spool slots verified.');
 for (const marker of [
   '.photo-winding::before{content:"";position:absolute;top:-3%;width:24%;height:106%;border-radius:50%/4%',
   '.photo-winding::after{content:"";position:absolute;top:38%;width:34%;height:24%',
-  '.photo-number.label-left{right:calc(100% + 30px)}',
-  '.photo-number.label-right{left:calc(100% + 30px)}',
-  '.photo-meta.label-left{right:calc(100% + 14px)',
-  '.photo-meta.label-right{left:calc(100% + 14px)'
+  '.photo-number.label-left{right:calc(100% + 18px)}',
+  '.photo-number.label-right{left:calc(100% + 18px)}',
+  '.photo-meta.label-left{right:calc(100% + 36px)',
+  '.photo-meta.label-right{left:calc(100% + 36px)'
 ]) assert(source.includes(marker), 'Beta.10 flange/label fix missing: ' + marker);
 assert(!source.includes('top:-19%;width:32%;height:138%'),
   'Oversized beta.9 flange must not return');
@@ -453,10 +453,10 @@ console.log('v0.2.0-beta.10 photo artifact/flange cleanup verified.');
 // scale as one unit with label gutters reserved inside the card
 // width, so mobile dashboards never clip the right-hand labels.
 for (const marker of [
-  '.u1-photo{position:relative;width:min(430px,calc(100% - 80px))',
+  '.u1-photo{position:relative;width:min(430px,calc(100% - 96px))',
   '.u1-photo-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden}',
-  'ha-card.power-off:not(.editor-preview) .u1-photo{width:min(320px,calc(100% - 80px))}',
-  '.compact .u1-photo{width:min(320px,calc(100% - 80px))}',
+  'ha-card.power-off:not(.editor-preview) .u1-photo{width:min(320px,calc(100% - 96px))}',
+  '.compact .u1-photo{width:min(320px,calc(100% - 96px))}',
   '.photo-winding::before{content:"";position:absolute;top:-3%;width:24%;height:106%;border-radius:50%/4%'
 ]) assert(source.includes(marker), 'Beta.11 responsive photo fix missing: ' + marker);
 assert(!source.includes('.u1-photo{position:relative;width:min(430px,100%)'),
@@ -476,22 +476,33 @@ assert(!source.includes('const tubeActive=!empty&&(printing||paused)&&active===i
   'Tube must not flow while paused');
 console.log('v0.2.0-beta.12 glowing active filament tube verified.');
 
-// v0.2.0-beta.13: photo labels must not overlap. The upper spool's
-// material/weight stack ended where the lower spool's number began
-// on mobile (fixed-px fonts, shrinking stage). Upper numbers sit
-// higher, lower numbers lower, meta stack tighter to its spool.
+// v0.2.0-beta.14: outside-in label columns. Material/weight sits
+// outside the spool number (left of 1-2, right of 3-4), number next
+// to its spool, both centred on the spool so nothing can overlap.
 for (const marker of [
-  'photo-upper','photo-lower',
-  '.photo-upper .photo-number{top:42%}',
-  '.photo-lower .photo-number{top:64%}',
-  '.photo-meta{position:absolute;top:calc(100% + 2px);display:flex;flex-direction:column;white-space:nowrap;line-height:1.22'
-]) assert(source.includes(marker), 'Beta.13 label separation missing: ' + marker);
-// Worst case 320px card: photo 240px wide, stage 198px tall.
-// Upper meta bottom = 50% + 2px + 2 lines * 11px * 1.22 = 127.8px.
-// Lower number top = (56.6% + 64% * 23.5%) * 198 - 9.5 = 132.3px.
-const beta13StageH = 240 * 1320 / 1600;
-const beta13MetaBottom = beta13StageH * 0.50 + 2 + 2 * 11 * 1.22;
-const beta13NumberTop = beta13StageH * (0.566 + 0.64 * 0.235) - 9.5;
-assert(beta13NumberTop - beta13MetaBottom > 3,
-  'Beta.13 upper label must clear lower number by >3px at 320px');
-console.log('v0.2.0-beta.13 non-overlapping photo labels verified.');
+  '.photo-number.label-left{right:calc(100% + 18px)}',
+  '.photo-number.label-right{left:calc(100% + 18px)}',
+  '.photo-meta{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;white-space:nowrap;line-height:1.22',
+  '.photo-meta.label-left{right:calc(100% + 36px);align-items:flex-end;text-align:right}',
+  '.photo-meta.label-right{left:calc(100% + 36px);align-items:flex-start;text-align:left}',
+  '.u1-photo{position:relative;width:min(430px,calc(100% - 96px))'
+]) assert(source.includes(marker), 'Beta.14 outside-in labels missing: ' + marker);
+assert(!source.includes('.photo-meta{position:absolute;top:calc(100% + 2px)'),
+  'Meta under the spool (beta.13 layout) must not return');
+// Worst case 320px card: photo 224px, 48px gutter each side.
+// Left spool edge x = 48 + 17.5% * 224 = 87.2; number occupies
+// 57.2-69.2 (18px gap, ~12px wide); meta right edge at 51.2, so a
+// 46px long label (PLA-CF / 1000 g) still starts at x=5.2 > 0.
+// Right side mirrors it (spool right edge 81.3% of photo).
+const beta14Photo = 320 - 96, beta14Gutter = 48;
+const beta14SpoolX = beta14Gutter + 0.175 * beta14Photo;
+const beta14MetaRight = beta14SpoolX - 36;
+assert(beta14MetaRight - 46 > 3, 'Beta.14 left meta must fit inside 320px card');
+const beta14RightRoom = beta14Gutter + (1 - 0.813) * beta14Photo;
+assert(beta14RightRoom - 36 - 46 > 3, 'Beta.14 right meta must fit inside 320px card');
+// Vertical: upper spool centre 38.75% of stage, lower 68.35%;
+// meta stack is 2 * 11px * 1.22 = 26.8px tall, centred.
+const beta14StageH = beta14Photo * 1320 / 1600;
+const beta14Gap = (0.6835 - 0.3875) * beta14StageH - 2 * 11 * 1.22;
+assert(beta14Gap > 20, 'Beta.14 upper/lower labels must stay far apart');
+console.log('v0.2.0-beta.14 outside-in photo labels verified.');
