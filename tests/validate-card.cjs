@@ -310,7 +310,7 @@ assert(blockIds.includes('photo'), 'Photo must be its own reorderable block');
 assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(["printer","header"])', context)].slice(0, 3),
   ['printer', 'header', 'photo'],
   'Existing block_order must keep working and gain the photo block');
-assert(source.includes('@media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after,.photo-carriage.moving,.photo-carriage.moving .photo-nozzle,.photo-tube-active{animation:none}}'),
+assert(source.includes('@media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after,.photo-carriage.moving,.photo-carriage.moving .photo-nozzle,.photo-tube-active{animation:none}.photo-piece{transition:none}}'),
   'Photo animation must respect prefers-reduced-motion');
 assert(source.includes('const isActive=!isEmpty&&printing&&active===i'),
   'Photo active spool must follow the real active tool only while printing');
@@ -529,7 +529,7 @@ for (const marker of [
   'data-photo-bed-temp="${bedTemp}"',
   'data-photo-hotend-temp="${hotendTemp}"',
   'data-photo-hotend-tool="${active}"',
-  '.photo-bed-temp{position:absolute;left:50%;top:76.5%',
+  '.photo-bed-temp{position:absolute;left:50%;top:84.2%',
   '.photo-hotend-temp{position:absolute;left:50%;bottom:calc(100% + 5px)'
 ]) assert(source.includes(marker), 'Beta.16 photo temperature missing: ' + marker);
 assert(!source.includes('const bedTemp=printing?tempValue'),
@@ -546,3 +546,29 @@ assert(beta16Gutter + 0.66 * beta16Photo + 24 < 320, 'Beta.16 hotend chip clippe
 assert(beta16Gutter + 0.5 * beta16Photo - 25 > beta16Gutter + 0.24 * beta16Photo,
   'Beta.16 bed chip must stay on the plate, clear of side labels');
 console.log('v0.2.0-beta.16 bed/hotend photo temperatures verified.');
+
+// v0.2.0-beta.16 (amended): growing piece on the build plate. Real
+// job thumbnail when the configured thumbnail camera has one,
+// drawn benchy fallback otherwise; reveals bottom-up with the real
+// progress, stays while paused, plate empty when stopped.
+for (const marker of [
+  'const photoPiece=(printing||paused)?',
+  'data-photo-piece="${photoThumbUrl?"thumbnail":"benchy"}"',
+  'data-photo-piece-progress="${pieceProgress.toFixed(0)}"',
+  'const pieceReveal=Math.max(3,Math.min(100,pieceProgress))',
+  'clip-path:inset(calc(100% - var(--piece-reveal,3%)) 0 0 0)',
+  '.photo-piece{position:absolute;left:50%;bottom:20.5%;width:23%;height:29%',
+  'photo-piece-thumb','photo-benchy',
+  '.photo-piece{transition:none}'
+]) assert(source.includes(marker), 'Beta.16 growing piece missing: ' + marker);
+assert(!source.includes('const photoPiece=printing?'),
+  'Piece must stay at its percentage while paused');
+// Geometry: piece spans 38.5%-61.5% of the photo, clear of the side
+// spool labels; bed chip centred at 84.2% sits below the piece base
+// (79.5%) so they never overlap, even on a 320px card.
+assert(0.5 - 0.23 / 2 > 0.24, 'Beta.16 piece must clear left spool labels');
+assert(0.5 + 0.23 / 2 < 0.76, 'Beta.16 piece must clear right spool labels');
+const beta16StageH = beta16Photo * 1320 / 1600;
+assert(0.842 * beta16StageH - 11 >= 0.795 * beta16StageH - 6,
+  'Beta.16 bed chip must sit below the piece base');
+console.log('v0.2.0-beta.16 growing piece on the plate verified.');
