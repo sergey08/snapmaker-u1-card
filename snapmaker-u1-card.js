@@ -775,7 +775,12 @@ class SnapmakerU1Card extends HTMLElement {
       .photo-meta.label-right{left:calc(100% + 36px);align-items:flex-start;text-align:left}
       .photo-material{font-size:11px;font-weight:750}
       .photo-weight{font-size:11px;font-weight:650;color:#c7d5df}
-      .photo-planned .photo-number,.photo-active .photo-number{text-decoration:underline 2px var(--filament);text-underline-offset:3px}
+      /* Number underline means "printing right now" only (beta.17):
+         in a multicolour job several spools are in the job (marked
+         border) but just one prints at a time, like the glowing
+         tube and the spool pulse. Paused: no underline, coherent
+         with the still tube/pulse. */
+      .photo-active .photo-number{text-decoration:underline 2px var(--filament);text-underline-offset:3px}
       .photo-active .photo-number{filter:drop-shadow(0 0 5px var(--filament))}
       .tool-name{font-size:10px;font-weight:800;color:var(--u1-muted,#8aa);line-height:1}
       ha-card.power-off:not(.editor-preview) .u1-photo{width:min(320px,calc(100% - 96px))}

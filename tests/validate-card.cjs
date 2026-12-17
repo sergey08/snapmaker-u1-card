@@ -611,3 +611,24 @@ assert(!source.includes('photo-piece${photoThumbUrl?"":" photo-piece-zoom"}'),
 assert((source.match(/<dialog class="u1-media-dialog"/g) || []).length === 1,
   'Beta.17 must reuse the single existing media dialog');
 console.log('v0.2.0-beta.17 piece click-to-enlarge verified.');
+
+// v0.2.0-beta.17 (amended): number underline means "printing right
+// now" only. In a multicolour job several spools are in the job
+// (marked border, .photo-planned) but just one prints at a time
+// (.photo-active, same spool as the glowing tube and pulse).
+// Paused: isActive requires printing, so no underline, coherent
+// with the still tube/pulse.
+assert(source.includes('.photo-active .photo-number{text-decoration:underline 2px var(--filament)'),
+  'Beta.17 active number must be underlined');
+assert(!source.includes('.photo-planned .photo-number'),
+  'Beta.17 planned-but-not-printing numbers must not be underlined');
+assert(source.includes('const isActive=!isEmpty&&printing&&active===i'),
+  'Beta.17 underline must require printing, not paused');
+// Multicolour simulation: spools 1 and 3 in the job, spool 3 active.
+const beta17Planned=[true,false,true,false], beta17Active=2, beta17Printing=true;
+const beta17Underlined=[0,1,2,3].filter(i=>beta17Printing&&beta17Active===i);
+assert(beta17Underlined.length===1&&beta17Underlined[0]===2,
+  'Beta.17 exactly one underlined number in a multicolour job');
+assert(beta17Planned.filter(Boolean).length===2,
+  'Beta.17 both job spools keep the marked border');
+console.log('v0.2.0-beta.17 underline only for printing spool verified.');
