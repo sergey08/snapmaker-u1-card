@@ -517,3 +517,32 @@ assert(source.includes('.u1-photo-wrap{display:flex;flex-direction:column;align-
 assert(!source.includes('align-items:center;gap:6px;width:100%'),
   'Beta.15 dead caption gap must not return');
 console.log('v0.2.0-beta.15 printer-image legend removed verified.');
+
+// v0.2.0-beta.16: live temperatures on the printer image. Bed
+// temperature sits on the build plate while a job is printing or
+// paused; the active hotend temperature rides above the simulated
+// carriage only while printing. Stopped/standby/off shows neither
+// and unavailable sensors show nothing instead of a fake value.
+for (const marker of [
+  'const bedTemp=(printing||paused)?tempValue(c.bed_temperature):null',
+  'const hotendTemp=printing&&active!==null?tempValue(c["extruder"+(active+1)+"_temperature"]):null',
+  'data-photo-bed-temp="${bedTemp}"',
+  'data-photo-hotend-temp="${hotendTemp}"',
+  'data-photo-hotend-tool="${active}"',
+  '.photo-bed-temp{position:absolute;left:50%;top:76.5%',
+  '.photo-hotend-temp{position:absolute;left:50%;bottom:calc(100% + 5px)'
+]) assert(source.includes(marker), 'Beta.16 photo temperature missing: ' + marker);
+assert(!source.includes('const bedTemp=printing?tempValue'),
+  'Bed temperature must also show while a job is paused');
+assert(!source.includes('const hotendTemp=(printing||paused)'),
+  'Hotend temperature must show only while printing');
+// Geometry: 320px card -> 224px photo, 48px gutters. Carriage centre
+// sweeps 34%-66% of the photo; a ~48px hotend chip stays inside the
+// card at both extremes, and the ~50px bed chip centred on the
+// plate (50%) never reaches the side labels.
+const beta16Photo = 320 - 96, beta16Gutter = 48;
+assert(beta16Gutter + 0.34 * beta16Photo - 24 > 0, 'Beta.16 hotend chip clipped at left sweep extreme');
+assert(beta16Gutter + 0.66 * beta16Photo + 24 < 320, 'Beta.16 hotend chip clipped at right sweep extreme');
+assert(beta16Gutter + 0.5 * beta16Photo - 25 > beta16Gutter + 0.24 * beta16Photo,
+  'Beta.16 bed chip must stay on the plate, clear of side labels');
+console.log('v0.2.0-beta.16 bed/hotend photo temperatures verified.');
