@@ -640,3 +640,26 @@ assert(beta17Underlined.length===1&&beta17Underlined[0]===2,
 assert(beta17Planned.filter(Boolean).length===2,
   'Beta.17 both job spools keep the marked border');
 console.log('v0.2.0-beta.17 steady glow for job spools, blink for printing spool, no underline verified.');
+
+// v0.2.0-beta.18: no redundant inner collapsible. Each block
+// already collapses/hides as a whole, so charts, camera, printer
+// screen and inventory show their content directly, with no
+// second details/summary inside. Block selectors are unchanged,
+// so collapsed_blocks/hidden_blocks keep working and the old
+// *_open_default options are ignored gracefully.
+for (const marker of [
+  '<div class="energy-charts">',
+  '<div class="camera-panel"><div class="native-camera-host"></div></div>',
+  '<div class="gui-screen">',
+  '<div class="inventory"><div class="inventory-count">'
+]) assert(source.includes(marker), 'Beta.18 direct block content missing: ' + marker);
+for (const gone of [
+  '<details class="energy-charts"','<details class="camera-panel"',
+  '<details class="gui-screen"','<details class="inventory"',
+  'details.gui-screen','details.camera-panel',
+  'details.energy-charts','details.inventory'
+]) assert(!source.includes(gone), 'Beta.18 inner collapsible must be gone: ' + gone);
+for (const sel of ['selectors:[".energy-charts"]','selectors:[".camera-panel"]',
+  'selectors:[".gui-screen"]','selectors:[".inventory"]'])
+  assert(source.includes(sel), 'Beta.18 block selector must stay: ' + sel);
+console.log('v0.2.0-beta.18 no redundant inner collapsible verified.');
