@@ -73,20 +73,17 @@ For a development preview, expose the JavaScript file as a Lovelace module resou
 The setup preview may show unavailable values until entities are configured.
 
 ### Full dashboard
-![Full dashboard with printer status and filaments](assets/screenshots/card-overview.jpg)
+![Full dashboard with printer status and filaments](assets/screenshots/en-card-overview.jpg)
 
-![Print graphs and printer camera](assets/screenshots/print-graphs-camera.jpg)
+![Print graphs and printer camera](assets/screenshots/en-print-graphs-camera.jpg)
 
-![Printer screen and light control](assets/screenshots/printer-screen.jpg)
+![Printer screen and light control](assets/screenshots/en-printer-screen.jpg)
 
-### Compact mode
-![Compact mode](assets/screenshots/card-compact.png)
-
-### Setup wizard
-![Setup wizard](assets/screenshots/setup-wizard.png)
+### Languages
+![Language selector with seven languages](assets/screenshots/en-languages.jpg)
 
 ### Spoolman inventory
-![Spoolman inventory with remaining filament in grams](assets/screenshots/spoolman-inventory.jpg)
+![Spoolman inventory with remaining filament in grams](assets/screenshots/en-spoolman-inventory.jpg)
 
 ## Configuration examples
 
@@ -191,11 +188,11 @@ Para una prueba de desarrollo, añade el archivo JavaScript como recurso Lovelac
 La vista previa del asistente puede mostrar valores no disponibles hasta configurar las entidades.
 
 ### Vista completa
-![Vista completa con el estado de la impresora y los filamentos](assets/screenshots/card-overview.jpg)
+![Vista completa con el estado de la impresora y los filamentos](assets/screenshots/es-card-overview.jpg)
 
-![Gráficos de impresión y cámara de la impresora](assets/screenshots/print-graphs-camera.jpg)
+![Gráficos de impresión y cámara de la impresora](assets/screenshots/es-print-graphs-camera.jpg)
 
-![Pantalla de la impresora y control de luz](assets/screenshots/printer-screen.jpg)
+![Pantalla de la impresora y control de luz](assets/screenshots/es-printer-screen.jpg)
 
 ### Modo compacto
 ![Modo compacto](assets/screenshots/card-compact.png)
@@ -204,7 +201,7 @@ La vista previa del asistente puede mostrar valores no disponibles hasta configu
 ![Asistente de configuración](assets/screenshots/setup-wizard.png)
 
 ### Inventario Spoolman
-![Inventario Spoolman con los gramos restantes de cada bobina](assets/screenshots/spoolman-inventory.jpg)
+![Inventario Spoolman con los gramos restantes de cada bobina](assets/screenshots/es-spoolman-inventory.jpg)
 
 ## Ejemplos de configuración
 
