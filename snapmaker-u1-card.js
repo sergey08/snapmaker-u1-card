@@ -313,7 +313,22 @@ class SnapmakerU1Card extends HTMLElement {
     // there, keeps it at 100%. Temperatures still disappear.
     const jobFinished=["complete","completed","finished","done"].includes(normalizedState);
     const idleAfterJob=["standby","ready","idle"].includes(normalizedState)&&Boolean(photoThumbUrl)&&(progress>=99||valid(this.read(c.filename)));
-    const pieceComplete=!offline&&powerState!=="off"&&(jobFinished||idleAfterJob);
+    // Power cycle clears the finished piece: after switching off
+    // and back on, the plate is empty again instead of resurrecting
+    // the previous job. Two signals, most reliable first: the power
+    // switch turned on after the print state last changed (works
+    // even if the card was closed during the cycle), and a latch
+    // recorded when this card itself sees the printer switched off.
+    const pieceStateChangedAt=Date.parse(this._hass?.states?.[c.print_state]?.last_changed||"");
+    const powerCycledSinceJob=!printing&&!paused&&Number.isFinite(switchChangedAt)&&Number.isFinite(pieceStateChangedAt)&&switchChangedAt>pieceStateChangedAt;
+    const pieceClearedKey="snapmaker-u1-card-piece-cleared-v1";
+    let pieceClearedFile="";
+    try{pieceClearedFile=localStorage.getItem(pieceClearedKey)||"";}catch(e){}
+    const currentFile=valid(this.read(c.filename))?String(this.read(c.filename)):"";
+    if(printing){if(pieceClearedFile){try{localStorage.removeItem(pieceClearedKey);}catch(e){}pieceClearedFile="";}}
+    else if(powerState==="off"){if(currentFile&&pieceClearedFile!==currentFile){try{localStorage.setItem(pieceClearedKey,currentFile);}catch(e){}pieceClearedFile=currentFile;}}
+    const pieceCleared=powerCycledSinceJob||(Boolean(currentFile)&&pieceClearedFile===currentFile);
+    const pieceComplete=!offline&&powerState!=="off"&&!pieceCleared&&(jobFinished||idleAfterJob);
     const pieceProgress=pieceComplete?100:(progressValid?progress:0);
     const pieceReveal=Math.max(3,Math.min(100,pieceProgress));
     const benchySvg=`<svg class="photo-benchy" viewBox="0 0 100 82" aria-hidden="true"><path d="M8 62 L92 62 L82 76 L20 76 Z" fill="var(--filament,#f59e0b)"/><path d="M14 62 L24 46 L58 46 L58 62 Z" fill="var(--filament,#f59e0b)" opacity=".82"/><path d="M30 46 L30 30 L52 30 L52 46 Z" fill="var(--filament,#f59e0b)"/><rect x="62" y="18" width="9" height="28" rx="2" fill="var(--filament,#f59e0b)" opacity=".9"/><path d="M58 46 Q78 34 84 50 L84 62 L74 62 L74 52 Q70 44 58 50 Z" fill="var(--filament,#f59e0b)" opacity=".72"/><rect x="36" y="35" width="10" height="8" rx="1.5" fill="#10161c" opacity=".55"/><circle cx="41" cy="55" r="4.5" fill="#10161c" opacity=".55"/></svg>`;
