@@ -552,7 +552,7 @@ console.log('v0.2.0-beta.16 bed/hotend photo temperatures verified.');
 // drawn benchy fallback otherwise; reveals bottom-up with the real
 // progress, stays while paused, plate empty when stopped.
 for (const marker of [
-  'const photoPiece=(printing||paused)?',
+  'const photoPiece=(printing||paused||pieceComplete)?',
   'data-photo-piece="${photoThumbUrl?"thumbnail":"benchy"}"',
   'data-photo-piece-progress="${pieceProgress.toFixed(0)}"',
   'const pieceReveal=Math.max(3,Math.min(100,pieceProgress))',
@@ -563,6 +563,18 @@ for (const marker of [
 ]) assert(source.includes(marker), 'Beta.16 growing piece missing: ' + marker);
 assert(!source.includes('const photoPiece=printing?'),
   'Piece must stay at its percentage while paused');
+// Completed piece persists until next print or power-off, including
+// standby/idle while the finished thumbnail is still available;
+// temperatures still disappear when printing ends.
+for (const marker of [
+  'const jobFinished=["complete","completed","finished","done"].includes(normalizedState)',
+  'const idleAfterJob=["standby","ready","idle"].includes(normalizedState)&&Boolean(photoThumbUrl)',
+  'const pieceComplete=!offline&&powerState!=="off"&&(jobFinished||idleAfterJob)',
+  'const pieceProgress=pieceComplete?100:(progressValid?progress:0)',
+  'data-photo-piece-state="${pieceComplete?"complete":printing?"printing":"paused"}"',
+  'const bedTemp=(printing||paused)?tempValue(c.bed_temperature):null',
+  'const hotendTemp=printing&&active!==null?tempValue'
+]) assert(source.includes(marker), 'Beta.16 completed piece missing: ' + marker);
 // Geometry: piece spans 38.5%-61.5% of the photo, clear of the side
 // spool labels; bed chip centred at 84.2% sits below the piece base
 // (79.5%) so they never overlap, even on a 320px card.

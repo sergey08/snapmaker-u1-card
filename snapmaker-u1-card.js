@@ -300,14 +300,24 @@ class SnapmakerU1Card extends HTMLElement {
     // thumbnail when the configured thumbnail camera has one,
     // otherwise a drawn benchy in the active filament colour. It
     // reveals bottom-up with the real print progress, stays at its
-    // percentage while paused, and the plate is empty when stopped.
+    // percentage while paused, stays complete on the plate after
+    // finishing until the next print or power-off, and the plate
+    // is empty when stopped with no finished job.
     const thumbState=this._hass?.states?.[c.thumbnail_camera];
     const thumbPath=thumbState?.attributes?.entity_picture;
     const photoThumbUrl=thumbState&&!["unknown","unavailable"].includes(thumbState.state)&&typeof thumbPath==="string"&&thumbPath.startsWith("/api/camera_proxy/")?thumbPath:"";
-    const pieceProgress=progressValid?progress:0;
+    // On completion the finished piece stays complete on the plate
+    // until the next print starts or the printer is switched off:
+    // a complete/finished state, or standby/ready/idle while the
+    // finished job thumbnail (and its file/progress) is still
+    // there, keeps it at 100%. Temperatures still disappear.
+    const jobFinished=["complete","completed","finished","done"].includes(normalizedState);
+    const idleAfterJob=["standby","ready","idle"].includes(normalizedState)&&Boolean(photoThumbUrl)&&(progress>=99||valid(this.read(c.filename)));
+    const pieceComplete=!offline&&powerState!=="off"&&(jobFinished||idleAfterJob);
+    const pieceProgress=pieceComplete?100:(progressValid?progress:0);
     const pieceReveal=Math.max(3,Math.min(100,pieceProgress));
     const benchySvg=`<svg class="photo-benchy" viewBox="0 0 100 82" aria-hidden="true"><path d="M8 62 L92 62 L82 76 L20 76 Z" fill="var(--filament,#f59e0b)"/><path d="M14 62 L24 46 L58 46 L58 62 Z" fill="var(--filament,#f59e0b)" opacity=".82"/><path d="M30 46 L30 30 L52 30 L52 46 Z" fill="var(--filament,#f59e0b)"/><rect x="62" y="18" width="9" height="28" rx="2" fill="var(--filament,#f59e0b)" opacity=".9"/><path d="M58 46 Q78 34 84 50 L84 62 L74 62 L74 52 Q70 44 58 50 Z" fill="var(--filament,#f59e0b)" opacity=".72"/><rect x="36" y="35" width="10" height="8" rx="1.5" fill="#10161c" opacity=".55"/><circle cx="41" cy="55" r="4.5" fill="#10161c" opacity=".55"/></svg>`;
-    const photoPiece=(printing||paused)?`<div class="photo-piece" data-photo-piece="${photoThumbUrl?"thumbnail":"benchy"}" data-photo-piece-progress="${pieceProgress.toFixed(0)}" aria-hidden="true" style="--piece-reveal:${pieceReveal}%;--filament:${carriageColor}">${photoThumbUrl?`<img class="photo-piece-thumb" src="${this.esc(photoThumbUrl)}" alt="" draggable="false" loading="lazy">`:benchySvg}</div>`:"";
+    const photoPiece=(printing||paused||pieceComplete)?`<div class="photo-piece" data-photo-piece="${photoThumbUrl?"thumbnail":"benchy"}" data-photo-piece-state="${pieceComplete?"complete":printing?"printing":"paused"}" data-photo-piece-progress="${pieceProgress.toFixed(0)}" aria-hidden="true" style="--piece-reveal:${pieceReveal}%;--filament:${carriageColor}">${photoThumbUrl?`<img class="photo-piece-thumb" src="${this.esc(photoThumbUrl)}" alt="" draggable="false" loading="lazy">`:benchySvg}</div>`:"";
     const photoHotendTemp=hotendTemp===null?"":`<span class="photo-hotend-temp" data-photo-hotend-temp="${hotendTemp}" data-photo-hotend-tool="${active}">${hotendTemp} °C</span>`;
     const photoCarriage=`<div class="photo-carriage ${printing?"moving":""}" data-photo-carriage="${printing?"moving":"parked"}" aria-hidden="true" style="--filament:${carriageColor};--carriage-phase:${carriagePhase}">${photoHotendTemp}<span class="photo-carriage-dot"></span><span class="photo-nozzle"></span></div>`;
     const photoHtml=`<div class="u1-photo-wrap"><div class="u1-photo photo-${photoBgName} ${offline?"photo-offline":""}" data-photo-background="${photoBgName}"><img src="${photoSrc}" alt="${this.esc(snapmakerV020Text("photoAlt",lang))}" draggable="false">${photoTubes}${photoCarriage}${photoSpools}${photoPiece}${photoBedTemp}</div></div>`;
