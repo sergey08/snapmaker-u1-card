@@ -18,7 +18,7 @@ A Home Assistant dashboard card for the Snapmaker U1: monitor printing, four too
 
 ## Card languages
 
-The card supports **English (`en`), Español (`es`), Français (`fr`), Deutsch (`de`), Italiano (`it`), Português (`pt`) and Nederlands (`nl`)**. It detects the Home Assistant language automatically, or you can choose a supported language in the editor. Unsupported languages fall back to English. Some translations are still under review. This README is in English and Spanish.
+The card supports **English (`en`), Español (`es`), Français (`fr`), Deutsch (`de`), Italiano (`it`), Português (`pt`) and Nederlands (`nl`)**. It detects the Home Assistant language automatically, or you can choose a supported language in the editor. Unsupported languages fall back to English. The card, visual editor, setup wizard and block names are fully translated in all seven languages. This README is in English and Spanish.
 
 ## Features
 
@@ -133,7 +133,7 @@ Tarjeta de Home Assistant para la Snapmaker U1: consulta la impresión, los cuat
 
 ## Idiomas de la tarjeta
 
-La tarjeta admite **inglés (`en`), español (`es`), francés (`fr`), alemán (`de`), italiano (`it`), portugués (`pt`) y neerlandés (`nl`)**. Detecta automáticamente el idioma de Home Assistant o permite elegir uno compatible en el editor. Si el idioma no es compatible, utiliza inglés. Algunas traducciones siguen en revisión. Este README está disponible en inglés y español.
+La tarjeta admite **inglés (`en`), español (`es`), francés (`fr`), alemán (`de`), italiano (`it`), portugués (`pt`) y neerlandés (`nl`)**. Detecta automáticamente el idioma de Home Assistant o permite elegir uno compatible en el editor. Si el idioma no es compatible, utiliza inglés. La tarjeta, el editor visual, el asistente de configuración y los nombres de bloque están traducidos por completo en los siete idiomas. Este README está disponible en inglés y español.
 
 ## Funcionalidades
 

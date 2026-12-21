@@ -351,8 +351,8 @@ for (const marker of [
   '.photo-meta.label-left{right:calc(100% + 36px);align-items:flex-end',
   '.photo-meta.label-right{left:calc(100% + 36px);align-items:flex-start',
   'text-shadow:0 1px 3px #000c',
-  '"Bobina "+(i+1)+": falta filamento"',
-  '"Bobina "+(f.i+1)+": filamento insuficiente ("'
+  'snapmakerText("Bobina ",lang,"Spool ")+(i+1)+snapmakerText(": falta filamento"',
+  'snapmakerText("Bobina ",lang,"Spool ")+(f.i+1)+snapmakerText(": filamento insuficiente ("'
 ]) assert(source.includes(marker), 'Beta.5 stacked 1-4 labels missing: ' + marker);
 assert(!source.includes('photo-label'),
   'Beta.4 pill label must not return');
@@ -795,8 +795,58 @@ for (const marker of ['class="scene-layout','filamentGuides','filamentPaths',
   '@media(prefers-reduced-motion:reduce){.feeding'])
   assert(source.includes(marker), 'Beta.21 classic missing: ' + marker);
 for (const locale of ['es','en','fr','de','it','pt','nl'])
-  for (const key of ['inUse','imageStyle','imageStylePhoto','imageStyleClassic']) {
+  for (const key of ['inUse']) {
     const text = vm.runInContext('snapmakerV020Text(' + JSON.stringify(key) + ',' + JSON.stringify(locale) + ')', context);
     assert(text && text !== key, 'Missing beta.21 translation: ' + locale + '/' + key);
   }
 console.log('v0.2.0-beta.21 classic diagram as optional image style verified.');
+
+
+// v0.2.1-beta.1: complete i18n regression. Every dictionary key must
+// resolve in all seven languages (es source + en/fr/de/it/pt/nl),
+// block names must exist in every language, and no es/en ternary
+// literals may return to UI or editor code.
+const i18nLocales = ['en','fr','de','it','pt','nl'];
+const v021 = JSON.parse(vm.runInContext('JSON.stringify(SNAPMAKER_V021_I18N)', context));
+assert(Object.keys(v021).length >= 120, 'v0.2.1 dictionary unexpectedly small');
+for (const [sourceText, entry] of Object.entries(v021))
+  for (const locale of i18nLocales)
+    assert(entry[locale] && entry[locale].trim(), 'Missing v0.2.1 translation: ' + locale + ' / ' + sourceText);
+for (const dictName of ['CARD_I18N','CARD_EDITOR_I18N','CARD_EDITOR_EXTRA_I18N','CARD_WIZARD_I18N']) {
+  const dict = JSON.parse(vm.runInContext('JSON.stringify(' + dictName + ')', context));
+  const extra = dictName === 'CARD_I18N'
+    ? JSON.parse(vm.runInContext('JSON.stringify(CARD_EXTRA_I18N)', context)) : {};
+  const keys = new Set(Object.keys(dict.en || {}));
+  for (const locale of i18nLocales) {
+    const covered = new Set([...Object.keys(dict[locale] || {}), ...Object.keys(extra[locale] || {}), ...Object.keys(v021)]);
+    for (const key of keys)
+      assert(covered.has(key), 'Missing ' + dictName + ' key: ' + locale + ' / ' + key);
+  }
+}
+const v020Dict = JSON.parse(vm.runInContext('JSON.stringify(SNAPMAKER_V020_I18N)', context));
+for (const [key, entry] of Object.entries(v020Dict))
+  for (const locale of ['es', ...i18nLocales])
+    assert(entry[locale], 'Missing v0.2.0 translation: ' + locale + '/' + key);
+assert(!('imageStyle' in v020Dict) && !source.includes('"Completo":"Full","Compacto":"Compact",'),
+  'Dead i18n keys must stay removed');
+const blockDefs = JSON.parse(vm.runInContext('JSON.stringify(SNAPMAKER_BLOCK_DEFINITIONS)', context));
+assert.equal(blockDefs.length, 12, 'Still 12 blocks');
+for (const block of blockDefs)
+  for (const locale of ['es', ...i18nLocales])
+    assert(block[locale], 'Missing block name: ' + locale + '/' + block.id);
+assert(!/lang==="es"\?"/.test(source), 'es/en ternary literal returned to UI code');
+assert(!/(?<![\w.])es\?"/.test(source), 'es/en ternary literal returned to editor code');
+for (const label of ['Interruptor de alimentación','Cámara de miniatura','Pantalla GUI de la impresora',
+  'Sensor de errores','Luz LED de la impresora','Botón de pausa','Botón de emergencia',
+  'Mostrar pantalla al iniciar','Mostrar potencia, energía y costes','Gráficos abiertos por defecto',
+  'Controles de impresión','Orden de bloques','Nombre de la tarjeta','Añadir gráfico']) {
+  for (const locale of i18nLocales) {
+    const text = vm.runInContext('snapmakerText(' + JSON.stringify(label) + ',' + JSON.stringify(locale) + ')', context);
+    assert(text && text !== label, 'Editor label untranslated: ' + locale + ' / ' + label);
+  }
+}
+assert.equal(vm.runInContext('snapmakerText("Trabajo","fr")', context), 'Impression');
+assert.equal(vm.runInContext('snapmakerText("Apagada","fr")', context), 'Éteinte');
+assert.equal(vm.runInContext('cardTranslate("¿Cancelar la impresión actual?","de")', context), 'Aktuellen Druck abbrechen?');
+assert.equal(vm.runInContext('snapmakerLocale("pt")', context), 'pt-PT');
+console.log('v0.2.1-beta.1 complete i18n in 7 languages verified.');
