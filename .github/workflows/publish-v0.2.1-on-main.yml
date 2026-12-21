@@ -1,0 +1,98 @@
+name: Publish Snapmaker U1 Card v0.2.1 stable
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/releases/v0.2.1.md
+
+permissions:
+  contents: write
+
+concurrency:
+  group: snapmaker-u1-v0.2.1-stable
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'sergey08/snapmaker-u1-card'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate code, tests, HACS metadata and bilingual documentation
+        run: |
+          set -euo pipefail
+          node --check snapmaker-u1-card.js
+          node tests/validate-card.cjs
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          hacs=json.loads(Path('hacs.json').read_text())
+          assert hacs['filename']=='snapmaker-u1-card.js'
+          assert Path(hacs['filename']).is_file()
+          note=Path('docs/releases/v0.2.1.md').read_text()
+          readme=Path('README.md').read_text()
+          assert note.startswith('# **Snapmaker U1 Card v0.2.1')
+          assert '## English' in note and '## Español' in note
+          assert '## Latest release: v0.2.1' in readme
+          assert '## Última versión: v0.2.1' in readme
+          assert 'CARD_I18N' in Path(hacs['filename']).read_text()
+          PY
+      - name: Check standalone asset security and create SBOM
+        run: |
+          set -euo pipefail
+          # No package.json, package-lock.json, Python dependencies or Dockerfile:
+          # this is a standalone JS asset, so npm audit, pip-audit and
+          # container architecture checks are not applicable.
+          test ! -f package.json
+          test ! -f requirements.txt
+          test ! -f Dockerfile
+          sha256sum snapmaker-u1-card.js > snapmaker-u1-card.js.sha256
+          python3 - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          asset=Path("snapmaker-u1-card.js")
+          digest=hashlib.sha256(asset.read_bytes()).hexdigest()
+          sbom={"bomFormat":"CycloneDX","specVersion":"1.5","version":1,
+            "metadata":{"component":{"type":"file","name":asset.name,"version":"0.2.1",
+              "hashes":[{"alg":"SHA-256","content":digest}]}},
+            "components":[{"type":"file","name":asset.name,"version":"0.2.1",
+              "hashes":[{"alg":"SHA-256","content":digest}]}]}
+          Path("snapmaker-u1-card.cdx.json").write_text(json.dumps(sbom,indent=2)+"\n")
+          PY
+      - name: Scan source with pinned Trivy container
+        run: |
+          set -euo pipefail
+          # Runner has Docker; use the upstream image to avoid a broken
+          # release-archive fetch in the Trivy installation script.
+          docker run --rm --pull always \
+            -v "$PWD:/workspace:ro" \
+            -v "${RUNNER_TEMP}/trivy-cache:/root/.cache/trivy" \
+            aquasec/trivy:0.66.0 fs --scanners vuln,secret \
+            --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 /workspace
+
+      - name: Publish stable GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v0.2.1
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::Release already exists"
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+            echo "::error::Stable tag already exists"
+            exit 1
+          fi
+          gh release create "$TAG" \
+            snapmaker-u1-card.js \
+            snapmaker-u1-card.js.sha256 \
+            snapmaker-u1-card.cdx.json \
+            --target "$GITHUB_SHA" \
+            --title "Snapmaker U1 Card v0.2.1 — Complete translations in all seven languages! ¡Traducciones completas en los siete idiomas!" \
+            --notes-file docs/releases/v0.2.1.md \
+            --latest
