@@ -850,3 +850,439 @@ assert.equal(vm.runInContext('snapmakerText("Apagada","fr")', context), 'Éteint
 assert.equal(vm.runInContext('cardTranslate("¿Cancelar la impresión actual?","de")', context), 'Aktuellen Druck abbrechen?');
 assert.equal(vm.runInContext('snapmakerLocale("pt")', context), 'pt-PT');
 console.log('v0.2.1-beta.1 complete i18n in 7 languages verified.');
+
+// v0.3.0-beta.1: mini card (option B, reduced photo) as a second
+// registered card in the same plugin file, sharing editor and i18n.
+assert(registered.has('snapmaker-u1-mini-card'), 'Mini card did not register');
+assert.equal(context.window.customCards.filter(c => c.type === 'snapmaker-u1-mini-card').length, 1,
+  'Mini card picker registration missing or duplicated');
+const miniPicker = context.window.customCards.find(c => c.type === 'snapmaker-u1-mini-card');
+assert.equal(miniPicker.preview, true, 'Mini card picker preview must be enabled');
+assert.deepEqual(Object.keys(registered.get('snapmaker-u1-mini-card').getStubConfig()), [],
+  'Mini stub must not persist preview flags or a duplicate type');
+assert.equal(registered.get('snapmaker-u1-mini-card').getConfigElement === undefined, false,
+  'Mini card must expose the shared editor');
+const miniDict = JSON.parse(vm.runInContext('JSON.stringify(SNAPMAKER_MINI_I18N)', context));
+for (const [key, entry] of Object.entries(miniDict))
+  for (const locale of ['es', ...i18nLocales])
+    assert(entry[locale] && entry[locale].trim(), 'Missing mini translation: ' + locale + '/' + key);
+const miniDescriptions = JSON.parse(vm.runInContext('JSON.stringify(SNAPMAKER_MINI_PICKER_DESCRIPTIONS)', context));
+for (const locale of ['es', ...i18nLocales])
+  assert(miniDescriptions[locale] && miniDescriptions[locale].length > 25,
+    'Missing mini picker description: ' + locale);
+for (const marker of ['data-mini-card="true"', 'data-mini-spool=', 'data-mini-action=',
+  'SNAPMAKER_U1_PHOTO_CUTOUT}" alt=', 'prefers-reduced-motion:reduce'])
+  assert(source.includes(marker), 'Mini card marker missing: ' + marker);
+// Render the mini card in the VM with a fake shadow root across states.
+{
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  const makeStates = (overrides) => {
+    const base = {
+      'sensor.printer_state': {state: 'printing'}, 'sensor.print_state': {state: 'printing'},
+      'sensor.progress': {state: '42'}, 'sensor.active_tool': {state: '0'},
+      'sensor.time_left': {state: '83', attributes: {unit_of_measurement: 'min'}},
+      'sensor.print_eta': {state: new Date(Date.now() + 83 * 60000).toISOString()},
+      'sensor.current_layer': {state: '120'}, 'sensor.total_layers': {state: '300'},
+      'sensor.bed': {state: '65'}, 'sensor.ext1': {state: '220'},
+      'button.pause': {state: 'unknown'}, 'button.resume': {state: 'unknown'},
+      'button.cancel': {state: 'unknown'}, 'switch.power': {state: 'on'}
+    };
+    const spools = [['#ffffff','570','PLA+'],['#ffffff','36','PETG'],['#808080','350','PLA'],['#ffffff','711','PLA+']];
+    spools.forEach(([color, weight, material], i) => {
+      base['sensor.t' + i + '_color'] = {state: color};
+      base['sensor.t' + i + '_weight'] = {state: weight};
+      base['sensor.t' + i + '_material'] = {state: material};
+      base['binary_sensor.t' + i + '_present'] = {state: 'on'};
+      base['sensor.t' + i + '_job'] = {state: i === 0 ? '120' : '0'};
+    });
+    return {...base, ...overrides};
+  };
+  const config = {printer_state:'sensor.printer_state', print_state:'sensor.print_state',
+    progress:'sensor.progress', active_tool:'sensor.active_tool', time_left:'sensor.time_left',
+    print_eta:'sensor.print_eta', current_layer:'sensor.current_layer', total_layers:'sensor.total_layers',
+    bed_temperature:'sensor.bed', extruder1_temperature:'sensor.ext1',
+    pause_button:'button.pause', resume_button:'button.resume', cancel_button:'button.cancel',
+    power_switch_entity:'switch.power'};
+  for (let i = 0; i < 4; i++) {
+    config['tool' + i + '_color'] = 'sensor.t' + i + '_color';
+    config['tool' + i + '_weight'] = 'sensor.t' + i + '_weight';
+    config['tool' + i + '_material'] = 'sensor.t' + i + '_material';
+    config['tool' + i + '_present'] = 'binary_sensor.t' + i + '_present';
+    config['tool' + i + '_job_estimated'] = 'sensor.t' + i + '_job';
+  }
+  const renderMini = (states, language = 'es') => {
+    const el = new MiniCard();
+    el.shadowRoot = {innerHTML: '', querySelectorAll: () => []};
+    el.config = {...config, language};
+    el._hass = {states, language, themes: {}};
+    el.render();
+    return el.shadowRoot.innerHTML;
+  };
+  const printing = renderMini(makeStates({}));
+  assert(printing.includes('Imprimiendo') && printing.includes('42 %'), 'Mini printing state missing');
+  assert(printing.includes('570 g') && printing.includes('711 g'), 'Mini spool grams missing');
+  assert(printing.includes('data-mini-spool-state="active"'), 'Mini active spool not marked');
+  assert(printing.includes('65 °C') && printing.includes('220 °C'), 'Mini temperatures missing');
+  assert(!printing.includes('data-mini-action="pause" disabled'), 'Mini pause must be enabled while printing');
+  const paused = renderMini(makeStates({'sensor.print_state': {state: 'paused'}}));
+  assert(paused.includes('En pausa') && paused.includes('data-mini-action="resume"'), 'Mini paused state missing');
+  const off = renderMini(makeStates({'switch.power': {state: 'off'},
+    'sensor.printer_state': {state: 'unavailable'}, 'sensor.print_state': {state: 'unavailable'}}));
+  assert(off.includes('Apagada'), 'Mini powered-off state missing');
+  const empty = renderMini(makeStates({'binary_sensor.t3_present': {state: 'off'}}));
+  assert(empty.includes('Libre') && empty.includes('data-mini-spool-state="empty"'), 'Mini empty slot missing');
+  const french = renderMini(makeStates({}), 'fr');
+  assert(french.includes('Impression') && !french.includes('Quedan'), 'Mini French render mixes Spanish');
+}
+console.log('v0.3.0-beta.1 mini card verified.');
+
+// v0.3.0-beta.2: mini power button + readable spool material.
+{
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  assert(source.includes('async togglePrinterPower(button,lang)'), 'Shared power toggle missing');
+  assert(source.includes('data-mini-action="power"'), 'Mini power button missing');
+  assert(source.includes('.mini-material{grid-column:1/-1;font-weight:600;font-size:11px'),
+    'Mini material font must stay reduced so PLA+/PETG/PLA fit');
+  const makeStates2 = (overrides) => {
+    const base = {
+      'sensor.printer_state': {state: 'unavailable'}, 'sensor.print_state': {state: 'unavailable'},
+      'sensor.progress': {state: 'unavailable'}, 'sensor.active_tool': {state: 'unavailable'},
+      'button.pause': {state: 'unknown'}, 'button.resume': {state: 'unknown'},
+      'button.cancel': {state: 'unknown'}, 'switch.power': {state: 'off'}
+    };
+    const spools = [['#ffffff','570','PLA+ blanco'],['#ffffff','36','PETG blanco'],
+      ['#808080','350','PLA gris'],['#ffffff','711','PLA+ transparente']];
+    spools.forEach(([color, weight, material], i) => {
+      base['sensor.t' + i + '_color'] = {state: color};
+      base['sensor.t' + i + '_weight'] = {state: weight};
+      base['sensor.t' + i + '_material'] = {state: material};
+      base['binary_sensor.t' + i + '_present'] = {state: 'unavailable'};
+      base['sensor.t' + i + '_job'] = {state: '0'};
+    });
+    return {...base, ...overrides};
+  };
+  const config2 = {printer_state:'sensor.printer_state', print_state:'sensor.print_state',
+    progress:'sensor.progress', active_tool:'sensor.active_tool',
+    pause_button:'button.pause', resume_button:'button.resume', cancel_button:'button.cancel',
+    power_switch_entity:'switch.power'};
+  for (let i = 0; i < 4; i++) {
+    config2['tool' + i + '_color'] = 'sensor.t' + i + '_color';
+    config2['tool' + i + '_weight'] = 'sensor.t' + i + '_weight';
+    config2['tool' + i + '_material'] = 'sensor.t' + i + '_material';
+    config2['tool' + i + '_present'] = 'binary_sensor.t' + i + '_present';
+    config2['tool' + i + '_job_estimated'] = 'sensor.t' + i + '_job';
+  }
+  const renderMini2 = (states, language = 'es') => {
+    const el = new MiniCard();
+    el.shadowRoot = {innerHTML: '', querySelectorAll: () => []};
+    el.config = {...config2, language};
+    el._hass = {states, language, themes: {}};
+    el.render();
+    return el.shadowRoot.innerHTML;
+  };
+  const off = renderMini2(makeStates2({}));
+  assert(off.includes('Apagada') && off.includes('data-mini-action="power"') && off.includes('Encender'),
+    'Mini must show an enabled Turn on button while powered off');
+  assert(!off.includes('data-mini-action="power" disabled'), 'Mini power button must be usable while off');
+  const online = renderMini2(makeStates2({'switch.power': {state: 'on'},
+    'sensor.printer_state': {state: 'ready'}, 'sensor.print_state': {state: 'standby'}}));
+  for (const material of ['>PLA+<', '>PETG<', '>PLA<'])
+    assert(online.includes(material), 'Mini material not readable in full: ' + material);
+  assert(!online.includes('blanco<') && !online.includes('transparente<'),
+    'Mini material must show the short material name, not the long display text');
+  const on = renderMini2(makeStates2({'switch.power': {state: 'on'},
+    'sensor.printer_state': {state: 'ready'}, 'sensor.print_state': {state: 'standby'}}));
+  assert(on.includes('data-mini-action="power"') && on.includes('Apagar'),
+    'Mini must show Turn off while powered on');
+  const german = renderMini2(makeStates2({}), 'de');
+  assert(german.includes('Drucker einschalten'), 'Mini power label missing in German');
+}
+console.log('v0.3.0-beta.2 mini power button and material verified.');
+
+// v0.3.0-beta.3: power button on top like the main card, and visible
+// even when the config has no power_switch_entity (fresh mini card:
+// auto-detection never looked for the switch, so the button vanished).
+{
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  assert(source.includes('resolvePowerSwitchEntity()'), 'Power switch resolver missing');
+  assert(source.includes('power_switch_entity:["switch"'), 'Editor auto-detection must look for the power switch');
+  const states = {
+    'sensor.printer_state_snapmaker_u1_despacho': {state: 'unavailable'},
+    'sensor.current_print_state_snapmaker_u1_despacho': {state: 'unavailable'},
+    'button.pause_print_snapmaker_u1_despacho': {state: 'unknown'},
+    'button.cancel_print_snapmaker_u1_despacho': {state: 'unknown'},
+    'switch.impresora3d': {state: 'off'},
+    'switch.impresora': {state: 'off'},
+    'switch.output_pin_e0_heat_sw_snapmaker_u1_despacho': {state: 'unavailable'}
+  };
+  const spools = [['#ffffff','570','PLA+ blanco'],['#ffffff','36','PETG blanco'],
+    ['#808080','350','PLA gris'],['#ffffff','711','PLA+ transparente']];
+  const config = {printer_state:'sensor.printer_state_snapmaker_u1_despacho',
+    print_state:'sensor.current_print_state_snapmaker_u1_despacho',
+    pause_button:'button.pause_print_snapmaker_u1_despacho',
+    cancel_button:'button.cancel_print_snapmaker_u1_despacho', spoolman_spool_ids:[16,9,4,15], language:'es'};
+  spools.forEach(([color, weight, material], i) => {
+    states['sensor.u1_t' + i + '_color_spoolman'] = {state: color};
+    states['sensor.u1_t' + i + '_peso_spoolman'] = {state: weight};
+    states['sensor.t' + i + '_filamento_display'] = {state: material};
+    states['binary_sensor.slot_' + i + '_filament_present_lava'] = {state: 'unavailable'};
+    config['tool' + i + '_color'] = 'sensor.u1_t' + i + '_color_spoolman';
+    config['tool' + i + '_weight'] = 'sensor.u1_t' + i + '_peso_spoolman';
+    config['tool' + i + '_material'] = 'sensor.t' + i + '_filamento_display';
+    config['tool' + i + '_present'] = 'binary_sensor.slot_' + i + '_filament_present_lava';
+  });
+  [[16,'570','PLA+'],[9,'36','PETG'],[4,'350','PLA'],[15,'711','PLA+']].forEach(([id, weight, material]) => {
+    states['sensor.spoolman_spool_' + id] = {state: weight};
+    states['sensor.spoolman_spool_' + id + '_color_hex'] = {state: '#ffffff'};
+    states['sensor.spoolman_spool_' + id + '_filament_name'] = {state: material};
+  });
+  const render = (cfg, st) => {
+    const el = new MiniCard();
+    el.shadowRoot = {innerHTML: '', querySelectorAll: () => []};
+    el.config = cfg; el._hass = {states: st, language: 'es', themes: {}};
+    el.render(); return el.shadowRoot.innerHTML;
+  };
+  // Ivan's exact case: no power_switch_entity in config, printer off.
+  const off = render(config, states);
+  assert(off.includes('class="mini-power-toggle"') && off.includes('title="Encender impresora"'),
+    'Mini must show the top power button even without a configured switch');
+  assert(!off.includes('data-mini-action="power" disabled'), 'Top power button must be usable while off');
+  assert(off.indexOf('mini-power-toggle') < off.indexOf('mini-top'),
+    'Power button must sit on top, before the photo row, like the main card');
+  assert(off.indexOf('mini-power-toggle') < off.indexOf('mini-controls'),
+    'Power button must not live in the bottom controls row');
+  assert(off.includes('570 g') && off.includes('711 g'),
+    'Mini spool grams must stay visible in the powered-off view');
+  const on = render(config, {...states, 'switch.impresora3d': {state: 'on'},
+    'sensor.printer_state_snapmaker_u1_despacho': {state: 'ready'},
+    'sensor.current_print_state_snapmaker_u1_despacho': {state: 'standby'}});
+  assert(on.includes('mini-power-toggle on') && on.includes('title="Apagar impresora"'),
+    'Top power button must show the on state like the main card');
+  // Ambiguous candidates: never guess a power switch.
+  const ambiguous = render(config, {...states, 'switch.impresora_3d_taller': {state: 'off'}});
+  assert(!ambiguous.includes('data-mini-action="power"'), 'Ambiguous power switches must hide the button');
+  // Configured switch always wins over auto-detection.
+  const configured = render({...config, power_switch_entity: 'switch.impresora'},
+    {...states, 'switch.impresora': {state: 'on'}});
+  assert(configured.includes('title="Apagar impresora"'), 'Configured power switch must win');
+}
+console.log('v0.3.0-beta.3 mini top power button verified.');
+
+// v0.3.0-beta.4: the power button is optional. Not everyone has a
+// smart plug: by default it only appears with a configured or
+// unambiguously auto-detected switch, show_power_button:false hides
+// it even with a switch, and true never invents one without an entity.
+{
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  assert(source.includes('["show_power_button","Mostrar botón de encendido/apagado"]'),
+    'Editor must offer the optional power button toggle');
+  assert(source.includes('this.powerButtonVisible(powerEntity)?`<button class="power-toggle '),
+    'Main card power button must honour show_power_button');
+  const label = JSON.parse(vm.runInContext(
+    'JSON.stringify(SNAPMAKER_V021_I18N["Mostrar botón de encendido/apagado"])', context));
+  for (const locale of ['en','fr','de','it','pt','nl'])
+    assert(label[locale] && label[locale].trim(), 'Missing power toggle label: ' + locale);
+  assert.equal(label.de, 'Ein-/Ausschaltknopf anzeigen', 'German power toggle label missing');
+  const states = {
+    'sensor.printer_state_snapmaker_u1_despacho': {state: 'unavailable'},
+    'sensor.current_print_state_snapmaker_u1_despacho': {state: 'unavailable'},
+    'button.pause_print_snapmaker_u1_despacho': {state: 'unknown'},
+    'button.cancel_print_snapmaker_u1_despacho': {state: 'unknown'},
+    'switch.impresora3d': {state: 'off'}
+  };
+  const config = {printer_state:'sensor.printer_state_snapmaker_u1_despacho',
+    print_state:'sensor.current_print_state_snapmaker_u1_despacho',
+    pause_button:'button.pause_print_snapmaker_u1_despacho',
+    cancel_button:'button.cancel_print_snapmaker_u1_despacho', language:'es'};
+  const render = (cfg, st) => {
+    const el = new MiniCard();
+    el.shadowRoot = {innerHTML: '', querySelectorAll: () => []};
+    el.config = cfg; el._hass = {states: st, language: cfg.language || 'es', themes: {}};
+    el.render(); return el.shadowRoot.innerHTML;
+  };
+  // Ivan's current mini: no option set, auto-detected switch, button stays.
+  const byDefault = render(config, states);
+  assert(byDefault.includes('data-mini-action="power"'),
+    'Power button must stay visible by default with a switch');
+  // Explicit on with a configured switch.
+  const explicitOn = render({...config, show_power_button: true,
+    power_switch_entity: 'switch.impresora3d'}, states);
+  assert(explicitOn.includes('data-mini-action="power"'),
+    'show_power_button:true with a switch must show the button');
+  // Hidden even though a switch exists; no leftover gap element.
+  const hidden = render({...config, show_power_button: false,
+    power_switch_entity: 'switch.impresora3d'}, states);
+  assert(!hidden.includes('data-mini-action="power"') && !hidden.includes('class="mini-power-toggle'),
+    'show_power_button:false must hide the button even with a switch');
+  assert(hidden.includes('mini-title'), 'Mini header must remain without the power button');
+  // No smart plug at all: no button even when the option is on.
+  const noPlugStates = {...states}; delete noPlugStates['switch.impresora3d'];
+  const noPlug = render({...config, show_power_button: true}, noPlugStates);
+  assert(!noPlug.includes('data-mini-action="power"'),
+    'Without a power switch there must be no button, option on or not');
+  // German render still shows the button with its German label.
+  const german = render({...config, language: 'de'}, states);
+  assert(german.includes('data-mini-action="power"') && german.includes('Drucker einschalten'),
+    'German mini power button label missing');
+}
+console.log('v0.3.0-beta.4 optional power button verified.');
+
+// v0.3.0-beta.5: mini temperatures readable in full (wrap, never
+// truncate), status shown once (no duplicated "Disponible" subtitle)
+// and no progress bar at all — the percentage already says it.
+{
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  assert(!source.includes('mini-bar'), 'Mini progress bar must be gone entirely');
+  assert(source.includes('.mini-temps{display:flex;flex-wrap:wrap'),
+    'Mini temperatures must wrap instead of truncating');
+  const states = {
+    'sensor.printer_state': {state: 'ready'}, 'sensor.print_state': {state: 'standby'},
+    'sensor.progress': {state: '0'}, 'sensor.active_tool': {state: '0'},
+    'sensor.bed': {state: '22'}, 'sensor.ext1': {state: '24'},
+    'button.pause': {state: 'unknown'}, 'button.resume': {state: 'unknown'},
+    'button.cancel': {state: 'unknown'}, 'switch.power': {state: 'on'}
+  };
+  const spools = [['#ffffff','570','PLA+'],['#ffffff','36','PETG'],['#808080','350','PLA'],['#ffffff','711','PLA+']];
+  spools.forEach(([color, weight, material], i) => {
+    states['sensor.t' + i + '_color'] = {state: color};
+    states['sensor.t' + i + '_weight'] = {state: weight};
+    states['sensor.t' + i + '_material'] = {state: material};
+    states['binary_sensor.t' + i + '_present'] = {state: 'on'};
+    states['sensor.t' + i + '_job'] = {state: '0'};
+  });
+  const config = {printer_state:'sensor.printer_state', print_state:'sensor.print_state',
+    progress:'sensor.progress', active_tool:'sensor.active_tool',
+    bed_temperature:'sensor.bed', extruder1_temperature:'sensor.ext1',
+    pause_button:'button.pause', resume_button:'button.resume', cancel_button:'button.cancel',
+    power_switch_entity:'switch.power', language:'es'};
+  for (let i = 0; i < 4; i++) {
+    config['tool' + i + '_color'] = 'sensor.t' + i + '_color';
+    config['tool' + i + '_weight'] = 'sensor.t' + i + '_weight';
+    config['tool' + i + '_material'] = 'sensor.t' + i + '_material';
+    config['tool' + i + '_present'] = 'binary_sensor.t' + i + '_present';
+    config['tool' + i + '_job_estimated'] = 'sensor.t' + i + '_job';
+  }
+  const render = (cfg, st) => {
+    const el = new MiniCard();
+    el.shadowRoot = {innerHTML: '', querySelectorAll: () => []};
+    el.config = cfg; el._hass = {states: st, language: cfg.language || 'es', themes: {}};
+    el.render(); return el.shadowRoot.innerHTML;
+  };
+  const count = (html, text) => html.split(text).length - 1;
+  // Ivan's exact case: powered on, ready, 0 %, bed 22 °C.
+  const ready = render(config, states);
+  assert.equal(count(ready, '>Disponible<'), 1, 'Status must appear once, not duplicated');
+  assert(ready.includes('0 %'), 'Percentage stays; only the bar goes');
+  assert(ready.includes('<span>Cama 22 °C</span>') && ready.includes('<span>Hotend 24 °C</span>'),
+    'Bed and hotend temperatures must render in full as wrapping parts');
+  assert(!ready.includes('mini-bar') && !ready.includes('role="progressbar"'),
+    'No progress bar in the ready state');
+  const printing = render(config, {...states,
+    'sensor.printer_state': {state: 'printing'}, 'sensor.print_state': {state: 'printing'},
+    'sensor.progress': {state: '42'}, 'sensor.bed': {state: '65'}, 'sensor.ext1': {state: '220'}});
+  assert.equal(count(printing, '>Imprimiendo<'), 1, 'Printing status must appear once');
+  assert(printing.includes('42 %') && !printing.includes('mini-bar'),
+    'Printing keeps the percentage, never the bar');
+  assert(printing.includes('<span>Cama 65 °C</span>') && printing.includes('<span>Hotend 220 °C</span>'),
+    'Printing temperatures must render in full');
+  const paused = render(config, {...states,
+    'sensor.printer_state': {state: 'printing'}, 'sensor.print_state': {state: 'paused'},
+    'sensor.progress': {state: '42'}});
+  assert.equal(count(paused, '>En pausa<'), 1, 'Paused status must appear once');
+  assert(!paused.includes('mini-bar'), 'No progress bar while paused');
+  const off = render(config, {...states, 'switch.power': {state: 'off'},
+    'sensor.printer_state': {state: 'unavailable'}, 'sensor.print_state': {state: 'unavailable'},
+    'sensor.progress': {state: 'unavailable'}});
+  assert.equal(count(off, '>Apagada<'), 1, 'Powered-off status must appear once');
+  assert(off.includes('Sin datos') && !off.includes('mini-bar'),
+    'Powered off keeps the distinct no-data note and no bar');
+  const german = render({...config, language: 'de'}, states);
+  assert(!german.includes('>Disponible<') && german.includes('°C') && !german.includes('mini-bar'),
+    'German ready render must translate the status and keep temperatures');
+}
+console.log('v0.3.0-beta.5 mini readable temperatures, single status, no bar verified.');
+
+// v0.3.0-beta.6: coloured spools on the mini photo, same boxes and
+// winding as the main dynamic photo; empty slot shows nothing, the
+// spool printing blinks, reduced motion stops the blink. The beta.5
+// fixes stay: no bar, temperatures in full, status once.
+{
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  assert(source.includes('mini-photo-winding') && source.includes('data-mini-photo-spool='),
+    'Mini photo spool overlays missing');
+  assert(source.includes('@media (prefers-reduced-motion:reduce){.mini-photo-active .mini-photo-winding{animation:none'),
+    'Mini photo blink must respect reduced motion');
+  const states = {
+    'sensor.printer_state': {state: 'printing'}, 'sensor.print_state': {state: 'printing'},
+    'sensor.progress': {state: '42'}, 'sensor.active_tool': {state: '0'},
+    'sensor.bed': {state: '65'}, 'sensor.ext1': {state: '220'},
+    'button.pause': {state: 'unknown'}, 'button.resume': {state: 'unknown'},
+    'button.cancel': {state: 'unknown'}, 'switch.power': {state: 'on'}
+  };
+  const spools = [['#e53935','570','PLA+'],['#1e88e5','36','PETG'],['#fdd835','350','PLA'],['#43a047','711','PLA+']];
+  spools.forEach(([color, weight, material], i) => {
+    states['sensor.t' + i + '_color'] = {state: color};
+    states['sensor.t' + i + '_weight'] = {state: weight};
+    states['sensor.t' + i + '_material'] = {state: material};
+    states['binary_sensor.t' + i + '_present'] = {state: 'on'};
+    states['sensor.t' + i + '_job'] = {state: i === 0 ? '120' : '0'};
+  });
+  const config = {printer_state:'sensor.printer_state', print_state:'sensor.print_state',
+    progress:'sensor.progress', active_tool:'sensor.active_tool',
+    bed_temperature:'sensor.bed', extruder1_temperature:'sensor.ext1',
+    pause_button:'button.pause', resume_button:'button.resume', cancel_button:'button.cancel',
+    power_switch_entity:'switch.power', language:'es'};
+  for (let i = 0; i < 4; i++) {
+    config['tool' + i + '_color'] = 'sensor.t' + i + '_color';
+    config['tool' + i + '_weight'] = 'sensor.t' + i + '_weight';
+    config['tool' + i + '_material'] = 'sensor.t' + i + '_material';
+    config['tool' + i + '_present'] = 'binary_sensor.t' + i + '_present';
+    config['tool' + i + '_job_estimated'] = 'sensor.t' + i + '_job';
+  }
+  const render = (cfg, st) => {
+    const el = new MiniCard();
+    el.shadowRoot = {innerHTML: '', querySelectorAll: () => []};
+    el.config = cfg; el._hass = {states: st, language: cfg.language || 'es', themes: {}};
+    el.render(); return el.shadowRoot.innerHTML;
+  };
+  const vivid = render(config, states);
+  for (let i = 0; i < 4; i++)
+    assert(vivid.includes('data-mini-photo-spool="' + i + '" data-mini-photo-color="' + spools[i][0] + '"'),
+      'Mini photo spool ' + (i + 1) + ' must show its real colour');
+  assert(vivid.includes('mini-photo-active') && vivid.includes('data-mini-photo-spool="0"'),
+    'Spool printing must blink on the mini photo');
+  assert(!vivid.includes('mini-bar') && vivid.includes('42 %'),
+    'Beta.5 no-bar fix must stay');
+  assert(vivid.includes('<span>Cama 65 °C</span>') && vivid.includes('<span>Hotend 220 °C</span>'),
+    'Beta.5 full temperatures must stay');
+  const empty = render(config, {...states, 'binary_sensor.t3_present': {state: 'off'}});
+  assert(!empty.includes('data-mini-photo-spool="3"'), 'Empty slot must show no spool on the photo');
+  assert(empty.includes('data-mini-photo-spool="0"'), 'Loaded spools stay on the photo');
+  const ready = render(config, {...states,
+    'sensor.printer_state': {state: 'ready'}, 'sensor.print_state': {state: 'standby'},
+    'sensor.progress': {state: '0'}});
+  assert.equal(ready.split('>Disponible<').length - 1, 1, 'Status must stay single');
+  assert(ready.includes('data-mini-photo-spool="2"'), 'Spools show on the photo while ready');
+}
+console.log('v0.3.0-beta.6 mini photo coloured spools verified.');
+
+// v0.3.0-beta.7: no dangling "·" before Hotend when temperatures
+// wrap, and Pause/Stop icons at the same visual size (inline SVG
+// in a shared 24x24 box) in the mini and the main card.
+{
+  assert(!source.includes('.mini-temps span+span::before'),
+    'Mini temperatures must not render a separator that can dangle at line start');
+  assert(source.includes('.mini-temps{display:flex;flex-wrap:wrap;column-gap:10px'),
+    'Mini temperatures keep a plain gap instead of the dot separator');
+  for (const glyph of ['icon:"⏸"', 'icon:"▶"', 'icon:"■"'])
+    assert(!source.includes(glyph), 'Uneven unicode control glyph must be gone: ' + glyph);
+  assert.equal(source.split('d="M7 5h4v14H7zM13 5h4v14h-4z"').length - 1, 2,
+    'Pause SVG icon must be shared by mini and main card');
+  assert.equal(source.split('d="M6 6h12v12H6z"').length - 1, 2,
+    'Stop SVG icon must be shared by mini and main card');
+  assert(source.includes('.mini-action svg{width:16px;height:16px'),
+    'Mini control icons must render at one size');
+  assert(source.includes('.printer-action svg{width:19px;height:19px'),
+    'Main control icons must render at one size');
+}
+console.log('v0.3.0-beta.7 mini temperature separator and equal control icons verified.');
