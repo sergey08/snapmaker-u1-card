@@ -171,14 +171,14 @@ console.log('Live camera and current-job thumbnail lightbox regression checks pa
 
 // Movable blocks must be stable, unique and backwards-compatible.
 const blockIds=vm.runInContext('SNAPMAKER_BLOCK_DEFINITIONS.map(b=>b.id)',context);
-assert.equal(blockIds.length,12,'Expected twelve individually movable card blocks');
-assert.equal(new Set(blockIds).size,12,'Duplicate block identifiers');
+assert.equal(blockIds.length,13,'Expected thirteen individually movable card blocks');
+assert.equal(new Set(blockIds).size,13,'Duplicate block identifiers');
 assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(undefined)',context)], [...blockIds], 'Existing cards must keep current default order');
 const customOrder=vm.runInContext('snapmakerBlockOrder(["camera","progress","camera","unknown"])',context);
 assert.equal(customOrder[0],"camera",'Configured first block must be honored');
 assert.equal(customOrder[1],"progress",'Configured second block must be honored');
-assert.equal([...customOrder].length,12,'Missing blocks must be appended');
-assert.equal([...new Set(customOrder)].length,12,'Invalid and duplicate IDs must be removed');
+assert.equal([...customOrder].length,13,'Missing blocks must be appended');
+assert.equal([...new Set(customOrder)].length,13,'Invalid and duplicate IDs must be removed');
 assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(["summary","history","camera"])',context)].slice(0,1),['camera'],'Removed summary/history block IDs in old configs must be ignored');
 assert(source.includes('cardSurface.replaceChildren(...blockElements)'), 'Visual blocks must reorder actual live DOM nodes');
 assert(source.includes('this.change("block_order",current)'), 'Editor must persist order in Lovelace configuration');
@@ -788,7 +788,7 @@ assert(source.includes('<select data-image-style>') &&
   'Beta.21 choice must be a visual editor menu, no YAML editing');
 assert(!blockIds.includes('printer'),
   'Beta.21 classic is a style of the image block, not a separate block');
-assert.equal(blockIds.length, 12, 'Beta.21 still 12 blocks');
+assert.equal(blockIds.length, 13, 'Touch screen block makes 13 blocks');
 for (const marker of ['class="scene-layout','filamentGuides','filamentPaths',
   'tool-active-label','head-printing','print-carriage moving',
   'querySelectorAll("[data-photo-tool],[data-spool-tool]")',
@@ -830,7 +830,7 @@ for (const [key, entry] of Object.entries(v020Dict))
 assert(!('imageStyle' in v020Dict) && !source.includes('"Completo":"Full","Compacto":"Compact",'),
   'Dead i18n keys must stay removed');
 const blockDefs = JSON.parse(vm.runInContext('JSON.stringify(SNAPMAKER_BLOCK_DEFINITIONS)', context));
-assert.equal(blockDefs.length, 12, 'Still 12 blocks');
+assert.equal(blockDefs.length, 13, 'Touch screen block makes 13 blocks');
 for (const block of blockDefs)
   for (const locale of ['es', ...i18nLocales])
     assert(block[locale], 'Missing block name: ' + locale + '/' + block.id);
@@ -1485,77 +1485,95 @@ console.log('v0.3.1-beta.2 separator-free remaining/layer verified.');
 }
 console.log('v0.3.2-beta.1 firmware version and emergency icon verified.');
 
-// v0.3.2-beta.2: optional printer panel link. The live camera is
-// a picture and the GUI screen a still image; embedding an
-// Ingress/Fluidd panel would nest the whole HA frontend, so the
-// card offers one button opening the user's own panel (e.g. an
-// Ingress path like /snapmaker_u1) full-screen. Empty or unsafe
-// values hide it; users without a panel see no change.
+// v0.3.2-beta.4: the optional buttons under the camera (printer
+// panel + touch screen, beta.2/3) are removed at the user's
+// request. Existing configurations that still carry
+// printer_panel_url / printer_touch_screen_url must keep working
+// with the keys simply ignored: no buttons, no editor fields, no
+// leftover i18n entries. Firmware line and emergency icon stay.
 {
   const MiniCard = registered.get('snapmaker-u1-mini-card');
   const el = new MiniCard();
-  const urlFor = value => { el.config = {printer_panel_url: value}; return el.printerPanelUrl(); };
-  assert.equal(urlFor('/snapmaker_u1'), '/snapmaker_u1', 'Ingress path must be accepted');
-  assert.equal(urlFor('https://example.local/panel'), 'https://example.local/panel',
-    'https panel URL must be accepted');
-  assert.equal(urlFor(''), '', 'Empty panel URL must hide the button');
-  assert.equal(urlFor('javascript:alert(1)'), '', 'javascript: URL must be rejected');
-  assert.equal(urlFor('//evil.example/x'), '', 'Protocol-relative URL must be rejected');
-  el.config = {printer_panel_url: '/snapmaker_u1'};
-  const link = el.printerPanelLinkHtml('es');
-  assert(link.includes('href="/snapmaker_u1"') && link.includes('target="_blank"') &&
-    link.includes('rel="noopener noreferrer"') && link.includes('Abrir pantalla de la impresora'),
-    'Panel link must open safely in a new tab with the Spanish label');
-  assert(el.printerPanelLinkHtml('de').includes('Druckerbildschirm öffnen'),
-    'German panel link label missing');
-  el.config = {};
-  assert.equal(el.printerPanelLinkHtml('es'), '', 'No panel configured means no button');
-  assert(source.includes('data-printer-panel-url'), 'Editor panel URL field missing');
-  assert(!source.includes('<iframe'), 'Card must not embed an Ingress iframe');
-  for (const key of ['Abrir pantalla de la impresora','Panel de la impresora (URL o ruta, opcional)']) {
-    const entry = JSON.parse(vm.runInContext(
-      'JSON.stringify(SNAPMAKER_V021_I18N[' + JSON.stringify(key) + '])', context));
-    for (const locale of ['en','fr','de','it','pt','nl'])
-      assert(entry[locale] && entry[locale].trim(), 'Missing panel translation: ' + locale + '/' + key);
-  }
-}
-console.log('v0.3.2-beta.2 optional printer panel link verified.');
-
-// v0.3.2-beta.3: optional touch-screen link. Extended firmware
-// serves the real touch UI at http://<printer>/screen/ (live
-// snapshot + touch posts, no X-Frame-Options/CSP), but embedding
-// that http page in an https Home Assistant is blocked as mixed
-// content and its Moonraker auth lives in that origin's
-// localStorage, so it opens full-screen in a new tab from a
-// second optional button, separate from the Ingress panel link.
-// No printer address is hard-coded or guessed; empty hides it.
-{
-  const MiniCard = registered.get('snapmaker-u1-mini-card');
-  const el = new MiniCard();
-  const urlFor = value => { el.config = {printer_touch_screen_url: value}; return el.printerTouchScreenUrl(); };
-  assert.equal(urlFor('http://printer.local/screen/'), 'http://printer.local/screen/',
-    'LAN touch screen URL must be accepted');
-  assert.equal(urlFor(''), '', 'Empty touch screen URL must hide the button');
-  assert.equal(urlFor('javascript:alert(1)'), '', 'javascript: touch URL must be rejected');
-  assert.equal(urlFor('//evil.example/screen/'), '', 'Protocol-relative touch URL must be rejected');
-  el.config = {printer_panel_url: '/snapmaker_u1', printer_touch_screen_url: 'http://printer.local/screen/'};
-  const links = el.printerLinksHtml('es');
-  assert(links.includes('href="/snapmaker_u1"') && links.includes('Abrir pantalla de la impresora') &&
-    links.includes('href="http://printer.local/screen/"') && links.includes('Abrir pantalla táctil') &&
-    (links.match(/target="_blank"/g) || []).length === 2,
-    'Panel and touch screen buttons must coexist, both opening in a new tab');
-  assert(el.printerTouchScreenLinkHtml('de').includes('Touchscreen öffnen'),
-    'German touch screen label missing');
-  el.config = {};
-  assert.equal(el.printerLinksHtml('es'), '', 'Nothing configured means no buttons');
-  assert(source.includes('data-printer-touch-screen-url'), 'Editor touch screen URL field missing');
+  el.config = {printer_panel_url: '/snapmaker_u1',
+    printer_touch_screen_url: 'http://printer.local/screen/'};
+  assert.equal(el.config.printer_panel_url, '/snapmaker_u1',
+    'Legacy panel key must be tolerated, not rejected');
+  for (const gone of ['printer_panel_url','printer_touch_screen_url',
+      'printerLinksHtml','printerPanelLinkHtml','printerTouchScreenLinkHtml',
+      'data-printer-panel-url','data-printer-touch-screen-url',
+      'printer-panel-link','Abrir pantalla de la impresora',
+      'Abrir pantalla táctil','Panel de la impresora (URL o ruta, opcional)',
+      'Pantalla táctil de la impresora (URL, opcional)'])
+    assert(!source.includes(gone), 'Removed camera-button code remains: ' + gone);
+  assert(source.includes('firmwareHtml'), 'Firmware line must stay');
   assert(!source.includes('192.168.'), 'No LAN address may be hard-coded in the card');
-  assert(!source.includes('<iframe'), 'Card must not embed the touch screen in an iframe');
-  for (const key of ['Abrir pantalla táctil','Pantalla táctil de la impresora (URL, opcional)']) {
+}
+console.log('v0.3.2-beta.4 camera buttons removed, legacy keys ignored.');
+
+// v0.3.2-beta.4: firmware line in the real frontend + embedded
+// touch screen. Ivan reported no firmware line in beta.3: the
+// frontend hass.devices entries are display-only (id/name/area, no
+// sw_version), so the beta.1 device fallback never matched outside
+// tests that simulated the full registry. The card now fetches
+// config/device_registry/list over the websocket once and merges
+// it. The touch screen replaces the removed buttons: an embedded
+// same-origin Ingress iframe (Ivan proved /api/ingress/<panel>/
+// screen/ works in an iframe card), lazy, never reloading while
+// open, clear message when powered off.
+{
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  const config = {exception_sensor:'binary_sensor.exception_lava',
+    printer_state:'sensor.printer_state_snapmaker_u1_despacho', language:'es'};
+  const states = {'binary_sensor.exception_lava':{state:'off',attributes:{}},
+    'sensor.printer_state_snapmaker_u1_despacho':{state:'ready'}};
+  // Exactly what the real frontend passes: display-only devices.
+  const displayHass = {states, language:'es', themes:{},
+    entities:{'binary_sensor.exception_lava':{device_id:'dev-lava',platform:'snapmaker_u1'}},
+    devices:{'dev-lava':{id:'dev-lava',name:'lava',name_by_user:null,area_id:null}},
+    callWS: async msg => {
+      assert.equal(msg.type, 'config/device_registry/list');
+      return [{id:'dev-lava',manufacturer:'Snapmaker',model:'U1',name:'lava',
+        sw_version:'2.0.0-paxx12-23'}];
+    }};
+  const el = new MiniCard();
+  el.shadowRoot = {innerHTML:'', querySelectorAll:() => []};
+  el.config = config; el._hass = displayHass; el.render();
+  assert(!el.shadowRoot.innerHTML.includes('data-firmware-version'),
+    'Display-only registry alone must not invent a firmware version');
+  el.ensureFirmwareDeviceRegistry().then(() => {
+    assert(el.shadowRoot.innerHTML.includes('Firmware 2.0.0-paxx12-23'),
+      'Full device registry fetch must surface the Lava sw_version');
+    console.log('v0.3.2-beta.4 firmware via device registry websocket verified.');
+  }).catch(error => { console.error(error); process.exitCode = 1; });
+  // Touch screen URL validation: same-origin Ingress path only.
+  const touch = new MiniCard();
+  const urlFor = value => { touch.config = {touch_screen_url:value}; return touch.touchScreenUrl(); };
+  assert.equal(urlFor('/api/ingress/snapmaker_u1/screen/'),
+    '/api/ingress/snapmaker_u1/screen/', 'Ingress screen path must be accepted');
+  assert.equal(urlFor('http://printer.local/screen/'), '',
+    'http LAN touch URL must be rejected (mixed content)');
+  assert.equal(urlFor('//evil.example/screen/'), '', 'Protocol-relative URL rejected');
+  assert.equal(urlFor(''), '', 'Empty touch URL hides the block');
+  touch.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/'};
+  const onHtml = touch.touchScreenHtml('es','on');
+  assert(onHtml.includes('data-touch-src="/api/ingress/snapmaker_u1/screen/"') &&
+    onHtml.includes('loading="lazy"') && onHtml.includes('aspect-ratio:100/60') &&
+    !onHtml.includes(' src='), 'Touch iframe must lazy-load at 60% aspect');
+  assert(touch.touchScreenHtml('es','off').includes('no está disponible'),
+    'Powered-off touch block must explain itself');
+  assert(touch.touchScreenHtml('de','off').includes('nicht verfügbar'),
+    'German powered-off touch message missing');
+  touch.config = {};
+  assert.equal(touch.touchScreenHtml('es','on'), '', 'No URL means no touch block');
+  assert(source.includes('data-touch-screen-url') || source.includes('touchScreenUrl'),
+    'Editor touch screen field missing');
+  assert(source.includes('id:"touch"'), 'Touch screen block definition missing');
+  for (const key of ['Pantalla táctil','Pantalla táctil incrustada (ruta Ingress, opcional)',
+      'La pantalla táctil no está disponible con la impresora apagada']) {
     const entry = JSON.parse(vm.runInContext(
       'JSON.stringify(SNAPMAKER_V021_I18N[' + JSON.stringify(key) + '])', context));
     for (const locale of ['en','fr','de','it','pt','nl'])
-      assert(entry[locale] && entry[locale].trim(), 'Missing touch screen translation: ' + locale + '/' + key);
+      assert(entry[locale] && entry[locale].trim(), 'Missing touch translation: ' + locale + '/' + key);
   }
 }
-console.log('v0.3.2-beta.3 optional touch screen link verified.');
+console.log('v0.3.2-beta.4 embedded touch screen verified.');
