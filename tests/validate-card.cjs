@@ -1520,3 +1520,42 @@ console.log('v0.3.2-beta.1 firmware version and emergency icon verified.');
   }
 }
 console.log('v0.3.2-beta.2 optional printer panel link verified.');
+
+// v0.3.2-beta.3: optional touch-screen link. Extended firmware
+// serves the real touch UI at http://<printer>/screen/ (live
+// snapshot + touch posts, no X-Frame-Options/CSP), but embedding
+// that http page in an https Home Assistant is blocked as mixed
+// content and its Moonraker auth lives in that origin's
+// localStorage, so it opens full-screen in a new tab from a
+// second optional button, separate from the Ingress panel link.
+// No printer address is hard-coded or guessed; empty hides it.
+{
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  const el = new MiniCard();
+  const urlFor = value => { el.config = {printer_touch_screen_url: value}; return el.printerTouchScreenUrl(); };
+  assert.equal(urlFor('http://printer.local/screen/'), 'http://printer.local/screen/',
+    'LAN touch screen URL must be accepted');
+  assert.equal(urlFor(''), '', 'Empty touch screen URL must hide the button');
+  assert.equal(urlFor('javascript:alert(1)'), '', 'javascript: touch URL must be rejected');
+  assert.equal(urlFor('//evil.example/screen/'), '', 'Protocol-relative touch URL must be rejected');
+  el.config = {printer_panel_url: '/snapmaker_u1', printer_touch_screen_url: 'http://printer.local/screen/'};
+  const links = el.printerLinksHtml('es');
+  assert(links.includes('href="/snapmaker_u1"') && links.includes('Abrir pantalla de la impresora') &&
+    links.includes('href="http://printer.local/screen/"') && links.includes('Abrir pantalla táctil') &&
+    (links.match(/target="_blank"/g) || []).length === 2,
+    'Panel and touch screen buttons must coexist, both opening in a new tab');
+  assert(el.printerTouchScreenLinkHtml('de').includes('Touchscreen öffnen'),
+    'German touch screen label missing');
+  el.config = {};
+  assert.equal(el.printerLinksHtml('es'), '', 'Nothing configured means no buttons');
+  assert(source.includes('data-printer-touch-screen-url'), 'Editor touch screen URL field missing');
+  assert(!source.includes('192.168.'), 'No LAN address may be hard-coded in the card');
+  assert(!source.includes('<iframe'), 'Card must not embed the touch screen in an iframe');
+  for (const key of ['Abrir pantalla táctil','Pantalla táctil de la impresora (URL, opcional)']) {
+    const entry = JSON.parse(vm.runInContext(
+      'JSON.stringify(SNAPMAKER_V021_I18N[' + JSON.stringify(key) + '])', context));
+    for (const locale of ['en','fr','de','it','pt','nl'])
+      assert(entry[locale] && entry[locale].trim(), 'Missing touch screen translation: ' + locale + '/' + key);
+  }
+}
+console.log('v0.3.2-beta.3 optional touch screen link verified.');
