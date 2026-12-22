@@ -1539,8 +1539,8 @@ console.log('v0.3.2-beta.5 camera buttons removed, legacy keys ignored.');
     printer_screen_source:'touch'};
   const onHtml = touch.touchScreenHtml('es','on','https://example.local/gui.png');
   assert(onHtml.includes('data-touch-src="/api/ingress/snapmaker_u1/screen/"') &&
-    onHtml.includes('loading="lazy"') && onHtml.includes('aspect-ratio:100/60') &&
-    !onHtml.includes(' src='), 'Touch iframe must lazy-load at 60% aspect');
+    onHtml.includes('aspect-ratio:100/60') &&
+    !onHtml.includes(' src='), 'Touch iframe must defer src at 60% aspect');
   assert(touch.touchScreenHtml('es','off','').includes('no está disponible'),
     'Powered-off touch block must explain itself');
   assert(touch.touchScreenHtml('de','off','').includes('nicht verfügbar'),
@@ -1709,7 +1709,7 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
   context.fetch = async () => ({ok: true, redirected: true,
     url: 'https://ha.local/snapmaker_u1/screen/?replace=1'});
   context.document.createElement = () => ({style: {}, remove() {}});
-  el.shadowRoot = {appendChild(node) { resolverRoute = node.route; }};
+  el.shadowRoot = {appendChild(node) { resolverRoute = node.route; }, removeChild() {}};
   (async () => {
     await el.prepareTouchScreenFrame(frame, frame.dataset.touchSrc, 'es');
     assert.equal(frame.src, '/api/hassio_ingress/token/screen/',
@@ -1720,12 +1720,26 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
       String(context.document.cookie).includes('path=/api/hassio_ingress/'),
       'Ingress session cookie must be set for hassio path');
     el.cleanupTouchScreenSession();
+    // beta.9: /api/ingress/ is hass_ingress, whose session is
+    // ha-ingress/session + ingress_token cookie, NOT the
+    // Supervisor __ingressSession beta.8 wrongly called.
+    calls.length = 0;
+    context.document.cookie = '';
     await el.prepareTouchScreenFrame(appFrame, appFrame.dataset.touchSrc, 'es');
     assert.equal(appFrame.src, '/api/ingress/snapmaker_u1/screen/',
       'App iframe src set after panel preload');
+    assert(calls.includes('ha-ingress/session'),
+      'hass_ingress session must be created for /api/ingress/ paths');
+    assert(!calls.includes('supervisor/ingress/session'),
+      'Supervisor session must not be used for hass_ingress paths');
+    assert(String(context.document.cookie).includes('ingress_token=test-session') &&
+      String(context.document.cookie).includes('path=/api/ingress/'),
+      'ingress_token cookie must be set for hass_ingress path');
     assert(resolverRoute && resolverRoute.path === '/snapmaker_u1/screen/',
       'Companion app must preload the panel route before iframe load');
+    assert(!source.includes('window.__ingressSession?.init'),
+      'Wrong Supervisor session global must not be called');
     el.cleanupTouchScreenSession();
-    console.log('v0.3.2-beta.8 Ingress session preparation verified.');
+    console.log('v0.3.2-beta.9 hass_ingress session verified.');
   })().catch((error) => { console.error(error); process.exitCode = 1; });
 }

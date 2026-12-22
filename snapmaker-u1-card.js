@@ -321,21 +321,25 @@ class SnapmakerU1Card extends HTMLElement {
     // still offer the screen camera whenever both exist.
     return this.touchScreenUrl()?"touch":"camera";
   }
-  // Ingress session handling (beta.8): pointing an iframe straight
-  // at /api/ingress/<panel>/screen/ is not enough in the companion
-  // app: hass_ingress answers with a redirect to the panel route
-  // (?replace=...) and the frame sits on the Home Assistant
-  // "Loading..." splash forever, which is what Ivan captured on
-  // mobile. The addon-iframe-card that worked for him first
-  // creates/validates the Ingress session and, in the app,
-  // preloads the panel through partial-panel-resolver so the
-  // ingress element registers and its session cookie exists
-  // before the iframe src is set. Supervisor add-on paths
-  // (/api/hassio_ingress/<token>/...) need the ingress_session
-  // cookie from supervisor/ingress/session (fallback
-  // supervisor/api /ingress/session), validated every minute and
-  // recreated when it expires. Tokens live only in the cookie,
-  // never in config, logs or notes.
+  // Ingress session handling (beta.9, corrected after reading the
+  // real addon-iframe-card and hass_ingress sources line by line):
+  // beta.8 called window.__ingressSession for /api/ingress/ paths,
+  // but that global is the Supervisor (hassio) session manager.
+  // hass_ingress has its own: window.__haIngressSession, websocket
+  // ha-ingress/session + ha-ingress/validate_session, cookie
+  // ingress_token on path /api/ingress/. Without that cookie the
+  // backend redirects the iframe to the panel route and the frame
+  // sits on the HA "Loading..." splash (Ivan, mobile, beta.8).
+  // addon-iframe-card itself does NOT create a session for
+  // /api/ingress/ URLs (its _fixConfig only treats hassio paths
+  // and add-on slugs as ingress); it only runs _fixAppShow, whose
+  // partial-panel-resolver preload makes the panel element create
+  // the ha-ingress cookie as a side effect. We create the cookie
+  // directly, exactly like the panel element does, and keep the
+  // _fixAppShow preload verbatim as a fallback. Supervisor paths
+  // (/api/hassio_ingress/<token>/...) keep the ingress_session
+  // cookie from supervisor/ingress/session, validated every
+  // minute. Tokens live only in cookies/memory, never in config.
   ingressKind(url){
     if(/^\/api\/hassio_ingress\//.test(url||""))return "hassio";
     if(/^\/api\/ingress\//.test(url||""))return "ingress";
@@ -375,30 +379,60 @@ class SnapmakerU1Card extends HTMLElement {
     this.setHassioIngressCookie(session);
     return session;
   }
+  setHaIngressCookie(session){
+    document.cookie="ingress_token="+session+";path=/api/ingress/;SameSite=Strict"+(location.protocol==="https:"?";Secure":"");
+  }
+  async createHaIngressSession(){
+    // Prefer hass_ingress' own helper when its entrypoint has
+    // loaded; it sets the same cookie and keeps it validated.
+    if(window.__haIngressSession?.init){
+      const ok=await window.__haIngressSession.init(this._hass);
+      if(ok)return window.__haIngressSession.session||"";
+    }
+    const resp=await this._hass.callWS({type:"ha-ingress/session"});
+    const session=resp?.session||"";
+    if(!session)throw new Error("ha-ingress session missing");
+    this._haIngressSession=session;
+    this.setHaIngressCookie(session);
+    return session;
+  }
+  async validateHaIngressSession(){
+    if(window.__haIngressSession?.init){
+      const ok=await window.__haIngressSession.init(this._hass);
+      if(ok)return;
+    }
+    const session=this._haIngressSession;
+    if(!session)return this.createHaIngressSession();
+    try{
+      await this._hass.callWS({type:"ha-ingress/validate_session",session});
+      this.setHaIngressCookie(session);
+    }catch(error){
+      return this.createHaIngressSession();
+    }
+  }
   async prepareIngressPanel(url){
-    // hass_ingress registers window.__ingressSession once its
-    // entrypoint loads; init creates/validates its session cookie.
-    try{await window.__ingressSession?.init?.(this._hass);}catch(error){}
-    this._ingressSessionHeld=Boolean(window.__ingressSession);
-    // Companion-app workaround (same as addon-iframe-card): in the
-    // app, /api/ingress/... redirects to the panel route with a
-    // replace parameter; loading that route once through
-    // partial-panel-resolver registers the ingress panel element
-    // and session, after which the plain iframe URL loads.
-    if(!window.externalApp&&!window.webkit)return;
-    const response=await fetch(url,{credentials:"same-origin"});
-    if(!response.ok||!response.redirected)return;
-    const target=new URL(response.url);
-    if(target.origin!==location.origin||!target.searchParams.has("replace"))return;
-    const resolver=document.createElement("partial-panel-resolver");
-    resolver.hass=this._hass;
-    resolver.route={prefix:"",path:target.pathname};
-    resolver.style.display="none";
-    (this.shadowRoot||this).appendChild(resolver);
-    await new Promise(resolve=>setTimeout(resolve,1000));
-    resolver.remove();
-    try{await window.__ingressSession?.init?.(this._hass);}catch(error){}
-    this._ingressSessionHeld=Boolean(window.__ingressSession);
+    await this.createHaIngressSession();
+    // _fixAppShow, verbatim from addon-iframe-card: in the
+    // companion app, /api/ingress/... may redirect to the panel
+    // route with a replace parameter; loading that route once
+    // through partial-panel-resolver registers the panel element
+    // before the iframe src is set.
+    try{
+      if(!window.externalApp&&!window.webkit)return;
+      if(!url.startsWith("/api/ingress/"))return;
+      const response=await fetch(url);
+      if(!response.ok||!response.redirected)return;
+      const target=new URL(response.url);
+      if(target.origin!==location.origin||!target.searchParams.has("replace"))return;
+      const resolver=document.createElement("partial-panel-resolver");
+      resolver.hass=this._hass;
+      resolver.route={prefix:"",path:target.pathname};
+      const root=this.shadowRoot||this;
+      root.appendChild(resolver);
+      await new Promise(resolve=>setTimeout(resolve,1000));
+      root.removeChild(resolver);
+      await this.createHaIngressSession();
+    }catch(error){}
   }
   cleanupTouchScreenSession(){
     if(this._ingressKeepAliveTimer){clearInterval(this._ingressKeepAliveTimer);this._ingressKeepAliveTimer=null;}
@@ -406,7 +440,7 @@ class SnapmakerU1Card extends HTMLElement {
       this._ingressConnection.removeEventListener?.("ready",this._ingressReconnectHandler);
     }
     this._ingressReconnectHandler=null;this._ingressConnection=null;
-    if(this._ingressSessionHeld){try{window.__ingressSession?.fini?.();}catch(error){}this._ingressSessionHeld=false;}
+    this._ingressSessionHeld=false;
     this._touchScreenPreparedUrl="";
   }
   async prepareTouchScreenFrame(frame,url,lang){
@@ -425,7 +459,7 @@ class SnapmakerU1Card extends HTMLElement {
         this._ingressKeepAliveTimer=setInterval(async()=>{
           try{
             if(kind==="hassio")await this.validateHassioIngressSession();
-            else await window.__ingressSession?.init?.(this._hass);
+            else await this.validateHaIngressSession();
           }catch(error){}
         },60000);
         const connection=this._hass?.connection;
@@ -465,7 +499,7 @@ class SnapmakerU1Card extends HTMLElement {
       const label=snapmakerText("Pantalla táctil",lang,"Touch screen");
       // data-touch-src, not src: the iframe only loads once its
       // block is expanded (lazy), wired after blocks assemble.
-      return `<div class="gui-screen touch-screen">${this.screenSourceSwitchHtml(lang,source,url,guiCameraUrl)}<iframe data-touch-src="${this.esc(url)}" title="${this.esc(label)}" loading="lazy" allow="fullscreen" style="aspect-ratio:100/${this.touchScreenAspectRatio()}"></iframe></div>`;
+      return `<div class="gui-screen touch-screen">${this.screenSourceSwitchHtml(lang,source,url,guiCameraUrl)}<iframe data-touch-src="${this.esc(url)}" title="${this.esc(label)}" allow="fullscreen" style="aspect-ratio:100/${this.touchScreenAspectRatio()}"></iframe></div>`;
     }
     if(!guiCameraUrl)return "";
     return `<div class="gui-screen">${this.screenSourceSwitchHtml(lang,source,url,guiCameraUrl)}<img src="${this.esc(guiCameraUrl)}" alt="Snapmaker U1 GUI" loading="lazy" style="display:block;width:100%;height:auto;max-height:400px;object-fit:contain;margin-top:10px;border-radius:8px"></div>`;
