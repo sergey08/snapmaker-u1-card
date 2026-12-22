@@ -104,6 +104,7 @@ class SnapmakerU1Card extends HTMLElement {
     const c=this.config;
     const ids=new Set(Object.values(c).filter(v=>typeof v==="string"&&/^(sensor|binary_sensor|camera|button|switch|light|number|input_boolean)\./.test(v)));
     for(const cam of snapmakerLiveCameras(c))ids.add(cam.entity);
+    for(let tool=0;tool<4;tool++){const tempId=this.resolveToolTemperatureEntity(tool);if(tempId)ids.add(tempId);}
     if(c.show_spoolman_inventory===true)for(const id of Object.keys(hass.states))if(/^sensor\.spoolman_spool_\d+(?:_color_hex|_filament_name|_vendor)?$/.test(id))ids.add(id);
     const language=cardLanguage(c,hass);
     const themeSignature=JSON.stringify([hass.themes?.darkMode,hass.themes?.theme,hass.themes?.themes?.[hass.themes?.theme]]);
@@ -170,6 +171,24 @@ class SnapmakerU1Card extends HTMLElement {
   // Shown by default only when a switch is configured or unambiguously
   // auto-detected; show_power_button:false hides it even with a switch,
   // and true never invents a button without an entity.
+  // Klipper/Moonraker names the four hotends extruder, extruder1,
+  // extruder2, extruder3 (T0-T3), while this card's config keys are
+  // extruder1_temperature..extruder4_temperature (also T0-T3). The
+  // pre-v0.3.1 auto-detection matched the config number to the
+  // entity number, shifting every head by one: a fresh mini card
+  // showed the parked T3 temperature while T2 was printing at
+  // 220 C. When the configured entity is exactly that shifted
+  // Klipper name and the correct sibling entity exists, read the
+  // correct one; any other configured entity is used untouched.
+  resolveToolTemperatureEntity(tool){
+    const configured=this.config?.["extruder"+(tool+1)+"_temperature"]||"";
+    const match=String(configured).match(/^sensor\.extruder(\d)_temperature(.*)$/);
+    if(match&&Number(match[1])===tool+1){
+      const corrected="sensor.extruder"+(tool===0?"":tool)+"_temperature"+match[2];
+      if(this._hass?.states?.[corrected])return corrected;
+    }
+    return configured;
+  }
   powerButtonVisible(powerEntity){
     return Boolean(powerEntity)&&this.config?.show_power_button!==false;
   }
@@ -254,7 +273,7 @@ class SnapmakerU1Card extends HTMLElement {
     const metric=(id,suffix="")=>{const v=this.read(id);return ["unknown","unavailable","none",""].includes(String(v).toLowerCase())?"—":this.esc(v)+suffix;};
     const layer=(printing||paused)?metric(c.current_layer):"—", total=(printing||paused)?metric(c.total_layers):"—";
     const rawRemaining=this.read(c.time_left);
-    const remaining=(!printing && !paused)?"—":(()=>{const n=Number(rawRemaining);if(!Number.isFinite(n)||n<0||["unknown","unavailable",""].includes(rawRemaining))return "—";const unit=this._hass?.states?.[c.time_left]?.attributes?.unit_of_measurement;const minutes=unit==="s"?Math.ceil(n/60):unit==="h"?Math.ceil(n*60):Math.ceil(n);return `${Math.floor(minutes/60)} h ${String(minutes%60).padStart(2,"0")} min`;})();
+    let remaining=(!printing && !paused)?"—":(()=>{const n=Number(rawRemaining);if(!Number.isFinite(n)||n<0||["unknown","unavailable",""].includes(rawRemaining))return "—";const unit=this._hass?.states?.[c.time_left]?.attributes?.unit_of_measurement;const minutes=unit==="s"?Math.ceil(n/60):unit==="h"?Math.ceil(n*60):Math.ceil(n);return `${Math.floor(minutes/60)} h ${String(minutes%60).padStart(2,"0")} min`;})();
     const chamber=metric(c.chamber_temperature," °C");
     const plannedTools=[0,1,2,3].map(i=>{
       const raw=this.read(c["tool"+i+"_job_estimated"]);
@@ -360,7 +379,7 @@ class SnapmakerU1Card extends HTMLElement {
     // fictitious value. Same entities the card already uses.
     const tempValue=(id)=>{const raw=this.read(id);if(!valid(raw))return null;const n=Number(raw);return Number.isFinite(n)?Math.round(n):null;};
     const bedTemp=tempValue(c.bed_temperature);
-    const hotendTemp=printing&&active!==null?tempValue(c["extruder"+(active+1)+"_temperature"]):null;
+    const hotendTemp=printing&&active!==null?tempValue(this.resolveToolTemperatureEntity(active)):null;
     const photoBedTemp=bedTemp===null?"":`<div class="photo-bed-temp" data-photo-bed-temp="${bedTemp}" aria-hidden="true">${bedTemp} °C</div>`;
     // Growing piece on the build plate (beta.16): the real job
     // thumbnail when the configured thumbnail camera has one,
@@ -441,7 +460,7 @@ class SnapmakerU1Card extends HTMLElement {
     const heads=headColors.map((color,i)=>{
       const highlighted=printing && active===i;
       const planned=plannedTools[i] || ((printing||paused) && active===i);
-      const temp=metric(c["extruder"+(i+1)+"_temperature"]," °C");
+      const temp=metric(this.resolveToolTemperatureEntity(i)," °C");
       return `<g class="head ${highlighted?"head-printing":""} ${planned?"head-planned":""}" transform="translate(${105+i*52},29)" style="--head-color:${color}">
         <text x="0" y="-20" text-anchor="middle" font-size="10" font-weight="700" fill="${highlighted?color:"#e3eff7"}">${this.esc(temp)}</text><rect x="-18" y="-12" width="36" height="30" rx="5" fill="#111c27" stroke="${planned?color:"#667d90"}" stroke-width="2"/><rect x="-12" y="-7" width="24" height="6" rx="2" fill="#344655"/><rect x="-9" y="8" width="18" height="7" rx="2" fill="#263b4b"/><path d="M-14 -10 H14 M-14 16 H14" stroke="#91a5b2" stroke-width="1" opacity=".65"/><rect x="-15" y="-3" width="4" height="14" rx="1" fill="#455f71"/><rect x="11" y="-3" width="4" height="14" rx="1" fill="#455f71"/>
         <path d="M-6 18 H6 L3 25 H-3Z" fill="${highlighted?color:"#a4b4bf"}"/>
@@ -530,6 +549,7 @@ ${heads}
     const rawEta=this.read(c.print_eta);
     let eta="—";
     if(printing||paused){const date=valid(rawEta)?Date.parse(rawEta):NaN;if(Number.isFinite(date))eta=new Intl.DateTimeFormat(snapmakerLocale(lang),{hour:"2-digit",minute:"2-digit"}).format(new Date(date));else if(printing&&valid(rawRemaining)&&Number.isFinite(Number(rawRemaining))&&Number(rawRemaining)>0){const unit=this._hass?.states?.[c.time_left]?.attributes?.unit_of_measurement;const mins=unit==="s"?Number(rawRemaining)/60:unit==="h"?Number(rawRemaining)*60:Number(rawRemaining);eta=new Intl.DateTimeFormat(snapmakerLocale(lang),{hour:"2-digit",minute:"2-digit"}).format(new Date(Date.now()+mins*60000));}}
+    if(remaining==="—"&&(printing||paused)){const etaDate=valid(rawEta)?Date.parse(rawEta):NaN;if(Number.isFinite(etaDate)){const mins=Math.max(0,Math.ceil((etaDate-Date.now())/60000));remaining=`${Math.floor(mins/60)} h ${String(mins%60).padStart(2,"0")} min`;}}
     // Prefer the firmware timestamp; use its remaining-time sensor only as fallback.
     const etaConfidence="";
     const exception=this._hass?.states?.[c.exception_sensor];
@@ -1323,18 +1343,23 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
     const valid=v=>!["unknown","unavailable","none","null",""].includes(String(v).trim().toLowerCase());
     const rawRemaining=this.read(c.time_left);
     const remainingMinutes=(()=>{const n=Number(rawRemaining);if(!valid(rawRemaining)||!Number.isFinite(n)||n<0)return null;const u=this._hass?.states?.[c.time_left]?.attributes?.unit_of_measurement;return u==="h"?n*60:u==="s"?n/60:n;})();
-    let etaText="—";
+    let etaText="—",etaMinutes=null;
     if(printing||paused){
       const rawEta=this.read(c.print_eta),etaDate=valid(rawEta)?Date.parse(rawEta):NaN;
-      if(Number.isFinite(etaDate))etaText=new Intl.DateTimeFormat(snapmakerLocale(lang),{hour:"2-digit",minute:"2-digit"}).format(new Date(etaDate));
+      if(Number.isFinite(etaDate)){etaText=new Intl.DateTimeFormat(snapmakerLocale(lang),{hour:"2-digit",minute:"2-digit"}).format(new Date(etaDate));etaMinutes=Math.max(0,(etaDate-Date.now())/60000);}
       else if(remainingMinutes!==null)etaText=new Intl.DateTimeFormat(snapmakerLocale(lang),{hour:"2-digit",minute:"2-digit"}).format(new Date(Date.now()+remainingMinutes*60000));
     }
-    const remainingText=(printing||paused)&&remainingMinutes!==null?(()=>{const total=Math.round(remainingMinutes),h=Math.floor(total/60),m=total%60;return h>0?h+" h "+String(m).padStart(2,"0")+" min":m+" min";})():"—";
+    // Finish and remaining must agree: when the remaining-time
+    // sensor is missing or unconfigured (auto-detection used to
+    // leave it ambiguous next to the slicer estimate), derive the
+    // remaining time from the estimated finish instead of "—".
+    const effectiveRemaining=remainingMinutes!==null?remainingMinutes:etaMinutes;
+    const remainingText=(printing||paused)&&effectiveRemaining!==null?(()=>{const total=Math.round(effectiveRemaining),h=Math.floor(total/60),m=total%60;return h>0?h+" h "+String(m).padStart(2,"0")+" min":m+" min";})():"—";
     const layerNow=this.read(c.current_layer),layerTotal=this.read(c.total_layers);
     const layerText=(printing||paused)&&valid(layerNow)?snapmakerMiniText("layerOf",lang)+" "+this.esc(layerNow)+(valid(layerTotal)?"/"+this.esc(layerTotal):""):"";
     const tempValue=id=>{const raw=this.read(id);if(!valid(raw))return null;const n=Number(raw);return Number.isFinite(n)?Math.round(n):null;};
     const bedTemp=tempValue(c.bed_temperature);
-    const hotendTemp=active!==null?tempValue(c["extruder"+(active+1)+"_temperature"]):null;
+    const hotendTemp=active!==null?tempValue(this.resolveToolTemperatureEntity(active)):null;
     const tempParts=[bedTemp!==null?snapmakerText("Cama",lang,"Bed")+" "+bedTemp+" °C":"",hotendTemp!==null?snapmakerMiniText("hotend",lang)+" "+hotendTemp+" °C":""].filter(Boolean);
     const temps=tempParts.map(part=>`<span>${this.esc(part)}</span>`).join("");
     // Same spool resolution as the main card: configured entities
@@ -1594,7 +1619,7 @@ class SnapmakerU1CardEditor extends HTMLElement {
     const all=Object.keys(states);
     const specs={printer_state:["sensor",["printer_state","printer_status"]],print_state:["sensor",["current_print_state","print_state"]],progress:["sensor",["progress"]],active_tool:["sensor",["active_tool"]],current_layer:["sensor",["current_layer"]],total_layers:["sensor",["total_layer"]],time_left:["sensor",["print_time_left","time_left"]],bed_temperature:["sensor",["bed_temperature"]],chamber_temperature:["sensor",["cavity_temp","chamber_temperature"]],filename:["sensor",["filename"]],print_eta:["sensor",["print_eta"]],thumbnail_camera:["camera",["thumbnail"]],live_camera:["camera",["case","live"]],exception_sensor:["binary_sensor",["exception"]],led_light_entity:["light",["led_cavity_led","snapmaker"]],update_available_sensor:["binary_sensor",["update_available_lava","update_available"]],power_switch_entity:["switch",["impresora3d","impresora_3d","printer_power","snapmaker_u1_power","u1_power"]],pause_button:["button",["pause_print"]],resume_button:["button",["resume_print"]],cancel_button:["button",["cancel_print"]],emergency_button:["button",["emergency_stop"]],power_sensor:["sensor",["energy_power","printer_power"]],daily_energy_sensor:["sensor",["energy_today","daily_energy"]],energy_sensor:["sensor",["energy_total"]],electricity_price_sensor:["sensor",["precio_kwh","electricity_price"]]};
     for(let i=0;i<4;i++){
-      specs["extruder"+(i+1)+"_temperature"]=["sensor",["head_"+i+"_nozzle_temperature","extruder"+(i+1)+"_temperature"]];
+      specs["extruder"+(i+1)+"_temperature"]=["sensor",["head_"+i+"_nozzle_temperature",i===0?"extruder_temperature":"extruder"+i+"_temperature"]];
       for(const [k,terms,domain] of [["present",["slot_"+i+"_filament_present"],"binary_sensor"],["job_estimated",["slot_"+i+"_job_filament_estimated"],"sensor"],["color",["u1_t"+i+"_color"],"sensor"],["weight",["u1_t"+i+"_peso","u1_t"+i+"_weight"],"sensor"],["material",["t"+i+"_filamento_display"],"sensor"]])specs["tool"+i+"_"+k]=[domain,terms];
     }
     const printerIds=all.filter(id=>/snapmaker|lava/i.test(id));
@@ -1605,7 +1630,7 @@ class SnapmakerU1CardEditor extends HTMLElement {
       const matches=all.filter(id=>id.startsWith(domain+".")&&terms.some(t=>id.includes(t)));
       const scoped=matches.filter(id=>/snapmaker|lava|spoolman|u1_/i.test(id));
       const pool=scoped.length?scoped:matches;
-      const ranked=pool.map(id=>({id,score:(/snapmaker|lava|u1_/i.test(id)?5:0)+(id.includes("snapmaker_u1")?3:0)+(terms.some(t=>id.endsWith(t))?2:0)})).sort((a,b)=>b.score-a.score);
+      const ranked=pool.map(id=>({id,score:(/snapmaker|lava|u1_/i.test(id)?5:0)+(id.includes("snapmaker_u1")?3:0)+(terms.some(t=>id.endsWith(t))?2:0)-(key==="time_left"&&/slicer|estimate/.test(id)?4:0)})).sort((a,b)=>b.score-a.score);
       if(ranked.length===1||ranked.length>1&&ranked[0].score>ranked[1].score&&ranked[0].score>=5){detected[key]=ranked[0].id;}
       else if(ranked.length>0){ambiguous.push(key);candidates[key]=ranked.map(x=>x.id);}
     }
