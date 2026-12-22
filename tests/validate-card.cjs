@@ -1547,13 +1547,20 @@ console.log('v0.3.2-beta.5 camera buttons removed, legacy keys ignored.');
     'German powered-off touch message missing');
   touch.config = {};
   assert.equal(touch.touchScreenHtml('es','on',''), '', 'No source means no screen block');
-  // Default source stays camera for existing configurations, and
-  // the visible switch offers both sources when both exist.
+  // Beta.6: an unset source prefers the configured/detected
+  // Ingress touch screen; explicit camera still wins, and the
+  // visible switch offers both sources when both exist.
   touch.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/'};
+  const touchDefaultHtml = touch.touchScreenHtml('es','on','https://example.local/gui.png');
+  assert(touchDefaultHtml.includes('data-touch-src=') &&
+    touchDefaultHtml.includes('data-screen-source="camera"'),
+    'Unset source must prefer the Ingress touch screen');
+  touch.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/',
+    printer_screen_source:'camera'};
   const cameraHtml = touch.touchScreenHtml('es','on','https://example.local/gui.png');
   assert(cameraHtml.includes('<img') && cameraHtml.includes('data-screen-source="touch"') &&
     cameraHtml.includes('Pantalla táctil Ingress'),
-    'Default camera source with visible switch to Ingress touch');
+    'Explicit camera source with visible switch to Ingress touch');
   assert(onHtml.includes('data-screen-source="camera"'),
     'Touch source must offer switching back to camera');
   assert(source.includes('data-touch-screen-url') || source.includes('touchScreenUrl'),
@@ -1568,3 +1575,58 @@ console.log('v0.3.2-beta.5 camera buttons removed, legacy keys ignored.');
   }
 }
 console.log('v0.3.2-beta.5 embedded touch screen verified.');
+
+// v0.3.2-beta.6: Printer screen gets its own editor section,
+// separate from Live cameras, and detects the available options:
+// Ingress touch screen from the real panel registry (no guessed
+// slug, ambiguous panels never auto-pick) and GUI screen cameras.
+{
+  const candidates = vm.runInContext(`snapmakerIngressTouchCandidates({panels:{
+    snapmaker_u1:{url_path:'snapmaker_u1',title:'Snapmaker U1',component_name:'ingress'},
+    lovelace:{url_path:'lovelace',title:'Resumen',component_name:'lovelace'},
+    frigate:{url_path:'frigate',title:'Frigate',component_name:'ingress'}}})`, context);
+  assert.equal(candidates.length, 1, 'Only the printer Ingress panel is a candidate');
+  assert.equal(candidates[0].url, '/api/ingress/snapmaker_u1/screen/',
+    'Detected Ingress screen path');
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  const el = new MiniCard();
+  el.config = {};
+  el._hass = {panels:{snapmaker_u1:{url_path:'snapmaker_u1',title:'Snapmaker U1',component_name:'ingress'}}};
+  assert.equal(el.touchScreenUrl(), '/api/ingress/snapmaker_u1/screen/',
+    'Single detected Ingress panel works without manual configuration');
+  assert.equal(el.printerScreenSource(), 'touch',
+    'Detected Ingress touch screen is the default source');
+  el.config = {printer_screen_source:'camera'};
+  assert.equal(el.printerScreenSource(), 'camera',
+    'Explicit camera choice beats detection');
+  el.config = {};
+  el._hass = {panels:{
+    snapmaker_u1:{url_path:'snapmaker_u1',title:'Snapmaker U1',component_name:'ingress'},
+    fluidd:{url_path:'fluidd',title:'Fluidd',component_name:'ingress'}}};
+  assert.equal(el.touchScreenUrl(), '',
+    'Ambiguous Ingress panels must not auto-pick a slug');
+  const gui = vm.runInContext(`snapmakerGuiCameraCandidates({states:{
+    'camera.gui_snapmaker_u1_despacho':{state:'unavailable',attributes:{friendly_name:'SnapMaker U1 Gui'}},
+    'camera.gui_snapmaker_u1_despacho_2':{state:'idle',attributes:{friendly_name:'SnapMaker U1 Gui'}},
+    'camera.patio':{state:'streaming',attributes:{friendly_name:'Patio'}}}})`, context);
+  assert.equal(gui.length, 2, 'Both GUI screen cameras detected');
+  assert.equal(gui[0].entity, 'camera.gui_snapmaker_u1_despacho_2',
+    'Available GUI camera first');
+  assert(source.includes('dataset.editorGroup="printer-screen"'),
+    'Printer screen must have its own editor section');
+  const cameraSection = source.slice(source.indexOf('cameraEditor.innerHTML'),
+    source.indexOf('dataset.editorGroup="printer-screen"'));
+  assert(!cameraSection.includes('printerScreenSource') &&
+    !cameraSection.includes('touchScreenUrl'),
+    'Screen fields must leave the Live cameras editor section');
+  for (const key of ['Pantalla de la impresora','Opciones detectadas',
+      'Usar esta opción','Altura de la pantalla táctil (%)',
+      'Elige la cámara de pantalla o la pantalla táctil Ingress detectada.']) {
+    const entry = JSON.parse(vm.runInContext(
+      'JSON.stringify(SNAPMAKER_V021_I18N[' + JSON.stringify(key) + '])', context));
+    for (const locale of ['en','fr','de','it','pt','nl'])
+      assert(entry[locale] && entry[locale].trim(),
+        'Missing beta.6 translation: ' + locale + '/' + key);
+  }
+}
+console.log('v0.3.2-beta.6 printer screen section and detection verified.');
