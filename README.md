@@ -22,6 +22,7 @@ The card supports **English (`en`), Español (`es`), Français (`fr`), Deutsch (
 
 ## Features
 
+- **Mini card:** a second compact card in the same plugin, `custom:snapmaker-u1-mini-card`, for summary dashboards: reduced printer photo, status, progress, estimated finish and remaining time, bed/hotend temperatures, the four spools with colour, material and grams (in-use spool marked, empty slots shown empty) and Pause/Resume + Stop with confirmation. It shares the same visual editor, entity configuration and seven languages as the main card, so you can keep the full card on your 3D dashboard and the mini on your home summary without configuring entities twice.
 - **Reorderable, collapsible and hideable card blocks:** twelve individually framed sections (status/power, printer image, progress/temperatures, current job/alerts, filament, energy/costs, charts, print controls, live camera, printer GUI, lighting and Spoolman inventory). Tap a block header to collapse it (remembered per card in the browser); hide blocks or set them collapsed by default in the editor (`hidden_blocks`, `collapsed_blocks`). In the visual card editor, open **Block order** and drag each section by the six-dot `⠿` handle; use Alt + Up/Down or the arrow buttons for keyboard/touch navigation. Order is saved per card in `block_order`, and older cards retain the original order until changed. In Home Assistant's card editor, **all 12 framed sections remain visible even if the printer is powered off**, with placeholders for inactive/empty sections and disabled printer actions. The normal dashboard remains compact while the printer is off. Missing/optional sections stay hidden on the dashboard without losing their saved position.
 - Four toolheads (T0–T3), temperatures, active tool and filament information.
 - Print status, progress, layers, estimated time and current-job thumbnail.
@@ -103,6 +104,8 @@ update_available_sensor: binary_sensor.update_available_lava
 title: ""
 ```
 
+The mini card uses the same configuration with a different type: `type: custom:snapmaker-u1-mini-card`. Add it from the card picker as **Snapmaker U1 Mini Card** and reuse the same entity settings as the main card.
+
 The GUI camera is read-only. The LED entity must support Home Assistant light services; brightness depends on the integration. A brightness of 0% turns the light off. The update banner appears when the configured binary sensor is on.
 
 ## Safety, development and releases
@@ -137,6 +140,7 @@ La tarjeta admite **inglés (`en`), español (`es`), francés (`fr`), alemán (`
 
 ## Funcionalidades
 
+- **Mini tarjeta:** una segunda tarjeta compacta en el mismo plugin, `custom:snapmaker-u1-mini-card`, para paneles resumen: foto reducida de la impresora, estado, progreso, fin estimado y tiempo restante, temperaturas de cama/hotend, las cuatro bobinas con color, material y gramos (en uso marcada, huecos libres vacíos) y Pausar/Reanudar + Parar con confirmación. Comparte editor visual, configuración de entidades y los siete idiomas con la tarjeta principal, así puedes dejar la grande en tu panel 3D y la mini en el resumen sin configurar entidades dos veces.
 - **Bloques reordenables, minimizables y ocultables:** doce apartados claramente delimitados (estado/encendido, imagen de la impresora, progreso/temperaturas, trabajo actual/avisos, filamento, energía/costes, gráficos, controles, cámara, pantalla GUI, iluminación e inventario Spoolman). Toca la cabecera de un bloque para minimizarlo (se recuerda por tarjeta en el navegador); oculta bloques o déjalos minimizados por defecto desde el editor (`hidden_blocks`, `collapsed_blocks`). En el editor visual, abre **Orden de bloques** y arrastra cada apartado usando el tirador de seis puntos `⠿`; también puedes usar Alt + flechas o los botones de subir y bajar. El orden se guarda por tarjeta en `block_order` y las tarjetas anteriores mantienen el orden original hasta que lo modifiques. **En el editor de Home Assistant se ven los 12 bloques separados incluso con la impresora apagada**, con indicaciones en apartados sin datos y los controles de impresión deshabilitados. En el panel normal se conserva la vista compacta cuando la impresora está apagada. Los apartados opcionales siguen ocultándose en el panel cuando no están disponibles, sin perder su posición guardada.
 - Cuatro cabezales (T0–T3), temperaturas, herramienta activa y filamento.
 - Estado, progreso, capas, tiempo estimado y miniatura del trabajo actual.
@@ -216,6 +220,8 @@ led_light_entity: light.led_cavity_led_snapmaker_u1_despacho
 update_available_sensor: binary_sensor.update_available_lava
 title: ""
 ```
+
+La mini tarjeta usa la misma configuración con otro tipo: `type: custom:snapmaker-u1-mini-card`. Añádela desde el selector de tarjetas como **Snapmaker U1 Mini Card** y reutiliza los mismos ajustes de entidades que la tarjeta principal.
 
 La cámara GUI es de solo lectura. La entidad LED debe admitir los servicios de luz de Home Assistant; la regulación depende de la integración. El brillo al 0 % apaga la luz. El aviso aparece cuando el sensor binario configurado está activado.
 

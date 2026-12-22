@@ -1253,6 +1253,158 @@ ${heads}
   }
 }
 
+// Mini card (v0.3.0, maintainer-chosen option B "reduced photo"):
+// a second card in the same plugin file, sharing configuration,
+// editor, entity data and i18n with the main card. Photo on the
+// left, status/progress/ETA/temperatures on the right, the four
+// spools underneath and Pause/Resume + Stop controls.
+const SNAPMAKER_MINI_I18N={
+ finish:{es:"Fin",en:"Finish",fr:"Fin",de:"Ende",it:"Fine",pt:"Fim",nl:"Einde"},
+ remaining:{es:"Quedan",en:"Remaining",fr:"Restant",de:"Verbleibend",it:"Rimanente",pt:"Restante",nl:"Resterend"},
+ hotend:{es:"Hotend",en:"Hotend",fr:"Buse",de:"Hotend",it:"Hotend",pt:"Hotend",nl:"Hotend"},
+ noData:{es:"Sin datos",en:"No data",fr:"Aucune donnée",de:"Keine Daten",it:"Nessun dato",pt:"Sem dados",nl:"Geen gegevens"},
+ layerOf:{es:"Capa",en:"Layer",fr:"Couche",de:"Schicht",it:"Strato",pt:"Camada",nl:"Laag"}
+};
+function snapmakerMiniText(key,lang){const e=SNAPMAKER_MINI_I18N[key]||{};return e[lang]||e.en||e.es||key;}
+class SnapmakerU1MiniCard extends SnapmakerU1Card {
+  getCardSize(){return 3;}
+  getGridOptions(){return {columns:6,rows:3,min_columns:3,min_rows:2};}
+  static getStubConfig(){return {};}
+  static getConfigElement(){return document.createElement("snapmaker-u1-card-editor");}
+  render(){
+    if(!this.shadowRoot||!this.config)return;
+    const c=this.config,lang=cardLanguage(c,this._hass);
+    const printer=this.read(c.printer_state),state=this.read(c.print_state);
+    const statusMissing=value=>["unknown","unavailable","none",""].includes(String(value).trim().toLowerCase());
+    const offline=statusMissing(printer)||statusMissing(state);
+    const powerState=c.power_switch_entity?this._hass?.states?.[c.power_switch_entity]?.state:"unavailable";
+    const normalizedState=String(state).toLowerCase();
+    const printing=!offline&&normalizedState==="printing",paused=!offline&&normalizedState==="paused";
+    const statusSource=powerState==="off"?"Apagada":printing?"Imprimiendo":paused?"En pausa":offline?"Apagada":printer==="ready"?"Disponible":normalizedState==="standby"||normalizedState==="idle"?"En espera":String(printer);
+    const statusText=snapmakerText(statusSource,lang,statusSource);
+    const rawProgress=this.read(c.progress);
+    const progressValid=!offline&&!statusMissing(rawProgress)&&Number.isFinite(Number(rawProgress));
+    const progress=progressValid?Math.max(0,Math.min(100,Number(rawProgress))):0;
+    const rawActive=this.read(c.active_tool);
+    const active=/^[0-3]$/.test(String(rawActive).trim())?Number(rawActive):null;
+    const valid=v=>!["unknown","unavailable","none","null",""].includes(String(v).trim().toLowerCase());
+    const rawRemaining=this.read(c.time_left);
+    const remainingMinutes=(()=>{const n=Number(rawRemaining);if(!valid(rawRemaining)||!Number.isFinite(n)||n<0)return null;const u=this._hass?.states?.[c.time_left]?.attributes?.unit_of_measurement;return u==="h"?n*60:u==="s"?n/60:n;})();
+    let etaText="—";
+    if(printing||paused){
+      const rawEta=this.read(c.print_eta),etaDate=valid(rawEta)?Date.parse(rawEta):NaN;
+      if(Number.isFinite(etaDate))etaText=new Intl.DateTimeFormat(snapmakerLocale(lang),{hour:"2-digit",minute:"2-digit"}).format(new Date(etaDate));
+      else if(remainingMinutes!==null)etaText=new Intl.DateTimeFormat(snapmakerLocale(lang),{hour:"2-digit",minute:"2-digit"}).format(new Date(Date.now()+remainingMinutes*60000));
+    }
+    const remainingText=(printing||paused)&&remainingMinutes!==null?(()=>{const total=Math.round(remainingMinutes),h=Math.floor(total/60),m=total%60;return h>0?h+" h "+String(m).padStart(2,"0")+" min":m+" min";})():"—";
+    const layerNow=this.read(c.current_layer),layerTotal=this.read(c.total_layers);
+    const layerText=(printing||paused)&&valid(layerNow)?snapmakerMiniText("layerOf",lang)+" "+this.esc(layerNow)+(valid(layerTotal)?"/"+this.esc(layerTotal):""):"";
+    const tempValue=id=>{const raw=this.read(id);if(!valid(raw))return null;const n=Number(raw);return Number.isFinite(n)?Math.round(n):null;};
+    const bedTemp=tempValue(c.bed_temperature);
+    const hotendTemp=active!==null?tempValue(c["extruder"+(active+1)+"_temperature"]):null;
+    const temps=[bedTemp!==null?snapmakerText("Cama",lang,"Bed")+" "+bedTemp+" °C":"",hotendTemp!==null?snapmakerMiniText("hotend",lang)+" "+hotendTemp+" °C":""].filter(Boolean).join(" · ");
+    // Same spool resolution as the main card: configured entities
+    // first, cached values while offline, Spoolman ID fallback,
+    // and a slot the printer reports empty is shown empty.
+    const spoolCacheKey="snapmaker-u1-card-spools-v1";
+    let saved={};
+    try{saved=JSON.parse(localStorage.getItem(spoolCacheKey)||"{}")||{};}catch(e){}
+    const slotPresent=[0,1,2,3].map(i=>{const v=this.read(c["tool"+i+"_present"]);return v==="on"?true:v==="off"?false:null;});
+    const plannedTools=[0,1,2,3].map(i=>{const raw=this.read(c["tool"+i+"_job_estimated"]);return (printing||paused)&&Number.isFinite(Number(raw))&&Number(raw)>0;});
+    const emptyLabel=({es:"Libre",en:"Empty",fr:"Vide",de:"Leer",it:"Vuoto",pt:"Vazio",nl:"Leeg"})[lang]||"Empty";
+    const spools=[0,1,2,3].map(i=>{
+      const color=this.read(c["tool"+i+"_color"]),weight=this.read(c["tool"+i+"_weight"]),material=this.read(c["tool"+i+"_material"]);
+      let data=null;
+      if(!offline&&slotPresent[i]===false){delete saved[i];data={color:"#FFFFFF",weight:"",material:"",empty:true};}
+      else{
+        const fresh=!offline&&valid(material)&&String(material).toLowerCase()!=="libre"&&/^#?[0-9a-fA-F]{6}$/.test(String(color).trim())&&valid(weight)&&Number(weight)>0;
+        if(fresh){saved[i]={color,weight,material};data={color,weight,material};}
+        else if(saved[i])data=saved[i];
+        else{
+          const spoolId=Number(Array.isArray(c.spoolman_spool_ids)?c.spoolman_spool_ids[i]:0);
+          if(Number.isInteger(spoolId)&&spoolId>0){
+            const fc=this.read("sensor.spoolman_spool_"+spoolId+"_color_hex"),fw=this.read("sensor.spoolman_spool_"+spoolId),fn=this.read("sensor.spoolman_spool_"+spoolId+"_filament_name");
+            if(/^#?[0-9a-fA-F]{6}$/.test(String(fc).trim())&&Number(fw)>0&&valid(fn))data={color:fc,weight:fw,material:String(fn).split(" ")[0]};
+          }
+          if(!data)data={color:"#FFFFFF",weight:"",material:""};
+        }
+      }
+      const rawWeight=data.weight,grams=Number(rawWeight);
+      const hasGrams=rawWeight!==""&&valid(rawWeight)&&Number.isFinite(grams);
+      const isEmpty=data.empty||(!hasGrams&&!valid(data.material));
+      const safeColor=/^#?[0-9a-fA-F]{6}$/.test(String(data.color).trim())?(String(data.color).trim().startsWith("#")?String(data.color).trim():"#"+String(data.color).trim()):"#808080";
+      const isActive=!isEmpty&&printing&&active===i;
+      const isPlanned=!isEmpty&&(printing||paused)&&(plannedTools[i]||active===i);
+      const materialText=isEmpty?emptyLabel:(valid(data.material)?String(data.material).trim():"—");
+      const gramsText=isEmpty?"":(hasGrams?Math.round(grams)+" g":"—");
+      return `<div class="mini-spool${isActive?" mini-active":""}${isPlanned&&!isActive?" mini-planned":""}${isEmpty?" mini-empty":""}" data-mini-spool="${i}" data-mini-spool-state="${isEmpty?"empty":isActive?"active":isPlanned?"planned":"loaded"}"${isActive?` title="${this.esc(snapmakerV020Text("inUse",lang))}"`:""}><span class="mini-dot" style="--filament:${safeColor}"></span><b>${i+1}</b><span class="mini-material">${this.esc(materialText)}</span><small>${this.esc(gramsText)}</small></div>`;
+    }).join("");
+    if(!offline){try{localStorage.setItem(spoolCacheKey,JSON.stringify(saved));}catch(e){}}
+    const pauseAction=paused?{key:"resume",label:"Reanudar",icon:"▶",entity:c.resume_button,enabled:true}:{key:"pause",label:"Pausar",icon:"⏸",entity:c.pause_button,enabled:printing};
+    const controls=[pauseAction,{key:"cancel",label:"Parar",icon:"■",entity:c.cancel_button,enabled:printing||paused}];
+    const controlsHtml=controls.map(item=>`<button type="button" class="mini-action ${item.key}" data-mini-action="${item.key}" ${!item.enabled||this.read(item.entity)==="unavailable"?"disabled":""}><span aria-hidden="true">${item.icon}</span>${this.esc(snapmakerText(item.label,lang,item.label))}</button>`).join("");
+    const title=c.title?`<div class="mini-title">${this.esc(c.title)}</div>`:"";
+    const detail=(printing||paused)
+      ?`<div class="mini-eta">${snapmakerMiniText("finish",lang)} ${etaText}</div><div class="mini-remaining">${snapmakerMiniText("remaining",lang)} ${remainingText}${layerText?" · "+layerText:""}</div>`
+      :`<div class="mini-eta">${offline?snapmakerMiniText("noData",lang):this.esc(statusText)}</div>`;
+    this.shadowRoot.innerHTML=`
+    <style>
+      :host{display:block}
+      ha-card{padding:12px;box-sizing:border-box;background:var(--ha-card-background,var(--card-background-color,#fff));color:var(--primary-text-color,#212121);border-radius:var(--ha-card-border-radius,12px)}
+      .mini-title{font-weight:700;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .mini-top{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;align-items:center}
+      .mini-photo{width:118px;max-width:100%;height:auto;display:block}
+      .mini-photo.off{filter:grayscale(.7);opacity:.55}
+      .mini-status{color:var(--primary-color,#03a9f4);font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .mini-progress{font-size:34px;font-weight:800;line-height:1.05}
+      .mini-eta,.mini-remaining,.mini-temps{color:var(--secondary-text-color,#727272);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .mini-bar{height:6px;border-radius:3px;background:var(--divider-color,rgba(127,127,127,.25));margin-top:8px;overflow:hidden}
+      .mini-bar i{display:block;height:100%;border-radius:3px;background:var(--primary-color,#03a9f4);transition:width .6s ease}
+      .mini-spools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+      .mini-spool{border:1px solid var(--divider-color,rgba(127,127,127,.35));border-radius:10px;padding:6px 8px;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:6px;min-width:0}
+      .mini-spool b{font-size:14px}
+      .mini-dot{width:14px;height:14px;border-radius:50%;background:var(--filament,#808080);border:1px solid rgba(127,127,127,.55);box-sizing:border-box}
+      .mini-material{grid-column:1/-1;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .mini-spool small{grid-column:1/-1;color:var(--secondary-text-color,#727272);font-size:12px;min-height:14px}
+      .mini-spool.mini-active{border-color:var(--primary-color,#03a9f4);box-shadow:0 0 0 1px var(--primary-color,#03a9f4)}
+      .mini-spool.mini-planned{border-color:var(--primary-color,#03a9f4)}
+      .mini-spool.mini-empty{opacity:.65}
+      .mini-controls{display:flex;gap:8px;margin-top:10px}
+      .mini-action{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px;border-radius:10px;border:1px solid var(--divider-color,rgba(127,127,127,.35));background:transparent;color:var(--primary-text-color,#212121);font:inherit;font-weight:600;cursor:pointer}
+      .mini-action:disabled{opacity:.4;cursor:default}
+      @media (max-width:380px){.mini-top{grid-template-columns:92px minmax(0,1fr)}.mini-photo{width:92px}.mini-progress{font-size:28px}}
+      @media (prefers-reduced-motion:reduce){.mini-bar i{transition:none}}
+    </style>
+    <ha-card data-mini-card="true">
+      ${title}
+      <div class="mini-top">
+        <img class="mini-photo${offline||powerState==="off"?" off":""}" src="${SNAPMAKER_U1_PHOTO_CUTOUT}" alt="${this.esc(snapmakerV020Text("photoAlt",lang))}" draggable="false">
+        <div class="mini-info">
+          <div class="mini-status" data-mini-status="${this.esc(statusSource)}">${this.esc(statusText)}</div>
+          <div class="mini-progress">${progressValid?Math.round(progress)+" %":"—"}</div>
+          ${detail}
+          ${temps?`<div class="mini-temps">${this.esc(temps)}</div>`:""}
+          <div class="mini-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progress)}"><i style="width:${progress}%"></i></div>
+        </div>
+      </div>
+      <div class="mini-spools">${spools}</div>
+      <div class="mini-controls">${controlsHtml}</div>
+    </ha-card>`;
+    for(const button of this.shadowRoot.querySelectorAll("button.mini-action")){
+      button.addEventListener("click",async()=>{
+        if(button.disabled||this._commandPending)return;
+        const item=controls.find(x=>x.key===button.dataset.miniAction);
+        if(!item||!item.enabled||this.read(item.entity)==="unavailable")return;
+        if(item.key==="cancel"&&!window.confirm(snapmakerText("¿Cancelar la impresión actual?",lang,"Cancel the current print?")))return;
+        this._commandPending=true;button.disabled=true;
+        try{await this._hass.callService("button","press",{entity_id:item.entity});}
+        catch(error){console.error("Snapmaker U1 mini control failed",error);window.alert(snapmakerText("No se pudo ejecutar",lang,"Could not execute")+". "+snapmakerText("Revisa la conexión de la impresora.",lang,"Check the printer connection."));}
+        finally{this._commandPending=false;}
+      });
+    }
+  }
+}
+
 // Stable block IDs persist independently in each Lovelace card configuration.
 const SNAPMAKER_BLOCK_DEFINITIONS=[
   {id:"header",es:"Estado y encendido",en:"Status and power",fr:"État et alimentation",de:"Status und Strom",it:"Stato e alimentazione",pt:"Estado e alimentação",nl:"Status en voeding",selectors:[".top"]},
@@ -1746,6 +1898,7 @@ class SnapmakerU1CardEditor extends HTMLElement {
 if(!customElements.get("snapmaker-u1-card-editor"))customElements.define("snapmaker-u1-card-editor",SnapmakerU1CardEditor);
 
 if (!customElements.get("snapmaker-u1-card")) customElements.define("snapmaker-u1-card",SnapmakerU1Card);
+if (!customElements.get("snapmaker-u1-mini-card")) customElements.define("snapmaker-u1-mini-card",SnapmakerU1MiniCard);
 // Home Assistant card picker metadata. Use HA's UI language and default to English.
 const SNAPMAKER_PICKER_DESCRIPTIONS = {
   en: "Snapmaker U1 dashboard: four toolheads, print progress, temperatures, filament, camera and controls.",
@@ -1755,6 +1908,15 @@ const SNAPMAKER_PICKER_DESCRIPTIONS = {
   it: "Pannello Snapmaker U1: quattro testine, avanzamento stampa, temperature, filamenti, fotocamera e comandi.",
   pt: "Painel Snapmaker U1: quatro cabeças, progresso de impressão, temperaturas, filamentos, câmara e controlos.",
   nl: "Snapmaker U1-dashboard: vier printkoppen, printvoortgang, temperaturen, filament, camera en bediening."
+};
+const SNAPMAKER_MINI_PICKER_DESCRIPTIONS = {
+  en: "Compact Snapmaker U1 mini card: printer photo, status, progress, ETA, temperatures, spools and pause/stop.",
+  es: "Mini tarjeta compacta Snapmaker U1: foto de la impresora, estado, progreso, fin estimado, temperaturas, bobinas y pausa/parada.",
+  fr: "Mini carte compacte Snapmaker U1 : photo de l'imprimante, état, progression, fin estimée, températures, bobines et pause/arrêt.",
+  de: "Kompakte Snapmaker U1 Mini-Karte: Druckerfoto, Status, Fortschritt, voraussichtliches Ende, Temperaturen, Spulen und Pause/Stopp.",
+  it: "Mini scheda compatta Snapmaker U1: foto della stampante, stato, avanzamento, fine prevista, temperature, bobine e pausa/stop.",
+  pt: "Mini cartão compacto Snapmaker U1: foto da impressora, estado, progresso, conclusão prevista, temperaturas, bobinas e pausa/paragem.",
+  nl: "Compacte Snapmaker U1-mini-kaart: printerfoto, status, voortgang, verwacht einde, temperaturen, spoelen en pauze/stop."
 };
 function snapmakerPickerLanguage() {
   const root = document.querySelector("home-assistant");
@@ -1773,3 +1935,13 @@ const snapmakerPickerInfo = {
 const snapmakerPickerIndex = window.customCards.findIndex(card => card.type === snapmakerPickerInfo.type);
 if (snapmakerPickerIndex === -1) window.customCards.push(snapmakerPickerInfo);
 else Object.assign(window.customCards[snapmakerPickerIndex], snapmakerPickerInfo);
+const snapmakerMiniPickerInfo = {
+  type: "snapmaker-u1-mini-card",
+  name: "Snapmaker U1 Mini Card",
+  description: SNAPMAKER_MINI_PICKER_DESCRIPTIONS[snapmakerPickerLanguage()],
+  preview: true,
+  documentationURL: "https://github.com/sergey08/snapmaker-u1-card"
+};
+const snapmakerMiniPickerIndex = window.customCards.findIndex(card => card.type === snapmakerMiniPickerInfo.type);
+if (snapmakerMiniPickerIndex === -1) window.customCards.push(snapmakerMiniPickerInfo);
+else Object.assign(window.customCards[snapmakerMiniPickerIndex], snapmakerMiniPickerInfo);

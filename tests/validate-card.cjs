@@ -850,3 +850,88 @@ assert.equal(vm.runInContext('snapmakerText("Apagada","fr")', context), 'Éteint
 assert.equal(vm.runInContext('cardTranslate("¿Cancelar la impresión actual?","de")', context), 'Aktuellen Druck abbrechen?');
 assert.equal(vm.runInContext('snapmakerLocale("pt")', context), 'pt-PT');
 console.log('v0.2.1-beta.1 complete i18n in 7 languages verified.');
+
+// v0.3.0-beta.1: mini card (option B, reduced photo) as a second
+// registered card in the same plugin file, sharing editor and i18n.
+assert(registered.has('snapmaker-u1-mini-card'), 'Mini card did not register');
+assert.equal(context.window.customCards.filter(c => c.type === 'snapmaker-u1-mini-card').length, 1,
+  'Mini card picker registration missing or duplicated');
+const miniPicker = context.window.customCards.find(c => c.type === 'snapmaker-u1-mini-card');
+assert.equal(miniPicker.preview, true, 'Mini card picker preview must be enabled');
+assert.deepEqual(Object.keys(registered.get('snapmaker-u1-mini-card').getStubConfig()), [],
+  'Mini stub must not persist preview flags or a duplicate type');
+assert.equal(registered.get('snapmaker-u1-mini-card').getConfigElement === undefined, false,
+  'Mini card must expose the shared editor');
+const miniDict = JSON.parse(vm.runInContext('JSON.stringify(SNAPMAKER_MINI_I18N)', context));
+for (const [key, entry] of Object.entries(miniDict))
+  for (const locale of ['es', ...i18nLocales])
+    assert(entry[locale] && entry[locale].trim(), 'Missing mini translation: ' + locale + '/' + key);
+const miniDescriptions = JSON.parse(vm.runInContext('JSON.stringify(SNAPMAKER_MINI_PICKER_DESCRIPTIONS)', context));
+for (const locale of ['es', ...i18nLocales])
+  assert(miniDescriptions[locale] && miniDescriptions[locale].length > 25,
+    'Missing mini picker description: ' + locale);
+for (const marker of ['data-mini-card="true"', 'data-mini-spool=', 'data-mini-action=',
+  'SNAPMAKER_U1_PHOTO_CUTOUT}" alt=', 'prefers-reduced-motion:reduce'])
+  assert(source.includes(marker), 'Mini card marker missing: ' + marker);
+// Render the mini card in the VM with a fake shadow root across states.
+{
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  const makeStates = (overrides) => {
+    const base = {
+      'sensor.printer_state': {state: 'printing'}, 'sensor.print_state': {state: 'printing'},
+      'sensor.progress': {state: '42'}, 'sensor.active_tool': {state: '0'},
+      'sensor.time_left': {state: '83', attributes: {unit_of_measurement: 'min'}},
+      'sensor.print_eta': {state: new Date(Date.now() + 83 * 60000).toISOString()},
+      'sensor.current_layer': {state: '120'}, 'sensor.total_layers': {state: '300'},
+      'sensor.bed': {state: '65'}, 'sensor.ext1': {state: '220'},
+      'button.pause': {state: 'unknown'}, 'button.resume': {state: 'unknown'},
+      'button.cancel': {state: 'unknown'}, 'switch.power': {state: 'on'}
+    };
+    const spools = [['#ffffff','570','PLA+'],['#ffffff','36','PETG'],['#808080','350','PLA'],['#ffffff','711','PLA+']];
+    spools.forEach(([color, weight, material], i) => {
+      base['sensor.t' + i + '_color'] = {state: color};
+      base['sensor.t' + i + '_weight'] = {state: weight};
+      base['sensor.t' + i + '_material'] = {state: material};
+      base['binary_sensor.t' + i + '_present'] = {state: 'on'};
+      base['sensor.t' + i + '_job'] = {state: i === 0 ? '120' : '0'};
+    });
+    return {...base, ...overrides};
+  };
+  const config = {printer_state:'sensor.printer_state', print_state:'sensor.print_state',
+    progress:'sensor.progress', active_tool:'sensor.active_tool', time_left:'sensor.time_left',
+    print_eta:'sensor.print_eta', current_layer:'sensor.current_layer', total_layers:'sensor.total_layers',
+    bed_temperature:'sensor.bed', extruder1_temperature:'sensor.ext1',
+    pause_button:'button.pause', resume_button:'button.resume', cancel_button:'button.cancel',
+    power_switch_entity:'switch.power'};
+  for (let i = 0; i < 4; i++) {
+    config['tool' + i + '_color'] = 'sensor.t' + i + '_color';
+    config['tool' + i + '_weight'] = 'sensor.t' + i + '_weight';
+    config['tool' + i + '_material'] = 'sensor.t' + i + '_material';
+    config['tool' + i + '_present'] = 'binary_sensor.t' + i + '_present';
+    config['tool' + i + '_job_estimated'] = 'sensor.t' + i + '_job';
+  }
+  const renderMini = (states, language = 'es') => {
+    const el = new MiniCard();
+    el.shadowRoot = {innerHTML: '', querySelectorAll: () => []};
+    el.config = {...config, language};
+    el._hass = {states, language, themes: {}};
+    el.render();
+    return el.shadowRoot.innerHTML;
+  };
+  const printing = renderMini(makeStates({}));
+  assert(printing.includes('Imprimiendo') && printing.includes('42 %'), 'Mini printing state missing');
+  assert(printing.includes('570 g') && printing.includes('711 g'), 'Mini spool grams missing');
+  assert(printing.includes('data-mini-spool-state="active"'), 'Mini active spool not marked');
+  assert(printing.includes('65 °C') && printing.includes('220 °C'), 'Mini temperatures missing');
+  assert(!printing.includes('data-mini-action="pause" disabled'), 'Mini pause must be enabled while printing');
+  const paused = renderMini(makeStates({'sensor.print_state': {state: 'paused'}}));
+  assert(paused.includes('En pausa') && paused.includes('data-mini-action="resume"'), 'Mini paused state missing');
+  const off = renderMini(makeStates({'switch.power': {state: 'off'},
+    'sensor.printer_state': {state: 'unavailable'}, 'sensor.print_state': {state: 'unavailable'}}));
+  assert(off.includes('Apagada'), 'Mini powered-off state missing');
+  const empty = renderMini(makeStates({'binary_sensor.t3_present': {state: 'off'}}));
+  assert(empty.includes('Libre') && empty.includes('data-mini-spool-state="empty"'), 'Mini empty slot missing');
+  const french = renderMini(makeStates({}), 'fr');
+  assert(french.includes('Impression') && !french.includes('Quedan'), 'Mini French render mixes Spanish');
+}
+console.log('v0.3.0-beta.1 mini card verified.');
