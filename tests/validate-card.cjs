@@ -522,7 +522,7 @@ console.log('v0.2.0-beta.15 printer-image legend removed verified.');
 // and unavailable sensors show nothing instead of a fake value.
 for (const marker of [
   'const bedTemp=tempValue(c.bed_temperature);',
-  'const hotendTemp=printing&&active!==null?tempValue(c["extruder"+(active+1)+"_temperature"]):null',
+  'const hotendTemp=printing&&active!==null?tempValue(this.resolveToolTemperatureEntity(active)):null',
   'data-photo-bed-temp="${bedTemp}"',
   'data-photo-hotend-temp="${hotendTemp}"',
   'data-photo-hotend-tool="${active}"',
@@ -1286,3 +1286,105 @@ console.log('v0.3.0-beta.6 mini photo coloured spools verified.');
     'Main control icons must render at one size');
 }
 console.log('v0.3.0-beta.7 mini temperature separator and equal control icons verified.');
+
+
+// v0.3.1-beta.1: hotend of the active head + coherent remaining.
+// Ivan printing with bobina 3 (T2) at 220 C saw "Hotend 24 C" and
+// "Quedan —" next to "Fin 15:09": auto-detection had shifted the
+// Klipper hotend names by one head (extruder=T0, extruder2=T2) and
+// left time_left ambiguous next to the slicer estimate. The card
+// now detects the correct names, self-heals a shifted config when
+// the correct sibling entity exists, prefers print_time_left over
+// the slicer estimate, and derives remaining from the finish time.
+{
+  assert(source.includes('i===0?"extruder_temperature":"extruder"+i+"_temperature"'),
+    'Auto-detection must use Klipper hotend names (extruder=T0)');
+  assert(source.includes('key==="time_left"&&/slicer|estimate/.test(id)?4:0'),
+    'Auto-detection must prefer print_time_left over the slicer estimate');
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  const eta = new Date(Date.now() + 77 * 60000).toISOString();
+  const config = {printer_state:'sensor.printer_state_snapmaker_u1_despacho',
+    print_state:'sensor.current_print_state_snapmaker_u1_despacho',
+    progress:'sensor.progress_snapmaker_u1_despacho',
+    active_tool:'sensor.active_tool_lava',
+    current_layer:'sensor.current_layer_snapmaker_u1_despacho',
+    total_layers:'sensor.total_layer_snapmaker_u1_despacho',
+    bed_temperature:'sensor.bed_temperature_lava',
+    print_eta:'sensor.print_eta_snapmaker_u1_despacho',
+    // Shifted config exactly as pre-v0.3.1 auto-detection wrote it:
+    extruder1_temperature:'sensor.extruder1_temperature_snapmaker_u1_despacho',
+    extruder2_temperature:'sensor.extruder2_temperature_snapmaker_u1_despacho',
+    extruder3_temperature:'sensor.extruder3_temperature_snapmaker_u1_despacho',
+    extruder4_temperature:'sensor.head_3_nozzle_temperature_lava',
+    language:'es'};
+  const states = {
+    'sensor.printer_state_snapmaker_u1_despacho':{state:'ready'},
+    'sensor.current_print_state_snapmaker_u1_despacho':{state:'printing'},
+    'sensor.progress_snapmaker_u1_despacho':{state:'5.2'},
+    'sensor.active_tool_lava':{state:'2'},
+    'sensor.current_layer_snapmaker_u1_despacho':{state:'1'},
+    'sensor.total_layer_snapmaker_u1_despacho':{state:'25'},
+    'sensor.bed_temperature_lava':{state:'65'},
+    'sensor.print_eta_snapmaker_u1_despacho':{state:eta},
+    'sensor.extruder_temperature_snapmaker_u1_despacho':{state:'24'},
+    'sensor.extruder1_temperature_snapmaker_u1_despacho':{state:'25'},
+    'sensor.extruder2_temperature_snapmaker_u1_despacho':{state:'220'},
+    'sensor.extruder3_temperature_snapmaker_u1_despacho':{state:'25'},
+    'sensor.head_3_nozzle_temperature_lava':{state:'25'}};
+  const el = new MiniCard();
+  el.shadowRoot = {innerHTML:'', querySelectorAll:() => []};
+  el.config = config;
+  el._hass = {states, language:'es', themes:{}};
+  assert.equal(el.resolveToolTemperatureEntity(2),
+    'sensor.extruder2_temperature_snapmaker_u1_despacho',
+    'Shifted T2 config must self-heal to the Klipper extruder2 sensor');
+  assert.equal(el.resolveToolTemperatureEntity(0),
+    'sensor.extruder_temperature_snapmaker_u1_despacho',
+    'Shifted T0 config must self-heal to the Klipper extruder sensor');
+  assert.equal(el.resolveToolTemperatureEntity(3),
+    'sensor.head_3_nozzle_temperature_lava',
+    'Correct Lava head config must stay untouched');
+  el.render();
+  const html = el.shadowRoot.innerHTML;
+  assert(html.includes('<span>Hotend 220 °C</span>'),
+    'Mini must show the active head temperature, not the parked one');
+  assert(!html.includes('Hotend 25 °C') && !html.includes('Hotend 24 °C'),
+    'Parked head temperature must not be shown as the hotend');
+  assert(html.includes('Quedan 1 h 17 min'),
+    'Remaining must derive from the finish time when time_left is missing');
+  assert(!html.includes('Quedan —'), 'Remaining must not be empty next to a finish time');
+  assert(html.includes('Fin ') && html.includes('Capa 1/25'),
+    'Finish time and layer must stay');
+  // v0.3.1-beta.2: no orphan separator before the layer when the
+  // remaining/layer line wraps, and no "min capa" reading.
+  assert(html.includes('<span>Quedan 1 h 17 min</span><span>Capa 1/25</span>'),
+    'Remaining and layer must be separate nowrap pieces with a plain gap');
+  assert(!html.includes('· Capa') && !html.includes('min ·'),
+    'No separator may hang at the start of a wrapped line');
+  const de = new MiniCard();
+  de.shadowRoot = {innerHTML:'', querySelectorAll:() => []};
+  de.config = {...config, language:'de'};
+  de._hass = {states, language:'de', themes:{}};
+  de.render();
+  assert(de.shadowRoot.innerHTML.includes('<span>Verbleibend 1 h 17 min</span><span>Schicht 1/25</span>'),
+    'German remaining/layer must use the same separator-free pieces');
+  assert(!de.shadowRoot.innerHTML.includes('· Schicht'),
+    'German layer must not carry an orphan separator');
+  // A manually correct config keeps working unchanged.
+  const ok = new MiniCard();
+  ok.shadowRoot = {innerHTML:'', querySelectorAll:() => []};
+  ok.config = {...config,
+    extruder3_temperature:'sensor.head_2_nozzle_temperature_lava',
+    time_left:'sensor.print_time_left_snapmaker_u1_despacho'};
+  ok._hass = {states:{...states,
+    'sensor.head_2_nozzle_temperature_lava':{state:'219'},
+    'sensor.print_time_left_snapmaker_u1_despacho':
+      {state:'0.75', attributes:{unit_of_measurement:'h'}}},
+    language:'es', themes:{}};
+  ok.render();
+  assert(ok.shadowRoot.innerHTML.includes('<span>Hotend 219 °C</span>'),
+    'Correct manual config must be used as configured');
+  assert(ok.shadowRoot.innerHTML.includes('Quedan 45 min'),
+    'Configured time_left sensor must win over the derived remaining');
+}
+console.log('v0.3.1-beta.2 separator-free remaining/layer verified.');
