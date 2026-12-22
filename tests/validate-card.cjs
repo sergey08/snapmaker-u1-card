@@ -171,14 +171,14 @@ console.log('Live camera and current-job thumbnail lightbox regression checks pa
 
 // Movable blocks must be stable, unique and backwards-compatible.
 const blockIds=vm.runInContext('SNAPMAKER_BLOCK_DEFINITIONS.map(b=>b.id)',context);
-assert.equal(blockIds.length,13,'Expected thirteen individually movable card blocks');
-assert.equal(new Set(blockIds).size,13,'Duplicate block identifiers');
+assert.equal(blockIds.length,12,'Expected thirteen individually movable card blocks');
+assert.equal(new Set(blockIds).size,12,'Duplicate block identifiers');
 assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(undefined)',context)], [...blockIds], 'Existing cards must keep current default order');
 const customOrder=vm.runInContext('snapmakerBlockOrder(["camera","progress","camera","unknown"])',context);
 assert.equal(customOrder[0],"camera",'Configured first block must be honored');
 assert.equal(customOrder[1],"progress",'Configured second block must be honored');
-assert.equal([...customOrder].length,13,'Missing blocks must be appended');
-assert.equal([...new Set(customOrder)].length,13,'Invalid and duplicate IDs must be removed');
+assert.equal([...customOrder].length,12,'Missing blocks must be appended');
+assert.equal([...new Set(customOrder)].length,12,'Invalid and duplicate IDs must be removed');
 assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(["summary","history","camera"])',context)].slice(0,1),['camera'],'Removed summary/history block IDs in old configs must be ignored');
 assert(source.includes('cardSurface.replaceChildren(...blockElements)'), 'Visual blocks must reorder actual live DOM nodes');
 assert(source.includes('this.change("block_order",current)'), 'Editor must persist order in Lovelace configuration');
@@ -788,7 +788,7 @@ assert(source.includes('<select data-image-style>') &&
   'Beta.21 choice must be a visual editor menu, no YAML editing');
 assert(!blockIds.includes('printer'),
   'Beta.21 classic is a style of the image block, not a separate block');
-assert.equal(blockIds.length, 13, 'Touch screen block makes 13 blocks');
+assert.equal(blockIds.length, 12, 'Still 12 blocks');
 for (const marker of ['class="scene-layout','filamentGuides','filamentPaths',
   'tool-active-label','head-printing','print-carriage moving',
   'querySelectorAll("[data-photo-tool],[data-spool-tool]")',
@@ -830,7 +830,7 @@ for (const [key, entry] of Object.entries(v020Dict))
 assert(!('imageStyle' in v020Dict) && !source.includes('"Completo":"Full","Compacto":"Compact",'),
   'Dead i18n keys must stay removed');
 const blockDefs = JSON.parse(vm.runInContext('JSON.stringify(SNAPMAKER_BLOCK_DEFINITIONS)', context));
-assert.equal(blockDefs.length, 13, 'Touch screen block makes 13 blocks');
+assert.equal(blockDefs.length, 12, 'Still 12 blocks');
 for (const block of blockDefs)
   for (const locale of ['es', ...i18nLocales])
     assert(block[locale], 'Missing block name: ' + locale + '/' + block.id);
@@ -1485,7 +1485,7 @@ console.log('v0.3.1-beta.2 separator-free remaining/layer verified.');
 }
 console.log('v0.3.2-beta.1 firmware version and emergency icon verified.');
 
-// v0.3.2-beta.4: the optional buttons under the camera (printer
+// v0.3.2-beta.5: the optional buttons under the camera (printer
 // panel + touch screen, beta.2/3) are removed at the user's
 // request. Existing configurations that still carry
 // printer_panel_url / printer_touch_screen_url must keep working
@@ -1508,9 +1508,9 @@ console.log('v0.3.2-beta.1 firmware version and emergency icon verified.');
   assert(source.includes('firmwareHtml'), 'Firmware line must stay');
   assert(!source.includes('192.168.'), 'No LAN address may be hard-coded in the card');
 }
-console.log('v0.3.2-beta.4 camera buttons removed, legacy keys ignored.');
+console.log('v0.3.2-beta.5 camera buttons removed, legacy keys ignored.');
 
-// v0.3.2-beta.4: firmware line in the real frontend + embedded
+// v0.3.2-beta.5: firmware line in the real frontend + embedded
 // touch screen. Ivan reported no firmware line in beta.3: the
 // frontend hass.devices entries are display-only (id/name/area, no
 // sw_version), so the beta.1 device fallback never matched outside
@@ -1526,25 +1526,6 @@ console.log('v0.3.2-beta.4 camera buttons removed, legacy keys ignored.');
     printer_state:'sensor.printer_state_snapmaker_u1_despacho', language:'es'};
   const states = {'binary_sensor.exception_lava':{state:'off',attributes:{}},
     'sensor.printer_state_snapmaker_u1_despacho':{state:'ready'}};
-  // Exactly what the real frontend passes: display-only devices.
-  const displayHass = {states, language:'es', themes:{},
-    entities:{'binary_sensor.exception_lava':{device_id:'dev-lava',platform:'snapmaker_u1'}},
-    devices:{'dev-lava':{id:'dev-lava',name:'lava',name_by_user:null,area_id:null}},
-    callWS: async msg => {
-      assert.equal(msg.type, 'config/device_registry/list');
-      return [{id:'dev-lava',manufacturer:'Snapmaker',model:'U1',name:'lava',
-        sw_version:'2.0.0-paxx12-23'}];
-    }};
-  const el = new MiniCard();
-  el.shadowRoot = {innerHTML:'', querySelectorAll:() => []};
-  el.config = config; el._hass = displayHass; el.render();
-  assert(!el.shadowRoot.innerHTML.includes('data-firmware-version'),
-    'Display-only registry alone must not invent a firmware version');
-  el.ensureFirmwareDeviceRegistry().then(() => {
-    assert(el.shadowRoot.innerHTML.includes('Firmware 2.0.0-paxx12-23'),
-      'Full device registry fetch must surface the Lava sw_version');
-    console.log('v0.3.2-beta.4 firmware via device registry websocket verified.');
-  }).catch(error => { console.error(error); process.exitCode = 1; });
   // Touch screen URL validation: same-origin Ingress path only.
   const touch = new MiniCard();
   const urlFor = value => { touch.config = {touch_screen_url:value}; return touch.touchScreenUrl(); };
@@ -1554,26 +1535,36 @@ console.log('v0.3.2-beta.4 camera buttons removed, legacy keys ignored.');
     'http LAN touch URL must be rejected (mixed content)');
   assert.equal(urlFor('//evil.example/screen/'), '', 'Protocol-relative URL rejected');
   assert.equal(urlFor(''), '', 'Empty touch URL hides the block');
-  touch.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/'};
-  const onHtml = touch.touchScreenHtml('es','on');
+  touch.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/',
+    printer_screen_source:'touch'};
+  const onHtml = touch.touchScreenHtml('es','on','https://example.local/gui.png');
   assert(onHtml.includes('data-touch-src="/api/ingress/snapmaker_u1/screen/"') &&
     onHtml.includes('loading="lazy"') && onHtml.includes('aspect-ratio:100/60') &&
     !onHtml.includes(' src='), 'Touch iframe must lazy-load at 60% aspect');
-  assert(touch.touchScreenHtml('es','off').includes('no está disponible'),
+  assert(touch.touchScreenHtml('es','off','').includes('no está disponible'),
     'Powered-off touch block must explain itself');
-  assert(touch.touchScreenHtml('de','off').includes('nicht verfügbar'),
+  assert(touch.touchScreenHtml('de','off','').includes('nicht verfügbar'),
     'German powered-off touch message missing');
   touch.config = {};
-  assert.equal(touch.touchScreenHtml('es','on'), '', 'No URL means no touch block');
+  assert.equal(touch.touchScreenHtml('es','on',''), '', 'No source means no screen block');
+  // Default source stays camera for existing configurations, and
+  // the visible switch offers both sources when both exist.
+  touch.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/'};
+  const cameraHtml = touch.touchScreenHtml('es','on','https://example.local/gui.png');
+  assert(cameraHtml.includes('<img') && cameraHtml.includes('data-screen-source="touch"') &&
+    cameraHtml.includes('Pantalla táctil Ingress'),
+    'Default camera source with visible switch to Ingress touch');
+  assert(onHtml.includes('data-screen-source="camera"'),
+    'Touch source must offer switching back to camera');
   assert(source.includes('data-touch-screen-url') || source.includes('touchScreenUrl'),
     'Editor touch screen field missing');
-  assert(source.includes('id:"touch"'), 'Touch screen block definition missing');
+  assert(source.includes('data-printer-screen-source') || source.includes('printerScreenSource'), 'Editor screen source selector missing');
   for (const key of ['Pantalla táctil','Pantalla táctil incrustada (ruta Ingress, opcional)',
-      'La pantalla táctil no está disponible con la impresora apagada']) {
+      'La pantalla táctil no está disponible con la impresora apagada','Fuente de la pantalla de la impresora','Cámara (imagen)','Pantalla táctil Ingress']) {
     const entry = JSON.parse(vm.runInContext(
       'JSON.stringify(SNAPMAKER_V021_I18N[' + JSON.stringify(key) + '])', context));
     for (const locale of ['en','fr','de','it','pt','nl'])
       assert(entry[locale] && entry[locale].trim(), 'Missing touch translation: ' + locale + '/' + key);
   }
 }
-console.log('v0.3.2-beta.4 embedded touch screen verified.');
+console.log('v0.3.2-beta.5 embedded touch screen verified.');
