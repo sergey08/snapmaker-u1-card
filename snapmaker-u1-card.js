@@ -503,9 +503,9 @@ ${heads}
 </svg></div><div class="tools-side">${rightTools}</div></div></div>`;
     const photoHtml=`<div class="u1-photo-wrap" data-printer-image-style="photo"><div class="u1-photo photo-${photoBgName} ${offline?"photo-offline":""}" data-photo-background="${photoBgName}"><img src="${photoSrc}" alt="${this.esc(snapmakerV020Text("photoAlt",lang))}" draggable="false">${photoTubes}${photoCarriage}${photoSpools}${photoPiece}${photoBedTemp}</div></div>`;
     const controls=[
-      {key:"pause",label:"Pausar",icon:"⏸",entity:c.pause_button,enabled:printing},
-      {key:"resume",label:"Reanudar",icon:"▶",entity:c.resume_button,enabled:paused},
-      {key:"cancel",label:"Parar",icon:"■",entity:c.cancel_button,enabled:printing||paused},
+      {key:"pause",label:"Pausar",icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',entity:c.pause_button,enabled:printing},
+      {key:"resume",label:"Reanudar",icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',entity:c.resume_button,enabled:paused},
+      {key:"cancel",label:"Parar",icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>',entity:c.cancel_button,enabled:printing||paused},
       {key:"emergency",label:"Emergencia",icon:"!",entity:c.emergency_button,enabled:!offline}
     ];
     const controlsHtml=`<div class="printer-controls">${controls.map(item=>`<button type="button" class="printer-action ${item.key}" data-action="${item.key}" ${!item.enabled||this.read(item.entity)==="unavailable"?"disabled":""} title="${item.label}"><span>${item.icon}</span>${item.label}</button>`).join("")}</div>`;
@@ -785,7 +785,7 @@ ${heads}
       .camera-zoom-toolbar button{background:#203c53;color:#fff;border:1px solid #64809a;border-radius:8px;padding:8px 12px;cursor:pointer}
       .top{display:flex;align-items:center;justify-content:space-between;gap:12px}.title{font-size:18px;font-weight:750;letter-spacing:.08em}.status{font-size:12px;color:#a5b9c8}
       .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}.metric{background:#142536;border:1px solid #304658;border-radius:10px;padding:6px 9px;min-height:0}.metric label{display:block;color:#9fb4c4;font-size:11px}.metric b{display:block;font-size:14px;margin-top:2px}
-      .hot-active{border-color:#73b9e5;background:#1b3245}.printer-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:10px}.printer-action{border:1px solid #47637a;border-radius:10px;background:#1a3449;color:#e9f6ff;padding:10px 3px;font:600 11px system-ui;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}.printer-action span{font-size:19px}.printer-action.cancel{border-color:#a37d51}.printer-action.emergency{background:#69262b;border-color:#d66a6a;color:white}.printer-action:disabled{opacity:.35;cursor:not-allowed}.bar{height:7px;border-radius:8px;background:#304456;margin-top:18px;overflow:hidden}.bar>div{height:100%;background:#49b8fa;transition:width .4s}.foot{margin-top:8px;color:#b8c9d7;font-size:12px;display:flex;justify-content:space-between}
+      .hot-active{border-color:#73b9e5;background:#1b3245}.printer-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:10px}.printer-action{border:1px solid #47637a;border-radius:10px;background:#1a3449;color:#e9f6ff;padding:10px 3px;font:600 11px system-ui;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}.printer-action span{font-size:19px;line-height:0}.printer-action svg{width:19px;height:19px;fill:currentColor;display:block}.printer-action.cancel{border-color:#a37d51}.printer-action.emergency{background:#69262b;border-color:#d66a6a;color:white}.printer-action:disabled{opacity:.35;cursor:not-allowed}.bar{height:7px;border-radius:8px;background:#304456;margin-top:18px;overflow:hidden}.bar>div{height:100%;background:#49b8fa;transition:width .4s}.foot{margin-top:8px;color:#b8c9d7;font-size:12px;display:flex;justify-content:space-between}
       
       @media(max-width:480px){ha-card{padding:12px}}
     
@@ -1376,8 +1376,8 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
       return `<div class="mini-spool${isActive?" mini-active":""}${isPlanned&&!isActive?" mini-planned":""}${isEmpty?" mini-empty":""}" data-mini-spool="${i}" data-mini-spool-state="${isEmpty?"empty":isActive?"active":isPlanned?"planned":"loaded"}"${isActive?` title="${this.esc(snapmakerV020Text("inUse",lang))}"`:""}><span class="mini-dot" style="--filament:${safeColor}"></span><b>${i+1}</b><span class="mini-material">${this.esc(materialText)}</span><small>${this.esc(gramsText)}</small></div>`;
     }).join("");
     if(!offline){try{localStorage.setItem(spoolCacheKey,JSON.stringify(saved));}catch(e){}}
-    const pauseAction=paused?{key:"resume",label:"Reanudar",icon:"▶",entity:c.resume_button,enabled:true}:{key:"pause",label:"Pausar",icon:"⏸",entity:c.pause_button,enabled:printing};
-    const controls=[pauseAction,{key:"cancel",label:"Parar",icon:"■",entity:c.cancel_button,enabled:printing||paused}];
+    const pauseAction=paused?{key:"resume",label:"Reanudar",icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',entity:c.resume_button,enabled:true}:{key:"pause",label:"Pausar",icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',entity:c.pause_button,enabled:printing};
+    const controls=[pauseAction,{key:"cancel",label:"Parar",icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>',entity:c.cancel_button,enabled:printing||paused}];
     const powerReady=["on","off"].includes(powerState);
     const powerLabel=snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang);
     const powerHtml=this.powerButtonVisible(powerEntity)?`<button type="button" class="mini-power-toggle${powerState==="on"?" on":""}" data-mini-action="power" ${powerReady?"":"disabled"} title="${this.esc(powerLabel)}" aria-label="${this.esc(powerLabel)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M5.6 5.6a9 9 0 1 0 12.8 0"/></svg></button>`:"";
@@ -1426,9 +1426,8 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
       .mini-status{color:var(--primary-color,#03a9f4);font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .mini-progress{font-size:34px;font-weight:800;line-height:1.05}
       .mini-eta,.mini-remaining{color:var(--secondary-text-color,#727272);font-size:13px;overflow-wrap:anywhere}
-      .mini-temps{display:flex;flex-wrap:wrap;column-gap:6px;color:var(--secondary-text-color,#727272);font-size:13px}
+      .mini-temps{display:flex;flex-wrap:wrap;column-gap:10px;color:var(--secondary-text-color,#727272);font-size:13px}
       .mini-temps span{white-space:nowrap}
-      .mini-temps span+span::before{content:"· "}
       .mini-spools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
       .mini-spool{border:1px solid var(--divider-color,rgba(127,127,127,.35));border-radius:10px;padding:6px;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:5px;min-width:0}
       .mini-spool b{font-size:13px}
@@ -1440,7 +1439,7 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
       .mini-spool.mini-empty{opacity:.65}
       .mini-controls{display:flex;gap:8px;margin-top:10px}
       .mini-action{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:8px 4px;font-size:13px;white-space:nowrap;border-radius:10px;border:1px solid var(--divider-color,rgba(127,127,127,.35));background:transparent;color:var(--primary-text-color,#212121);font:inherit;font-weight:600;cursor:pointer}
-      .mini-action:disabled{opacity:.4;cursor:default}
+      .mini-action span{line-height:0}.mini-action svg{width:16px;height:16px;fill:currentColor;display:block;flex:none}       .mini-action:disabled{opacity:.4;cursor:default}
       @media (max-width:380px){.mini-top{grid-template-columns:92px minmax(0,1fr)}.mini-photo-wrap{width:92px}.mini-progress{font-size:28px}}
     </style>
     <ha-card data-mini-card="true">

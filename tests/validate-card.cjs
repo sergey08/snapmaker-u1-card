@@ -1265,3 +1265,24 @@ console.log('v0.3.0-beta.5 mini readable temperatures, single status, no bar ver
   assert(ready.includes('data-mini-photo-spool="2"'), 'Spools show on the photo while ready');
 }
 console.log('v0.3.0-beta.6 mini photo coloured spools verified.');
+
+// v0.3.0-beta.7: no dangling "·" before Hotend when temperatures
+// wrap, and Pause/Stop icons at the same visual size (inline SVG
+// in a shared 24x24 box) in the mini and the main card.
+{
+  assert(!source.includes('.mini-temps span+span::before'),
+    'Mini temperatures must not render a separator that can dangle at line start');
+  assert(source.includes('.mini-temps{display:flex;flex-wrap:wrap;column-gap:10px'),
+    'Mini temperatures keep a plain gap instead of the dot separator');
+  for (const glyph of ['icon:"⏸"', 'icon:"▶"', 'icon:"■"'])
+    assert(!source.includes(glyph), 'Uneven unicode control glyph must be gone: ' + glyph);
+  assert.equal(source.split('d="M7 5h4v14H7zM13 5h4v14h-4z"').length - 1, 2,
+    'Pause SVG icon must be shared by mini and main card');
+  assert.equal(source.split('d="M6 6h12v12H6z"').length - 1, 2,
+    'Stop SVG icon must be shared by mini and main card');
+  assert(source.includes('.mini-action svg{width:16px;height:16px'),
+    'Mini control icons must render at one size');
+  assert(source.includes('.printer-action svg{width:19px;height:19px'),
+    'Main control icons must render at one size');
+}
+console.log('v0.3.0-beta.7 mini temperature separator and equal control icons verified.');
