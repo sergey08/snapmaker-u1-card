@@ -1126,3 +1126,78 @@ console.log('v0.3.0-beta.3 mini top power button verified.');
     'German mini power button label missing');
 }
 console.log('v0.3.0-beta.4 optional power button verified.');
+
+// v0.3.0-beta.5: mini temperatures readable in full (wrap, never
+// truncate), status shown once (no duplicated "Disponible" subtitle)
+// and no progress bar at all — the percentage already says it.
+{
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  assert(!source.includes('mini-bar'), 'Mini progress bar must be gone entirely');
+  assert(source.includes('.mini-temps{display:flex;flex-wrap:wrap'),
+    'Mini temperatures must wrap instead of truncating');
+  const states = {
+    'sensor.printer_state': {state: 'ready'}, 'sensor.print_state': {state: 'standby'},
+    'sensor.progress': {state: '0'}, 'sensor.active_tool': {state: '0'},
+    'sensor.bed': {state: '22'}, 'sensor.ext1': {state: '24'},
+    'button.pause': {state: 'unknown'}, 'button.resume': {state: 'unknown'},
+    'button.cancel': {state: 'unknown'}, 'switch.power': {state: 'on'}
+  };
+  const spools = [['#ffffff','570','PLA+'],['#ffffff','36','PETG'],['#808080','350','PLA'],['#ffffff','711','PLA+']];
+  spools.forEach(([color, weight, material], i) => {
+    states['sensor.t' + i + '_color'] = {state: color};
+    states['sensor.t' + i + '_weight'] = {state: weight};
+    states['sensor.t' + i + '_material'] = {state: material};
+    states['binary_sensor.t' + i + '_present'] = {state: 'on'};
+    states['sensor.t' + i + '_job'] = {state: '0'};
+  });
+  const config = {printer_state:'sensor.printer_state', print_state:'sensor.print_state',
+    progress:'sensor.progress', active_tool:'sensor.active_tool',
+    bed_temperature:'sensor.bed', extruder1_temperature:'sensor.ext1',
+    pause_button:'button.pause', resume_button:'button.resume', cancel_button:'button.cancel',
+    power_switch_entity:'switch.power', language:'es'};
+  for (let i = 0; i < 4; i++) {
+    config['tool' + i + '_color'] = 'sensor.t' + i + '_color';
+    config['tool' + i + '_weight'] = 'sensor.t' + i + '_weight';
+    config['tool' + i + '_material'] = 'sensor.t' + i + '_material';
+    config['tool' + i + '_present'] = 'binary_sensor.t' + i + '_present';
+    config['tool' + i + '_job_estimated'] = 'sensor.t' + i + '_job';
+  }
+  const render = (cfg, st) => {
+    const el = new MiniCard();
+    el.shadowRoot = {innerHTML: '', querySelectorAll: () => []};
+    el.config = cfg; el._hass = {states: st, language: cfg.language || 'es', themes: {}};
+    el.render(); return el.shadowRoot.innerHTML;
+  };
+  const count = (html, text) => html.split(text).length - 1;
+  // Ivan's exact case: powered on, ready, 0 %, bed 22 °C.
+  const ready = render(config, states);
+  assert.equal(count(ready, '>Disponible<'), 1, 'Status must appear once, not duplicated');
+  assert(ready.includes('0 %'), 'Percentage stays; only the bar goes');
+  assert(ready.includes('<span>Cama 22 °C</span>') && ready.includes('<span>Hotend 24 °C</span>'),
+    'Bed and hotend temperatures must render in full as wrapping parts');
+  assert(!ready.includes('mini-bar') && !ready.includes('role="progressbar"'),
+    'No progress bar in the ready state');
+  const printing = render(config, {...states,
+    'sensor.printer_state': {state: 'printing'}, 'sensor.print_state': {state: 'printing'},
+    'sensor.progress': {state: '42'}, 'sensor.bed': {state: '65'}, 'sensor.ext1': {state: '220'}});
+  assert.equal(count(printing, '>Imprimiendo<'), 1, 'Printing status must appear once');
+  assert(printing.includes('42 %') && !printing.includes('mini-bar'),
+    'Printing keeps the percentage, never the bar');
+  assert(printing.includes('<span>Cama 65 °C</span>') && printing.includes('<span>Hotend 220 °C</span>'),
+    'Printing temperatures must render in full');
+  const paused = render(config, {...states,
+    'sensor.printer_state': {state: 'printing'}, 'sensor.print_state': {state: 'paused'},
+    'sensor.progress': {state: '42'}});
+  assert.equal(count(paused, '>En pausa<'), 1, 'Paused status must appear once');
+  assert(!paused.includes('mini-bar'), 'No progress bar while paused');
+  const off = render(config, {...states, 'switch.power': {state: 'off'},
+    'sensor.printer_state': {state: 'unavailable'}, 'sensor.print_state': {state: 'unavailable'},
+    'sensor.progress': {state: 'unavailable'}});
+  assert.equal(count(off, '>Apagada<'), 1, 'Powered-off status must appear once');
+  assert(off.includes('Sin datos') && !off.includes('mini-bar'),
+    'Powered off keeps the distinct no-data note and no bar');
+  const german = render({...config, language: 'de'}, states);
+  assert(!german.includes('>Disponible<') && german.includes('°C') && !german.includes('mini-bar'),
+    'German ready render must translate the status and keep temperatures');
+}
+console.log('v0.3.0-beta.5 mini readable temperatures, single status, no bar verified.');

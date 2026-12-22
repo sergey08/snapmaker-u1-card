@@ -1335,7 +1335,8 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
     const tempValue=id=>{const raw=this.read(id);if(!valid(raw))return null;const n=Number(raw);return Number.isFinite(n)?Math.round(n):null;};
     const bedTemp=tempValue(c.bed_temperature);
     const hotendTemp=active!==null?tempValue(c["extruder"+(active+1)+"_temperature"]):null;
-    const temps=[bedTemp!==null?snapmakerText("Cama",lang,"Bed")+" "+bedTemp+" °C":"",hotendTemp!==null?snapmakerMiniText("hotend",lang)+" "+hotendTemp+" °C":""].filter(Boolean).join(" · ");
+    const tempParts=[bedTemp!==null?snapmakerText("Cama",lang,"Bed")+" "+bedTemp+" °C":"",hotendTemp!==null?snapmakerMiniText("hotend",lang)+" "+hotendTemp+" °C":""].filter(Boolean);
+    const temps=tempParts.map(part=>`<span>${this.esc(part)}</span>`).join("");
     // Same spool resolution as the main card: configured entities
     // first, cached values while offline, Spoolman ID fallback,
     // and a slot the printer reports empty is shown empty.
@@ -1382,7 +1383,7 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
     const headerHtml=`<div class="mini-header">${powerHtml}<div class="mini-title">${this.esc(c.title||"SNAPMAKER U1")}</div></div>`;
     const detail=(printing||paused)
       ?`<div class="mini-eta">${snapmakerMiniText("finish",lang)} ${etaText}</div><div class="mini-remaining">${snapmakerMiniText("remaining",lang)} ${remainingText}${layerText?" · "+layerText:""}</div>`
-      :`<div class="mini-eta">${offline?snapmakerMiniText("noData",lang):this.esc(statusText)}</div>`;
+      :offline?`<div class="mini-eta">${snapmakerMiniText("noData",lang)}</div>`:"";
     this.shadowRoot.innerHTML=`
     <style>
       :host{display:block}
@@ -1399,9 +1400,10 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
       .mini-photo.off{filter:grayscale(.7);opacity:.55}
       .mini-status{color:var(--primary-color,#03a9f4);font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .mini-progress{font-size:34px;font-weight:800;line-height:1.05}
-      .mini-eta,.mini-remaining,.mini-temps{color:var(--secondary-text-color,#727272);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      .mini-bar{height:6px;border-radius:3px;background:var(--divider-color,rgba(127,127,127,.25));margin-top:8px;overflow:hidden}
-      .mini-bar i{display:block;height:100%;border-radius:3px;background:var(--primary-color,#03a9f4);transition:width .6s ease}
+      .mini-eta,.mini-remaining{color:var(--secondary-text-color,#727272);font-size:13px;overflow-wrap:anywhere}
+      .mini-temps{display:flex;flex-wrap:wrap;column-gap:6px;color:var(--secondary-text-color,#727272);font-size:13px}
+      .mini-temps span{white-space:nowrap}
+      .mini-temps span+span::before{content:"· "}
       .mini-spools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
       .mini-spool{border:1px solid var(--divider-color,rgba(127,127,127,.35));border-radius:10px;padding:6px;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:5px;min-width:0}
       .mini-spool b{font-size:13px}
@@ -1415,7 +1417,6 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
       .mini-action{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:8px 4px;font-size:13px;white-space:nowrap;border-radius:10px;border:1px solid var(--divider-color,rgba(127,127,127,.35));background:transparent;color:var(--primary-text-color,#212121);font:inherit;font-weight:600;cursor:pointer}
       .mini-action:disabled{opacity:.4;cursor:default}
       @media (max-width:380px){.mini-top{grid-template-columns:92px minmax(0,1fr)}.mini-photo{width:92px}.mini-progress{font-size:28px}}
-      @media (prefers-reduced-motion:reduce){.mini-bar i{transition:none}}
     </style>
     <ha-card data-mini-card="true">
       ${headerHtml}
@@ -1425,8 +1426,7 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
           <div class="mini-status" data-mini-status="${this.esc(statusSource)}">${this.esc(statusText)}</div>
           <div class="mini-progress">${progressValid?Math.round(progress)+" %":"—"}</div>
           ${detail}
-          ${temps?`<div class="mini-temps">${this.esc(temps)}</div>`:""}
-          <div class="mini-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progress)}"><i style="width:${progress}%"></i></div>
+          ${temps?`<div class="mini-temps">${temps}</div>`:""}
         </div>
       </div>
       <div class="mini-spools">${spools}</div>
