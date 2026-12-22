@@ -1418,8 +1418,13 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
       if(info.empty)return "";
       return `<span class="mini-photo-spool${i<2?" mini-photo-left":" mini-photo-right"}${info.active?" mini-photo-active":info.planned?" mini-photo-planned":""}" data-mini-photo-spool="${i}" data-mini-photo-color="${info.color}" style="left:${box.left}%;top:${box.top}%;width:${box.width}%;height:${box.height}%;--filament:${info.color}"><span class="mini-photo-winding"></span></span>`;
     }).join("");
+    // Remaining and layer are separate nowrap pieces with a plain
+    // gap, like the temperatures: a "·" separator used to wrap to
+    // the start of the next line ("· Capa 3/25") and read as
+    // "min capa" when the remaining time ended in "min".
+    const remainingParts=[snapmakerMiniText("remaining",lang)+" "+remainingText,layerText].filter(Boolean);
     const detail=(printing||paused)
-      ?`<div class="mini-eta">${snapmakerMiniText("finish",lang)} ${etaText}</div><div class="mini-remaining">${snapmakerMiniText("remaining",lang)} ${remainingText}${layerText?" · "+layerText:""}</div>`
+      ?`<div class="mini-eta">${snapmakerMiniText("finish",lang)} ${etaText}</div><div class="mini-remaining">${remainingParts.map(part=>`<span>${part}</span>`).join("")}</div>`
       :offline?`<div class="mini-eta">${snapmakerMiniText("noData",lang)}</div>`:"";
     this.shadowRoot.innerHTML=`
     <style>
@@ -1450,7 +1455,9 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
       @media (prefers-reduced-motion:reduce){.mini-photo-active .mini-photo-winding{animation:none;filter:brightness(1.25) drop-shadow(0 0 5px var(--filament))}}
       .mini-status{color:var(--primary-color,#03a9f4);font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .mini-progress{font-size:34px;font-weight:800;line-height:1.05}
-      .mini-eta,.mini-remaining{color:var(--secondary-text-color,#727272);font-size:13px;overflow-wrap:anywhere}
+      .mini-eta{color:var(--secondary-text-color,#727272);font-size:13px;overflow-wrap:anywhere}
+      .mini-remaining{display:flex;flex-wrap:wrap;column-gap:10px;color:var(--secondary-text-color,#727272);font-size:13px}
+      .mini-remaining span{white-space:nowrap}
       .mini-temps{display:flex;flex-wrap:wrap;column-gap:10px;color:var(--secondary-text-color,#727272);font-size:13px}
       .mini-temps span{white-space:nowrap}
       .mini-spools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}

@@ -1355,6 +1355,21 @@ console.log('v0.3.0-beta.7 mini temperature separator and equal control icons ve
   assert(!html.includes('Quedan —'), 'Remaining must not be empty next to a finish time');
   assert(html.includes('Fin ') && html.includes('Capa 1/25'),
     'Finish time and layer must stay');
+  // v0.3.1-beta.2: no orphan separator before the layer when the
+  // remaining/layer line wraps, and no "min capa" reading.
+  assert(html.includes('<span>Quedan 1 h 17 min</span><span>Capa 1/25</span>'),
+    'Remaining and layer must be separate nowrap pieces with a plain gap');
+  assert(!html.includes('· Capa') && !html.includes('min ·'),
+    'No separator may hang at the start of a wrapped line');
+  const de = new MiniCard();
+  de.shadowRoot = {innerHTML:'', querySelectorAll:() => []};
+  de.config = {...config, language:'de'};
+  de._hass = {states, language:'de', themes:{}};
+  de.render();
+  assert(de.shadowRoot.innerHTML.includes('<span>Verbleibend 1 h 17 min</span><span>Schicht 1/25</span>'),
+    'German remaining/layer must use the same separator-free pieces');
+  assert(!de.shadowRoot.innerHTML.includes('· Schicht'),
+    'German layer must not carry an orphan separator');
   // A manually correct config keeps working unchanged.
   const ok = new MiniCard();
   ok.shadowRoot = {innerHTML:'', querySelectorAll:() => []};
@@ -1372,4 +1387,4 @@ console.log('v0.3.0-beta.7 mini temperature separator and equal control icons ve
   assert(ok.shadowRoot.innerHTML.includes('Quedan 45 min'),
     'Configured time_left sensor must win over the derived remaining');
 }
-console.log('v0.3.1-beta.1 active hotend and coherent remaining verified.');
+console.log('v0.3.1-beta.2 separator-free remaining/layer verified.');
