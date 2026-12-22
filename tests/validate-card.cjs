@@ -1484,3 +1484,39 @@ console.log('v0.3.1-beta.2 separator-free remaining/layer verified.');
     'Mini card must not gain an emergency button');
 }
 console.log('v0.3.2-beta.1 firmware version and emergency icon verified.');
+
+// v0.3.2-beta.2: optional printer panel link. The live camera is
+// a picture and the GUI screen a still image; embedding an
+// Ingress/Fluidd panel would nest the whole HA frontend, so the
+// card offers one button opening the user's own panel (e.g. an
+// Ingress path like /snapmaker_u1) full-screen. Empty or unsafe
+// values hide it; users without a panel see no change.
+{
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  const el = new MiniCard();
+  const urlFor = value => { el.config = {printer_panel_url: value}; return el.printerPanelUrl(); };
+  assert.equal(urlFor('/snapmaker_u1'), '/snapmaker_u1', 'Ingress path must be accepted');
+  assert.equal(urlFor('https://example.local/panel'), 'https://example.local/panel',
+    'https panel URL must be accepted');
+  assert.equal(urlFor(''), '', 'Empty panel URL must hide the button');
+  assert.equal(urlFor('javascript:alert(1)'), '', 'javascript: URL must be rejected');
+  assert.equal(urlFor('//evil.example/x'), '', 'Protocol-relative URL must be rejected');
+  el.config = {printer_panel_url: '/snapmaker_u1'};
+  const link = el.printerPanelLinkHtml('es');
+  assert(link.includes('href="/snapmaker_u1"') && link.includes('target="_blank"') &&
+    link.includes('rel="noopener noreferrer"') && link.includes('Abrir pantalla de la impresora'),
+    'Panel link must open safely in a new tab with the Spanish label');
+  assert(el.printerPanelLinkHtml('de').includes('Druckerbildschirm öffnen'),
+    'German panel link label missing');
+  el.config = {};
+  assert.equal(el.printerPanelLinkHtml('es'), '', 'No panel configured means no button');
+  assert(source.includes('data-printer-panel-url'), 'Editor panel URL field missing');
+  assert(!source.includes('<iframe'), 'Card must not embed an Ingress iframe');
+  for (const key of ['Abrir pantalla de la impresora','Panel de la impresora (URL o ruta, opcional)']) {
+    const entry = JSON.parse(vm.runInContext(
+      'JSON.stringify(SNAPMAKER_V021_I18N[' + JSON.stringify(key) + '])', context));
+    for (const locale of ['en','fr','de','it','pt','nl'])
+      assert(entry[locale] && entry[locale].trim(), 'Missing panel translation: ' + locale + '/' + key);
+  }
+}
+console.log('v0.3.2-beta.2 optional printer panel link verified.');
