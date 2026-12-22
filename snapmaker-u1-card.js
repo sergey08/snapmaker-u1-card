@@ -151,18 +151,35 @@ class SnapmakerU1Card extends HTMLElement {
     const c=this.config||{};
     const ledEntity=c.led_light_entity;
     if(!ledEntity){this._ledFullPendingUntil=0;return;}
-    const powerState=c.power_switch_entity?this._hass?.states?.[c.power_switch_entity]?.state:"unavailable";
+    const powerEntity=this.resolvePowerSwitchEntity();
+    const powerState=powerEntity?this._hass?.states?.[powerEntity]?.state:"unavailable";
     if(powerState==="off"){this._ledFullPendingUntil=0;return;}
     const ledState=this._hass?.states?.[ledEntity]?.state;
     if(!["on","off"].includes(ledState))return;
     this._ledFullPendingUntil=0;this._ledFullApplying=true;
     (async()=>{try{await this._hass.callService("light","turn_on",{entity_id:ledEntity});await this._hass.callService("light","turn_on",{entity_id:ledEntity,brightness_pct:100});}catch(error){console.error("Snapmaker LED full-on after power-on failed",error);}finally{this._ledFullApplying=false;}})();
   }
+  // Configured power switch first. When the config has none (a fresh
+  // mini card added from the picker never got one: auto-detection did
+  // not look for it), fall back to a strict, unambiguous auto-detect so
+  // the power button still appears: exactly one switch whose id clearly
+  // names the 3D printer power, in a config that already points at
+  // Snapmaker/Lava/U1 entities. Ambiguous or absent means no button,
+  // never a guessed switch.
+  resolvePowerSwitchEntity(){
+    const c=this.config||{};
+    if(c.power_switch_entity)return c.power_switch_entity;
+    const states=this._hass?.states||{};
+    const configured=Object.values(c).filter(v=>typeof v==="string");
+    if(!configured.some(v=>/snapmaker|lava|u1_/i.test(v)))return "";
+    const matches=Object.keys(states).filter(id=>id.startsWith("switch.")&&/(impresora_?3d|printer_power|snapmaker[^.]*power|power[^.]*snapmaker|u1_power)/i.test(id));
+    return matches.length===1?matches[0]:"";
+  }
   // Shared power toggle for main and mini cards: same configured
   // switch, confirmation and active-print guard when turning off,
   // and the LED-to-100% order when turning on from the card.
   async togglePrinterPower(button,lang){
-    const c=this.config||{},powerEntity=c.power_switch_entity||"";
+    const c=this.config||{},powerEntity=this.resolvePowerSwitchEntity();
     const powerState=powerEntity?this._hass?.states?.[powerEntity]?.state:"unavailable";
     if(this._commandPending||!["on","off"].includes(powerState))return;
     const turningOff=powerState==="on";
@@ -208,7 +225,7 @@ class SnapmakerU1Card extends HTMLElement {
     const statusMissing=value=>["unknown","unavailable","none",""].includes(String(value).trim().toLowerCase());
     const offline=statusMissing(printer)||statusMissing(state);
     const updateAvailable=this.read(c.update_available_sensor)==="on";
-    const powerEntity=c.power_switch_entity||"";
+    const powerEntity=this.resolvePowerSwitchEntity();
     const powerState=powerEntity?this._hass?.states?.[powerEntity]?.state:"unavailable";
     const powerReady=powerState==="on"||powerState==="off";
     const switchChangedAt=Date.parse(this._hass?.states?.[powerEntity]?.last_changed||"");
@@ -1285,7 +1302,8 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
     const printer=this.read(c.printer_state),state=this.read(c.print_state);
     const statusMissing=value=>["unknown","unavailable","none",""].includes(String(value).trim().toLowerCase());
     const offline=statusMissing(printer)||statusMissing(state);
-    const powerState=c.power_switch_entity?this._hass?.states?.[c.power_switch_entity]?.state:"unavailable";
+    const powerEntity=this.resolvePowerSwitchEntity();
+    const powerState=powerEntity?this._hass?.states?.[powerEntity]?.state:"unavailable";
     const normalizedState=String(state).toLowerCase();
     const printing=!offline&&normalizedState==="printing",paused=!offline&&normalizedState==="paused";
     const statusSource=powerState==="off"?"Apagada":printing?"Imprimiendo":paused?"En pausa":offline?"Apagada":printer==="ready"?"Disponible":normalizedState==="standby"||normalizedState==="idle"?"En espera":String(printer);
@@ -1351,9 +1369,10 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
     const pauseAction=paused?{key:"resume",label:"Reanudar",icon:"▶",entity:c.resume_button,enabled:true}:{key:"pause",label:"Pausar",icon:"⏸",entity:c.pause_button,enabled:printing};
     const controls=[pauseAction,{key:"cancel",label:"Parar",icon:"■",entity:c.cancel_button,enabled:printing||paused}];
     const powerReady=["on","off"].includes(powerState);
-    const powerHtml=c.power_switch_entity?`<button type="button" class="mini-action power${powerState==="on"?" on":""}" data-mini-action="power" ${powerReady?"":"disabled"} title="${this.esc(snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang))}" aria-label="${this.esc(snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang))}"><span aria-hidden="true">⏻</span>${this.esc(snapmakerMiniText(powerState==="on"?"powerOff":"powerOn",lang))}</button>`:"";
-    const controlsHtml=powerHtml+controls.map(item=>`<button type="button" class="mini-action ${item.key}" data-mini-action="${item.key}" ${!item.enabled||this.read(item.entity)==="unavailable"?"disabled":""}><span aria-hidden="true">${item.icon}</span>${this.esc(snapmakerText(item.label,lang,item.label))}</button>`).join("");
-    const title=c.title?`<div class="mini-title">${this.esc(c.title)}</div>`:"";
+    const powerLabel=snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang);
+    const powerHtml=powerEntity?`<button type="button" class="mini-power-toggle${powerState==="on"?" on":""}" data-mini-action="power" ${powerReady?"":"disabled"} title="${this.esc(powerLabel)}" aria-label="${this.esc(powerLabel)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M5.6 5.6a9 9 0 1 0 12.8 0"/></svg></button>`:"";
+    const controlsHtml=controls.map(item=>`<button type="button" class="mini-action ${item.key}" data-mini-action="${item.key}" ${!item.enabled||this.read(item.entity)==="unavailable"?"disabled":""}><span aria-hidden="true">${item.icon}</span>${this.esc(snapmakerText(item.label,lang,item.label))}</button>`).join("");
+    const headerHtml=`<div class="mini-header">${powerHtml}<div class="mini-title">${this.esc(c.title||"SNAPMAKER U1")}</div></div>`;
     const detail=(printing||paused)
       ?`<div class="mini-eta">${snapmakerMiniText("finish",lang)} ${etaText}</div><div class="mini-remaining">${snapmakerMiniText("remaining",lang)} ${remainingText}${layerText?" · "+layerText:""}</div>`
       :`<div class="mini-eta">${offline?snapmakerMiniText("noData",lang):this.esc(statusText)}</div>`;
@@ -1361,7 +1380,13 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
     <style>
       :host{display:block}
       ha-card{padding:12px;box-sizing:border-box;background:var(--ha-card-background,var(--card-background-color,#fff));color:var(--primary-text-color,#212121);border-radius:var(--ha-card-border-radius,12px)}
-      .mini-title{font-weight:700;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .mini-header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+      .mini-title{font-weight:750;font-size:15px;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .mini-power-toggle{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;flex:none;border:1px solid var(--divider-color,rgba(127,127,127,.35));border-radius:9px;background:transparent;color:var(--secondary-text-color,#727272);cursor:pointer;padding:3px;transition:background .2s,color .2s,border-color .2s}
+      .mini-power-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+      .mini-power-toggle:hover{color:var(--primary-text-color,#212121)}
+      .mini-power-toggle.on{color:#37c976;border-color:color-mix(in srgb,#37c976 55%,transparent)}
+      .mini-power-toggle:disabled{opacity:.4;cursor:default}
       .mini-top{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;align-items:center}
       .mini-photo{width:118px;max-width:100%;height:auto;display:block}
       .mini-photo.off{filter:grayscale(.7);opacity:.55}
@@ -1386,7 +1411,7 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
       @media (prefers-reduced-motion:reduce){.mini-bar i{transition:none}}
     </style>
     <ha-card data-mini-card="true">
-      ${title}
+      ${headerHtml}
       <div class="mini-top">
         <img class="mini-photo${offline||powerState==="off"?" off":""}" src="${SNAPMAKER_U1_PHOTO_CUTOUT}" alt="${this.esc(snapmakerV020Text("photoAlt",lang))}" draggable="false">
         <div class="mini-info">
@@ -1400,7 +1425,7 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
       <div class="mini-spools">${spools}</div>
       <div class="mini-controls">${controlsHtml}</div>
     </ha-card>`;
-    for(const button of this.shadowRoot.querySelectorAll("button.mini-action")){
+    for(const button of this.shadowRoot.querySelectorAll("button.mini-action,button.mini-power-toggle")){
       button.addEventListener("click",async()=>{
         if(button.disabled||this._commandPending)return;
         if(button.dataset.miniAction==="power"){await this.togglePrinterPower(button,lang);return;}
@@ -1536,7 +1561,7 @@ class SnapmakerU1CardEditor extends HTMLElement {
   detectEntities(){
     const states=this._hass?.states||{};
     const all=Object.keys(states);
-    const specs={printer_state:["sensor",["printer_state","printer_status"]],print_state:["sensor",["current_print_state","print_state"]],progress:["sensor",["progress"]],active_tool:["sensor",["active_tool"]],current_layer:["sensor",["current_layer"]],total_layers:["sensor",["total_layer"]],time_left:["sensor",["print_time_left","time_left"]],bed_temperature:["sensor",["bed_temperature"]],chamber_temperature:["sensor",["cavity_temp","chamber_temperature"]],filename:["sensor",["filename"]],print_eta:["sensor",["print_eta"]],thumbnail_camera:["camera",["thumbnail"]],live_camera:["camera",["case","live"]],exception_sensor:["binary_sensor",["exception"]],led_light_entity:["light",["led_cavity_led","snapmaker"]],update_available_sensor:["binary_sensor",["update_available_lava","update_available"]],pause_button:["button",["pause_print"]],resume_button:["button",["resume_print"]],cancel_button:["button",["cancel_print"]],emergency_button:["button",["emergency_stop"]],power_sensor:["sensor",["energy_power","printer_power"]],daily_energy_sensor:["sensor",["energy_today","daily_energy"]],energy_sensor:["sensor",["energy_total"]],electricity_price_sensor:["sensor",["precio_kwh","electricity_price"]]};
+    const specs={printer_state:["sensor",["printer_state","printer_status"]],print_state:["sensor",["current_print_state","print_state"]],progress:["sensor",["progress"]],active_tool:["sensor",["active_tool"]],current_layer:["sensor",["current_layer"]],total_layers:["sensor",["total_layer"]],time_left:["sensor",["print_time_left","time_left"]],bed_temperature:["sensor",["bed_temperature"]],chamber_temperature:["sensor",["cavity_temp","chamber_temperature"]],filename:["sensor",["filename"]],print_eta:["sensor",["print_eta"]],thumbnail_camera:["camera",["thumbnail"]],live_camera:["camera",["case","live"]],exception_sensor:["binary_sensor",["exception"]],led_light_entity:["light",["led_cavity_led","snapmaker"]],update_available_sensor:["binary_sensor",["update_available_lava","update_available"]],power_switch_entity:["switch",["impresora3d","impresora_3d","printer_power","snapmaker_u1_power","u1_power"]],pause_button:["button",["pause_print"]],resume_button:["button",["resume_print"]],cancel_button:["button",["cancel_print"]],emergency_button:["button",["emergency_stop"]],power_sensor:["sensor",["energy_power","printer_power"]],daily_energy_sensor:["sensor",["energy_today","daily_energy"]],energy_sensor:["sensor",["energy_total"]],electricity_price_sensor:["sensor",["precio_kwh","electricity_price"]]};
     for(let i=0;i<4;i++){
       specs["extruder"+(i+1)+"_temperature"]=["sensor",["head_"+i+"_nozzle_temperature","extruder"+(i+1)+"_temperature"]];
       for(const [k,terms,domain] of [["present",["slot_"+i+"_filament_present"],"binary_sensor"],["job_estimated",["slot_"+i+"_job_filament_estimated"],"sensor"],["color",["u1_t"+i+"_color"],"sensor"],["weight",["u1_t"+i+"_peso","u1_t"+i+"_weight"],"sensor"],["material",["t"+i+"_filamento_display"],"sensor"]])specs["tool"+i+"_"+k]=[domain,terms];
@@ -1568,7 +1593,7 @@ class SnapmakerU1CardEditor extends HTMLElement {
     const lang=cardLanguage(this._config,this._hass);
     const tr=(esText,enText)=>snapmakerText(esText,lang,CARD_WIZARD_EXTRA_I18N[lang]?.[esText]||CARD_WIZARD_I18N[lang]?.[esText]||enText);
     const steps=[
-      {title:tr("1. Impresora","1. Printer"),desc:tr("Selecciona las entidades principales para mostrar el estado de la Snapmaker U1.","Select the main entities to display your Snapmaker U1 status."),fields:[["printer_state",tr("Estado de la impresora","Printer status")],["print_state",tr("Estado de impresión","Print status")],["progress",tr("Progreso (%)","Progress (%)")],["active_tool",tr("Cabezal activo (T0–T3)","Active toolhead (T0–T3)")]]},
+      {title:tr("1. Impresora","1. Printer"),desc:tr("Selecciona las entidades principales para mostrar el estado de la Snapmaker U1.","Select the main entities to display your Snapmaker U1 status."),fields:[["printer_state",tr("Estado de la impresora","Printer status")],["print_state",tr("Estado de impresión","Print status")],["progress",tr("Progreso (%)","Progress (%)")],["active_tool",tr("Cabezal activo (T0–T3)","Active toolhead (T0–T3)")],["power_switch_entity",tr("Interruptor de alimentación","Power switch")]]},
       {title:tr("2. Cabezales","2. Toolheads"),desc:tr("Asigna los sensores de temperatura. Puedes completar otros sensores más adelante.","Assign the temperature sensors. You can configure additional sensors later."),fields:[["extruder1_temperature",tr("Temperatura T0","T0 temperature")],["extruder2_temperature",tr("Temperatura T1","T1 temperature")],["extruder3_temperature",tr("Temperatura T2","T2 temperature")],["extruder4_temperature",tr("Temperatura T3","T3 temperature")]]},
       {title:tr("3. Funciones opcionales","3. Optional features"),desc:tr("La cámara, Spoolman y la electricidad se pueden configurar después en el editor avanzado.","Camera, Spoolman and electricity can also be configured later in the advanced editor."),fields:[["thumbnail_camera",tr("Miniatura","Thumbnail")],["live_camera",tr("Cámara","Camera")],["power_sensor",tr("Potencia eléctrica","Electric power")],["electricity_price_sensor",tr("Precio de electricidad","Electricity price")]]}
     ];

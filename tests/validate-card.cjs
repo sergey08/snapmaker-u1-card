@@ -995,6 +995,75 @@ console.log('v0.3.0-beta.1 mini card verified.');
   assert(on.includes('data-mini-action="power"') && on.includes('Apagar'),
     'Mini must show Turn off while powered on');
   const german = renderMini2(makeStates2({}), 'de');
-  assert(german.includes('Einschalten'), 'Mini power label missing in German');
+  assert(german.includes('Drucker einschalten'), 'Mini power label missing in German');
 }
 console.log('v0.3.0-beta.2 mini power button and material verified.');
+
+// v0.3.0-beta.3: power button on top like the main card, and visible
+// even when the config has no power_switch_entity (fresh mini card:
+// auto-detection never looked for the switch, so the button vanished).
+{
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  assert(source.includes('resolvePowerSwitchEntity()'), 'Power switch resolver missing');
+  assert(source.includes('power_switch_entity:["switch"'), 'Editor auto-detection must look for the power switch');
+  const states = {
+    'sensor.printer_state_snapmaker_u1_despacho': {state: 'unavailable'},
+    'sensor.current_print_state_snapmaker_u1_despacho': {state: 'unavailable'},
+    'button.pause_print_snapmaker_u1_despacho': {state: 'unknown'},
+    'button.cancel_print_snapmaker_u1_despacho': {state: 'unknown'},
+    'switch.impresora3d': {state: 'off'},
+    'switch.impresora': {state: 'off'},
+    'switch.output_pin_e0_heat_sw_snapmaker_u1_despacho': {state: 'unavailable'}
+  };
+  const spools = [['#ffffff','570','PLA+ blanco'],['#ffffff','36','PETG blanco'],
+    ['#808080','350','PLA gris'],['#ffffff','711','PLA+ transparente']];
+  const config = {printer_state:'sensor.printer_state_snapmaker_u1_despacho',
+    print_state:'sensor.current_print_state_snapmaker_u1_despacho',
+    pause_button:'button.pause_print_snapmaker_u1_despacho',
+    cancel_button:'button.cancel_print_snapmaker_u1_despacho', spoolman_spool_ids:[16,9,4,15], language:'es'};
+  spools.forEach(([color, weight, material], i) => {
+    states['sensor.u1_t' + i + '_color_spoolman'] = {state: color};
+    states['sensor.u1_t' + i + '_peso_spoolman'] = {state: weight};
+    states['sensor.t' + i + '_filamento_display'] = {state: material};
+    states['binary_sensor.slot_' + i + '_filament_present_lava'] = {state: 'unavailable'};
+    config['tool' + i + '_color'] = 'sensor.u1_t' + i + '_color_spoolman';
+    config['tool' + i + '_weight'] = 'sensor.u1_t' + i + '_peso_spoolman';
+    config['tool' + i + '_material'] = 'sensor.t' + i + '_filamento_display';
+    config['tool' + i + '_present'] = 'binary_sensor.slot_' + i + '_filament_present_lava';
+  });
+  [[16,'570','PLA+'],[9,'36','PETG'],[4,'350','PLA'],[15,'711','PLA+']].forEach(([id, weight, material]) => {
+    states['sensor.spoolman_spool_' + id] = {state: weight};
+    states['sensor.spoolman_spool_' + id + '_color_hex'] = {state: '#ffffff'};
+    states['sensor.spoolman_spool_' + id + '_filament_name'] = {state: material};
+  });
+  const render = (cfg, st) => {
+    const el = new MiniCard();
+    el.shadowRoot = {innerHTML: '', querySelectorAll: () => []};
+    el.config = cfg; el._hass = {states: st, language: 'es', themes: {}};
+    el.render(); return el.shadowRoot.innerHTML;
+  };
+  // Ivan's exact case: no power_switch_entity in config, printer off.
+  const off = render(config, states);
+  assert(off.includes('class="mini-power-toggle"') && off.includes('title="Encender impresora"'),
+    'Mini must show the top power button even without a configured switch');
+  assert(!off.includes('data-mini-action="power" disabled'), 'Top power button must be usable while off');
+  assert(off.indexOf('mini-power-toggle') < off.indexOf('mini-top'),
+    'Power button must sit on top, before the photo row, like the main card');
+  assert(off.indexOf('mini-power-toggle') < off.indexOf('mini-controls'),
+    'Power button must not live in the bottom controls row');
+  assert(off.includes('570 g') && off.includes('711 g'),
+    'Mini spool grams must stay visible in the powered-off view');
+  const on = render(config, {...states, 'switch.impresora3d': {state: 'on'},
+    'sensor.printer_state_snapmaker_u1_despacho': {state: 'ready'},
+    'sensor.current_print_state_snapmaker_u1_despacho': {state: 'standby'}});
+  assert(on.includes('mini-power-toggle on') && on.includes('title="Apagar impresora"'),
+    'Top power button must show the on state like the main card');
+  // Ambiguous candidates: never guess a power switch.
+  const ambiguous = render(config, {...states, 'switch.impresora_3d_taller': {state: 'off'}});
+  assert(!ambiguous.includes('data-mini-action="power"'), 'Ambiguous power switches must hide the button');
+  // Configured switch always wins over auto-detection.
+  const configured = render({...config, power_switch_entity: 'switch.impresora'},
+    {...states, 'switch.impresora': {state: 'on'}});
+  assert(configured.includes('title="Apagar impresora"'), 'Configured power switch must win');
+}
+console.log('v0.3.0-beta.3 mini top power button verified.');

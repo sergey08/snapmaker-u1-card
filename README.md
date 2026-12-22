@@ -104,7 +104,7 @@ update_available_sensor: binary_sensor.update_available_lava
 title: ""
 ```
 
-The mini card uses the same configuration with a different type: `type: custom:snapmaker-u1-mini-card`. Add it from the card picker as **Snapmaker U1 Mini Card** and reuse the same entity settings as the main card. It shows the reduced printer photo, status, progress, estimated finish, temperatures and the four spools, with Power, Pause/Resume and Stop controls; turning off asks for confirmation and is blocked during a print, and turning on from the card sets the chamber light to 100% when configured.
+The mini card uses the same configuration with a different type: `type: custom:snapmaker-u1-mini-card`. Add it from the card picker as **Snapmaker U1 Mini Card** and reuse the same entity settings as the main card. It shows the reduced printer photo, status, progress, estimated finish, temperatures and the four spools, with the same power button as the main card at the top, plus Pause/Resume and Stop controls; if no power switch is configured, an unambiguous printer power switch is auto-detected so the button still appears. Turning off asks for confirmation and is blocked during a print, and turning on from the card sets the chamber light to 100% when configured.
 
 The GUI camera is read-only. The LED entity must support Home Assistant light services; brightness depends on the integration. A brightness of 0% turns the light off. The update banner appears when the configured binary sensor is on.
 
@@ -221,7 +221,7 @@ update_available_sensor: binary_sensor.update_available_lava
 title: ""
 ```
 
-La mini tarjeta usa la misma configuración con otro tipo: `type: custom:snapmaker-u1-mini-card`. Añádela desde el selector de tarjetas como **Snapmaker U1 Mini Card** y reutiliza los mismos ajustes de entidades que la tarjeta principal. Muestra la foto reducida, estado, progreso, fin estimado, temperaturas y las cuatro bobinas, con controles de encendido/apagado, Pausar/Reanudar y Parar; apagar pide confirmación y se bloquea durante una impresión, y encender desde la tarjeta pone la luz de la cámara al 100 % si está configurada.
+La mini tarjeta usa la misma configuración con otro tipo: `type: custom:snapmaker-u1-mini-card`. Añádela desde el selector de tarjetas como **Snapmaker U1 Mini Card** y reutiliza los mismos ajustes de entidades que la tarjeta principal. Muestra la foto reducida, estado, progreso, fin estimado, temperaturas y las cuatro bobinas, con el mismo botón de encendido/apagado de la tarjeta principal arriba, más Pausar/Reanudar y Parar; si no hay interruptor de alimentación configurado, se autodetecta el interruptor de la impresora cuando es inequívoco para que el botón aparezca igualmente. Apagar pide confirmación y se bloquea durante una impresión, y encender desde la tarjeta pone la luz de la cámara al 100 % si está configurada.
 
 La cámara GUI es de solo lectura. La entidad LED debe admitir los servicios de luz de Home Assistant; la regulación depende de la integración. El brillo al 0 % apaga la luz. El aviso aparece cuando el sensor binario configurado está activado.
 
