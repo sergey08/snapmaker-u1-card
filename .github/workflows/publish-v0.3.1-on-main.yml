@@ -81,8 +81,9 @@ jobs:
         run: |
           set -euo pipefail
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "::error::Release already exists"
-            exit 1
+            echo "Release already exists; updating its notes from docs/releases/v0.3.1.md"
+            gh release edit "$TAG" --notes-file docs/releases/v0.3.1.md
+            exit 0
           fi
           if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
             echo "::error::Stable tag already exists"
