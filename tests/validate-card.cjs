@@ -1388,3 +1388,99 @@ console.log('v0.3.0-beta.7 mini temperature separator and equal control icons ve
     'Configured time_left sensor must win over the derived remaining');
 }
 console.log('v0.3.1-beta.2 separator-free remaining/layer verified.');
+
+// v0.3.2-beta.1: firmware version under the title (main + mini)
+// without a companion integration or a new required entity, and
+// the emergency button icon aligned with Pause/Resume/Stop.
+// Ivan's real install: Moonraker /machine/system_info reports
+// firmware 2.1.2 (software 2.1.2-paxx12-25), Lava exposes only
+// binary_sensor.update_available_lava with no version, and the
+// Lava device registry sw_version reads 2.0.0-paxx12-23 until the
+// integration reloads. Resolution: configured/auto-detected
+// firmware entity first, then device sw_version; none = no line.
+{
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  const config = {printer_state:'sensor.printer_state_snapmaker_u1_despacho',
+    print_state:'sensor.current_print_state_snapmaker_u1_despacho',
+    progress:'sensor.progress_snapmaker_u1_despacho',
+    update_available_sensor:'binary_sensor.update_available_lava',
+    exception_sensor:'binary_sensor.exception_lava', language:'es'};
+  const states = {
+    'sensor.printer_state_snapmaker_u1_despacho':{state:'ready'},
+    'sensor.current_print_state_snapmaker_u1_despacho':{state:'standby'},
+    'sensor.progress_snapmaker_u1_despacho':{state:'0'},
+    'binary_sensor.update_available_lava':{state:'off',attributes:{device_class:'update'}},
+    'binary_sensor.exception_lava':{state:'off',attributes:{exceptions:[]}}};
+  const render = (cfg, hass) => {
+    const el = new MiniCard();
+    el.shadowRoot = {innerHTML:'', querySelectorAll:() => []};
+    el.config = cfg; el._hass = hass; el.render();
+    return el.shadowRoot.innerHTML;
+  };
+  // Device registry fallback exactly like Ivan's Lava device.
+  const deviceHass = {states, language:'es', themes:{},
+    entities:{'binary_sensor.exception_lava':{device_id:'dev-lava'},
+      'sensor.printer_state_snapmaker_u1_despacho':{device_id:'dev-moonraker'}},
+    devices:{'dev-lava':{manufacturer:'Snapmaker',model:'U1',name:'lava',sw_version:'2.0.0-paxx12-23'},
+      'dev-moonraker':{manufacturer:'moonraker',model:'moonraker',name:'SnapMaker U1',sw_version:null}}};
+  const fromDevice = render(config, deviceHass);
+  assert(fromDevice.includes('data-firmware-version="2.0.0-paxx12-23"') &&
+    fromDevice.includes('Firmware 2.0.0-paxx12-23'),
+    'Mini must show the Lava device sw_version under the title');
+  assert(fromDevice.indexOf('mini-title') < fromDevice.indexOf('mini-firmware-version'),
+    'Firmware line must sit under the mini title');
+  // A configured live entity wins over the device registry value.
+  const entityHass = {...deviceHass, states:{...states,
+    'sensor.u1_firmware':{state:'2.1.2'}}};
+  const fromEntity = render({...config, firmware_entity:'sensor.u1_firmware'}, entityHass);
+  assert(fromEntity.includes('Firmware 2.1.2') && !fromEntity.includes('2.0.0-paxx12-23'),
+    'Configured firmware entity must win over device sw_version');
+  // An update entity contributes installed_version.
+  const updateHass = {states:{...states,
+    'update.snapmaker_u1_firmware':{state:'off',attributes:{installed_version:'2.1.2',latest_version:'2.1.2'}}},
+    language:'es', themes:{}};
+  assert(render(config, updateHass).includes('Firmware 2.1.2'),
+    'Unambiguous firmware update entity must auto-detect');
+  // No source at all: no firmware line, card unchanged.
+  const none = render(config, {states, language:'es', themes:{}});
+  assert(!none.includes('data-firmware-version') && none.includes('SNAPMAKER U1'),
+    'Without a firmware source the line must hide, not invent a version');
+  // Toggle hides it even with a source; German label translates.
+  assert(!render({...config, show_firmware:false}, deviceHass).includes('data-firmware-version'),
+    'show_firmware:false must hide the firmware line');
+  const german = render({...config, language:'de'}, deviceHass);
+  assert(german.includes('title="Firmware-Version"') && german.includes('Firmware 2.0.0-paxx12-23'),
+    'German firmware label missing');
+  // Editor wiring + i18n in all seven languages.
+  assert(source.includes('["firmware_entity","Entidad de firmware (opcional)"]'),
+    'Editor firmware entity field missing');
+  assert(source.includes('["show_firmware","Mostrar versión de firmware"]'),
+    'Editor show_firmware toggle missing');
+  for (const key of ['Mostrar versión de firmware','Versión de firmware','Entidad de firmware (opcional)']) {
+    const entry = JSON.parse(vm.runInContext(
+      'JSON.stringify(SNAPMAKER_V021_I18N[' + JSON.stringify(key) + '])', context));
+    for (const locale of ['en','fr','de','it','pt','nl'])
+      assert(entry[locale] && entry[locale].trim(), 'Missing firmware translation: ' + locale + '/' + key);
+  }
+  // Main card shares the resolver and header line.
+  assert(source.includes('this.firmwareHtml(lang,"firmware-version")'),
+    'Main card firmware line missing');
+  // Emergency: SVG warning triangle in the same 19px box as the
+  // other main controls, no small text "!" above the label, and
+  // the confirmation/alert go through i18n like the mini card.
+  assert(!source.includes('icon:"!"'), 'Emergency text glyph must be gone');
+  assert(source.includes('fill-rule="evenodd" d="M12 3.2 22.4 20.4H1.6Z'),
+    'Emergency SVG warning triangle missing');
+  assert(source.includes('.printer-action svg{width:19px;height:19px'),
+    'Emergency icon must share the main control icon size');
+  assert(source.includes('snapmakerText("¿Ejecutar PARADA DE EMERGENCIA?'),
+    'Emergency confirmation must be translated');
+  assert(!source.includes('window.confirm(action==="emergency"?"'),
+    'Hardcoded Spanish emergency confirmation must be gone');
+  assert(!source.includes('window.alert("No se pudo ejecutar "'),
+    'Hardcoded Spanish control failure alert must be gone');
+  // Mini has no emergency button by design; Pause/Stop stay.
+  assert(!fromDevice.includes('data-mini-action="emergency"'),
+    'Mini card must not gain an emergency button');
+}
+console.log('v0.3.2-beta.1 firmware version and emergency icon verified.');

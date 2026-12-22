@@ -36,6 +36,7 @@ The card supports **English (`en`), Español (`es`), Français (`fr`), Deutsch (
 - Compatible print controls, with confirmation for destructive actions.
 - Optional printer light control with a bulb button and 0–100% brightness slider.
 - Optional update notice, shown only when the configured sensor indicates an update.
+- **Firmware version under the title** (main and mini card), with no companion integration and no new required entity: a configured or unambiguously auto-detected firmware entity wins (a sensor whose state is the version, or an update entity with `installed_version`); otherwise the card reads the Home Assistant device registry `sw_version` of the printer device behind your configured entities (Lava / U1 Companion sets it, and it refreshes when that integration reloads). With no source the line simply hides. Hide it with **Show firmware version** in the editor or `show_firmware: false`; point it at a live entity with **Firmware entity (optional)** or `firmware_entity:` in YAML.
 - Visual editor with search, three-step setup wizard, read-only entity auto-detection and detected-entity suggestions on empty fields (applied only when you tap them).
 - Adaptive finish time from the real progress rhythm, layer progress and smart visual alerts (long pause, finished but still powered on consuming, estimate passed, insufficient filament).
 - Light and dark Home Assistant themes, with full and compact layouts.
@@ -109,6 +110,8 @@ gui_open_default: false
 daily_energy_sensor: sensor.impresora3d_energy_today
 led_light_entity: light.led_cavity_led_snapmaker_u1_despacho
 update_available_sensor: binary_sensor.update_available_lava
+# firmware_entity: sensor.snapmaker_u1_firmware  # optional; otherwise the device sw_version is used
+# show_firmware: false  # optional; hides the firmware line under the title
 title: ""
 ```
 
@@ -162,6 +165,7 @@ La tarjeta admite **inglés (`en`), español (`es`), francés (`fr`), alemán (`
 - Controles de impresión compatibles, con confirmación para acciones destructivas.
 - Control opcional de luz mediante bombilla y barra de brillo de 0 a 100 %.
 - Aviso de actualización opcional, visible solo cuando el sensor configurado la indica.
+- **Versión de firmware bajo el título** (tarjeta principal y mini), sin integración nuestra ni entidad nueva obligatoria: manda una entidad de firmware configurada o autodetectada sin ambigüedad (un sensor cuyo estado es la versión, o una entidad update con `installed_version`); si no, la tarjeta lee el `sw_version` del registro de dispositivos de Home Assistant del dispositivo de la impresora tras tus entidades configuradas (lo pone Lava / U1 Companion y se refresca al recargar esa integración). Sin fuente, la línea simplemente se oculta. Ocúltala con **Mostrar versión de firmware** en el editor o `show_firmware: false`; apúntala a una entidad en vivo con **Entidad de firmware (opcional)** o `firmware_entity:` en YAML.
 - Editor visual con buscador, asistente de tres pasos, detección de entidades de solo lectura y sugerencias de entidades detectadas en campos vacíos (se aplican solo al pulsarlas).
 - Hora de fin adaptativa según el ritmo real de progreso, progreso por capas y avisos visuales inteligentes (pausa prolongada, terminada y encendida consumiendo, estimación superada, filamento insuficiente).
 - Adaptación a temas claro y oscuro de Home Assistant, con modo completo y compacto.
@@ -234,6 +238,8 @@ gui_open_default: false
 daily_energy_sensor: sensor.impresora3d_energy_today
 led_light_entity: light.led_cavity_led_snapmaker_u1_despacho
 update_available_sensor: binary_sensor.update_available_lava
+# firmware_entity: sensor.snapmaker_u1_firmware  # opcional; si no, se usa el sw_version del dispositivo
+# show_firmware: false  # opcional; oculta la línea de firmware bajo el título
 title: ""
 ```
 
