@@ -1664,3 +1664,68 @@ console.log('v0.3.2-beta.6 printer screen section and detection verified.');
     'Editor selector must honour explicit touch source');
 }
 console.log('v0.3.2-beta.7 real panel shapes verified.');
+
+// v0.3.2-beta.8: Ingress session before iframe src. Ivan's mobile
+// capture sat on the HA "Loading..." splash: a bare iframe to
+// /api/ingress/<panel>/screen/ redirects to the panel route in
+// the companion app and never loads. Like addon-iframe-card, the
+// card must create/validate the Ingress session and preload the
+// panel in the app before setting src; supervisor paths need the
+// ingress_session cookie. No sandbox (hui-iframe has none), and
+// the 10 s energy timer must not re-render/reload the frame.
+{
+  assert(!source.includes('sandbox="allow-scripts'),
+    'Touch iframe must not be sandboxed like the working iframe card');
+  assert(source.includes('allow="fullscreen"'), 'Touch iframe fullscreen allow missing');
+  assert(source.includes('!this.touchScreenActive(this._hass))this.render()'),
+    'Energy timer must not reload the open touch screen');
+  assert(source.includes('supervisor/ingress/session') &&
+    source.includes('supervisor/ingress/validate_session') &&
+    source.includes('ingress_session=') &&
+    source.includes('partial-panel-resolver') &&
+    source.includes('prepareTouchScreenFrame(touchFrame'),
+    'Ingress session preparation missing');
+  const entry = JSON.parse(vm.runInContext(
+    'JSON.stringify(SNAPMAKER_V021_I18N[' +
+    JSON.stringify('No se pudo cargar la pantalla táctil Ingress. Revisa el panel Ingress y vuelve a intentarlo.') + '])', context));
+  for (const locale of ['en','fr','de','it','pt','nl'])
+    assert(entry[locale] && entry[locale].trim(), 'Missing beta.8 translation: ' + locale);
+
+  context.setInterval = () => 1;
+  context.clearInterval = () => {};
+  context.setTimeout = (fn) => { fn(); return 1; };
+  context.location = {protocol: 'https:', origin: 'https://ha.local'};
+  context.URL = URL;
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  const el = new MiniCard();
+  const calls = [];
+  el._hass = {callWS: async (msg) => { calls.push(msg.type); return {session: 'test-session'}; }};
+  const frame = {src: '', dataset: {touchSrc: '/api/hassio_ingress/token/screen/'}, isConnected: true,
+    replaceWith() { throw new Error('frame must not be replaced on success'); }};
+  const appFrame = {src: '', dataset: {touchSrc: '/api/ingress/snapmaker_u1/screen/'}, isConnected: true,
+    replaceWith() { throw new Error('app frame must not be replaced on success'); }};
+  let resolverRoute = null;
+  context.window.externalApp = true;
+  context.fetch = async () => ({ok: true, redirected: true,
+    url: 'https://ha.local/snapmaker_u1/screen/?replace=1'});
+  context.document.createElement = () => ({style: {}, remove() {}});
+  el.shadowRoot = {appendChild(node) { resolverRoute = node.route; }};
+  (async () => {
+    await el.prepareTouchScreenFrame(frame, frame.dataset.touchSrc, 'es');
+    assert.equal(frame.src, '/api/hassio_ingress/token/screen/',
+      'Hassio iframe src set after session creation');
+    assert(calls.includes('supervisor/ingress/session'),
+      'Supervisor ingress session must be created first');
+    assert(String(context.document.cookie).includes('ingress_session=test-session') &&
+      String(context.document.cookie).includes('path=/api/hassio_ingress/'),
+      'Ingress session cookie must be set for hassio path');
+    el.cleanupTouchScreenSession();
+    await el.prepareTouchScreenFrame(appFrame, appFrame.dataset.touchSrc, 'es');
+    assert.equal(appFrame.src, '/api/ingress/snapmaker_u1/screen/',
+      'App iframe src set after panel preload');
+    assert(resolverRoute && resolverRoute.path === '/snapmaker_u1/screen/',
+      'Companion app must preload the panel route before iframe load');
+    el.cleanupTouchScreenSession();
+    console.log('v0.3.2-beta.8 Ingress session preparation verified.');
+  })().catch((error) => { console.error(error); process.exitCode = 1; });
+}
