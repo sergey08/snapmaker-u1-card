@@ -1346,6 +1346,7 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
     const slotPresent=[0,1,2,3].map(i=>{const v=this.read(c["tool"+i+"_present"]);return v==="on"?true:v==="off"?false:null;});
     const plannedTools=[0,1,2,3].map(i=>{const raw=this.read(c["tool"+i+"_job_estimated"]);return (printing||paused)&&Number.isFinite(Number(raw))&&Number(raw)>0;});
     const emptyLabel=({es:"Libre",en:"Empty",fr:"Vide",de:"Leer",it:"Vuoto",pt:"Vazio",nl:"Leeg"})[lang]||"Empty";
+    const miniSpoolInfo=[];
     const spools=[0,1,2,3].map(i=>{
       const color=this.read(c["tool"+i+"_color"]),weight=this.read(c["tool"+i+"_weight"]),material=this.read(c["tool"+i+"_material"]);
       let data=null;
@@ -1369,6 +1370,7 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
       const safeColor=/^#?[0-9a-fA-F]{6}$/.test(String(data.color).trim())?(String(data.color).trim().startsWith("#")?String(data.color).trim():"#"+String(data.color).trim()):"#808080";
       const isActive=!isEmpty&&printing&&active===i;
       const isPlanned=!isEmpty&&(printing||paused)&&(plannedTools[i]||active===i);
+      miniSpoolInfo[i]={color:safeColor,empty:isEmpty,active:isActive,planned:isPlanned};
       const materialText=isEmpty?emptyLabel:(valid(data.material)?String(data.material).trim().split(/\s+/)[0]:"—");
       const gramsText=isEmpty?"":(hasGrams?Math.round(grams)+" g":"—");
       return `<div class="mini-spool${isActive?" mini-active":""}${isPlanned&&!isActive?" mini-planned":""}${isEmpty?" mini-empty":""}" data-mini-spool="${i}" data-mini-spool-state="${isEmpty?"empty":isActive?"active":isPlanned?"planned":"loaded"}"${isActive?` title="${this.esc(snapmakerV020Text("inUse",lang))}"`:""}><span class="mini-dot" style="--filament:${safeColor}"></span><b>${i+1}</b><span class="mini-material">${this.esc(materialText)}</span><small>${this.esc(gramsText)}</small></div>`;
@@ -1381,6 +1383,16 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
     const powerHtml=this.powerButtonVisible(powerEntity)?`<button type="button" class="mini-power-toggle${powerState==="on"?" on":""}" data-mini-action="power" ${powerReady?"":"disabled"} title="${this.esc(powerLabel)}" aria-label="${this.esc(powerLabel)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M5.6 5.6a9 9 0 1 0 12.8 0"/></svg></button>`:"";
     const controlsHtml=controls.map(item=>`<button type="button" class="mini-action ${item.key}" data-mini-action="${item.key}" ${!item.enabled||this.read(item.entity)==="unavailable"?"disabled":""}><span aria-hidden="true">${item.icon}</span>${this.esc(snapmakerText(item.label,lang,item.label))}</button>`).join("");
     const headerHtml=`<div class="mini-header">${powerHtml}<div class="mini-title">${this.esc(c.title||"SNAPMAKER U1")}</div></div>`;
+    // Coloured spools on the reduced photo, same boxes and winding
+    // as the main dynamic photo (1 upper-left, 2 lower-left, 3
+    // upper-right, 4 lower-right); empty slot shows nothing, the
+    // spool printing blinks, job spools glow steadily.
+    const miniSpoolBoxes=[{left:18.4,top:27.5,width:5.3,height:22.5},{left:17.5,top:56.6,width:6.2,height:23.5},{left:75.7,top:27.5,width:5.3,height:22.5},{left:75.1,top:56.6,width:6.2,height:23.5}];
+    const miniPhotoSpools=miniSpoolBoxes.map((box,i)=>{
+      const info=miniSpoolInfo[i]||{empty:true};
+      if(info.empty)return "";
+      return `<span class="mini-photo-spool${i<2?" mini-photo-left":" mini-photo-right"}${info.active?" mini-photo-active":info.planned?" mini-photo-planned":""}" data-mini-photo-spool="${i}" data-mini-photo-color="${info.color}" style="left:${box.left}%;top:${box.top}%;width:${box.width}%;height:${box.height}%;--filament:${info.color}"><span class="mini-photo-winding"></span></span>`;
+    }).join("");
     const detail=(printing||paused)
       ?`<div class="mini-eta">${snapmakerMiniText("finish",lang)} ${etaText}</div><div class="mini-remaining">${snapmakerMiniText("remaining",lang)} ${remainingText}${layerText?" · "+layerText:""}</div>`
       :offline?`<div class="mini-eta">${snapmakerMiniText("noData",lang)}</div>`:"";
@@ -1396,8 +1408,21 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
       .mini-power-toggle.on{color:#37c976;border-color:color-mix(in srgb,#37c976 55%,transparent)}
       .mini-power-toggle:disabled{opacity:.4;cursor:default}
       .mini-top{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;align-items:center}
-      .mini-photo{width:118px;max-width:100%;height:auto;display:block}
+      .mini-photo-wrap{position:relative;width:118px;max-width:100%;aspect-ratio:1600/1320}
+      .mini-photo{width:100%;height:100%;object-fit:cover;display:block}
       .mini-photo.off{filter:grayscale(.7);opacity:.55}
+      .mini-photo-spool{position:absolute;pointer-events:none}
+      .mini-photo-winding{position:absolute;inset:0;border-radius:42%/6%;background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--filament) 84%,#000) 0 1px,var(--filament) 1px 2px,color-mix(in srgb,var(--filament) 88%,#fff) 2px 3px);box-shadow:inset 1px 0 2px #0006,inset -1px 0 2px #fff3,inset 0 3px 4px #fff2,inset 0 -4px 5px #0006;outline:1px solid color-mix(in srgb,var(--filament) 55%,#5a6a78);outline-offset:-1px}
+      .mini-photo-winding::before{content:"";position:absolute;top:-3%;width:24%;height:106%;border-radius:50%/4%;background:linear-gradient(90deg,#8a6a4e,#c8a37e 45%,#a37f5c);box-shadow:inset -1px 0 2px #0005,0 1px 3px #0006}
+      .mini-photo-winding::after{content:"";position:absolute;top:38%;width:34%;height:24%;border-radius:22%;background:linear-gradient(180deg,#fdfdfd,#d8dde1 70%,#b9c0c7);box-shadow:inset -1px 0 2px #0003,0 1px 3px #0006}
+      .mini-photo-left .mini-photo-winding::before{right:100%}
+      .mini-photo-left .mini-photo-winding::after{right:calc(100% + 18%)}
+      .mini-photo-right .mini-photo-winding::before{left:100%}
+      .mini-photo-right .mini-photo-winding::after{left:calc(100% + 18%)}
+      .mini-photo-planned .mini-photo-winding{outline:1px solid var(--filament);outline-offset:1px;filter:drop-shadow(0 0 4px var(--filament))}
+      .mini-photo-active .mini-photo-winding{animation:mini-photo-blink 1.2s ease-in-out infinite;outline:1px solid var(--filament);outline-offset:1px}
+      @keyframes mini-photo-blink{0%,100%{filter:brightness(1) drop-shadow(0 0 2px var(--filament))}50%{filter:brightness(1.35) drop-shadow(0 0 6px var(--filament))}}
+      @media (prefers-reduced-motion:reduce){.mini-photo-active .mini-photo-winding{animation:none;filter:brightness(1.25) drop-shadow(0 0 5px var(--filament))}}
       .mini-status{color:var(--primary-color,#03a9f4);font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .mini-progress{font-size:34px;font-weight:800;line-height:1.05}
       .mini-eta,.mini-remaining{color:var(--secondary-text-color,#727272);font-size:13px;overflow-wrap:anywhere}
@@ -1416,12 +1441,12 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
       .mini-controls{display:flex;gap:8px;margin-top:10px}
       .mini-action{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:8px 4px;font-size:13px;white-space:nowrap;border-radius:10px;border:1px solid var(--divider-color,rgba(127,127,127,.35));background:transparent;color:var(--primary-text-color,#212121);font:inherit;font-weight:600;cursor:pointer}
       .mini-action:disabled{opacity:.4;cursor:default}
-      @media (max-width:380px){.mini-top{grid-template-columns:92px minmax(0,1fr)}.mini-photo{width:92px}.mini-progress{font-size:28px}}
+      @media (max-width:380px){.mini-top{grid-template-columns:92px minmax(0,1fr)}.mini-photo-wrap{width:92px}.mini-progress{font-size:28px}}
     </style>
     <ha-card data-mini-card="true">
       ${headerHtml}
       <div class="mini-top">
-        <img class="mini-photo${offline||powerState==="off"?" off":""}" src="${SNAPMAKER_U1_PHOTO_CUTOUT}" alt="${this.esc(snapmakerV020Text("photoAlt",lang))}" draggable="false">
+        <div class="mini-photo-wrap"><img class="mini-photo${offline||powerState==="off"?" off":""}" src="${SNAPMAKER_U1_PHOTO_CUTOUT}" alt="${this.esc(snapmakerV020Text("photoAlt",lang))}" draggable="false">${miniPhotoSpools}</div>
         <div class="mini-info">
           <div class="mini-status" data-mini-status="${this.esc(statusSource)}">${this.esc(statusText)}</div>
           <div class="mini-progress">${progressValid?Math.round(progress)+" %":"—"}</div>

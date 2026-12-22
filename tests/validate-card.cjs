@@ -1201,3 +1201,67 @@ console.log('v0.3.0-beta.4 optional power button verified.');
     'German ready render must translate the status and keep temperatures');
 }
 console.log('v0.3.0-beta.5 mini readable temperatures, single status, no bar verified.');
+
+// v0.3.0-beta.6: coloured spools on the mini photo, same boxes and
+// winding as the main dynamic photo; empty slot shows nothing, the
+// spool printing blinks, reduced motion stops the blink. The beta.5
+// fixes stay: no bar, temperatures in full, status once.
+{
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  assert(source.includes('mini-photo-winding') && source.includes('data-mini-photo-spool='),
+    'Mini photo spool overlays missing');
+  assert(source.includes('@media (prefers-reduced-motion:reduce){.mini-photo-active .mini-photo-winding{animation:none'),
+    'Mini photo blink must respect reduced motion');
+  const states = {
+    'sensor.printer_state': {state: 'printing'}, 'sensor.print_state': {state: 'printing'},
+    'sensor.progress': {state: '42'}, 'sensor.active_tool': {state: '0'},
+    'sensor.bed': {state: '65'}, 'sensor.ext1': {state: '220'},
+    'button.pause': {state: 'unknown'}, 'button.resume': {state: 'unknown'},
+    'button.cancel': {state: 'unknown'}, 'switch.power': {state: 'on'}
+  };
+  const spools = [['#e53935','570','PLA+'],['#1e88e5','36','PETG'],['#fdd835','350','PLA'],['#43a047','711','PLA+']];
+  spools.forEach(([color, weight, material], i) => {
+    states['sensor.t' + i + '_color'] = {state: color};
+    states['sensor.t' + i + '_weight'] = {state: weight};
+    states['sensor.t' + i + '_material'] = {state: material};
+    states['binary_sensor.t' + i + '_present'] = {state: 'on'};
+    states['sensor.t' + i + '_job'] = {state: i === 0 ? '120' : '0'};
+  });
+  const config = {printer_state:'sensor.printer_state', print_state:'sensor.print_state',
+    progress:'sensor.progress', active_tool:'sensor.active_tool',
+    bed_temperature:'sensor.bed', extruder1_temperature:'sensor.ext1',
+    pause_button:'button.pause', resume_button:'button.resume', cancel_button:'button.cancel',
+    power_switch_entity:'switch.power', language:'es'};
+  for (let i = 0; i < 4; i++) {
+    config['tool' + i + '_color'] = 'sensor.t' + i + '_color';
+    config['tool' + i + '_weight'] = 'sensor.t' + i + '_weight';
+    config['tool' + i + '_material'] = 'sensor.t' + i + '_material';
+    config['tool' + i + '_present'] = 'binary_sensor.t' + i + '_present';
+    config['tool' + i + '_job_estimated'] = 'sensor.t' + i + '_job';
+  }
+  const render = (cfg, st) => {
+    const el = new MiniCard();
+    el.shadowRoot = {innerHTML: '', querySelectorAll: () => []};
+    el.config = cfg; el._hass = {states: st, language: cfg.language || 'es', themes: {}};
+    el.render(); return el.shadowRoot.innerHTML;
+  };
+  const vivid = render(config, states);
+  for (let i = 0; i < 4; i++)
+    assert(vivid.includes('data-mini-photo-spool="' + i + '" data-mini-photo-color="' + spools[i][0] + '"'),
+      'Mini photo spool ' + (i + 1) + ' must show its real colour');
+  assert(vivid.includes('mini-photo-active') && vivid.includes('data-mini-photo-spool="0"'),
+    'Spool printing must blink on the mini photo');
+  assert(!vivid.includes('mini-bar') && vivid.includes('42 %'),
+    'Beta.5 no-bar fix must stay');
+  assert(vivid.includes('<span>Cama 65 °C</span>') && vivid.includes('<span>Hotend 220 °C</span>'),
+    'Beta.5 full temperatures must stay');
+  const empty = render(config, {...states, 'binary_sensor.t3_present': {state: 'off'}});
+  assert(!empty.includes('data-mini-photo-spool="3"'), 'Empty slot must show no spool on the photo');
+  assert(empty.includes('data-mini-photo-spool="0"'), 'Loaded spools stay on the photo');
+  const ready = render(config, {...states,
+    'sensor.printer_state': {state: 'ready'}, 'sensor.print_state': {state: 'standby'},
+    'sensor.progress': {state: '0'}});
+  assert.equal(ready.split('>Disponible<').length - 1, 1, 'Status must stay single');
+  assert(ready.includes('data-mini-photo-spool="2"'), 'Spools show on the photo while ready');
+}
+console.log('v0.3.0-beta.6 mini photo coloured spools verified.');
