@@ -1067,3 +1067,62 @@ console.log('v0.3.0-beta.2 mini power button and material verified.');
   assert(configured.includes('title="Apagar impresora"'), 'Configured power switch must win');
 }
 console.log('v0.3.0-beta.3 mini top power button verified.');
+
+// v0.3.0-beta.4: the power button is optional. Not everyone has a
+// smart plug: by default it only appears with a configured or
+// unambiguously auto-detected switch, show_power_button:false hides
+// it even with a switch, and true never invents one without an entity.
+{
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  assert(source.includes('["show_power_button","Mostrar botón de encendido/apagado"]'),
+    'Editor must offer the optional power button toggle');
+  assert(source.includes('this.powerButtonVisible(powerEntity)?`<button class="power-toggle '),
+    'Main card power button must honour show_power_button');
+  const label = JSON.parse(vm.runInContext(
+    'JSON.stringify(SNAPMAKER_V021_I18N["Mostrar botón de encendido/apagado"])', context));
+  for (const locale of ['en','fr','de','it','pt','nl'])
+    assert(label[locale] && label[locale].trim(), 'Missing power toggle label: ' + locale);
+  assert.equal(label.de, 'Ein-/Ausschaltknopf anzeigen', 'German power toggle label missing');
+  const states = {
+    'sensor.printer_state_snapmaker_u1_despacho': {state: 'unavailable'},
+    'sensor.current_print_state_snapmaker_u1_despacho': {state: 'unavailable'},
+    'button.pause_print_snapmaker_u1_despacho': {state: 'unknown'},
+    'button.cancel_print_snapmaker_u1_despacho': {state: 'unknown'},
+    'switch.impresora3d': {state: 'off'}
+  };
+  const config = {printer_state:'sensor.printer_state_snapmaker_u1_despacho',
+    print_state:'sensor.current_print_state_snapmaker_u1_despacho',
+    pause_button:'button.pause_print_snapmaker_u1_despacho',
+    cancel_button:'button.cancel_print_snapmaker_u1_despacho', language:'es'};
+  const render = (cfg, st) => {
+    const el = new MiniCard();
+    el.shadowRoot = {innerHTML: '', querySelectorAll: () => []};
+    el.config = cfg; el._hass = {states: st, language: cfg.language || 'es', themes: {}};
+    el.render(); return el.shadowRoot.innerHTML;
+  };
+  // Ivan's current mini: no option set, auto-detected switch, button stays.
+  const byDefault = render(config, states);
+  assert(byDefault.includes('data-mini-action="power"'),
+    'Power button must stay visible by default with a switch');
+  // Explicit on with a configured switch.
+  const explicitOn = render({...config, show_power_button: true,
+    power_switch_entity: 'switch.impresora3d'}, states);
+  assert(explicitOn.includes('data-mini-action="power"'),
+    'show_power_button:true with a switch must show the button');
+  // Hidden even though a switch exists; no leftover gap element.
+  const hidden = render({...config, show_power_button: false,
+    power_switch_entity: 'switch.impresora3d'}, states);
+  assert(!hidden.includes('data-mini-action="power"') && !hidden.includes('class="mini-power-toggle'),
+    'show_power_button:false must hide the button even with a switch');
+  assert(hidden.includes('mini-title'), 'Mini header must remain without the power button');
+  // No smart plug at all: no button even when the option is on.
+  const noPlugStates = {...states}; delete noPlugStates['switch.impresora3d'];
+  const noPlug = render({...config, show_power_button: true}, noPlugStates);
+  assert(!noPlug.includes('data-mini-action="power"'),
+    'Without a power switch there must be no button, option on or not');
+  // German render still shows the button with its German label.
+  const german = render({...config, language: 'de'}, states);
+  assert(german.includes('data-mini-action="power"') && german.includes('Drucker einschalten'),
+    'German mini power button label missing');
+}
+console.log('v0.3.0-beta.4 optional power button verified.');
