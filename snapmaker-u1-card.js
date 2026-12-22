@@ -80,25 +80,43 @@ function snapmakerLiveCameras(config){
   add(config?.live_camera,"");
   return out;
 }
-// Printer screen detection (v0.3.2-beta.6): the Ingress touch
-// screen is detected from the real Home Assistant panel registry
-// (hass.panels), never from a guessed slug: a panel whose path or
-// title names the printer and which is served through Ingress or
-// an iframe yields /api/ingress/<panel>/screen/. The screen
-// camera is detected from GUI camera entities. Both options are
-// offered in the editor and in the block switch; the user picks.
+// Printer screen detection (v0.3.2-beta.6, fixed beta.7): the
+// Ingress touch screen is detected from the real Home Assistant
+// panel registry (hass.panels), never from a guessed slug. Real
+// panel shapes vary: add-on Ingress panels carry
+// component_name "ingress", panel_iframe "iframe", and the
+// hass_ingress integration registers through panel_custom, so its
+// panels arrive as component_name "custom" with the ingress
+// element in config._panel_custom (beta.6 filtered those out and
+// the panel was never detected). A panel whose path, title or
+// config names the printer and which carries Ingress evidence
+// yields /api/ingress/<panel>/screen/. The screen camera is
+// detected from GUI camera entities. Both options are offered
+// in the editor and in the block switch; the user picks.
 function snapmakerIngressTouchCandidates(hass){
   const out=[];const seen=new Set();
-  for(const [key,panel] of Object.entries(hass?.panels||{})){
-    const urlPath=String(panel?.url_path||key||"").trim();
-    const title=String(panel?.title||"");
-    const component=String(panel?.component_name||"");
-    if(!/^[A-Za-z0-9_-]+$/.test(urlPath))continue;
-    if(component&&!/ingress|iframe/i.test(component))continue;
-    if(!/snapmaker|fluidd|mainsail|moonraker|\bu1\b/i.test(urlPath+" "+title))continue;
-    const url="/api/ingress/"+urlPath+"/screen/";
+  const panels=Array.isArray(hass?.panels)
+    ?hass.panels.map(panel=>[panel?.url_path,panel])
+    :Object.entries(hass?.panels||{});
+  for(const [key,panel] of panels){
+    if(!panel||typeof panel!=="object")continue;
+    const urlPath=String(panel.url_path||key||"").trim().replace(/^\/+|\/+$/g,"");
+    const slug=urlPath.split("/")[0];
+    const title=String(panel.title||panel.sidebar_title||"");
+    const component=String(panel.component_name||"");
+    const config=(panel.config&&typeof panel.config==="object")?panel.config:{};
+    const custom=(config._panel_custom&&typeof config._panel_custom==="object")?config._panel_custom:{};
+    if(!/^[A-Za-z0-9_-]+$/.test(slug))continue;
+    const ingressEvidence=/ingress|iframe/i.test(component)
+      ||/ingress/i.test(String(custom.name||"")+" "+String(custom.module_url||custom.js_url||""))
+      ||typeof config.ingress==="string"&&config.ingress.trim()!==""
+      ||/ingress/i.test(String(panel.name||""));
+    if(!ingressEvidence)continue;
+    const identity=[urlPath,title,config.ingress,custom.name].filter(v=>typeof v==="string").join(" ");
+    if(!/snapmaker|fluidd|mainsail|moonraker|\bu1\b/i.test(identity))continue;
+    const url="/api/ingress/"+slug+"/screen/";
     if(seen.has(url))continue;
-    seen.add(url);out.push({panel:urlPath,title:title||urlPath,url});
+    seen.add(url);out.push({panel:slug,title:title||slug,url});
   }
   return out;
 }
@@ -2064,7 +2082,7 @@ class SnapmakerU1CardEditor extends HTMLElement {
         option.value=value;option.textContent=snapmakerText(key,camLang,fallback);
         sourceSelect.appendChild(option);
       }
-      sourceSelect.value=this._config.printer_screen_source==="camera"?"camera":((configuredTouch||detectedTouch)?"touch":"camera");
+      sourceSelect.value=this._config.printer_screen_source==="camera"?"camera":(this._config.printer_screen_source==="touch"||configuredTouch||detectedTouch?"touch":"camera");
       sourceSelect.addEventListener("change",()=>this.change("printer_screen_source",sourceSelect.value));
       screenEditor.append(sourceLabel,sourceSelect);
       const guiLabel=document.createElement("label");

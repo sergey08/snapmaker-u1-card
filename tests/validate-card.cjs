@@ -1630,3 +1630,37 @@ console.log('v0.3.2-beta.5 embedded touch screen verified.');
   }
 }
 console.log('v0.3.2-beta.6 printer screen section and detection verified.');
+
+// v0.3.2-beta.7: real panel shapes. hass_ingress registers via
+// panel_custom, so its panel arrives as component_name "custom"
+// with the ingress element in config._panel_custom; beta.6
+// filtered that out and Iván's editor said "Ingress no
+// detectada". Detection must accept that shape (and array
+// panels), still reject non-printer ingress panels, and the
+// editor source selector must honour an explicit touch choice.
+{
+  const hassIngress = vm.runInContext(`snapmakerIngressTouchCandidates({panels:{
+    snapmaker_u1:{url_path:'snapmaker_u1',title:'Snapmaker U1',component_name:'custom',
+      config:{_panel_custom:{name:'ha-panel-ingress',module_url:'/api/ingress/static/entrypoint.js'}}},
+    frigate:{url_path:'frigate',title:'Frigate',component_name:'custom',
+      config:{_panel_custom:{name:'ha-panel-ingress'}}},
+    lovelace:{url_path:'lovelace',title:'Resumen',component_name:'lovelace'}}})`, context);
+  assert.equal(hassIngress.length, 1,
+    'hass_ingress panel_custom shape must be detected, others rejected');
+  assert.equal(hassIngress[0].url, '/api/ingress/snapmaker_u1/screen/',
+    'hass_ingress detected screen path');
+  const arrayPanels = vm.runInContext(`snapmakerIngressTouchCandidates({panels:[
+    {url_path:'fluidd',title:'Fluidd',component_name:'ingress',config:{ingress:'fluidd'}},
+    {url_path:'config',title:'Configuración',component_name:'config'}]})`, context);
+  assert.equal(arrayPanels.length, 1, 'Array-shaped panels registry detected');
+  assert.equal(arrayPanels[0].url, '/api/ingress/fluidd/screen/',
+    'Add-on ingress panel screen path');
+  const noEvidence = vm.runInContext(`snapmakerIngressTouchCandidates({panels:{
+    snapmaker_u1:{url_path:'snapmaker_u1',title:'Snapmaker U1',component_name:'custom',
+      config:{_panel_custom:{name:'my-panel'}}}}})`, context);
+  assert.equal(noEvidence.length, 0,
+    'Custom panel without ingress evidence is not a touch screen');
+  assert(source.includes('printer_screen_source==="touch"||configuredTouch||detectedTouch'),
+    'Editor selector must honour explicit touch source');
+}
+console.log('v0.3.2-beta.7 real panel shapes verified.');
