@@ -935,3 +935,66 @@ for (const marker of ['data-mini-card="true"', 'data-mini-spool=', 'data-mini-ac
   assert(french.includes('Impression') && !french.includes('Quedan'), 'Mini French render mixes Spanish');
 }
 console.log('v0.3.0-beta.1 mini card verified.');
+
+// v0.3.0-beta.2: mini power button + readable spool material.
+{
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  assert(source.includes('async togglePrinterPower(button,lang)'), 'Shared power toggle missing');
+  assert(source.includes('data-mini-action="power"'), 'Mini power button missing');
+  assert(source.includes('.mini-material{grid-column:1/-1;font-weight:600;font-size:11px'),
+    'Mini material font must stay reduced so PLA+/PETG/PLA fit');
+  const makeStates2 = (overrides) => {
+    const base = {
+      'sensor.printer_state': {state: 'unavailable'}, 'sensor.print_state': {state: 'unavailable'},
+      'sensor.progress': {state: 'unavailable'}, 'sensor.active_tool': {state: 'unavailable'},
+      'button.pause': {state: 'unknown'}, 'button.resume': {state: 'unknown'},
+      'button.cancel': {state: 'unknown'}, 'switch.power': {state: 'off'}
+    };
+    const spools = [['#ffffff','570','PLA+ blanco'],['#ffffff','36','PETG blanco'],
+      ['#808080','350','PLA gris'],['#ffffff','711','PLA+ transparente']];
+    spools.forEach(([color, weight, material], i) => {
+      base['sensor.t' + i + '_color'] = {state: color};
+      base['sensor.t' + i + '_weight'] = {state: weight};
+      base['sensor.t' + i + '_material'] = {state: material};
+      base['binary_sensor.t' + i + '_present'] = {state: 'unavailable'};
+      base['sensor.t' + i + '_job'] = {state: '0'};
+    });
+    return {...base, ...overrides};
+  };
+  const config2 = {printer_state:'sensor.printer_state', print_state:'sensor.print_state',
+    progress:'sensor.progress', active_tool:'sensor.active_tool',
+    pause_button:'button.pause', resume_button:'button.resume', cancel_button:'button.cancel',
+    power_switch_entity:'switch.power'};
+  for (let i = 0; i < 4; i++) {
+    config2['tool' + i + '_color'] = 'sensor.t' + i + '_color';
+    config2['tool' + i + '_weight'] = 'sensor.t' + i + '_weight';
+    config2['tool' + i + '_material'] = 'sensor.t' + i + '_material';
+    config2['tool' + i + '_present'] = 'binary_sensor.t' + i + '_present';
+    config2['tool' + i + '_job_estimated'] = 'sensor.t' + i + '_job';
+  }
+  const renderMini2 = (states, language = 'es') => {
+    const el = new MiniCard();
+    el.shadowRoot = {innerHTML: '', querySelectorAll: () => []};
+    el.config = {...config2, language};
+    el._hass = {states, language, themes: {}};
+    el.render();
+    return el.shadowRoot.innerHTML;
+  };
+  const off = renderMini2(makeStates2({}));
+  assert(off.includes('Apagada') && off.includes('data-mini-action="power"') && off.includes('Encender'),
+    'Mini must show an enabled Turn on button while powered off');
+  assert(!off.includes('data-mini-action="power" disabled'), 'Mini power button must be usable while off');
+  const online = renderMini2(makeStates2({'switch.power': {state: 'on'},
+    'sensor.printer_state': {state: 'ready'}, 'sensor.print_state': {state: 'standby'}}));
+  for (const material of ['>PLA+<', '>PETG<', '>PLA<'])
+    assert(online.includes(material), 'Mini material not readable in full: ' + material);
+  assert(!online.includes('blanco<') && !online.includes('transparente<'),
+    'Mini material must show the short material name, not the long display text');
+  const on = renderMini2(makeStates2({'switch.power': {state: 'on'},
+    'sensor.printer_state': {state: 'ready'}, 'sensor.print_state': {state: 'standby'}}));
+  assert(on.includes('data-mini-action="power"') && on.includes('Apagar'),
+    'Mini must show Turn off while powered on');
+  const german = renderMini2(makeStates2({}), 'de');
+  assert(german.includes('Einschalten'), 'Mini power label missing in German');
+}
+console.log('v0.3.0-beta.2 mini power button and material verified.');

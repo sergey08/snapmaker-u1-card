@@ -158,6 +158,24 @@ class SnapmakerU1Card extends HTMLElement {
     this._ledFullPendingUntil=0;this._ledFullApplying=true;
     (async()=>{try{await this._hass.callService("light","turn_on",{entity_id:ledEntity});await this._hass.callService("light","turn_on",{entity_id:ledEntity,brightness_pct:100});}catch(error){console.error("Snapmaker LED full-on after power-on failed",error);}finally{this._ledFullApplying=false;}})();
   }
+  // Shared power toggle for main and mini cards: same configured
+  // switch, confirmation and active-print guard when turning off,
+  // and the LED-to-100% order when turning on from the card.
+  async togglePrinterPower(button,lang){
+    const c=this.config||{},powerEntity=c.power_switch_entity||"";
+    const powerState=powerEntity?this._hass?.states?.[powerEntity]?.state:"unavailable";
+    if(this._commandPending||!["on","off"].includes(powerState))return;
+    const turningOff=powerState==="on";
+    if(turningOff){
+      const currentPrint=this.read(c.print_state).toLowerCase();
+      if(["printing","paused","pausing","resuming"].includes(currentPrint)){window.alert(snapmakerText("No se puede apagar: hay una impresión activa o pausada.",lang,"Cannot power off: a print is active or paused."));return;}
+      if(!window.confirm(snapmakerText("¿Apagar la impresora Snapmaker U1?",lang,"Turn off the Snapmaker U1 printer?")))return;
+    }
+    this._commandPending=true;if(button)button.disabled=true;
+    try{await this._hass.callService("switch",turningOff?"turn_off":"turn_on",{entity_id:powerEntity});if(!turningOff&&c.led_light_entity){this._ledFullPendingUntil=Date.now()+180000;this.maybeApplyLedFullOnPowerOn();}}
+    catch(error){console.error("Snapmaker U1 power control failed",error);window.alert(snapmakerText("No se pudo cambiar la alimentación de la impresora.",lang,"Could not change printer power."));}
+    finally{this._commandPending=false;}
+  }
   render() {
     if (!this.shadowRoot || !this.config) return;
     const editorPreview=this.preview===true;
@@ -976,19 +994,7 @@ ${heads}
       el.style.cursor="pointer";
     }
     const powerButton=this.shadowRoot.querySelector("button.power-toggle");
-    powerButton?.addEventListener("click",async()=>{
-      if(this._commandPending||!powerReady)return;
-      const turningOff=powerState==="on";
-      if(turningOff){
-        const currentPrint=this.read(c.print_state).toLowerCase();
-        if(["printing","paused","pausing","resuming"].includes(currentPrint)){window.alert(snapmakerText("No se puede apagar: hay una impresión activa o pausada.",lang,"Cannot power off: a print is active or paused."));return;}
-        if(!window.confirm(snapmakerText("¿Apagar la impresora Snapmaker U1?",lang,"Turn off the Snapmaker U1 printer?")))return;
-      }
-      this._commandPending=true;powerButton.disabled=true;
-      try{await this._hass.callService("switch",turningOff?"turn_off":"turn_on",{entity_id:powerEntity});if(!turningOff&&c.led_light_entity){this._ledFullPendingUntil=Date.now()+180000;this.maybeApplyLedFullOnPowerOn();}}
-      catch(error){console.error("Snapmaker U1 power control failed",error);window.alert(snapmakerText("No se pudo cambiar la alimentación de la impresora.",lang,"Could not change printer power."));}
-      finally{this._commandPending=false;}
-    });
+    powerButton?.addEventListener("click",()=>this.togglePrinterPower(powerButton,lang));
     for(const button of this.shadowRoot.querySelectorAll("button.printer-action")){
       button.addEventListener("click",async()=>{
         if(button.disabled||this._commandPending)return;
@@ -1257,13 +1263,15 @@ ${heads}
 // a second card in the same plugin file, sharing configuration,
 // editor, entity data and i18n with the main card. Photo on the
 // left, status/progress/ETA/temperatures on the right, the four
-// spools underneath and Pause/Resume + Stop controls.
+// spools underneath and Power + Pause/Resume + Stop controls.
 const SNAPMAKER_MINI_I18N={
  finish:{es:"Fin",en:"Finish",fr:"Fin",de:"Ende",it:"Fine",pt:"Fim",nl:"Einde"},
  remaining:{es:"Quedan",en:"Remaining",fr:"Restant",de:"Verbleibend",it:"Rimanente",pt:"Restante",nl:"Resterend"},
  hotend:{es:"Hotend",en:"Hotend",fr:"Buse",de:"Hotend",it:"Hotend",pt:"Hotend",nl:"Hotend"},
  noData:{es:"Sin datos",en:"No data",fr:"Aucune donnée",de:"Keine Daten",it:"Nessun dato",pt:"Sem dados",nl:"Geen gegevens"},
- layerOf:{es:"Capa",en:"Layer",fr:"Couche",de:"Schicht",it:"Strato",pt:"Camada",nl:"Laag"}
+ layerOf:{es:"Capa",en:"Layer",fr:"Couche",de:"Schicht",it:"Strato",pt:"Camada",nl:"Laag"},
+ powerOn:{es:"Encender",en:"Turn on",fr:"Allumer",de:"Einschalten",it:"Accendi",pt:"Ligar",nl:"Inschakelen"},
+ powerOff:{es:"Apagar",en:"Turn off",fr:"Éteindre",de:"Ausschalten",it:"Spegni",pt:"Desligar",nl:"Uitschakelen"}
 };
 function snapmakerMiniText(key,lang){const e=SNAPMAKER_MINI_I18N[key]||{};return e[lang]||e.en||e.es||key;}
 class SnapmakerU1MiniCard extends SnapmakerU1Card {
@@ -1335,14 +1343,16 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
       const safeColor=/^#?[0-9a-fA-F]{6}$/.test(String(data.color).trim())?(String(data.color).trim().startsWith("#")?String(data.color).trim():"#"+String(data.color).trim()):"#808080";
       const isActive=!isEmpty&&printing&&active===i;
       const isPlanned=!isEmpty&&(printing||paused)&&(plannedTools[i]||active===i);
-      const materialText=isEmpty?emptyLabel:(valid(data.material)?String(data.material).trim():"—");
+      const materialText=isEmpty?emptyLabel:(valid(data.material)?String(data.material).trim().split(/\s+/)[0]:"—");
       const gramsText=isEmpty?"":(hasGrams?Math.round(grams)+" g":"—");
       return `<div class="mini-spool${isActive?" mini-active":""}${isPlanned&&!isActive?" mini-planned":""}${isEmpty?" mini-empty":""}" data-mini-spool="${i}" data-mini-spool-state="${isEmpty?"empty":isActive?"active":isPlanned?"planned":"loaded"}"${isActive?` title="${this.esc(snapmakerV020Text("inUse",lang))}"`:""}><span class="mini-dot" style="--filament:${safeColor}"></span><b>${i+1}</b><span class="mini-material">${this.esc(materialText)}</span><small>${this.esc(gramsText)}</small></div>`;
     }).join("");
     if(!offline){try{localStorage.setItem(spoolCacheKey,JSON.stringify(saved));}catch(e){}}
     const pauseAction=paused?{key:"resume",label:"Reanudar",icon:"▶",entity:c.resume_button,enabled:true}:{key:"pause",label:"Pausar",icon:"⏸",entity:c.pause_button,enabled:printing};
     const controls=[pauseAction,{key:"cancel",label:"Parar",icon:"■",entity:c.cancel_button,enabled:printing||paused}];
-    const controlsHtml=controls.map(item=>`<button type="button" class="mini-action ${item.key}" data-mini-action="${item.key}" ${!item.enabled||this.read(item.entity)==="unavailable"?"disabled":""}><span aria-hidden="true">${item.icon}</span>${this.esc(snapmakerText(item.label,lang,item.label))}</button>`).join("");
+    const powerReady=["on","off"].includes(powerState);
+    const powerHtml=c.power_switch_entity?`<button type="button" class="mini-action power${powerState==="on"?" on":""}" data-mini-action="power" ${powerReady?"":"disabled"} title="${this.esc(snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang))}" aria-label="${this.esc(snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang))}"><span aria-hidden="true">⏻</span>${this.esc(snapmakerMiniText(powerState==="on"?"powerOff":"powerOn",lang))}</button>`:"";
+    const controlsHtml=powerHtml+controls.map(item=>`<button type="button" class="mini-action ${item.key}" data-mini-action="${item.key}" ${!item.enabled||this.read(item.entity)==="unavailable"?"disabled":""}><span aria-hidden="true">${item.icon}</span>${this.esc(snapmakerText(item.label,lang,item.label))}</button>`).join("");
     const title=c.title?`<div class="mini-title">${this.esc(c.title)}</div>`:"";
     const detail=(printing||paused)
       ?`<div class="mini-eta">${snapmakerMiniText("finish",lang)} ${etaText}</div><div class="mini-remaining">${snapmakerMiniText("remaining",lang)} ${remainingText}${layerText?" · "+layerText:""}</div>`
@@ -1360,17 +1370,17 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
       .mini-eta,.mini-remaining,.mini-temps{color:var(--secondary-text-color,#727272);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .mini-bar{height:6px;border-radius:3px;background:var(--divider-color,rgba(127,127,127,.25));margin-top:8px;overflow:hidden}
       .mini-bar i{display:block;height:100%;border-radius:3px;background:var(--primary-color,#03a9f4);transition:width .6s ease}
-      .mini-spools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
-      .mini-spool{border:1px solid var(--divider-color,rgba(127,127,127,.35));border-radius:10px;padding:6px 8px;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:6px;min-width:0}
-      .mini-spool b{font-size:14px}
-      .mini-dot{width:14px;height:14px;border-radius:50%;background:var(--filament,#808080);border:1px solid rgba(127,127,127,.55);box-sizing:border-box}
-      .mini-material{grid-column:1/-1;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      .mini-spool small{grid-column:1/-1;color:var(--secondary-text-color,#727272);font-size:12px;min-height:14px}
+      .mini-spools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+      .mini-spool{border:1px solid var(--divider-color,rgba(127,127,127,.35));border-radius:10px;padding:6px;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:5px;min-width:0}
+      .mini-spool b{font-size:13px}
+      .mini-dot{width:12px;height:12px;border-radius:50%;background:var(--filament,#808080);border:1px solid rgba(127,127,127,.55);box-sizing:border-box}
+      .mini-material{grid-column:1/-1;font-weight:600;font-size:11px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .mini-spool small{grid-column:1/-1;color:var(--secondary-text-color,#727272);font-size:11.5px;min-height:14px;white-space:nowrap}
       .mini-spool.mini-active{border-color:var(--primary-color,#03a9f4);box-shadow:0 0 0 1px var(--primary-color,#03a9f4)}
       .mini-spool.mini-planned{border-color:var(--primary-color,#03a9f4)}
       .mini-spool.mini-empty{opacity:.65}
       .mini-controls{display:flex;gap:8px;margin-top:10px}
-      .mini-action{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px;border-radius:10px;border:1px solid var(--divider-color,rgba(127,127,127,.35));background:transparent;color:var(--primary-text-color,#212121);font:inherit;font-weight:600;cursor:pointer}
+      .mini-action{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:8px 4px;font-size:13px;white-space:nowrap;border-radius:10px;border:1px solid var(--divider-color,rgba(127,127,127,.35));background:transparent;color:var(--primary-text-color,#212121);font:inherit;font-weight:600;cursor:pointer}
       .mini-action:disabled{opacity:.4;cursor:default}
       @media (max-width:380px){.mini-top{grid-template-columns:92px minmax(0,1fr)}.mini-photo{width:92px}.mini-progress{font-size:28px}}
       @media (prefers-reduced-motion:reduce){.mini-bar i{transition:none}}
@@ -1393,6 +1403,7 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
     for(const button of this.shadowRoot.querySelectorAll("button.mini-action")){
       button.addEventListener("click",async()=>{
         if(button.disabled||this._commandPending)return;
+        if(button.dataset.miniAction==="power"){await this.togglePrinterPower(button,lang);return;}
         const item=controls.find(x=>x.key===button.dataset.miniAction);
         if(!item||!item.enabled||this.read(item.entity)==="unavailable")return;
         if(item.key==="cancel"&&!window.confirm(snapmakerText("¿Cancelar la impresión actual?",lang,"Cancel the current print?")))return;
