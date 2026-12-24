@@ -1900,3 +1900,15 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
     'Beta.6 bed check and plate status must hide when offline');
   console.log('v0.3.3-beta.6 bed check only when stopped verified.');
 }
+
+// v0.3.3-beta.7: plate status centred under the printer image
+// (user screenshot: it sat at the left with no dot). Cause was
+// a stray extra closing brace before .plate-status, which
+// dropped the whole rule in the browser.
+{
+  assert(!source.includes('background:transparent}}.plate-status'),
+    'Beta.7 stray brace before .plate-status must be gone');
+  assert(source.includes('.plate-status{display:flex;align-items:center;justify-content:center;text-align:center;width:100%'),
+    'Beta.7 plate status must be centred across the block');
+  console.log('v0.3.3-beta.7 plate status centred verified.');
+}
