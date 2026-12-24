@@ -451,7 +451,7 @@ console.log('v0.2.0-beta.10 photo artifact/flange cleanup verified.');
 // width, so mobile dashboards never clip the right-hand labels.
 for (const marker of [
   '.u1-photo{position:relative;width:min(430px,calc(100% - 96px))',
-  '.u1-photo-wrap{display:flex;flex-direction:column;align-items:center;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden}',
+  '.u1-photo-wrap{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden}',
   'ha-card.power-off:not(.editor-preview) .u1-photo{width:min(320px,calc(100% - 96px))}',
   '.compact .u1-photo{width:min(320px,calc(100% - 96px))}',
   '.photo-winding::before{content:"";position:absolute;top:-3%;width:24%;height:106%;border-radius:50%/4%'
@@ -509,7 +509,7 @@ console.log('v0.2.0-beta.14 outside-in photo labels verified.');
 for (const gone of ['photoLegend','u1-photo-legend','Bobina y tubo animados','Animated spool and tube']) {
   assert(!source.includes(gone), 'Beta.15 legend must stay removed: ' + gone);
 }
-assert(source.includes('.u1-photo-wrap{display:flex;flex-direction:column;align-items:center;width:100%'),
+assert(source.includes('.u1-photo-wrap{position:relative;display:flex;flex-direction:column;align-items:center;width:100%'),
   'Beta.15 photo wrap must have no caption gap');
 assert(!source.includes('align-items:center;gap:6px;width:100%'),
   'Beta.15 dead caption gap must not return');
@@ -1996,4 +1996,44 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
   assert(source.includes('.mini-photo-active .mini-photo-winding{animation:none;filter:brightness(1.25) drop-shadow(0 0 6px ' + halo),
     'Beta.9 mini reduced-motion halo must use lightened colour');
   console.log('v0.3.3-beta.9 dark filament job halo verified.');
+}
+
+// v0.3.3-beta.10: chamber light always on at power-on + light
+// halo in 4 degrees. User: check the light is always on when
+// the printer turns on, and maybe a light halo on the image
+// with 4 strength degrees. Real entity checked live:
+// light.led_cavity_led_snapmaker_u1_despacho on, brightness 255.
+{
+  // Degree math mirrors snapmakerLightLevel.
+  const level = (state, brightness, cfg = {}) => {
+    if (cfg.show_light_halo === false) return 0;
+    if (state !== 'on') return 0;
+    if (!Number.isFinite(brightness) || brightness <= 0) return 3;
+    return Math.min(4, Math.max(1, Math.ceil((brightness / 255) * 4)));
+  };
+  assert(level('off', 255) === 0 && level('unavailable', 255) === 0,
+    'Beta.10 no halo when light off/unavailable');
+  assert(level('on', 30) === 1 && level('on', 100) === 2 &&
+    level('on', 170) === 3 && level('on', 255) === 4,
+    'Beta.10 four degrees from real brightness');
+  assert(level('on', NaN) === 3, 'Beta.10 on without brightness = degree 3');
+  assert(level('on', 255, { show_light_halo: false }) === 0,
+    'Beta.10 halo can be switched off in the editor');
+  for (const marker of [
+    'function snapmakerLightLevel(hass,config)',
+    'data-light-level="${lightLevel}"',
+    '.u1-photo-wrap.light-halo-4::before{opacity:.78}',
+    '.u1-photo-wrap.light-halo-1::before{opacity:.16}',
+    '.mini-photo-wrap.mini-light-halo-4::before{opacity:.78}',
+    'pointer-events:none;z-index:0',
+    // External power-on seen by the open card queues light 100%.
+    'this._lastPowerState==="off"&&powerStateNow==="on"',
+    'c.led_full_on_power_on!==false',
+    '"led_full_on_power_on","Luz al 100% al encender la impresora"',
+    '"show_light_halo","Halo de luz en la imagen de la impresora"',
+  ]) assert(source.includes(marker), 'Beta.10 light halo/power missing: ' + marker);
+  for (const key of ['Luz al 100% al encender la impresora',
+                     'Halo de luz en la imagen de la impresora'])
+    assert(source.includes('"' + key + '":'), 'Beta.10 i18n key missing: ' + key);
+  console.log('v0.3.3-beta.10 light at power-on and 4-degree halo verified.');
 }
