@@ -1970,7 +1970,7 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
     '.tool.planned:not(.selected) .spool-side{filter:drop-shadow(0 0 6px ' + halo,
     '.feeding .spool-side{filter:drop-shadow(0 0 9px ' + halo,
     '.head-planned:not(.head-printing){filter:drop-shadow(0 0 3px color-mix(in srgb,var(--head-color) 30%,#fff))',
-    '.mini-photo-planned .mini-photo-winding{outline:1.5px solid color-mix(in srgb,var(--filament) 42%,#fff)',
+    '.mini-photo-planned .mini-photo-winding{animation:none;outline:1.5px solid color-mix(in srgb,var(--filament) 42%,#fff)',
     '.mini-photo-active .mini-photo-winding{animation:mini-photo-blink 1.2s ease-in-out infinite;outline:2px solid ' + halo,
     '.mini-spool.mini-planned .mini-dot{box-shadow:0 0 0 2px ' + halo + '}',
     '.mini-spool.mini-active .mini-dot{box-shadow:0 0 0 2px ' + halo,
@@ -2168,10 +2168,10 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
 // halo discreet; reduced motion static and soft.
 {
   for (const marker of [
-    'class="photo-tube-flowline photo-tube-flowline-${tubeState}"',
-    '.photo-tube-planned{stroke:color-mix(in srgb,var(--filament) 78%,#fff);stroke-width:4;opacity:.5}',
-    '.photo-tube-flowline{fill:none;stroke:color-mix(in srgb,var(--filament) 32%,#fff);stroke-linecap:round;stroke-dasharray:.1 15;animation:photo-tube-flow 1.7s linear infinite',
-    '.photo-tube-flowline-active{stroke-width:3.6;opacity:1;animation-duration:.95s',
+    'class="photo-tube-flowline photo-tube-flowline-active"',
+    '.photo-tube-planned{stroke:color-mix(in srgb,var(--filament) 78%,#fff);stroke-width:4;opacity:.5',
+    '.photo-tube-flowline{fill:none;stroke:color-mix(in srgb,var(--filament) 32%,#fff);stroke-linecap:round;stroke-dasharray:.1 15;animation:photo-tube-flow .95s linear infinite',
+    '.photo-tube-flowline-active{stroke-width:3.6;opacity:1',
     '.photo-planned .photo-winding{outline:1.5px solid color-mix(in srgb,var(--filament) 42%,#fff)',
     '.photo-tube-active,.photo-tube-flowline{animation:none}.photo-tube-flowline{opacity:.45}',
   ]) assert(source.includes(marker), 'Beta.13 tube flow missing: ' + marker);
@@ -2180,4 +2180,66 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
   assert(!source.includes('drop-shadow(0 0 11px color-mix(in srgb,var(--filament) 30%,#fff))'),
     'Beta.13 active tube must not keep the big static halo');
   console.log('v0.3.3-beta.13 black tube flow movement verified.');
+}
+
+// v0.3.3-beta.14: movement means printing now. User screenshot:
+// printing white (spool 2 active) but both tubes moved, because
+// the planned black spool 3 also carried the animated flowline.
+// Only the active tube flows; planned job spools keep a discreet
+// fixed glow; loaded non-job spools get no tube mark. Photo,
+// classic diagram and Mini Card; reduced motion stays static.
+{
+  assert(!source.includes('photo-tube-flowline-planned'),
+    'Beta.14 planned tube must not carry a flowline');
+  assert(source.includes('${tubeActive?`<path class="photo-tube-flowline photo-tube-flowline-active"'),
+    'Beta.14 flowline must render only for the active tube');
+  assert(source.includes('.filament-guide-planned{filter:drop-shadow(0 0 3px'),
+    'Beta.14 classic planned route needs a fixed discreet glow');
+  assert(source.includes('.mini-photo-planned .mini-photo-winding{animation:none;'),
+    'Beta.14 mini planned spool must not animate');
+  const config = {printer_state:'sensor.printer_state', print_state:'sensor.print_state',
+    progress:'sensor.progress', active_tool:'sensor.active_tool', language:'es'};
+  const states = {
+    'sensor.printer_state':{state:'printing'}, 'sensor.print_state':{state:'printing'},
+    'sensor.progress':{state:'42'}, 'sensor.active_tool':{state:'1'}};
+  const spools = [['#ff0000','570','PLA+','0'],['#ffffff','991','PETG','120'],
+    ['#000000','359','PETG','80'],['#ffffff','711','PLA+','0']];
+  spools.forEach(([color, weight, material, job], i) => {
+    config['tool' + i + '_color'] = 'sensor.t' + i + '_color';
+    config['tool' + i + '_weight'] = 'sensor.t' + i + '_weight';
+    config['tool' + i + '_material'] = 'sensor.t' + i + '_material';
+    config['tool' + i + '_present'] = 'binary_sensor.t' + i + '_present';
+    config['tool' + i + '_job_estimated'] = 'sensor.t' + i + '_job';
+    states['sensor.t' + i + '_color'] = {state: color};
+    states['sensor.t' + i + '_weight'] = {state: weight};
+    states['sensor.t' + i + '_material'] = {state: material};
+    states['binary_sensor.t' + i + '_present'] = {state: 'on'};
+    states['sensor.t' + i + '_job'] = {state: job};
+  });
+  const renderMain = (style) => {
+    const el = new CardClass();
+    el.shadowRoot = {innerHTML:'', querySelector:() => null, querySelectorAll:() => []};
+    el.config = {...config, printer_image_style: style};
+    el._hass = {states, language:'es', themes:{}};
+    el.render();
+    return el.shadowRoot.innerHTML;
+  };
+  const photo = renderMain('photo');
+  assert.equal((photo.match(/data-photo-tube-flow=/g) || []).length, 1,
+    'Beta.14 exactly one tube may flow');
+  assert(photo.includes('data-photo-tube-flow="1"'),
+    'Beta.14 the flowing tube must be the active spool 2');
+  assert(photo.includes('data-photo-tube="2" data-photo-tube-state="planned"') &&
+    !photo.includes('data-photo-tube-flow="2"'),
+    'Beta.14 planned spool 3 tube fixed glow, no movement');
+  assert(!photo.includes('data-photo-tube="0"') && !photo.includes('data-photo-tube="3"'),
+    'Beta.14 loaded non-job spools get no tube mark');
+  const classic = renderMain('classic');
+  assert.equal((classic.match(/class="filament-track"/g) || []).length, 1,
+    'Beta.14 classic exactly one animated filament line');
+  assert(classic.includes('data-filament-guide="2" data-filament-guide-state="planned"'),
+    'Beta.14 classic planned route marked fixed');
+  assert(classic.includes('data-filament-guide="0" data-filament-guide-state="loaded"'),
+    'Beta.14 classic non-job route plain');
+  console.log('v0.3.3-beta.14 only the active tube flows verified.');
 }
