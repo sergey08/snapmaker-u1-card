@@ -308,7 +308,7 @@ assert(blockIds.includes('photo'), 'Photo must be its own reorderable block');
 assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(["printer","header"])', context)].slice(0, 3),
   ['header', 'photo', 'progress'],
   'Old printer block ID in existing block_order must be ignored (beta.20)');
-assert(source.includes('@media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after,.photo-carriage.moving,.photo-carriage.moving .photo-nozzle,.photo-tube-active{animation:none}.photo-piece-reveal{transition:none}.photo-active .photo-winding{filter:brightness(1.3) drop-shadow(0 0 14px var(--filament)) drop-shadow(0 0 5px var(--filament))}.photo-active::after{opacity:.9}}'),
+assert(source.includes('@media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after,.photo-carriage.moving,.photo-carriage.moving .photo-nozzle,.photo-tube-active{animation:none}.photo-piece-reveal{transition:none}.photo-active .photo-winding{filter:brightness(1.3) drop-shadow(0 0 14px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 5px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 1px #000c)}.photo-active::after{opacity:.9}}'),
   'Photo animation must respect prefers-reduced-motion');
 assert(source.includes('const isActive=!isEmpty&&printing&&active===i'),
   'Photo active spool must follow the real active tool only while printing');
@@ -618,12 +618,12 @@ console.log('v0.2.0-beta.17 piece click-to-enlarge verified.');
 assert(!source.includes('text-decoration:underline'),
   'Beta.17 no number underline at all');
 for (const marker of [
-  '.photo-planned .photo-winding{outline:2px solid var(--filament);outline-offset:2px;filter:drop-shadow(0 0 9px var(--filament))',
+  '.photo-planned .photo-winding{outline:2px solid color-mix(in srgb,var(--filament) 30%,#fff);outline-offset:2px;filter:drop-shadow(0 0 9px color-mix(in srgb,var(--filament) 30%,#fff))',
   '.photo-active .photo-winding{animation:photo-spool-blink 1.2s ease-in-out infinite',
   '@keyframes photo-spool-blink',
   '.photo-active::after{content:"";position:absolute;inset:-7px',
   'animation:photo-spool-pulse 1.6s ease-out infinite',
-  '.photo-active .photo-winding{filter:brightness(1.3) drop-shadow(0 0 14px var(--filament))'
+  '.photo-active .photo-winding{filter:brightness(1.3) drop-shadow(0 0 14px color-mix(in srgb,var(--filament) 30%,#fff))'
 ]) assert(source.includes(marker), 'Beta.17 glow/blink missing: ' + marker);
 assert(!/\.photo-planned \.photo-winding\{[^}]*animation/.test(source),
   'Beta.17 job spools must glow steadily without blinking');
@@ -1942,4 +1942,58 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
   assert(source.includes('.plate-status{display:flex;align-items:center;justify-content:center'),
     'Beta.8 plate status must stay centred under the image');
   console.log('v0.3.3-beta.8 bed chip and piece lowered together verified.');
+}
+
+// v0.3.3-beta.9: dark filament in the job must be visible.
+// User screenshot: white PETG (spool 2) glowed as printing,
+// black PETG (spool 3) in the same job showed nothing, because
+// the planned/active halo used the raw filament colour and a
+// black glow on a dark background is invisible. Halo now mixes
+// 30% filament with white: black -> light grey (rgb 179), any
+// colour keeps its tint lightened, white keeps a dark edge
+// shadow so it still reads on light backgrounds.
+{
+  const halo = 'color-mix(in srgb,var(--filament) 30%,#fff)';
+  // Colour math: 30% of black + 70% white = 178.5 grey, far
+  // from both the dark card (~#10161c) and a light card.
+  const blackHalo = Math.round(0.3 * 0 + 0.7 * 255);
+  assert(blackHalo >= 170 && blackHalo <= 190,
+    'Beta.9 black halo must be light grey: ' + blackHalo);
+  for (const marker of [
+    '.photo-planned .photo-winding{outline:2px solid ' + halo,
+    '.photo-active .photo-winding{animation:photo-spool-blink',
+    'outline:2px solid ' + halo + ';outline-offset:2px}',
+    '.photo-active::after{content:"";position:absolute;inset:-7px;border-radius:42%/6%;border:2px solid ' + halo,
+    '@keyframes photo-spool-blink{0%,100%{background-position:0 0;filter:brightness(1) drop-shadow(0 0 5px ' + halo,
+    '.photo-tube-planned{stroke:color-mix(in srgb,var(--filament) 40%,#fff)',
+    '.photo-tube-active{stroke:color-mix(in srgb,var(--filament) 55%,#fff)',
+    '.tool.planned:not(.selected) .spool-side{filter:drop-shadow(0 0 6px ' + halo,
+    '.feeding .spool-side{filter:drop-shadow(0 0 9px ' + halo,
+    '.head-planned:not(.head-printing){filter:drop-shadow(0 0 3px color-mix(in srgb,var(--head-color) 30%,#fff))',
+    '.mini-photo-planned .mini-photo-winding{outline:2px solid ' + halo,
+    '.mini-photo-active .mini-photo-winding{animation:mini-photo-blink 1.2s ease-in-out infinite;outline:2px solid ' + halo,
+    '.mini-spool.mini-planned .mini-dot{box-shadow:0 0 0 2px ' + halo + '}',
+    '.mini-spool.mini-active .mini-dot{box-shadow:0 0 0 2px ' + halo,
+  ]) assert(source.includes(marker), 'Beta.9 dark-filament halo missing: ' + marker);
+  // No raw-filament glow left on planned/active cues: a pure
+  // black drop-shadow/outline would vanish again on dark.
+  assert(!/\.photo-planned \.photo-winding\{[^}]*var\(--filament\)\)/.test(source),
+    'Beta.9 planned photo halo must not use raw filament colour');
+  assert(!source.includes('outline:2px solid var(--filament)'),
+    'Beta.9 no raw filament outline may remain');
+  assert(!source.includes('border:2px solid var(--filament)'),
+    'Beta.9 pulse ring must not use raw filament colour');
+  // White filament on light theme: dark edge shadow present.
+  assert(source.includes('drop-shadow(0 0 1px #000c)'),
+    'Beta.9 halo must keep a dark edge for white filament');
+  // Loaded-and-ready stays dotless: state dot logic untouched.
+  assert(source.includes('state-none') && source.includes('state-pending-remove') &&
+    source.includes('state-free'),
+    'Beta.9 three spool states must remain');
+  // Reduced motion: static halo, no blink, still visible.
+  assert(source.includes('.photo-active .photo-winding{filter:brightness(1.3) drop-shadow(0 0 14px ' + halo),
+    'Beta.9 reduced-motion active halo must use lightened colour');
+  assert(source.includes('.mini-photo-active .mini-photo-winding{animation:none;filter:brightness(1.25) drop-shadow(0 0 6px ' + halo),
+    'Beta.9 mini reduced-motion halo must use lightened colour');
+  console.log('v0.3.3-beta.9 dark filament job halo verified.');
 }
