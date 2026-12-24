@@ -1809,3 +1809,21 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
     'Beta.4 spool tap handler missing');
   console.log('v0.3.3-beta.4 photo spool tap target verified.');
 }
+
+// v0.3.3-beta.5: bed check fed by an external AI script
+// (prototype: LLM Vision). The card stays visual-only: it
+// auto-detects an input_text/input_select bed_object result
+// helper (Spanish VACÍA/OCUPADA/NO_SEGURO values included),
+// shows its detail/timestamp siblings when present, and offers
+// a Check bed button only when a bed-check script is configured
+// or auto-detected. No script, no button; no result, no claim.
+{
+  assert(source.includes('input_text|input_select'), 'Beta.5 bed helper autodetect missing');
+  assert(source.includes('ocupad'), 'Beta.5 Spanish OCUPADA value missing');
+  assert(source.includes('bed_check_script'), 'Beta.5 bed check script config missing');
+  assert(source.includes('comprobar_bandeja|check_bed|bed_check'), 'Beta.5 bed check script autodetect missing');
+  assert(source.includes('bed-check-button'), 'Beta.5 check bed button missing');
+  assert(source.includes('callService("script","turn_on"'), 'Beta.5 button must call the script');
+  assert(source.includes('"Comprobar bandeja":'), 'Beta.5 i18n key missing');
+  console.log('v0.3.3-beta.5 bed check script button verified.');
+}
