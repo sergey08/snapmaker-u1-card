@@ -1385,14 +1385,18 @@ ${heads}
          and photo-background variant. Bed chip sits centred just
          under the front edge of the build plate, clear of the
          growing piece; hotend chip rides above the moving
-         carriage so it always points at the printing head. */
-      .photo-piece{position:absolute;left:50%;bottom:20.5%;width:23%;height:29%;transform:translateX(-50%);pointer-events:none}
+         carriage so it always points at the printing head.
+         v0.3.3-beta.8: bed chip and piece lowered together by
+         2.5 points (user screenshot) so the piece sits lower on
+         the plate, keeping their gap and clear of the centred
+         plate status under the image. */
+      .photo-piece{position:absolute;left:50%;bottom:18%;width:23%;height:29%;transform:translateX(-50%);pointer-events:none}
       .photo-piece-reveal{width:100%;height:100%;clip-path:inset(calc(100% - var(--piece-reveal,3%)) 0 0 0);transition:clip-path 1.2s linear;filter:drop-shadow(0 4px 5px #0009)}
       .photo-piece-zoom{pointer-events:auto;cursor:zoom-in}
       .photo-piece-zoom:focus-visible{outline:3px solid var(--u1-accent,#65c9ff);outline-offset:2px;border-radius:6px}
       .photo-piece-thumb{display:block;width:100%;height:100%;object-fit:contain;object-position:bottom center}
       .photo-benchy{display:block;width:100%;height:100%}
-      .photo-bed-temp{position:absolute;left:50%;top:84.2%;transform:translate(-50%,-50%);padding:2px 8px;border-radius:999px;background:#10161cd9;border:1px solid #ffffff38;color:#fff;font-size:12px;font-weight:800;line-height:1.35;white-space:nowrap;pointer-events:none;box-shadow:0 2px 7px #0008}
+      .photo-bed-temp{position:absolute;left:50%;top:86.7%;transform:translate(-50%,-50%);padding:2px 8px;border-radius:999px;background:#10161cd9;border:1px solid #ffffff38;color:#fff;font-size:12px;font-weight:800;line-height:1.35;white-space:nowrap;pointer-events:none;box-shadow:0 2px 7px #0008}
       .photo-hotend-temp{position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%);padding:2px 7px;border-radius:999px;background:#10161cd9;border:1px solid color-mix(in srgb,var(--filament,#f59e0b) 65%,#fff);color:#fff;font-size:11px;font-weight:800;line-height:1.35;white-space:nowrap;pointer-events:none;box-shadow:0 2px 7px #0008,0 0 7px color-mix(in srgb,var(--filament,#f59e0b) 55%,transparent)}
       @media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after,.photo-carriage.moving,.photo-carriage.moving .photo-nozzle,.photo-tube-active{animation:none}.photo-piece-reveal{transition:none}.photo-active .photo-winding{filter:brightness(1.3) drop-shadow(0 0 14px var(--filament)) drop-shadow(0 0 5px var(--filament))}.photo-active::after{opacity:.9}}
 

@@ -526,7 +526,7 @@ for (const marker of [
   'data-photo-bed-temp="${bedTemp}"',
   'data-photo-hotend-temp="${hotendTemp}"',
   'data-photo-hotend-tool="${active}"',
-  '.photo-bed-temp{position:absolute;left:50%;top:84.2%',
+  '.photo-bed-temp{position:absolute;left:50%;top:86.7%',
   '.photo-hotend-temp{position:absolute;left:50%;bottom:calc(100% + 5px)'
 ]) assert(source.includes(marker), 'Beta.16 photo temperature missing: ' + marker);
 assert(!source.includes('const bedTemp=printing?tempValue'),
@@ -554,7 +554,7 @@ for (const marker of [
   'data-photo-piece-progress="${pieceProgress.toFixed(0)}"',
   'const pieceReveal=Math.max(3,Math.min(100,pieceProgress))',
   'clip-path:inset(calc(100% - var(--piece-reveal,3%)) 0 0 0)',
-  '.photo-piece{position:absolute;left:50%;bottom:20.5%;width:23%;height:29%',
+  '.photo-piece{position:absolute;left:50%;bottom:18%;width:23%;height:29%',
   'photo-piece-thumb','photo-benchy',
   '.photo-piece-reveal{transition:none}'
 ]) assert(source.includes(marker), 'Beta.16 growing piece missing: ' + marker);
@@ -576,12 +576,12 @@ for (const marker of [
   'const hotendTemp=printing&&active!==null?tempValue'
 ]) assert(source.includes(marker), 'Beta.16 completed piece missing: ' + marker);
 // Geometry: piece spans 38.5%-61.5% of the photo, clear of the side
-// spool labels; bed chip centred at 84.2% sits below the piece base
-// (79.5%) so they never overlap, even on a 320px card.
+// spool labels; bed chip centred at 86.7% sits below the piece base
+// (82%, lowered together in v0.3.3-beta.8) so they never overlap, even on a 320px card.
 assert(0.5 - 0.23 / 2 > 0.24, 'Beta.16 piece must clear left spool labels');
 assert(0.5 + 0.23 / 2 < 0.76, 'Beta.16 piece must clear right spool labels');
 const beta16StageH = beta16Photo * 1320 / 1600;
-assert(0.842 * beta16StageH - 11 >= 0.795 * beta16StageH - 6,
+assert(0.867 * beta16StageH - 11 >= 0.82 * beta16StageH - 6,
   'Beta.16 bed chip must sit below the piece base');
 console.log('v0.2.0-beta.16 growing piece on the plate verified.');
 
@@ -1911,4 +1911,35 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
   assert(source.includes('.plate-status{display:flex;align-items:center;justify-content:center;text-align:center;width:100%'),
     'Beta.7 plate status must be centred across the block');
   console.log('v0.3.3-beta.7 plate status centred verified.');
+}
+
+// v0.3.3-beta.8: bed temperature chip and growing piece lowered
+// together by 2.5 points (user screenshot while printing: lower
+// the plate temperature label so the piece image sits lower).
+// Geometry only: no real temperature or print state changes.
+{
+  const pieceBottom = Number(source.match(
+    /\.photo-piece\{[^}]*bottom:([\d.]+)%/)[1]);
+  const bedTop = Number(source.match(
+    /\.photo-bed-temp\{[^}]*top:([\d.]+)%/)[1]);
+  assert(pieceBottom === 18,
+    'Beta.8 piece bottom must be 18% (was 20.5%): ' + pieceBottom);
+  assert(bedTop === 86.7,
+    'Beta.8 bed chip top must be 86.7% (was 84.2%): ' + bedTop);
+  // Both moved the same 2.5 points, so the gap between the
+  // piece bottom edge (100 - bottom) and the chip centre is
+  // unchanged at 4.7 points, and the chip stays inside the
+  // photo, clear of the plate status under the image.
+  assert(Math.abs((bedTop - (100 - pieceBottom)) - 4.7) < 1e-9,
+    'Beta.8 piece-to-chip gap must stay 4.7 points');
+  assert(bedTop < 92 && pieceBottom > 10,
+    'Beta.8 piece and chip must stay inside the photo');
+  assert(source.includes('.photo-piece-thumb{display:block;width:100%;height:100%;object-fit:contain;object-position:bottom center}'),
+    'Beta.8 thumbnail must stay anchored to the piece box bottom');
+  assert(source.includes('@media(prefers-reduced-motion:reduce)') &&
+    source.includes('.photo-piece-reveal{transition:none}'),
+    'Beta.8 reduced motion must keep disabling the piece transition');
+  assert(source.includes('.plate-status{display:flex;align-items:center;justify-content:center'),
+    'Beta.8 plate status must stay centred under the image');
+  console.log('v0.3.3-beta.8 bed chip and piece lowered together verified.');
 }
