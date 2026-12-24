@@ -1827,3 +1827,76 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
   assert(source.includes('"Comprobar bandeja":'), 'Beta.5 i18n key missing');
   console.log('v0.3.3-beta.5 bed check script button verified.');
 }
+
+// v0.3.3-beta.6: bed check only when the printer is stopped
+// (user request). While printing or paused the bed is in use:
+// no check button and no previous result shown, so nothing
+// confuses. Offline hides it too (stopped cannot be confirmed).
+// The click handler also refuses stale DOM while in use.
+{
+  assert(source.includes('const bedStopped=!offline&&!printing&&!paused&&powerState!=="off";'),
+    'Beta.6 bed indicator must require stopped printer');
+  assert(source.includes('const bedHtml=bedStopped&&c.show_bed_detection!==false&&bedCheckScript'),
+    'Beta.6 bed html must be gated on stopped state');
+  assert(source.includes('bedCheckButton.disabled||printing||paused||offline'),
+    'Beta.6 bed check click must refuse while in use');
+  const config = {printer_state:'sensor.printer_state', print_state:'sensor.print_state',
+    bed_detection_entity:'input_text.u1_bed_object_resultado',
+    bed_check_script:'script.comprobar_bandeja_u1', language:'es'};
+  const renderMain = (printState, printerState = 'ready', result = 'OCUPADA') => {
+    const el = new CardClass();
+    el.shadowRoot = {innerHTML:'', querySelector:() => null, querySelectorAll:() => []};
+    el.config = config;
+    el._hass = {states:{
+      'sensor.printer_state':{state:printerState},
+      'sensor.print_state':{state:printState},
+      'input_text.u1_bed_object_resultado':{state:result},
+      'input_text.u1_bed_object_detalle':{state:'Confianza 95% · pieza'},
+      'input_text.u1_bed_object_comprobada':{state:'24/12/2026 16:39:00'},
+      'script.comprobar_bandeja_u1':{state:'off'}},
+      language:'es', themes:{}};
+    el.render();
+    return el.shadowRoot.innerHTML;
+  };
+  for (const inUse of ['printing', 'paused']) {
+    const html = renderMain(inUse);
+    assert(!html.includes('data-bed-check-script='),
+      'Beta.6 no bed check button while ' + inUse);
+    assert(html.includes('Placa en uso') && !html.includes('Placa libre'),
+      'Beta.6 plate in use under the image while ' + inUse);
+    assert(html.indexOf('data-printer-image-style') < html.indexOf('class="plate-status'),
+      'Beta.6 plate status must sit under the printer image');
+  }
+  // Even a previous VACÍA must not claim free while in use.
+  assert(renderMain('printing', 'ready', 'VACÍA').includes('Placa en uso'),
+    'Beta.6 printing wins over a previous empty result');
+  const stopped = renderMain('standby');
+  assert(stopped.includes('data-bed-check-script="script.comprobar_bandeja_u1"') &&
+    stopped.includes('>Comprobar bandeja</button>'),
+    'Beta.6 bed check button must show when stopped');
+  assert(stopped.includes('Placa en uso'),
+    'Beta.6 OCUPADA result must show plate in use when stopped');
+  const free = renderMain('standby', 'ready', 'VACÍA');
+  assert(free.includes('Placa libre') && free.includes('>Comprobar bandeja</button>'),
+    'Beta.6 VACÍA while stopped must show plate free plus button');
+  for (const doubt of ['NO_SEGURO', 'unknown', '']) {
+    const html = renderMain('standby', 'ready', doubt);
+    assert(!html.includes('Placa en uso') && !html.includes('Placa libre') &&
+      !html.includes('Sin resultado de detección'),
+      'Beta.6 doubt must show no plate status: ' + JSON.stringify(doubt));
+    assert(html.includes('>Comprobar bandeja</button>'),
+      'Beta.6 check button must stay available when stopped');
+  }
+  for (const key of ['Placa en uso', 'Placa libre'])
+    assert(source.includes('"'+key+'":'), 'Beta.6 i18n key missing: ' + key);
+  assert(source.includes('selectors:[".u1-photo-wrap",".plate-status"]'),
+    'Beta.6 plate status must belong to the printer image block');
+  const complete = renderMain('complete');
+  assert(complete.includes('>Comprobar bandeja</button>'),
+    'Beta.6 bed check must show after a finished print');
+  const offline = renderMain('unavailable', 'unavailable');
+  assert(!offline.includes('data-bed-check-script=') &&
+    !offline.includes('Placa en uso') && !offline.includes('Placa libre'),
+    'Beta.6 bed check and plate status must hide when offline');
+  console.log('v0.3.3-beta.6 bed check only when stopped verified.');
+}
