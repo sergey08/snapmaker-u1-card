@@ -2022,10 +2022,9 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
   for (const marker of [
     'function snapmakerLightLevel(hass,config)',
     'data-light-level="${lightLevel}"',
-    '.u1-photo-wrap.light-halo-4::before{opacity:.78}',
-    '.u1-photo-wrap.light-halo-1::before{opacity:.16}',
-    '.mini-photo-wrap.mini-light-halo-4::before{opacity:.78}',
-    'pointer-events:none;z-index:0',
+    '.u1-photo-wrap.light-halo-4 .photo-chamber-light{opacity:.64}',
+    '.u1-photo-wrap.light-halo-1 .photo-chamber-light{opacity:.16}',
+    '.mini-photo-wrap.mini-light-halo-4 .mini-chamber-light{opacity:.64}',
     // External power-on seen by the open card queues light 100%.
     'this._lastPowerState==="off"&&powerStateNow==="on"',
     'c.led_full_on_power_on!==false',
@@ -2057,4 +2056,32 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
                      'Ver entidad de temperatura del cabezal'])
     assert(source.includes('"' + key + '":'), 'Beta.11 i18n key missing: ' + key);
   console.log('v0.3.3-beta.11 temperature chips open their entity verified.');
+}
+
+// v0.3.3-beta.12: chamber light inside the printer, much simpler.
+// User: the light halo inside the printer, as if the light came
+// from above and lit the piece. No halo behind the image any
+// more: one warm beam inside the chamber window, under piece,
+// spools and temperature chip, 4 degrees from real brightness.
+{
+  for (const marker of [
+    '<div class="photo-chamber-light" aria-hidden="true"></div>${photoTubes}',
+    '<div class="mini-chamber-light" aria-hidden="true"></div>${miniPhotoSpools}',
+    'class="classic-chamber-light" points="122,52 244,52 276,164 90,164"',
+    '.photo-chamber-light{position:absolute;left:30%;top:45%;width:40%;height:42%;clip-path:polygon(16% 0,84% 0,100% 100%,0 100%)',
+    '.mini-chamber-light{position:absolute;left:30%;top:45%;width:40%;height:42%',
+    '.u1-photo-wrap.light-halo-2 .photo-chamber-light{opacity:.3}',
+    '.u1-photo-wrap.light-halo-3 .photo-chamber-light{opacity:.46}',
+    '@media(prefers-reduced-motion:reduce){.photo-chamber-light{transition:none}}',
+  ]) assert(source.includes(marker), 'Beta.12 inner chamber light missing: ' + marker);
+  // External halo behind the image is gone in photo, classic, mini.
+  assert(!source.includes('.u1-photo-wrap::before'),
+    'Beta.12 must not keep the halo behind the printer image');
+  assert(!source.includes('.mini-photo-wrap::before'),
+    'Beta.12 must not keep the halo behind the mini image');
+  // Beam never blocks taps on piece, spools or temperature chip.
+  const beam = source.match(/\.photo-chamber-light\{[^}]+\}/)[0];
+  assert(beam.includes('pointer-events:none') && beam.includes('opacity:0'),
+    'Beta.12 beam must be inert and off by default');
+  console.log('v0.3.3-beta.12 inner chamber light beam verified.');
 }

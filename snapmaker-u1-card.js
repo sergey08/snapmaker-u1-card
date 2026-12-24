@@ -938,7 +938,7 @@ class SnapmakerU1Card extends HTMLElement {
     const lightLevel=snapmakerLightLevel(this._hass,c);
     const classicHtml=`<div class="u1-photo-wrap u1-classic-wrap light-halo-${lightLevel}" data-printer-image-style="classic" data-light-level="${lightLevel}"><div class="scene-layout ${offline?"offline":""}"><svg class="filament-overlay" viewBox="0 0 600 350" preserveAspectRatio="none" aria-hidden="true">${filamentGuides}${filamentPaths}</svg><div class="tools-side">${leftTools}</div><div class="scene ${offline?"offline":""}">
 <svg class="machine" viewBox="0 -20 360 270" role="img" aria-label="Snapmaker U1, vista frontal estilizada">
-<defs><linearGradient id="u1shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6c7984"/><stop offset=".5" stop-color="#303d49"/><stop offset="1" stop-color="#151f29"/></linearGradient><linearGradient id="u1glass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#29485c" stop-opacity=".8"/><stop offset="1" stop-color="#09141e" stop-opacity=".9"/></linearGradient></defs>
+<defs><linearGradient id="u1shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6c7984"/><stop offset=".5" stop-color="#303d49"/><stop offset="1" stop-color="#151f29"/></linearGradient><linearGradient id="u1beam" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe1a8" stop-opacity=".95"/><stop offset=".55" stop-color="#ffcf87" stop-opacity=".45"/><stop offset="1" stop-color="#ffbe6e" stop-opacity=".12"/></linearGradient><linearGradient id="u1glass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#29485c" stop-opacity=".8"/><stop offset="1" stop-color="#09141e" stop-opacity=".9"/></linearGradient></defs>
 <ellipse cx="181" cy="236" rx="160" ry="11" fill="#000" opacity=".42"/>
 <path d="M30 47 L45 32 V215 L30 218Z" fill="#283847" stroke="#718a9c" stroke-width="1.5"/>
 <path d="M329 32 L344 47 V216 L329 221Z" fill="#182733" stroke="#667c8d" stroke-width="1.5"/>
@@ -947,7 +947,7 @@ class SnapmakerU1Card extends HTMLElement {
 <path d="M46 31 L70 12 H312 L329 32 V221 L310 235 H45 L31 217 V46Z" fill="url(#u1shell)" stroke="#8b9aa6" stroke-width="2"/>
 <path d="M50 42 L75 26 H300 L314 42 V203 H50Z" fill="#111b25" stroke="#738796" stroke-width="2"/>
 <path d="M72 48 H294 V190 H72Z" fill="url(#u1glass)" stroke="#415767" stroke-width="2"/><path d="M76 53 H290 V186 H76Z" fill="none" stroke="#9cc0d0" stroke-opacity=".22" stroke-width="2"/><path d="M80 57 L97 57 L97 183" fill="none" stroke="#ffffff" stroke-opacity=".09" stroke-width="4"/>
-<path d="M88 94 V144 M278 94 V144" stroke="#496579" stroke-width="3" opacity=".55"/><path d="M85 61 H281 M85 74 H281" stroke="#6b8799" stroke-width="3" opacity=".6"/><path d="M91 84 H275" stroke="#a8cad6" stroke-width="2" opacity=".25"/>
+${lightLevel?`<polygon class="classic-chamber-light" points="122,52 244,52 276,164 90,164" fill="url(#u1beam)" opacity="${[0,.14,.24,.36,.5][lightLevel]}"/>`:""}<path d="M88 94 V144 M278 94 V144" stroke="#496579" stroke-width="3" opacity=".55"/><path d="M85 61 H281 M85 74 H281" stroke="#6b8799" stroke-width="3" opacity=".6"/><path d="M91 84 H275" stroke="#a8cad6" stroke-width="2" opacity=".25"/>
 <path d="M91 166 L118 151 H265 L284 166 V184 H91Z" fill="#344a59" stroke="#81929d" stroke-width="2"/><path d="M118 151 L132 143 H252 L265 151Z" fill="#617c8d" stroke="#a4b8c3" stroke-width="1.5"/><path d="M131 146 H253" stroke="#d2e4ed" stroke-width="1" opacity=".65"/>
 <path d="M117 155 H266" stroke="#b3bdc3" stroke-width="4"/>
 <path d="M100 163 H276" stroke="#a6c5d7" stroke-width="1.5" opacity=".45"/>
@@ -965,7 +965,7 @@ class SnapmakerU1Card extends HTMLElement {
 <path d="M102 47 C107 62 105 70 112 78 M154 47 C158 58 157 64 162 72 M206 47 C211 59 211 65 216 72 M258 47 C265 61 268 66 270 78" fill="none" stroke="#647d8e" stroke-width="2" stroke-dasharray="3 4" opacity=".5"/><path d="M99 52 L130 52 M245 52 L275 52" stroke="#b3d6ec" opacity=".3" stroke-width="2"/>
 ${heads}
 </svg></div><div class="tools-side">${rightTools}</div></div>${spoolOptionsHtml}</div>`;
-    const photoHtml=`<div class="u1-photo-wrap light-halo-${lightLevel}" data-printer-image-style="photo" data-light-level="${lightLevel}"><div class="u1-photo photo-${photoBgName} ${offline?"photo-offline":""}" data-photo-background="${photoBgName}"><img src="${photoSrc}" alt="${this.esc(snapmakerV020Text("photoAlt",lang))}" draggable="false">${photoTubes}${photoCarriage}${photoSpools}${photoPiece}${photoBedTemp}</div>${spoolOptionsHtml}</div>`;
+    const photoHtml=`<div class="u1-photo-wrap light-halo-${lightLevel}" data-printer-image-style="photo" data-light-level="${lightLevel}"><div class="u1-photo photo-${photoBgName} ${offline?"photo-offline":""}" data-photo-background="${photoBgName}"><img src="${photoSrc}" alt="${this.esc(snapmakerV020Text("photoAlt",lang))}" draggable="false"><div class="photo-chamber-light" aria-hidden="true"></div>${photoTubes}${photoCarriage}${photoSpools}${photoPiece}${photoBedTemp}</div>${spoolOptionsHtml}</div>`;
     const controls=[
       {key:"pause",label:"Pausar",icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',entity:c.pause_button,enabled:printing},
       {key:"resume",label:"Reanudar",icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',entity:c.resume_button,enabled:paused},
@@ -1341,17 +1341,20 @@ ${heads}
       @media(max-width:480px){.scene-layout{grid-template-columns:minmax(57px,1fr) minmax(0,3.8fr) minmax(57px,1fr);gap:3px}.spool-side{width:28px;height:56px}.spool-winding{top:5px;bottom:5px}.tool{padding:6px 2px}.tool small{font-size:9px}.tool span{font-size:9px}}
       @media(prefers-reduced-motion:reduce){.feeding,.feeding .spool-winding,.filament-track,.print-carriage.moving{animation:none}}
       .u1-photo-wrap{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden}
-      /* v0.3.3-beta.10: warm light halo behind the printer image,
-         4 degrees from the real chamber-light brightness. Behind
-         everything (z-index 0, children raised), pointer-events
-         none, so spools/piece/labels stay untouched. */
-      .u1-photo-wrap::before{content:"";position:absolute;inset:2% 6%;border-radius:50%;background:radial-gradient(ellipse at 50% 42%,rgba(255,214,140,.85),rgba(255,190,90,.38) 46%,transparent 72%);opacity:0;pointer-events:none;z-index:0;transition:opacity .6s ease}
-      .u1-photo-wrap>*{position:relative;z-index:1}
-      .u1-photo-wrap.light-halo-1::before{opacity:.16}
-      .u1-photo-wrap.light-halo-2::before{opacity:.32}
-      .u1-photo-wrap.light-halo-3::before{opacity:.52}
-      .u1-photo-wrap.light-halo-4::before{opacity:.78}
-      @media(prefers-reduced-motion:reduce){.u1-photo-wrap::before{transition:none}}
+      /* v0.3.3-beta.12: chamber light inside the printer, much
+         simpler (user): no halo behind the image. One warm beam
+         falls from the top of the chamber window onto the piece
+         and plate, 4 degrees from the real light brightness.
+         Under carriage/spools/piece/temperature chip (later DOM
+         siblings), pointer-events none, so nothing is covered or
+         blocked; the classic diagram draws the same beam as an
+         SVG polygon inside its glass. */
+      .photo-chamber-light{position:absolute;left:30%;top:45%;width:40%;height:42%;clip-path:polygon(16% 0,84% 0,100% 100%,0 100%);background:radial-gradient(ellipse 62% 18% at 50% 96%,rgba(255,214,150,.75),transparent 70%),linear-gradient(180deg,rgba(255,226,168,.9),rgba(255,205,130,.42) 55%,rgba(255,190,110,.14));opacity:0;pointer-events:none;transition:opacity .6s ease}
+      .u1-photo-wrap.light-halo-1 .photo-chamber-light{opacity:.16}
+      .u1-photo-wrap.light-halo-2 .photo-chamber-light{opacity:.3}
+      .u1-photo-wrap.light-halo-3 .photo-chamber-light{opacity:.46}
+      .u1-photo-wrap.light-halo-4 .photo-chamber-light{opacity:.64}
+      @media(prefers-reduced-motion:reduce){.photo-chamber-light{transition:none}}
       .u1-photo{position:relative;width:min(430px,calc(100% - 96px));aspect-ratio:1600/1320;border-radius:14px;overflow:hidden;background:#101216;box-shadow:0 8px 22px #0006}
       .u1-photo.photo-dark{background:#101216}
       .u1-photo img{display:block;width:100%;height:100%;object-fit:cover;user-select:none}
@@ -1974,12 +1977,15 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
       .mini-power-toggle:disabled{opacity:.4;cursor:default}
       .mini-top{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;align-items:center}
       .mini-photo-wrap{position:relative;width:118px;max-width:100%;aspect-ratio:1600/1320}
-      .mini-photo-wrap::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at 50% 42%,rgba(255,214,140,.85),rgba(255,190,90,.38) 46%,transparent 72%);opacity:0;pointer-events:none;transition:opacity .6s ease}
-      .mini-photo-wrap.mini-light-halo-1::before{opacity:.16}
-      .mini-photo-wrap.mini-light-halo-2::before{opacity:.32}
-      .mini-photo-wrap.mini-light-halo-3::before{opacity:.52}
-      .mini-photo-wrap.mini-light-halo-4::before{opacity:.78}
-      @media (prefers-reduced-motion:reduce){.mini-photo-wrap::before{transition:none}}
+      /* v0.3.3-beta.12: same simple inner beam as the main photo,
+         reduced: light from the top of the chamber onto the plate,
+         no halo behind the mini image. */
+      .mini-chamber-light{position:absolute;left:30%;top:45%;width:40%;height:42%;clip-path:polygon(16% 0,84% 0,100% 100%,0 100%);background:radial-gradient(ellipse 62% 18% at 50% 96%,rgba(255,214,150,.75),transparent 70%),linear-gradient(180deg,rgba(255,226,168,.9),rgba(255,205,130,.42) 55%,rgba(255,190,110,.14));opacity:0;pointer-events:none;transition:opacity .6s ease}
+      .mini-photo-wrap.mini-light-halo-1 .mini-chamber-light{opacity:.16}
+      .mini-photo-wrap.mini-light-halo-2 .mini-chamber-light{opacity:.3}
+      .mini-photo-wrap.mini-light-halo-3 .mini-chamber-light{opacity:.46}
+      .mini-photo-wrap.mini-light-halo-4 .mini-chamber-light{opacity:.64}
+      @media (prefers-reduced-motion:reduce){.mini-chamber-light{transition:none}}
       .mini-photo{width:100%;height:100%;object-fit:cover;display:block}
       .mini-photo.off{filter:grayscale(.7);opacity:.55}
       .mini-photo-spool{position:absolute;pointer-events:none}
@@ -2028,7 +2034,7 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
     <ha-card data-mini-card="true">
       ${headerHtml}
       <div class="mini-top">
-        <div class="mini-photo-wrap mini-light-halo-${snapmakerLightLevel(this._hass,this.config)}" data-light-level="${snapmakerLightLevel(this._hass,this.config)}"><img class="mini-photo${offline||powerState==="off"?" off":""}" src="${SNAPMAKER_U1_PHOTO_CUTOUT}" alt="${this.esc(snapmakerV020Text("photoAlt",lang))}" draggable="false">${miniPhotoSpools}</div>
+        <div class="mini-photo-wrap mini-light-halo-${snapmakerLightLevel(this._hass,this.config)}" data-light-level="${snapmakerLightLevel(this._hass,this.config)}"><img class="mini-photo${offline||powerState==="off"?" off":""}" src="${SNAPMAKER_U1_PHOTO_CUTOUT}" alt="${this.esc(snapmakerV020Text("photoAlt",lang))}" draggable="false"><div class="mini-chamber-light" aria-hidden="true"></div>${miniPhotoSpools}</div>
         <div class="mini-info">
           <div class="mini-status" data-mini-status="${this.esc(statusSource)}">${this.esc(statusText)}</div>
           <div class="mini-progress">${progressValid?Math.round(progress)+" %":"—"}</div>
