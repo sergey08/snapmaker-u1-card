@@ -1744,51 +1744,43 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
   })().catch((error) => { console.error(error); process.exitCode = 1; });
 }
 
-// v0.3.3-beta.1: filament unload buttons + honest bed detection.
-// Unload goes through the existing send_gcode service with the
-// printer TOOL_UNLOAD macro per spool; no real unload in tests.
+// v0.3.3-beta.3: three spool states exactly as the user defined
+// them (loaded and ready = no dot; empty slot = white dot like
+// the printer; filament fitted but not loaded = orange dot) and
+// load/unload options only on tapping a fitted spool. An empty
+// slot shows no spool and offers nothing on tap. Load uses the
+// printer AUTO_FEEDING macro (LOAD=1, verified read-only in the
+// macro config); unload keeps TOOL_UNLOAD. No real load/unload
+// in tests.
 {
   assert(source.includes('TOOL_UNLOAD LANE=E{lane}'), 'Unload must use TOOL_UNLOAD macro per lane');
-  assert(source.includes('callService("snapmaker_u1","send_gcode",{script})'), 'Unload must use snapmaker_u1.send_gcode');
-  assert(source.includes('callService("moonraker","send_gcode"'), 'Unload must support Moonraker device fallback');
-  assert(source.includes('data-unload="${i}"'), 'Unload button per spool 1-4');
-  assert(source.includes('offline||printing||paused||st.key==="free"||st.key==="pending-remove"'), 'Unload blocked offline/printing/paused/free/pending-remove');
-  assert(source.includes('show_unload_buttons'), 'Unload buttons optional in editor');
+  assert(source.includes('AUTO_FEEDING EXTRUDER={lane} LOAD=1'), 'Load must use AUTO_FEEDING LOAD=1 per lane');
+  assert(source.includes('callService("snapmaker_u1","send_gcode",{script})'), 'Spool actions must use snapmaker_u1.send_gcode');
+  assert(source.includes('callService("moonraker","send_gcode"'), 'Spool actions must support Moonraker device fallback');
+  assert(!source.includes('class="spool-actions"'), 'Visible unload row must be gone');
+  assert(!source.includes('spool-unload-button'), 'Visible per-spool unload buttons must be gone');
+  assert(source.includes('data-spool-options="${i}"'), 'Tap options panel missing');
+  assert(source.includes('data-spool-action="load"') && source.includes('data-spool-action="unload"'), 'Load and unload options missing');
+  assert(source.includes('spoolStates[optionsTool].key!=="free"'), 'Empty slot must offer no options');
+  assert(source.includes('miniSpoolInfo[i]?.empty)continue'), 'Mini empty slot must not be tappable');
+  assert(source.includes('el.dataset.photoEmpty==="true")continue'), 'Photo empty slot must not be tappable');
+  assert(source.includes('offline||printing||paused,lang'), 'Spool actions blocked offline/printing/paused');
+  assert(source.includes('show_unload_buttons'), 'Spool actions optional in editor (compat key)');
+  assert(source.includes('Acciones de bobina al tocarla (cargar/descargar)'), 'Editor label must say tap actions');
+  assert(source.includes('Cargado y listo'), 'Loaded-and-ready state label missing');
+  assert(source.includes('Filamento colocado, no cargado'), 'Fitted-not-loaded state label missing');
+  assert(source.includes('Hueco vacío'), 'Empty-slot state label missing');
+  assert(source.includes('.spool-state-dot.state-free{background:#fff'), 'Empty dot must be white like the printer');
+  assert(source.includes('.spool-state-dot.state-pending-remove{background:#f5821f'), 'Fitted-not-loaded dot must be orange');
+  assert(!source.includes('state-loaded{background:#e53935'), 'Red loaded dot must be gone');
+  assert(!source.includes('state-free{background:#37c976'), 'Green free dot must be gone');
+  assert(!source.includes('Punto rojo: cargado en cabezal'), 'Long dot legend must be gone');
+  assert(source.includes('state-none{visibility:hidden'), 'Loaded/unknown must show no dot');
   assert(source.includes('bed_detection_entity'), 'Bed detection entity optional');
   assert(source.includes('Sin resultado de detección'), 'Bed indicator must be honest without result entity');
   assert(!source.includes('Bandeja vacía</b>'), 'Bed must never claim empty without a result');
-  for (const lang of ['en','fr','de','it','pt','nl']) {
-    assert(source.includes('"Descargar filamento":{"en"') || source.includes('Descargar filamento'), 'Unload i18n present');
+  for (const key of ['Cargar filamento','Cargado y listo','Filamento colocado, no cargado','Hueco vacío','Opciones de la bobina']) {
+    assert(source.includes('"'+key+'":'), 'Beta.3 i18n key missing: ' + key);
   }
-  console.log('v0.3.3-beta.1 unload buttons and honest bed detection verified.');
-}
-{
-  assert(source.includes('snapmakerHeadPresent'), 'Head-present resolver must exist');
-  assert(source.includes('Material detectado, no cargado'), 'Pending-remove state must be reflected');
-  assert(source.includes('mini-pending-remove'), 'Mini must flag pending-remove spool');
-  assert(source.includes('tool"+i+"_head_present'), 'Head sensor configurable per spool');
-  console.log('v0.3.3-beta.1 unload sensor nuance verified.');
-}
-
-// v0.3.3-beta.2: unload button in front of each spool under the
-// image (the beta.1 row in Print controls was discarded by the
-// block assembly, so it never showed) + state dot under the
-// spool number: red loaded, amber detected-not-loaded, green free.
-{
-  assert(source.includes('class="spool-actions"'), 'Spool actions row under image missing');
-  assert(source.includes('spool-unload-button'), 'Per-spool unload button missing');
-  assert(!source.includes('unload-controls'), 'Old discarded unload row must be gone');
-  assert(source.includes('${photoBedTemp}</div>${spoolActionsHtml}</div>'),
-    'Spool actions must live inside the photo block wrap');
-  assert(source.includes('unloadDetected'), 'Unload visibility must detect the U1, not only the service');
-  for (const state of ['state-loaded','state-pending-remove','state-free','state-unknown']) {
-    assert(source.includes(state), 'Spool state dot missing: ' + state);
-  }
-  assert(source.includes('data-spool-state="${spoolStates[i].key}"'), 'Main dot must carry its state');
-  assert(source.includes('data-spool-state="${miniStateKey}"'), 'Mini dot must carry its state');
-  assert(source.includes('Punto rojo: cargado en cabezal'), 'Dot legend missing');
-  for (const lang of ['en','fr','de','it','pt','nl']) {
-    assert(source.includes('"Retira la bobina":{"en"'), 'Remove-spool i18n missing');
-  }
-  console.log('v0.3.3-beta.2 per-spool unload row and state dot verified.');
+  console.log('v0.3.3-beta.3 three spool states and tap load/unload options verified.');
 }
