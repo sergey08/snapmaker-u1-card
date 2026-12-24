@@ -186,6 +186,11 @@ class SnapmakerU1Card extends HTMLElement {
     }
     if(powerStateNow==="on"||powerStateNow==="off")this._lastPowerState=powerStateNow;
     this.maybeApplyLedFullOnPowerOn();
+    // v0.3.3-beta.13: the chamber-light beam refreshes in place on
+    // every hass update, even while the embedded touch screen pauses
+    // full re-renders to protect its iframe. Turning the light on
+    // used to leave the beam stale until some tap forced a render.
+    this.updateLightHaloDom();
     if(changed&&!this.touchScreenActive(hass))this.render();
   }
   connectedCallback() {
@@ -220,6 +225,30 @@ class SnapmakerU1Card extends HTMLElement {
   // the printer boots, so the order stays pending (max 3 minutes)
   // until the entity answers on/off, then fires once. Without a
   // configured light entity nothing happens.
+  // Update only the chamber-light beam classes/opacity in the
+  // existing DOM (photo, classic diagram, mini). Never re-renders,
+  // so an open Ingress touch-screen iframe is not reloaded and a
+  // running print is untouched. Returns false before first render.
+  updateLightHaloDom(){
+    if(!this.shadowRoot||!this.config)return false;
+    const level=snapmakerLightLevel(this._hass,this.config);
+    let updated=false;
+    for(const wrap of this.shadowRoot.querySelectorAll(".u1-photo-wrap")){
+      for(let i=0;i<=4;i++)wrap.classList.toggle("light-halo-"+i,i===level);
+      wrap.dataset.lightLevel=String(level);
+      updated=true;
+    }
+    for(const beam of this.shadowRoot.querySelectorAll(".classic-chamber-light")){
+      beam.setAttribute("opacity",String([0,.14,.24,.36,.5][level]));
+      updated=true;
+    }
+    for(const wrap of this.shadowRoot.querySelectorAll(".mini-photo-wrap")){
+      for(let i=0;i<=4;i++)wrap.classList.toggle("mini-light-halo-"+i,i===level);
+      wrap.dataset.lightLevel=String(level);
+      updated=true;
+    }
+    return updated;
+  }
   maybeApplyLedFullOnPowerOn(){
     if(!this._ledFullPendingUntil||this._ledFullApplying)return;
     if(Date.now()>this._ledFullPendingUntil){this._ledFullPendingUntil=0;return;}
@@ -802,7 +831,8 @@ class SnapmakerU1Card extends HTMLElement {
       const tubeActive=!empty&&printing&&active===i;
       const tubePlanned=!empty&&!tubeActive&&(printing||paused)&&plannedTools[i];
       if(!tubeActive&&!tubePlanned)return "";
-      return `<path class="photo-tube ${tubeActive?"photo-tube-active":"photo-tube-planned"}" data-photo-tube="${i}" data-photo-tube-state="${tubeActive?"active":"planned"}" d="${photoTubePaths[i]}" style="--filament:${headColors[i]}"/>`;
+      const tubeState=tubeActive?"active":"planned";
+      return `<path class="photo-tube photo-tube-${tubeState}" data-photo-tube="${i}" data-photo-tube-state="${tubeState}" d="${photoTubePaths[i]}" style="--filament:${headColors[i]}"/><path class="photo-tube-flowline photo-tube-flowline-${tubeState}" data-photo-tube-flow="${i}" d="${photoTubePaths[i]}" style="--filament:${headColors[i]}"/>`;
     }).join("")}</svg>`;
     const photoBgMode=["dark","light","auto"].includes(c.printer_image_background)?c.printer_image_background:"auto";
     const photoTheme=photoBgMode==="auto";
@@ -947,7 +977,7 @@ class SnapmakerU1Card extends HTMLElement {
 <path d="M46 31 L70 12 H312 L329 32 V221 L310 235 H45 L31 217 V46Z" fill="url(#u1shell)" stroke="#8b9aa6" stroke-width="2"/>
 <path d="M50 42 L75 26 H300 L314 42 V203 H50Z" fill="#111b25" stroke="#738796" stroke-width="2"/>
 <path d="M72 48 H294 V190 H72Z" fill="url(#u1glass)" stroke="#415767" stroke-width="2"/><path d="M76 53 H290 V186 H76Z" fill="none" stroke="#9cc0d0" stroke-opacity=".22" stroke-width="2"/><path d="M80 57 L97 57 L97 183" fill="none" stroke="#ffffff" stroke-opacity=".09" stroke-width="4"/>
-${lightLevel?`<polygon class="classic-chamber-light" points="122,52 244,52 276,164 90,164" fill="url(#u1beam)" opacity="${[0,.14,.24,.36,.5][lightLevel]}"/>`:""}<path d="M88 94 V144 M278 94 V144" stroke="#496579" stroke-width="3" opacity=".55"/><path d="M85 61 H281 M85 74 H281" stroke="#6b8799" stroke-width="3" opacity=".6"/><path d="M91 84 H275" stroke="#a8cad6" stroke-width="2" opacity=".25"/>
+<polygon class="classic-chamber-light" points="122,52 244,52 276,164 90,164" fill="url(#u1beam)" opacity="${[0,.14,.24,.36,.5][lightLevel]}"/><path d="M88 94 V144 M278 94 V144" stroke="#496579" stroke-width="3" opacity=".55"/><path d="M85 61 H281 M85 74 H281" stroke="#6b8799" stroke-width="3" opacity=".6"/><path d="M91 84 H275" stroke="#a8cad6" stroke-width="2" opacity=".25"/>
 <path d="M91 166 L118 151 H265 L284 166 V184 H91Z" fill="#344a59" stroke="#81929d" stroke-width="2"/><path d="M118 151 L132 143 H252 L265 151Z" fill="#617c8d" stroke="#a4b8c3" stroke-width="1.5"/><path d="M131 146 H253" stroke="#d2e4ed" stroke-width="1" opacity=".65"/>
 <path d="M117 155 H266" stroke="#b3bdc3" stroke-width="4"/>
 <path d="M100 163 H276" stroke="#a6c5d7" stroke-width="1.5" opacity=".45"/>
@@ -1384,9 +1414,17 @@ ${heads}
       /* Glowing filament tube for the active toolhead (beta.12). */
       .photo-tubes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
       .photo-tube{fill:none;stroke:var(--filament);stroke-linecap:round}
-      .photo-tube-planned{stroke:color-mix(in srgb,var(--filament) 40%,#fff);stroke-width:5;opacity:.55;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 1px #000a)}
-      .photo-tube-active{stroke:color-mix(in srgb,var(--filament) 55%,#fff);stroke-width:7;stroke-dasharray:11 9;opacity:.95;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 11px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 1px #000a);animation:photo-tube-flow 1.1s linear infinite;animation-delay:var(--photo-phase,0s)}
-      @keyframes photo-tube-flow{to{stroke-dashoffset:-40}}
+      /* v0.3.3-beta.13: job tubes read as movement, not a static
+         glow. The base tube stays close to the real filament
+         colour (a black tube stays dark, no weird grey halo) and
+         light dots travel along it, visible on dark backgrounds;
+         the active tube flows faster and brighter than planned. */
+      .photo-tube-planned{stroke:color-mix(in srgb,var(--filament) 78%,#fff);stroke-width:4;opacity:.5}
+      .photo-tube-active{stroke:color-mix(in srgb,var(--filament) 72%,#fff);stroke-width:5;opacity:.85;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--filament) 35%,#fff))}
+      .photo-tube-flowline{fill:none;stroke:color-mix(in srgb,var(--filament) 32%,#fff);stroke-linecap:round;stroke-dasharray:.1 15;animation:photo-tube-flow 1.7s linear infinite;animation-delay:var(--photo-phase,0s)}
+      .photo-tube-flowline-planned{stroke-width:3;opacity:.75}
+      .photo-tube-flowline-active{stroke-width:3.6;opacity:1;animation-duration:.95s;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--filament) 30%,#fff))}
+      @keyframes photo-tube-flow{to{stroke-dashoffset:-30.2}}
       .photo-carriage{position:absolute;left:46.6%;top:22.2%;width:6.8%;height:13%;border-radius:22% 22% 10% 10%;background:linear-gradient(180deg,#fdfdfd,#dfe3e6 70%,#c9ced3);box-shadow:inset -2px 0 4px #0003,inset 2px 0 4px #fff,0 3px 7px #0007;pointer-events:none;will-change:transform}
       .photo-carriage-dot{position:absolute;left:50%;bottom:9%;width:58%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 38% 34%,#ffb347,#f58a07 62%,#c25e00);box-shadow:inset 0 0 0 2px #8a4a0033}
       .photo-nozzle{position:absolute;left:50%;bottom:-7%;width:16%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:var(--filament,#f59e0b);opacity:.0}
@@ -1417,7 +1455,7 @@ ${heads}
          printing right now blinks/pulses (beta.17). No number
          underline at all. Paused: fixed glow on the job spools,
          no pulse. Stopped/off: no glow. */
-      .photo-planned .photo-winding{outline:2px solid color-mix(in srgb,var(--filament) 30%,#fff);outline-offset:2px;filter:drop-shadow(0 0 9px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 3px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 1px #000c)}
+      .photo-planned .photo-winding{outline:1.5px solid color-mix(in srgb,var(--filament) 42%,#fff);outline-offset:2px;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--filament) 38%,#fff)) drop-shadow(0 0 1px #000c)}
       .photo-active .photo-winding{animation:photo-spool-blink 1.2s ease-in-out infinite;animation-delay:var(--photo-phase,0s);outline:2px solid color-mix(in srgb,var(--filament) 30%,#fff);outline-offset:2px}
       .photo-active::after{content:"";position:absolute;inset:-7px;border-radius:42%/6%;border:2px solid color-mix(in srgb,var(--filament) 30%,#fff);box-shadow:0 0 0 1px #0009,0 0 10px color-mix(in srgb,var(--filament) 30%,#fff);animation:photo-spool-pulse 1.6s ease-out infinite;animation-delay:var(--photo-phase,0s)}
       @keyframes photo-spool-blink{0%,100%{background-position:0 0;filter:brightness(1) drop-shadow(0 0 5px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 1px #000c)}50%{background-position:0 10px;filter:brightness(1.35) drop-shadow(0 0 13px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 4px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 1px #000c)}}
@@ -1455,7 +1493,7 @@ ${heads}
       .photo-bed-temp:focus-visible,.photo-hotend-temp:focus-visible{outline:3px solid var(--u1-accent,#65c9ff);outline-offset:2px}
       .photo-bed-temp{position:absolute;left:50%;top:86.7%;transform:translate(-50%,-50%);padding:2px 8px;border-radius:999px;background:#10161cd9;border:1px solid #ffffff38;color:#fff;font-size:12px;font-weight:800;line-height:1.35;white-space:nowrap;pointer-events:auto;cursor:pointer;font-family:inherit;box-shadow:0 2px 7px #0008}
       .photo-hotend-temp{position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%);padding:2px 7px;border-radius:999px;background:#10161cd9;border:1px solid color-mix(in srgb,var(--filament,#f59e0b) 65%,#fff);color:#fff;font-size:11px;font-weight:800;line-height:1.35;white-space:nowrap;pointer-events:auto;cursor:pointer;font-family:inherit;box-shadow:0 2px 7px #0008,0 0 7px color-mix(in srgb,var(--filament,#f59e0b) 55%,transparent)}
-      @media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after,.photo-carriage.moving,.photo-carriage.moving .photo-nozzle,.photo-tube-active{animation:none}.photo-piece-reveal{transition:none}.photo-active .photo-winding{filter:brightness(1.3) drop-shadow(0 0 14px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 5px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 1px #000c)}.photo-active::after{opacity:.9}}
+      @media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after,.photo-carriage.moving,.photo-carriage.moving .photo-nozzle,.photo-tube-active,.photo-tube-flowline{animation:none}.photo-tube-flowline{opacity:.45}.photo-piece-reveal{transition:none}.photo-active .photo-winding{filter:brightness(1.3) drop-shadow(0 0 14px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 5px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 1px #000c)}.photo-active::after{opacity:.9}}
 
 </style><ha-card class="${c.display_mode==="compact"?"compact":""} ${powerState==="off"?"power-off":""} ${editorPreview?"editor-preview":""}"><div class="top">${this.powerButtonVisible(powerEntity)?`<button class="power-toggle ${powerState==="on"?"on":""}" type="button" title="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" aria-label="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" ${!powerReady?"disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M5.6 5.6a9 9 0 1 0 12.8 0"/></svg></button>`:""}<div class="title-wrap">${c.title===undefined?`<div class="title">SNAPMAKER U1</div>`:String(c.title).trim()?`<div class="title">${this.esc(c.title)}</div>`:""}${firmwareHtml}</div>${updateAvailable?`<div class="update-notice" title="${snapmakerText("Actualización disponible",lang,"Update available")}">⬆ ${snapmakerText("Actualización disponible",lang,"Update available")}</div>`:""}<div class="status">${displayStatus}</div></div>${printerImageStyle==="classic"?classicHtml:photoHtml}${plateHtml}<div class="progress-top" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="bar"><div style="width:${progress}%"></div></div><div class="foot"><span>${(normalizedState==="standby"?"En espera":normalizedState==="ready"?"Disponible":statusMissing(state)?({es:"Conectando…",en:"Connecting…",fr:"Connexion…",de:"Verbindung wird hergestellt…",it:"Connessione in corso…",pt:"A ligar…",nl:"Verbinden…"}[lang]||"Connecting…"):this.esc(state))}</span><span>${progressValid?progress.toFixed(0)+"%":"—"}</span></div></div><div class="metrics" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="metric"><label>Capa</label><b>${layer} / ${total}</b></div><div class="metric"><label>Tiempo restante</label><b>${remaining}</b></div><div class="metric"><label>${snapmakerV020Text("adaptiveEta",lang)}</label><b>${adaptiveEtaText}</b></div><div class="metric"><label>Interior</label><b>${chamber}</b></div></div>${powerState==="off"?"":jobHtml+filamentHtml+warningsHtml+electricityHtml+chartsHtml+controlsHtml+previewHtml+cameraHtml+bedHtml}${guiHtml}${powerState!=="off"&&ledEntity?`<div class="led-control ${ledOn?"on":""}"><div class="led-header"><button class="led-toggle" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText(ledOn?"Apagar luz LED":"Encender luz LED",lang)}" title="${snapmakerText(ledOn?"Apagar":"Encender",lang)}">💡</button></div><input class="led-brightness" type="range" min="0" max="100" value="${ledBrightness}" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText("Brillo LED",lang,"LED brightness")}"></div>`:""}${inventoryHtml}</ha-card><dialog class="u1-media-dialog" aria-label="${snapmakerText("Ampliación de imagen",lang,"Image enlargement")}"><div class="u1-media-header"><strong class="u1-media-title"></strong><button class="u1-media-close" type="button" aria-label="${snapmakerText("Cerrar",lang,"Close")}">✕</button></div><div class="u1-media-content"></div></dialog>`;
     // Move existing card nodes (never clone them) into clearly identified,
@@ -1996,7 +2034,7 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
       .mini-photo-left .mini-photo-winding::after{right:calc(100% + 18%)}
       .mini-photo-right .mini-photo-winding::before{left:100%}
       .mini-photo-right .mini-photo-winding::after{left:calc(100% + 18%)}
-      .mini-photo-planned .mini-photo-winding{outline:2px solid color-mix(in srgb,var(--filament) 30%,#fff);outline-offset:1px;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 1px #000c)}
+      .mini-photo-planned .mini-photo-winding{outline:1.5px solid color-mix(in srgb,var(--filament) 42%,#fff);outline-offset:1px;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--filament) 38%,#fff)) drop-shadow(0 0 1px #000c)}
       .mini-photo-active .mini-photo-winding{animation:mini-photo-blink 1.2s ease-in-out infinite;outline:2px solid color-mix(in srgb,var(--filament) 30%,#fff);outline-offset:1px}
       @keyframes mini-photo-blink{0%,100%{filter:brightness(1) drop-shadow(0 0 3px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 1px #000c)}50%{filter:brightness(1.35) drop-shadow(0 0 7px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 1px #000c)}}
       @media (prefers-reduced-motion:reduce){.mini-photo-active .mini-photo-winding{animation:none;filter:brightness(1.25) drop-shadow(0 0 6px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 1px #000c)}}

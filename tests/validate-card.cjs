@@ -308,7 +308,7 @@ assert(blockIds.includes('photo'), 'Photo must be its own reorderable block');
 assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(["printer","header"])', context)].slice(0, 3),
   ['header', 'photo', 'progress'],
   'Old printer block ID in existing block_order must be ignored (beta.20)');
-assert(source.includes('@media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after,.photo-carriage.moving,.photo-carriage.moving .photo-nozzle,.photo-tube-active{animation:none}.photo-piece-reveal{transition:none}.photo-active .photo-winding{filter:brightness(1.3) drop-shadow(0 0 14px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 5px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 1px #000c)}.photo-active::after{opacity:.9}}'),
+assert(source.includes('@media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after,.photo-carriage.moving,.photo-carriage.moving .photo-nozzle,.photo-tube-active,.photo-tube-flowline{animation:none}.photo-tube-flowline{opacity:.45}.photo-piece-reveal{transition:none}.photo-active .photo-winding{filter:brightness(1.3) drop-shadow(0 0 14px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 5px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 1px #000c)}.photo-active::after{opacity:.9}}'),
   'Photo animation must respect prefers-reduced-motion');
 assert(source.includes('const isActive=!isEmpty&&printing&&active===i'),
   'Photo active spool must follow the real active tool only while printing');
@@ -464,7 +464,7 @@ console.log('v0.2.0-beta.11 responsive photo stage verified.');
 // static mark on other job tubes, still when not printing.
 for (const marker of [
   'photoTubePaths','photo-tubes','photo-tube-active','photo-tube-planned',
-  'data-photo-tube-state','photo-tube-flow','stroke-dasharray:11 9',
+  'data-photo-tube-state','photo-tube-flow','stroke-dasharray:.1 15',
   'const tubeActive=!empty&&printing&&active===i',
   'const tubePlanned=!empty&&!tubeActive&&(printing||paused)&&plannedTools[i]'
 ]) assert(source.includes(marker), 'Beta.12 glowing tube missing: ' + marker);
@@ -618,7 +618,7 @@ console.log('v0.2.0-beta.17 piece click-to-enlarge verified.');
 assert(!source.includes('text-decoration:underline'),
   'Beta.17 no number underline at all');
 for (const marker of [
-  '.photo-planned .photo-winding{outline:2px solid color-mix(in srgb,var(--filament) 30%,#fff);outline-offset:2px;filter:drop-shadow(0 0 9px color-mix(in srgb,var(--filament) 30%,#fff))',
+  '.photo-planned .photo-winding{outline:1.5px solid color-mix(in srgb,var(--filament) 42%,#fff);outline-offset:2px;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--filament) 38%,#fff))',
   '.photo-active .photo-winding{animation:photo-spool-blink 1.2s ease-in-out infinite',
   '@keyframes photo-spool-blink',
   '.photo-active::after{content:"";position:absolute;inset:-7px',
@@ -1960,17 +1960,17 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
   assert(blackHalo >= 170 && blackHalo <= 190,
     'Beta.9 black halo must be light grey: ' + blackHalo);
   for (const marker of [
-    '.photo-planned .photo-winding{outline:2px solid ' + halo,
+    '.photo-planned .photo-winding{outline:1.5px solid color-mix(in srgb,var(--filament) 42%,#fff)',
     '.photo-active .photo-winding{animation:photo-spool-blink',
     'outline:2px solid ' + halo + ';outline-offset:2px}',
     '.photo-active::after{content:"";position:absolute;inset:-7px;border-radius:42%/6%;border:2px solid ' + halo,
     '@keyframes photo-spool-blink{0%,100%{background-position:0 0;filter:brightness(1) drop-shadow(0 0 5px ' + halo,
-    '.photo-tube-planned{stroke:color-mix(in srgb,var(--filament) 40%,#fff)',
-    '.photo-tube-active{stroke:color-mix(in srgb,var(--filament) 55%,#fff)',
+    '.photo-tube-planned{stroke:color-mix(in srgb,var(--filament) 78%,#fff)',
+    '.photo-tube-active{stroke:color-mix(in srgb,var(--filament) 72%,#fff)',
     '.tool.planned:not(.selected) .spool-side{filter:drop-shadow(0 0 6px ' + halo,
     '.feeding .spool-side{filter:drop-shadow(0 0 9px ' + halo,
     '.head-planned:not(.head-printing){filter:drop-shadow(0 0 3px color-mix(in srgb,var(--head-color) 30%,#fff))',
-    '.mini-photo-planned .mini-photo-winding{outline:2px solid ' + halo,
+    '.mini-photo-planned .mini-photo-winding{outline:1.5px solid color-mix(in srgb,var(--filament) 42%,#fff)',
     '.mini-photo-active .mini-photo-winding{animation:mini-photo-blink 1.2s ease-in-out infinite;outline:2px solid ' + halo,
     '.mini-spool.mini-planned .mini-dot{box-shadow:0 0 0 2px ' + halo + '}',
     '.mini-spool.mini-active .mini-dot{box-shadow:0 0 0 2px ' + halo,
@@ -2084,4 +2084,100 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
   assert(beam.includes('pointer-events:none') && beam.includes('opacity:0'),
     'Beta.12 beam must be inert and off by default');
   console.log('v0.3.3-beta.12 inner chamber light beam verified.');
+}
+
+// v0.3.3-beta.13: chamber-light beam refreshes immediately when
+// the light turns on or brightness changes, without a tap and
+// without re-rendering (which would reload an open Ingress
+// touch-screen iframe). User: turned the light on and the beam
+// did not show until tapping the piece.
+{
+  for (const marker of [
+    'updateLightHaloDom(){',
+    'this.updateLightHaloDom();\n    if(changed&&!this.touchScreenActive(hass))this.render();',
+    'wrap.classList.toggle("light-halo-"+i,i===level)',
+    'wrap.classList.toggle("mini-light-halo-"+i,i===level)',
+    'beam.setAttribute("opacity",String([0,.14,.24,.36,.5][level]))',
+    // Classic beam always in DOM so it can rise from degree 0 in place.
+    '<polygon class="classic-chamber-light" points="122,52 244,52 276,164 90,164" fill="url(#u1beam)" opacity="${[0,.14,.24,.36,.5][lightLevel]}"/>',
+  ]) assert(source.includes(marker), 'Beta.13 beam refresh missing: ' + marker);
+  assert(!source.includes('${lightLevel?`<polygon class="classic-chamber-light"'),
+    'Beta.13 classic beam must not be omitted at degree 0');
+
+  // Functional: fake DOM, light off -> on -> dim -> off, with the
+  // touch screen open pausing full re-renders the whole time.
+  const fakeEl = () => {
+    const classes = new Set();
+    return {
+      dataset: {}, attrs: {},
+      classList: { toggle: (name, on) => on ? classes.add(name) : classes.delete(name),
+                   contains: name => classes.has(name) },
+      setAttribute(name, value) { this.attrs[name] = value; },
+    };
+  };
+  const photoWrap = fakeEl(), classicBeam = fakeEl(), miniWrap = fakeEl();
+  const CardClass = registered.get('snapmaker-u1-card');
+  const card = new CardClass();
+  card.config = { led_light_entity: 'light.led_cavity_led_snapmaker_u1_despacho',
+                  power_switch_entity: 'switch.impresora3d', language: 'es' };
+  card.shadowRoot = { querySelectorAll: sel =>
+    sel === '.u1-photo-wrap' ? [photoWrap] :
+    sel === '.classic-chamber-light' ? [classicBeam] :
+    sel === '.mini-photo-wrap' ? [miniWrap] : [] };
+  let renders = 0;
+  card.render = () => { renders++; };
+  card._touchScreenOpen = true;
+  card._touchScreenPowerState = 'on';
+  const hassWith = (state, brightness) => ({
+    language: 'es', themes: {},
+    states: {
+      'switch.impresora3d': { state: 'on', attributes: {} },
+      'light.led_cavity_led_snapmaker_u1_despacho':
+        { state, attributes: brightness === undefined ? {} : { brightness } },
+    },
+  });
+  card.hass = hassWith('off');
+  assert(photoWrap.classList.contains('light-halo-0') &&
+         miniWrap.classList.contains('mini-light-halo-0') &&
+         classicBeam.attrs.opacity === '0',
+    'Beta.13 beam off with light off');
+  card.hass = hassWith('on', 255);
+  assert(photoWrap.classList.contains('light-halo-4') &&
+         !photoWrap.classList.contains('light-halo-0') &&
+         photoWrap.dataset.lightLevel === '4' &&
+         miniWrap.classList.contains('mini-light-halo-4') &&
+         classicBeam.attrs.opacity === '0.5',
+    'Beta.13 beam degree 4 immediately on light on, no tap');
+  card.hass = hassWith('on', 100);
+  assert(photoWrap.classList.contains('light-halo-2') &&
+         classicBeam.attrs.opacity === '0.24',
+    'Beta.13 beam follows brightness change in place');
+  card.hass = hassWith('off');
+  assert(photoWrap.classList.contains('light-halo-0') &&
+         classicBeam.attrs.opacity === '0',
+    'Beta.13 beam disappears when light turns off');
+  assert(renders === 0,
+    'Beta.13 beam refresh must not re-render/reload the touch iframe');
+  console.log('v0.3.3-beta.13 immediate chamber-light beam refresh verified.');
+}
+
+// v0.3.3-beta.13 (same beta): black job tube must not glow
+// weird. User: the shine on the black tube looks very strange;
+// preferred the earlier movement sensation. Base tube stays near
+// the real colour, light dots travel along it; planned spool
+// halo discreet; reduced motion static and soft.
+{
+  for (const marker of [
+    'class="photo-tube-flowline photo-tube-flowline-${tubeState}"',
+    '.photo-tube-planned{stroke:color-mix(in srgb,var(--filament) 78%,#fff);stroke-width:4;opacity:.5}',
+    '.photo-tube-flowline{fill:none;stroke:color-mix(in srgb,var(--filament) 32%,#fff);stroke-linecap:round;stroke-dasharray:.1 15;animation:photo-tube-flow 1.7s linear infinite',
+    '.photo-tube-flowline-active{stroke-width:3.6;opacity:1;animation-duration:.95s',
+    '.photo-planned .photo-winding{outline:1.5px solid color-mix(in srgb,var(--filament) 42%,#fff)',
+    '.photo-tube-active,.photo-tube-flowline{animation:none}.photo-tube-flowline{opacity:.45}',
+  ]) assert(source.includes(marker), 'Beta.13 tube flow missing: ' + marker);
+  assert(!source.includes('.photo-tube-planned{stroke:color-mix(in srgb,var(--filament) 40%,#fff)'),
+    'Beta.13 planned tube must not keep the weird static grey glow');
+  assert(!source.includes('drop-shadow(0 0 11px color-mix(in srgb,var(--filament) 30%,#fff))'),
+    'Beta.13 active tube must not keep the big static halo');
+  console.log('v0.3.3-beta.13 black tube flow movement verified.');
 }
