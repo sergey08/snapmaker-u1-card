@@ -1784,3 +1784,28 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
   }
   console.log('v0.3.3-beta.3 three spool states and tap load/unload options verified.');
 }
+
+// v0.3.3-beta.4: tapping a fitted spool in the photo must open
+// its options. Beta.3 hung the click handler on .photo-spool
+// while that element had pointer-events:none, so the tap fell
+// through and nothing opened (user report, not cache). A fitted
+// spool plus its label is now a real tap target with a widened
+// transparent hit area; an empty slot stays inert; the piece
+// zoom keeps its own pointer-events.
+{
+  assert(!source.includes('.photo-spool{position:absolute;pointer-events:none}'),
+    'Beta.4 photo spool must not swallow its own tap handler');
+  assert(source.includes('.photo-spool:not(.photo-empty){pointer-events:auto;cursor:pointer'),
+    'Beta.4 fitted photo spool must receive taps');
+  assert(source.includes('.photo-spool.photo-empty{pointer-events:none}'),
+    'Beta.4 empty photo slot must stay inert');
+  assert(source.includes('.photo-left:not(.photo-empty)::before{left:-84px;right:-10px}'),
+    'Beta.4 left spool hit area must cover its label column');
+  assert(source.includes('.photo-right:not(.photo-empty)::before{left:-10px;right:-84px}'),
+    'Beta.4 right spool hit area must cover its label column');
+  assert(source.includes('.photo-piece-zoom{pointer-events:auto;cursor:zoom-in}'),
+    'Beta.4 piece zoom must keep working');
+  assert(source.includes('el.addEventListener("click",openSpool)'),
+    'Beta.4 spool tap handler missing');
+  console.log('v0.3.3-beta.4 photo spool tap target verified.');
+}

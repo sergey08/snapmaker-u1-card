@@ -1286,7 +1286,19 @@ ${heads}
       .u1-photo.photo-dark{background:#101216}
       .u1-photo img{display:block;width:100%;height:100%;object-fit:cover;user-select:none}
       .u1-photo.photo-offline img{filter:grayscale(.55) brightness(.72)}
-      .photo-spool{position:absolute;pointer-events:none}
+      /* Fitted photo spool + its number/material label is a real
+         tap target (beta.4): beta.3 hung the tap handler on this
+         element while it had pointer-events:none, so taps fell
+         through and the load/unload options never opened. The
+         transparent ::before widens the hit area over the label
+         column for mobile fingers; an empty slot stays inert. */
+      .photo-spool{position:absolute}
+      .photo-spool.photo-empty{pointer-events:none}
+      .photo-spool:not(.photo-empty){pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+      .photo-spool:not(.photo-empty)::before{content:"";position:absolute;top:-8px;bottom:-8px;z-index:1}
+      .photo-left:not(.photo-empty)::before{left:-84px;right:-10px}
+      .photo-right:not(.photo-empty)::before{left:-10px;right:-84px}
+      .photo-spool:not(.photo-empty):focus-visible{outline:3px solid var(--u1-accent,#65c9ff);outline-offset:3px;border-radius:8px}
       .photo-winding{position:absolute;inset:0;border-radius:42%/6%;background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--filament) 84%,#000) 0 2px,var(--filament) 2px 4px,color-mix(in srgb,var(--filament) 88%,#fff) 4px 5px);box-shadow:inset 2px 0 4px #0006,inset -2px 0 3px #fff3,inset 0 5px 7px #fff2,inset 0 -7px 9px #0006;opacity:1}
       .u1-photo.photo-light{background:#e7edf2;box-shadow:0 8px 22px #0003,inset 0 0 0 1px #b9c6d2}
       /* Auto: transparent cut-out directly on the HA card background,
