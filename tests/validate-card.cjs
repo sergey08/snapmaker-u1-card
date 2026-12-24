@@ -2037,3 +2037,24 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
     assert(source.includes('"' + key + '":'), 'Beta.10 i18n key missing: ' + key);
   console.log('v0.3.3-beta.10 light at power-on and 4-degree halo verified.');
 }
+
+// v0.3.3-beta.11: temperature chips on the photo open their
+// entity. User: where the bed temperature is shown it must
+// lead to the entity. Hotend chip does the same for coherence.
+{
+  for (const marker of [
+    '<button type="button" class="photo-bed-temp"',
+    'data-temp-entity="${this.esc(c.bed_temperature||"")}"',
+    '<button type="button" class="photo-hotend-temp"',
+    'data-temp-entity="${this.esc(this.resolveToolTemperatureEntity(active)||"")}"',
+    'querySelectorAll("button[data-temp-entity]")',
+    'new CustomEvent("hass-more-info"',
+    '.photo-bed-temp:focus-visible,.photo-hotend-temp:focus-visible',
+  ]) assert(source.includes(marker), 'Beta.11 temp chip entity missing: ' + marker);
+  assert(!source.includes('class="photo-bed-temp" data-photo-bed-temp="${bedTemp}" aria-hidden'),
+    'Beta.11 bed chip must not be aria-hidden decoration');
+  for (const key of ['Ver entidad de temperatura de cama',
+                     'Ver entidad de temperatura del cabezal'])
+    assert(source.includes('"' + key + '":'), 'Beta.11 i18n key missing: ' + key);
+  console.log('v0.3.3-beta.11 temperature chips open their entity verified.');
+}
