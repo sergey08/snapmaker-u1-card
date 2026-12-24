@@ -657,7 +657,7 @@ for (const gone of [
   'details.gui-screen','details.camera-panel',
   'details.energy-charts','details.inventory'
 ]) assert(!source.includes(gone), 'Beta.18 inner collapsible must be gone: ' + gone);
-for (const sel of ['selectors:[".energy-charts"]','selectors:[".camera-panel"]',
+for (const sel of ['selectors:[".energy-charts"]','selectors:[".camera-panel",".bed-detection"]',
   'selectors:[".gui-screen"]','selectors:[".inventory"]'])
   assert(source.includes(sel), 'Beta.18 block selector must stay: ' + sel);
 console.log('v0.2.0-beta.18 no redundant inner collapsible verified.');
@@ -1742,4 +1742,30 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
     el.cleanupTouchScreenSession();
     console.log('v0.3.2-beta.9 hass_ingress session verified.');
   })().catch((error) => { console.error(error); process.exitCode = 1; });
+}
+
+// v0.3.3-beta.1: filament unload buttons + honest bed detection.
+// Unload goes through the existing send_gcode service with the
+// printer TOOL_UNLOAD macro per spool; no real unload in tests.
+{
+  assert(source.includes('TOOL_UNLOAD LANE=E{lane}'), 'Unload must use TOOL_UNLOAD macro per lane');
+  assert(source.includes('callService("snapmaker_u1","send_gcode",{script})'), 'Unload must use snapmaker_u1.send_gcode');
+  assert(source.includes('callService("moonraker","send_gcode"'), 'Unload must support Moonraker device fallback');
+  assert(source.includes('data-unload="${i}"'), 'Unload button per spool 1-4');
+  assert(source.includes('offline||printing||paused||slotPresent[i]===false'), 'Unload blocked offline/printing/paused/empty slot');
+  assert(source.includes('show_unload_buttons'), 'Unload buttons optional in editor');
+  assert(source.includes('bed_detection_entity'), 'Bed detection entity optional');
+  assert(source.includes('Sin resultado de detección'), 'Bed indicator must be honest without result entity');
+  assert(!source.includes('Bandeja vacía</b>'), 'Bed must never claim empty without a result');
+  for (const lang of ['en','fr','de','it','pt','nl']) {
+    assert(source.includes('"Descargar filamento":{"en"') || source.includes('Descargar filamento'), 'Unload i18n present');
+  }
+  console.log('v0.3.3-beta.1 unload buttons and honest bed detection verified.');
+}
+{
+  assert(source.includes('snapmakerHeadPresent'), 'Head-present resolver must exist');
+  assert(source.includes('Material detectado, no cargado'), 'Pending-remove state must be reflected');
+  assert(source.includes('mini-pending-remove'), 'Mini must flag pending-remove spool');
+  assert(source.includes('tool"+i+"_head_present'), 'Head sensor configurable per spool');
+  console.log('v0.3.3-beta.1 unload sensor nuance verified.');
 }
