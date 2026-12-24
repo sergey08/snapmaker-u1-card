@@ -24,6 +24,20 @@ function snapmakerLightLevel(hass,config){
   return Math.min(4,Math.max(1,Math.ceil((b/255)*4)));
 }
 function snapmakerLocale(lang){return {es:"es-ES",en:"en-US",fr:"fr-FR",de:"de-DE",it:"it-IT",pt:"pt-PT",nl:"nl-NL"}[lang]||"en-US";}
+// v0.3.3-beta.15: travelling flow dots must contrast with the
+// filament itself. Lightened dots vanished on white filament
+// (user screenshot: printing white, tube looked still), while
+// dark dots would vanish on black. Pick the direction by
+// relative luminance and mix 80% toward black or white, keeping
+// a hint of the filament hue for mid colours.
+function snapmakerFlowColor(color){
+  const m=/^#?([0-9a-fA-F]{6})$/.exec(String(color||"").trim());
+  const rgb=m?[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)):[128,128,128];
+  const lin=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};
+  const lum=0.2126*lin(rgb[0])+0.7152*lin(rgb[1])+0.0722*lin(rgb[2]);
+  const target=lum>0.18?[17,17,17]:[255,255,255];
+  return "#"+rgb.map((v,i)=>Math.round(v+(target[i]-v)*0.8).toString(16).padStart(2,"0")).join("");
+}
 function translateEditor(root,lang){if(lang==="es")return;const dictionary={...Object.fromEntries(Object.entries(SNAPMAKER_V033_I18N).map(([k,v])=>[k,v.en])),...(CARD_EDITOR_I18N.en||{}),...(CARD_EDITOR_EXTRA_I18N.en||{}),...Object.fromEntries(Object.entries(SNAPMAKER_V021_I18N).map(([k,v])=>[k,v.en])),...(CARD_EDITOR_I18N[lang]||{}),...(CARD_EDITOR_EXTRA_I18N[lang]||{}),...Object.fromEntries(Object.entries(SNAPMAKER_V021_I18N).map(([k,v])=>[k,v[lang]||v.en]))};const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;while((node=walker.nextNode())){if(node.parentElement?.closest("style,script"))continue;let text=node.nodeValue;for(const [source,target] of Object.entries(dictionary).sort((a,b)=>b[0].length-a[0].length))text=text.split(source).join(target);node.nodeValue=text;}for(const element of root.querySelectorAll("[placeholder],[title],[aria-label]")){for(const attr of ["placeholder","title","aria-label"]){const original=element.getAttribute(attr);if(!original)continue;let translated=original;for(const [source,target] of Object.entries(dictionary).sort((a,b)=>b[0].length-a[0].length))translated=translated.split(source).join(target);if(translated!==original)element.setAttribute(attr,translated);}}}
 function cardLanguage(config,hass){const selected=config?.language||"auto";const supported=["es","en","fr","de","it","pt","nl"];if(selected!=="auto")return supported.includes(selected)?selected:"en";const detected=(hass?.language||navigator.language||"en").toLowerCase().split(/[-_]/)[0];return supported.includes(detected)?detected:"en";}
 function cardTranslate(text,language){if(language==="es")return text;const map={...Object.fromEntries(Object.entries(SNAPMAKER_V033_I18N).map(([k,v])=>[k,v.en])),...CARD_I18N.en,...Object.fromEntries(Object.entries(SNAPMAKER_V021_I18N).map(([k,v])=>[k,v.en])),...(CARD_I18N[language]||{}),...Object.fromEntries(Object.entries(SNAPMAKER_V033_I18N).map(([k,v])=>[k,v[language]||v.en])),...(CARD_EXTRA_I18N[language]||{}),...Object.fromEntries(Object.entries(SNAPMAKER_V021_I18N).map(([k,v])=>[k,v[language]||v.en]))};const keys=Object.keys(map).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));return String(text).replace(new RegExp(keys.join("|"),"g"),match=>map[match]||match);}
@@ -836,7 +850,7 @@ class SnapmakerU1Card extends HTMLElement {
       // flows with movement. A planned job spool keeps a discreet
       // fixed glow on its tube, no travelling dots; loaded spools
       // outside the job get no tube mark at all.
-      return `<path class="photo-tube photo-tube-${tubeState}" data-photo-tube="${i}" data-photo-tube-state="${tubeState}" d="${photoTubePaths[i]}" style="--filament:${headColors[i]}"/>${tubeActive?`<path class="photo-tube-flowline photo-tube-flowline-active" data-photo-tube-flow="${i}" d="${photoTubePaths[i]}" style="--filament:${headColors[i]}"/>`:""}`;
+      return `<path class="photo-tube photo-tube-${tubeState}" data-photo-tube="${i}" data-photo-tube-state="${tubeState}" d="${photoTubePaths[i]}" style="--filament:${headColors[i]}"/>${tubeActive?`<path class="photo-tube-flowline photo-tube-flowline-active" data-photo-tube-flow="${i}" d="${photoTubePaths[i]}" style="--filament:${headColors[i]};--flow:${snapmakerFlowColor(headColors[i])}"/>`:""}`;
     }).join("")}</svg>`;
     const photoBgMode=["dark","light","auto"].includes(c.printer_image_background)?c.printer_image_background:"auto";
     const photoTheme=photoBgMode==="auto";
@@ -972,7 +986,7 @@ class SnapmakerU1Card extends HTMLElement {
     }).join("");
     const filamentPaths=headColors.map((color,i)=>{
       if(!printing || active!==i || spoolData[i].empty) return "";
-      return `<path class="filament-track" d="${filamentRoute(i)}" fill="none" stroke="${color}" stroke-width="3.5" stroke-linecap="round"/>`;
+      return `<path class="filament-track" data-filament-track="${i}" d="${filamentRoute(i)}" fill="none" stroke="${snapmakerFlowColor(color)}" stroke-width="3.5" stroke-linecap="round"/>`;
     }).join("");
     const lightLevel=snapmakerLightLevel(this._hass,c);
     const classicHtml=`<div class="u1-photo-wrap u1-classic-wrap light-halo-${lightLevel}" data-printer-image-style="classic" data-light-level="${lightLevel}"><div class="scene-layout ${offline?"offline":""}"><svg class="filament-overlay" viewBox="0 0 600 350" preserveAspectRatio="none" aria-hidden="true">${filamentGuides}${filamentPaths}</svg><div class="tools-side">${leftTools}</div><div class="scene ${offline?"offline":""}">
@@ -1431,8 +1445,8 @@ ${heads}
          outside the job get no tube mark. */
       .photo-tube-planned{stroke:color-mix(in srgb,var(--filament) 78%,#fff);stroke-width:4;opacity:.5;filter:drop-shadow(0 0 2px color-mix(in srgb,var(--filament) 38%,#fff))}
       .photo-tube-active{stroke:color-mix(in srgb,var(--filament) 72%,#fff);stroke-width:5;opacity:.85;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--filament) 35%,#fff))}
-      .photo-tube-flowline{fill:none;stroke:color-mix(in srgb,var(--filament) 32%,#fff);stroke-linecap:round;stroke-dasharray:.1 15;animation:photo-tube-flow .95s linear infinite;animation-delay:var(--photo-phase,0s)}
-      .photo-tube-flowline-active{stroke-width:3.6;opacity:1;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--filament) 30%,#fff))}
+      .photo-tube-flowline{fill:none;stroke:var(--flow,#fff);stroke-linecap:round;stroke-dasharray:.1 15;animation:photo-tube-flow .95s linear infinite;animation-delay:var(--photo-phase,0s)}
+      .photo-tube-flowline-active{stroke-width:3.6;opacity:1;filter:drop-shadow(0 0 2px var(--flow,#fff))}
       @keyframes photo-tube-flow{to{stroke-dashoffset:-30.2}}
       .photo-carriage{position:absolute;left:46.6%;top:22.2%;width:6.8%;height:13%;border-radius:22% 22% 10% 10%;background:linear-gradient(180deg,#fdfdfd,#dfe3e6 70%,#c9ced3);box-shadow:inset -2px 0 4px #0003,inset 2px 0 4px #fff,0 3px 7px #0007;pointer-events:none;will-change:transform}
       .photo-carriage-dot{position:absolute;left:50%;bottom:9%;width:58%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 38% 34%,#ffb347,#f58a07 62%,#c25e00);box-shadow:inset 0 0 0 2px #8a4a0033}
@@ -2001,7 +2015,7 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
     const miniPhotoSpools=miniSpoolBoxes.map((box,i)=>{
       const info=miniSpoolInfo[i]||{empty:true};
       if(info.empty)return "";
-      return `<span class="mini-photo-spool${i<2?" mini-photo-left":" mini-photo-right"}${info.active?" mini-photo-active":info.planned?" mini-photo-planned":""}" data-mini-photo-spool="${i}" data-mini-photo-color="${info.color}" style="left:${box.left}%;top:${box.top}%;width:${box.width}%;height:${box.height}%;--filament:${info.color}"><span class="mini-photo-winding"></span></span>`;
+      return `<span class="mini-photo-spool${i<2?" mini-photo-left":" mini-photo-right"}${info.active?" mini-photo-active":info.planned?" mini-photo-planned":""}" data-mini-photo-spool="${i}" data-mini-photo-color="${info.color}" style="left:${box.left}%;top:${box.top}%;width:${box.width}%;height:${box.height}%;--filament:${info.color};--flow:${snapmakerFlowColor(info.color)}"><span class="mini-photo-winding"></span></span>`;
     }).join("");
     // Remaining and layer are separate nowrap pieces with a plain
     // gap, like the temperatures: a "·" separator used to wrap to
@@ -2044,7 +2058,7 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
       .mini-photo-right .mini-photo-winding::before{left:100%}
       .mini-photo-right .mini-photo-winding::after{left:calc(100% + 18%)}
       .mini-photo-planned .mini-photo-winding{animation:none;outline:1.5px solid color-mix(in srgb,var(--filament) 42%,#fff);outline-offset:1px;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--filament) 38%,#fff)) drop-shadow(0 0 1px #000c)}
-      .mini-photo-active .mini-photo-winding{animation:mini-photo-blink 1.2s ease-in-out infinite;outline:2px solid color-mix(in srgb,var(--filament) 30%,#fff);outline-offset:1px}
+      .mini-photo-active .mini-photo-winding{animation:mini-photo-blink 1.2s ease-in-out infinite;outline:2px solid var(--flow,#fff);outline-offset:1px}
       @keyframes mini-photo-blink{0%,100%{filter:brightness(1) drop-shadow(0 0 3px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 1px #000c)}50%{filter:brightness(1.35) drop-shadow(0 0 7px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 1px #000c)}}
       @media (prefers-reduced-motion:reduce){.mini-photo-active .mini-photo-winding{animation:none;filter:brightness(1.25) drop-shadow(0 0 6px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 1px #000c)}}
       .mini-status{color:var(--primary-color,#03a9f4);font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

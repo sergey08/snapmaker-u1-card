@@ -1971,7 +1971,7 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
     '.feeding .spool-side{filter:drop-shadow(0 0 9px ' + halo,
     '.head-planned:not(.head-printing){filter:drop-shadow(0 0 3px color-mix(in srgb,var(--head-color) 30%,#fff))',
     '.mini-photo-planned .mini-photo-winding{animation:none;outline:1.5px solid color-mix(in srgb,var(--filament) 42%,#fff)',
-    '.mini-photo-active .mini-photo-winding{animation:mini-photo-blink 1.2s ease-in-out infinite;outline:2px solid ' + halo,
+    '.mini-photo-active .mini-photo-winding{animation:mini-photo-blink 1.2s ease-in-out infinite;outline:2px solid var(--flow,#fff)', // beta.15 contrast outline
     '.mini-spool.mini-planned .mini-dot{box-shadow:0 0 0 2px ' + halo + '}',
     '.mini-spool.mini-active .mini-dot{box-shadow:0 0 0 2px ' + halo,
   ]) assert(source.includes(marker), 'Beta.9 dark-filament halo missing: ' + marker);
@@ -2170,7 +2170,7 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
   for (const marker of [
     'class="photo-tube-flowline photo-tube-flowline-active"',
     '.photo-tube-planned{stroke:color-mix(in srgb,var(--filament) 78%,#fff);stroke-width:4;opacity:.5',
-    '.photo-tube-flowline{fill:none;stroke:color-mix(in srgb,var(--filament) 32%,#fff);stroke-linecap:round;stroke-dasharray:.1 15;animation:photo-tube-flow .95s linear infinite',
+    '.photo-tube-flowline{fill:none;stroke:var(--flow,#fff);stroke-linecap:round;stroke-dasharray:.1 15;animation:photo-tube-flow .95s linear infinite',
     '.photo-tube-flowline-active{stroke-width:3.6;opacity:1',
     '.photo-planned .photo-winding{outline:1.5px solid color-mix(in srgb,var(--filament) 42%,#fff)',
     '.photo-tube-active,.photo-tube-flowline{animation:none}.photo-tube-flowline{opacity:.45}',
@@ -2242,4 +2242,68 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
   assert(classic.includes('data-filament-guide="0" data-filament-guide-state="loaded"'),
     'Beta.14 classic non-job route plain');
   console.log('v0.3.3-beta.14 only the active tube flows verified.');
+}
+
+// v0.3.3-beta.15: flow dots contrast with the filament. User
+// screenshot: printing white, the white tube showed no movement
+// because the dots were lightened toward white. Light filament
+// gets dark travelling dots, dark filament light dots, mid
+// colours a calculated contrast; only the active tube moves.
+{
+  assert(source.includes('function snapmakerFlowColor(color)'),
+    'Beta.15 flow contrast helper missing');
+  assert(source.includes('.photo-tube-flowline{fill:none;stroke:var(--flow,#fff);'),
+    'Beta.15 photo flowline must use the contrast colour');
+  const config = {printer_state:'sensor.printer_state', print_state:'sensor.print_state',
+    progress:'sensor.progress', active_tool:'sensor.active_tool', language:'es'};
+  const states = {
+    'sensor.printer_state':{state:'printing'}, 'sensor.print_state':{state:'printing'},
+    'sensor.progress':{state:'42'}, 'sensor.active_tool':{state:'1'}};
+  const spools = [['#ff0000','570','PLA+','0'],['#ffffff','991','PETG','120'],
+    ['#000000','359','PETG','80'],['#808080','711','PLA+','0']];
+  spools.forEach(([color, weight, material, job], i) => {
+    config['tool' + i + '_color'] = 'sensor.t' + i + '_color';
+    config['tool' + i + '_weight'] = 'sensor.t' + i + '_weight';
+    config['tool' + i + '_material'] = 'sensor.t' + i + '_material';
+    config['tool' + i + '_present'] = 'binary_sensor.t' + i + '_present';
+    config['tool' + i + '_job_estimated'] = 'sensor.t' + i + '_job';
+    states['sensor.t' + i + '_color'] = {state: color};
+    states['sensor.t' + i + '_weight'] = {state: weight};
+    states['sensor.t' + i + '_material'] = {state: material};
+    states['binary_sensor.t' + i + '_present'] = {state: 'on'};
+    states['sensor.t' + i + '_job'] = {state: job};
+  });
+  const renderMain = (style) => {
+    const el = new CardClass();
+    el.shadowRoot = {innerHTML:'', querySelector:() => null, querySelectorAll:() => []};
+    el.config = {...config, printer_image_style: style};
+    el._hass = {states, language:'es', themes:{}};
+    el.render();
+    return el.shadowRoot.innerHTML;
+  };
+  const lumOf = (hex) => {
+    const rgb = [1,3,5].map(i => parseInt(hex.slice(i, i+2), 16) / 255)
+      .map(v => v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4));
+    return 0.2126*rgb[0] + 0.7152*rgb[1] + 0.0722*rgb[2];
+  };
+  // White active: dark dots on the white tube.
+  const photoWhite = renderMain('photo');
+  const flowWhite = /data-photo-tube-flow="1"[^>]*--flow:(#[0-9a-f]{6})/.exec(photoWhite);
+  assert(flowWhite && lumOf(flowWhite[1]) < 0.1,
+    'Beta.15 white filament needs dark flow dots, got ' + (flowWhite && flowWhite[1]));
+  assert(!photoWhite.includes('data-photo-tube-flow="2"'),
+    'Beta.15 planned black spool still fixed, no movement');
+  const classicWhite = renderMain('classic');
+  const trackWhite = /data-filament-track="1"[^>]*stroke="(#[0-9a-f]{6})"/.exec(classicWhite);
+  assert(trackWhite && lumOf(trackWhite[1]) < 0.1,
+    'Beta.15 classic white filament needs dark flow dashes');
+  // Black active: light dots on the black tube.
+  states['sensor.active_tool'] = {state:'2'};
+  const photoBlack = renderMain('photo');
+  const flowBlack = /data-photo-tube-flow="2"[^>]*--flow:(#[0-9a-f]{6})/.exec(photoBlack);
+  assert(flowBlack && lumOf(flowBlack[1]) > 0.5,
+    'Beta.15 black filament needs light flow dots, got ' + (flowBlack && flowBlack[1]));
+  assert(!photoBlack.includes('data-photo-tube-flow="1"'),
+    'Beta.15 planned white spool fixed, no movement');
+  console.log('v0.3.3-beta.15 flow contrast white/black verified.');
 }
