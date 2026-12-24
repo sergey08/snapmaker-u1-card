@@ -346,7 +346,7 @@ console.log('v0.2.0-beta.4 photo spool coverage, material labels and wide framin
 // numbering 1-4 (internal T0-T3 + 1), no pill background.
 for (const marker of [
   'photo-number','photo-meta','photo-material','photo-weight',
-  '<span class="photo-number ${labelSide}">${i+1}</span>',
+  '<span class="photo-number ${labelSide}"><span>${i+1}</span>${spoolStateDot(i)}</span>',
   '.photo-meta{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column',
   '.photo-meta.label-left{right:calc(100% + 36px);align-items:flex-end',
   '.photo-meta.label-right{left:calc(100% + 36px);align-items:flex-start',
@@ -365,7 +365,7 @@ console.log('v0.2.0-beta.5 stacked plain-text labels with 1-4 numbering verified
 // v0.2.0-beta.6: spool number beside the spool in the outer margin,
 // larger and strongly shadowed (above the spool was hard to read).
 for (const marker of [
-  '.photo-number{position:absolute;top:50%;transform:translateY(-50%);font-size:19px;font-weight:900',
+  '.photo-number{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:19px;font-weight:900',
   '.photo-number.label-left{right:calc(100% + 18px)}',
   '.photo-number.label-right{left:calc(100% + 18px)}',
   'text-shadow:0 1px 2px #000,0 0 8px #000d'
@@ -1752,7 +1752,7 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
   assert(source.includes('callService("snapmaker_u1","send_gcode",{script})'), 'Unload must use snapmaker_u1.send_gcode');
   assert(source.includes('callService("moonraker","send_gcode"'), 'Unload must support Moonraker device fallback');
   assert(source.includes('data-unload="${i}"'), 'Unload button per spool 1-4');
-  assert(source.includes('offline||printing||paused||slotPresent[i]===false'), 'Unload blocked offline/printing/paused/empty slot');
+  assert(source.includes('offline||printing||paused||st.key==="free"||st.key==="pending-remove"'), 'Unload blocked offline/printing/paused/free/pending-remove');
   assert(source.includes('show_unload_buttons'), 'Unload buttons optional in editor');
   assert(source.includes('bed_detection_entity'), 'Bed detection entity optional');
   assert(source.includes('Sin resultado de detección'), 'Bed indicator must be honest without result entity');
@@ -1768,4 +1768,27 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
   assert(source.includes('mini-pending-remove'), 'Mini must flag pending-remove spool');
   assert(source.includes('tool"+i+"_head_present'), 'Head sensor configurable per spool');
   console.log('v0.3.3-beta.1 unload sensor nuance verified.');
+}
+
+// v0.3.3-beta.2: unload button in front of each spool under the
+// image (the beta.1 row in Print controls was discarded by the
+// block assembly, so it never showed) + state dot under the
+// spool number: red loaded, amber detected-not-loaded, green free.
+{
+  assert(source.includes('class="spool-actions"'), 'Spool actions row under image missing');
+  assert(source.includes('spool-unload-button'), 'Per-spool unload button missing');
+  assert(!source.includes('unload-controls'), 'Old discarded unload row must be gone');
+  assert(source.includes('${photoBedTemp}</div>${spoolActionsHtml}</div>'),
+    'Spool actions must live inside the photo block wrap');
+  assert(source.includes('unloadDetected'), 'Unload visibility must detect the U1, not only the service');
+  for (const state of ['state-loaded','state-pending-remove','state-free','state-unknown']) {
+    assert(source.includes(state), 'Spool state dot missing: ' + state);
+  }
+  assert(source.includes('data-spool-state="${spoolStates[i].key}"'), 'Main dot must carry its state');
+  assert(source.includes('data-spool-state="${miniStateKey}"'), 'Mini dot must carry its state');
+  assert(source.includes('Punto rojo: cargado en cabezal'), 'Dot legend missing');
+  for (const lang of ['en','fr','de','it','pt','nl']) {
+    assert(source.includes('"Retira la bobina":{"en"'), 'Remove-spool i18n missing');
+  }
+  console.log('v0.3.3-beta.2 per-spool unload row and state dot verified.');
 }
