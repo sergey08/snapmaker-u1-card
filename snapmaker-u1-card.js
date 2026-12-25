@@ -864,9 +864,12 @@ class SnapmakerU1Card extends HTMLElement {
       ["lastUsed",date(first(attrs.last_used,sibling("last_used")))],
       ["archived",attrs.archived===true?snapmakerSpoolText("yes",lang):null]
     ].filter(([,value])=>valid(value));
-    // A record with almost no attributes is not an advanced
-    // panel: fall back to the plain HA entity instead.
-    if(fields.length<3&&remaining===null)return "";
+    // v0.3.3-beta.23: without a real, identifiable Spoolman
+    // record the user asked for only the HA entity. A sparse
+    // record (for example remaining grams alone) is not an
+    // advanced panel either: no empty/intermediate Spoolman
+    // dialog and no redundant secondary entity button.
+    if(fields.length+(remaining!==null?1:0)<3)return "";
     const fieldHtml=fields.map(([key,value])=>`<div class="spool-props-field${["filament","comment"].includes(key)?" wide":""}"><small>${this.esc(snapmakerSpoolText(key,lang))}</small><b>${this.esc(value)}</b></div>`).join("");
     const title=name||(snapmakerSpoolText("spool",lang)+" "+(i+1));
     const subtitle=[snapmakerSpoolText("spool",lang)+" "+(i+1),"Spoolman #"+resolved.id,material,vendor].filter(valid).join(" · ");
@@ -885,9 +888,18 @@ class SnapmakerU1Card extends HTMLElement {
     if(this.spoolPropertiesHtml(i,lang)){
       this._spoolPropertiesTool=i;this._spoolPropertiesFocus=true;this.render();return true;
     }
+    // No Spoolman detected/configured, no unique record for
+    // this spool, or only a sparse record: open just the HA
+    // entity directly. Close spool options/panel first so the
+    // entity dialog is the only thing shown. Users without a
+    // weight entity still land on their material/colour/
+    // presence/head/tag entity instead of nothing happening.
     const c=this.config||{};
-    const entity=c["tool"+i+"_weight"];
-    if(entity&&this._hass?.states?.[entity])
+    const entity=["weight","material","color","present","head_present","tag"]
+      .map(suffix=>c["tool"+i+"_"+suffix])
+      .find(candidate=>candidate&&this._hass?.states?.[candidate]);
+    this._spoolPropertiesTool=null;this._spoolOptionsTool=null;this.render();
+    if(entity)
       this.dispatchEvent(new CustomEvent("hass-more-info",{bubbles:true,composed:true,detail:{entityId:entity}}));
     return false;
   }

@@ -2657,3 +2657,131 @@ console.log('v0.3.3-beta.17 Ingress parked, camera only verified.');
   }
   console.log('v0.3.3-beta.22 advanced Spoolman properties verified.');
 }
+
+// v0.3.3-beta.23: no Spoolman means only the HA entity.
+// No detected/configured Spoolman, no unique record for the
+// spool, an ambiguous match or a sparse record must open the
+// plain entity directly: no empty/intermediate Spoolman panel
+// and no redundant secondary button. A valid record keeps the
+// advanced panel plus its entity button.
+{
+  context.CustomEvent = class CustomEvent {
+    constructor(type, init = {}) { this.type = type; this.detail = init.detail; }
+  };
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  const capture = (el) => {
+    const events = [];
+    el.render = () => {};
+    el.dispatchEvent = (event) => { events.push(event); return true; };
+    return events;
+  };
+  const spool = (id, attrs) => ({state:String(attrs.remaining_weight ?? 'unknown'),
+    attributes:{id, archived:false, ...attrs}});
+
+  // Without Spoolman at all (and without a weight entity):
+  // direct entity only, options closed first.
+  for (const Klass of [CardClass, MiniCard]) {
+    const el = new Klass();
+    el.config = {language:'es', tool0_material:'sensor.t0_filamento_display'};
+    el._hass = {language:'es', states:{
+      'sensor.t0_filamento_display':{state:'PLA+'}}};
+    el._spoolOptionsTool = 0;
+    const events = capture(el);
+    assert.equal(el.openSpoolProperties(0,'es'), false,
+      'Beta.23 no Spoolman must not open a panel');
+    assert.equal(el._spoolPropertiesTool, null,
+      'Beta.23 no Spoolman must leave no panel state');
+    assert.equal(el._spoolOptionsTool, null,
+      'Beta.23 entity-only fallback must close spool options');
+    assert.equal(events.length, 1, 'Beta.23 must open exactly one entity');
+    assert.equal(events[0].type, 'hass-more-info');
+    assert.equal(events[0].detail.entityId, 'sensor.t0_filamento_display',
+      'Beta.23 without weight entity must open the material entity');
+  }
+
+  // Ambiguous UID (two records claim the tag): entity only.
+  {
+    const el = new CardClass();
+    el.config = {language:'es', spoolman_spool_ids:[16],
+      tool0_weight:'sensor.u1_t0_peso'};
+    el._hass = {language:'es', states:{
+      'sensor.slot_0_tag_manufactured_lava':{state:'unknown',
+        attributes:{card_uid:'044A352CCF2A81'}},
+      'sensor.spoolman_spool_16':spool(16,{filament_name:'A',
+        filament_material:'PLA+',remaining_weight:570,initial_weight:1000,
+        extra_card_uids:'044A352CCF2A81'}),
+      'sensor.spoolman_spool_17':spool(17,{filament_name:'B',
+        filament_material:'PLA+',remaining_weight:570,initial_weight:1000,
+        extra_card_uids:'044A352CCF2A81'}),
+      'sensor.u1_t0_peso':{state:'570'}}};
+    const events = capture(el);
+    assert.equal(el.resolveSpoolmanSpool(0), null,
+      'Beta.23 ambiguous UID must not identify a record');
+    assert.equal(el.openSpoolProperties(0,'es'), false);
+    assert.equal(events[0].detail.entityId, 'sensor.u1_t0_peso',
+      'Beta.23 ambiguous UID must open only the entity');
+  }
+
+  // Ambiguous exact-weight match without UID/config: entity only.
+  {
+    const el = new CardClass();
+    el.config = {language:'es', tool0_weight:'sensor.u1_t0_peso',
+      tool0_material:'sensor.t0_filamento_display',
+      tool0_color:'sensor.u1_t0_color'};
+    el._hass = {language:'es', states:{
+      'sensor.spoolman_spool_16':spool(16,{filament_name:'A',
+        filament_material:'PLA+',filament_color_hex:'FFFFFF',
+        remaining_weight:570,initial_weight:1000}),
+      'sensor.spoolman_spool_17':spool(17,{filament_name:'B',
+        filament_material:'PLA+',filament_color_hex:'FFFFFF',
+        remaining_weight:570,initial_weight:1000}),
+      'sensor.u1_t0_peso':{state:'570'},
+      'sensor.t0_filamento_display':{state:'PLA+'},
+      'sensor.u1_t0_color':{state:'#FFFFFF'}}};
+    const events = capture(el);
+    assert.equal(el.resolveSpoolmanSpool(0), null,
+      'Beta.23 ambiguous exact match must not identify a record');
+    assert.equal(el.openSpoolProperties(0,'es'), false);
+    assert.equal(events[0].detail.entityId, 'sensor.u1_t0_peso');
+  }
+
+  // Sparse configured record (remaining grams alone): entity only,
+  // no near-empty Spoolman dialog with a redundant button.
+  {
+    const el = new CardClass();
+    el.config = {language:'es', spoolman_spool_ids:[16],
+      tool0_weight:'sensor.u1_t0_peso'};
+    el._hass = {language:'es', states:{
+      'sensor.spoolman_spool_16':spool(16,{remaining_weight:570}),
+      'sensor.u1_t0_peso':{state:'570'}}};
+    const events = capture(el);
+    assert.equal(el.spoolPropertiesHtml(0,'es'), '',
+      'Beta.23 sparse Spoolman record must not render a panel');
+    assert.equal(el.openSpoolProperties(0,'es'), false);
+    assert.equal(events[0].detail.entityId, 'sensor.u1_t0_peso');
+  }
+
+  // Valid unique record: advanced panel, no entity event yet,
+  // secondary entity button still inside the panel.
+  {
+    const el = new MiniCard();
+    el.config = {language:'es', spoolman_spool_ids:[16],
+      tool0_weight:'sensor.u1_t0_peso'};
+    el._hass = {language:'es', states:{
+      'sensor.spoolman_spool_16':spool(16,{filament_name:'PLA+ blanco',
+        filament_vendor_name:'Sunlu',filament_material:'PLA+',
+        filament_color_hex:'FFFFFF',remaining_weight:570,
+        initial_weight:1000,used_weight:430}),
+      'sensor.u1_t0_peso':{state:'570'}}};
+    const events = capture(el);
+    assert.equal(el.openSpoolProperties(0,'es'), true,
+      'Beta.23 valid Spoolman record must keep the advanced panel');
+    assert.equal(el._spoolPropertiesTool, 0);
+    assert.equal(events.length, 0,
+      'Beta.23 valid panel must not also open the entity');
+    assert(el.spoolPropertiesHtml(0,'es')
+      .includes('Abrir entidad en Home Assistant'),
+      'Beta.23 valid panel keeps the secondary entity button');
+  }
+  console.log('v0.3.3-beta.23 entity-only without Spoolman verified.');
+}
