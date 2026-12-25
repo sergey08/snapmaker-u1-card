@@ -6,12 +6,103 @@ const CARD_WIZARD_EXTRA_I18N={"fr":{"Para utilizar todas las funciones necesitas
 const CARD_WIZARD_I18N={"en":{"Configuración inicial":"Initial setup","1. Impresora":"1. Printer","2. Cabezales":"2. Toolheads","3. Funciones opcionales":"3. Optional features","Detectar entidades automáticamente":"Auto-detect entities","Anterior":"Back","Siguiente":"Next","Terminar":"Finish","Paso":"Step","de":"of","Selecciona las entidades principales para mostrar el estado de la Snapmaker U1.":"Select the main entities to display your Snapmaker U1 status.","Asigna los sensores de temperatura. Puedes completar otros sensores más adelante.":"Assign the temperature sensors. You can configure additional sensors later.","La cámara, Spoolman y la electricidad se pueden configurar después en el editor avanzado.":"Camera, Spoolman and electricity can also be configured later in the advanced editor."},"pt":{"Configuración inicial":"Configuração inicial","1. Impresora":"1. Impressora","2. Cabezales":"2. Cabeças","3. Funciones opcionales":"3. Funções opcionais","Detectar entidades automáticamente":"Detetar entidades automaticamente","Anterior":"Anterior","Siguiente":"Seguinte","Terminar":"Concluir","Paso":"Passo","de":"de","Selecciona las entidades principales para mostrar el estado de la Snapmaker U1.":"Selecione as entidades principais para mostrar o estado da Snapmaker U1.","Asigna los sensores de temperatura. Puedes completar otros sensores más adelante.":"Associe os sensores de temperatura. Pode configurar outros sensores mais tarde.","La cámara, Spoolman y la electricidad se pueden configurar después en el editor avanzado.":"A câmara, Spoolman e a eletricidade podem ser configurados depois no editor avançado."},"fr":{"Configuración inicial":"Configuration initiale","1. Impresora":"1. Imprimante","2. Cabezales":"2. Têtes d'impression","3. Funciones opcionales":"3. Fonctions facultatives","Detectar entidades automáticamente":"Détecter automatiquement les entités","Anterior":"Précédent","Siguiente":"Suivant","Terminar":"Terminer","Paso":"Étape","de":"sur","Selecciona las entidades principales para mostrar el estado de la Snapmaker U1.":"Sélectionnez les entités principales pour afficher l'état de la Snapmaker U1.","Asigna los sensores de temperatura. Puedes completar otros sensores más adelante.":"Associez les capteurs de température. Vous pourrez compléter les autres capteurs plus tard.","La cámara, Spoolman y la electricidad se pueden configurar después en el editor avanzado.":"La caméra, Spoolman et l'électricité pourront être configurés dans l'éditeur avancé."},"de":{"Configuración inicial":"Ersteinrichtung","1. Impresora":"1. Drucker","2. Cabezales":"2. Druckköpfe","3. Funciones opcionales":"3. Optionale Funktionen","Detectar entidades automáticamente":"Entitäten automatisch erkennen","Anterior":"Zurück","Siguiente":"Weiter","Terminar":"Fertigstellen","Paso":"Schritt","de":"von","Selecciona las entidades principales para mostrar el estado de la Snapmaker U1.":"Wähle die wichtigsten Entitäten für den Status deiner Snapmaker U1.","Asigna los sensores de temperatura. Puedes completar otros sensores más adelante.":"Ordne die Temperatursensoren zu. Weitere Sensoren kannst du später konfigurieren.","La cámara, Spoolman y la electricidad se pueden configurar después en el editor avanzado.":"Kamera, Spoolman und Strom lassen sich später im erweiterten Editor konfigurieren."},"it":{"Configuración inicial":"Configurazione iniziale","1. Impresora":"1. Stampante","2. Cabezales":"2. Testine","3. Funciones opcionales":"3. Funzioni opzionali","Detectar entidades automáticamente":"Rileva automaticamente le entità","Anterior":"Indietro","Siguiente":"Avanti","Terminar":"Fine","Paso":"Passo","de":"di","Selecciona las entidades principales para mostrar el estado de la Snapmaker U1.":"Seleziona le entità principali per mostrare lo stato della Snapmaker U1.","Asigna los sensores de temperatura. Puedes completar otros sensores más adelante.":"Assegna i sensori di temperatura. Potrai configurare altri sensori in seguito.","La cámara, Spoolman y la electricidad se pueden configurar después en el editor avanzado.":"Fotocamera, Spoolman ed elettricità si possono configurare nell'editor avanzato."},"nl":{"Configuración inicial":"Eerste configuratie","1. Impresora":"1. Printer","2. Cabezales":"2. Printkoppen","3. Funciones opcionales":"3. Optionele functies","Detectar entidades automáticamente":"Entiteiten automatisch detecteren","Anterior":"Vorige","Siguiente":"Volgende","Terminar":"Voltooien","Paso":"Stap","de":"van","Selecciona las entidades principales para mostrar el estado de la Snapmaker U1.":"Selecteer de belangrijkste entiteiten om de status van de Snapmaker U1 te tonen.","Asigna los sensores de temperatura. Puedes completar otros sensores más adelante.":"Koppel de temperatuursensoren. Andere sensoren kun je later instellen.","La cámara, Spoolman y la electricidad se pueden configurar después en el editor avanzado.":"Camera, Spoolman en elektriciteit kunnen later in de geavanceerde editor worden ingesteld."}};
 const CARD_EDITOR_EXTRA_I18N={"en":{"Fondo de la imagen de la impresora":"Printer image background","Oscuro":"Dark","Claro":"Light","Automático (fondo de HA)":"Automatic (HA background)","Spoolman (opcional)":"Spoolman (optional)","Introduce el ID de cada bobina de Spoolman. Si no utilizas Spoolman, deja estos campos vacíos.":"Enter each Spoolman spool ID. Leave these fields empty if you do not use Spoolman.","Bobina T":"Spool T","Sin Spoolman":"No Spoolman","Mostrar inventario completo de Spoolman (opcional)":"Show full Spoolman inventory (optional)","Control de filamento":"Filament monitoring","Margen de seguridad (%)":"Safety margin (%)","0 % = comparación exacta; puedes añadir un margen si lo deseas.":"0% = exact comparison; you can add a safety margin.","Visualización y electricidad":"Display and electricity","Modo de tarjeta":"Card display mode","Origen del precio eléctrico":"Electricity price source","Sensor de Home Assistant":"Home Assistant sensor","Precio fijo":"Fixed price","Sensor de precio (€/kWh)":"Price sensor (€/kWh)","Precio fijo (€/kWh)":"Fixed price (€/kWh)","Miniatura abierta por defecto":"Thumbnail expanded by default","Cámara abierta por defecto":"Camera expanded by default","Estilo de imagen de la impresora":"Printer image style","Foto dinámica (nueva)":"Dynamic photo (new)","Diagrama clásico (antigua)":"Classic diagram (old)"},"pt":{"Fondo de la imagen de la impresora":"Fundo da imagem da impressora","Oscuro":"Escuro","Claro":"Claro","Automático (fondo de HA)":"Automático (fundo do HA)","Spoolman (opcional)":"Spoolman (opcional)","Control de filamento":"Monitorização do filamento","Margen de seguridad (%)":"Margem de segurança (%)","Modo de tarjeta":"Modo do cartão","Sensor de Home Assistant":"Sensor do Home Assistant","Precio fijo":"Preço fixo","Miniatura abierta por defecto":"Miniatura aberta por predefinição","Cámara abierta por defecto":"Câmara aberta por predefinição","Estilo de imagen de la impresora":"Estilo da imagem da impressora","Foto dinámica (nueva)":"Foto dinâmica (nova)","Diagrama clásico (antigua)":"Diagrama clássico (antigo)"},"fr":{"Fondo de la imagen de la impresora":"Fond de l'image de l'imprimante","Oscuro":"Sombre","Claro":"Clair","Automático (fondo de HA)":"Automatique (fond HA)","Spoolman (opcional)":"Spoolman (facultatif)","Control de filamento":"Surveillance du filament","Margen de seguridad (%)":"Marge de sécurité (%)","Modo de tarjeta":"Mode de la carte","Sensor de Home Assistant":"Capteur Home Assistant","Precio fijo":"Prix fixe","Miniatura abierta por defecto":"Miniature ouverte par défaut","Cámara abierta por defecto":"Caméra ouverte par défaut","Estilo de imagen de la impresora":"Style d'image de l'imprimante","Foto dinámica (nueva)":"Photo dynamique (nouvelle)","Diagrama clásico (antigua)":"Schéma classique (ancien)"},"de":{"Fondo de la imagen de la impresora":"Hintergrund des Druckerbilds","Oscuro":"Dunkel","Claro":"Hell","Automático (fondo de HA)":"Automatisch (HA-Hintergrund)","Spoolman (opcional)":"Spoolman (optional)","Control de filamento":"Filamentüberwachung","Margen de seguridad (%)":"Sicherheitszuschlag (%)","Modo de tarjeta":"Kartenansicht","Sensor de Home Assistant":"Home Assistant-Sensor","Precio fijo":"Festpreis","Miniatura abierta por defecto":"Vorschaubild standardmäßig geöffnet","Cámara abierta por defecto":"Kamera standardmäßig geöffnet","Estilo de imagen de la impresora":"Bildstil des Druckers","Foto dinámica (nueva)":"Dynamisches Foto (neu)","Diagrama clásico (antigua)":"Klassisches Diagramm (alt)"},"it":{"Fondo de la imagen de la impresora":"Sfondo dell'immagine della stampante","Oscuro":"Scuro","Claro":"Chiaro","Automático (fondo de HA)":"Automatico (sfondo HA)","Spoolman (opcional)":"Spoolman (opzionale)","Control de filamento":"Monitoraggio filamento","Margen de seguridad (%)":"Margine di sicurezza (%)","Modo de tarjeta":"Modalità scheda","Sensor de Home Assistant":"Sensore Home Assistant","Precio fijo":"Prezzo fisso","Miniatura abierta por defecto":"Anteprima aperta per impostazione predefinita","Cámara abierta por defecto":"Fotocamera aperta per impostazione predefinita","Estilo de imagen de la impresora":"Stile immagine stampante","Foto dinámica (nueva)":"Foto dinamica (nuova)","Diagrama clásico (antigua)":"Diagramma classico (vecchio)"},"nl":{"Fondo de la imagen de la impresora":"Achtergrond van printerafbeelding","Oscuro":"Donker","Claro":"Licht","Automático (fondo de HA)":"Automatisch (HA-achtergrond)","Spoolman (opcional)":"Spoolman (optioneel)","Control de filamento":"Filamentbewaking","Margen de seguridad (%)":"Veiligheidsmarge (%)","Modo de tarjeta":"Kaartweergave","Sensor de Home Assistant":"Home Assistant-sensor","Precio fijo":"Vaste prijs","Miniatura abierta por defecto":"Miniatuur standaard geopend","Cámara abierta por defecto":"Camera standaard geopend","Estilo de imagen de la impresora":"Afbeeldingsstijl van de printer","Foto dinámica (nueva)":"Dynamische foto (nieuw)","Diagrama clásico (antigua)":"Klassiek diagram (oud)"}};
 const CARD_EDITOR_I18N={"en":{"Impresora y estado":"Printer and status","Estado de la impresora":"Printer status","Estado de impresión":"Print status","Herramienta activa":"Active toolhead","Progreso":"Progress","Capa actual":"Current layer","Capas totales":"Total layers","Tiempo restante":"Time remaining","Temperatura de cama":"Bed temperature","Temperatura interior":"Chamber temperature","Archivo de impresión":"Print filename","Hora de finalización":"Estimated finish","Cabezales y temperaturas":"Toolheads and temperatures","Control de filamento":"Filament monitoring","Visualización y electricidad":"Display and electricity","Modo de tarjeta":"Card display mode","Origen del precio eléctrico":"Electricity price source","Completo":"Full","Compacto":"Compact"},"fr":{"Impresora y estado":"Imprimante et état","Estado de la impresora":"État de l’imprimante","Estado de impresión":"État de l’impression","Herramienta activa":"Tête active","Progreso":"Progression","Capa actual":"Couche actuelle","Capas totales":"Nombre de couches","Tiempo restante":"Temps restant","Temperatura de cama":"Température du plateau","Temperatura interior":"Température de la chambre","Archivo de impresión":"Fichier d’impression","Hora de finalización":"Fin estimée","Cabezales y temperaturas":"Têtes et températures","Control de filamento":"Surveillance du filament","Visualización y electricidad":"Affichage et électricité","Modo de tarjeta":"Mode d’affichage","Origen del precio eléctrico":"Source du prix électrique","Completo":"Complet","Compacto":"Compact"},"de":{"Impresora y estado":"Drucker und Status","Estado de la impresora":"Druckerstatus","Estado de impresión":"Druckstatus","Herramienta activa":"Aktiver Druckkopf","Progreso":"Fortschritt","Capa actual":"Aktuelle Schicht","Capas totales":"Schichten gesamt","Tiempo restante":"Restzeit","Temperatura de cama":"Druckbetttemperatur","Temperatura interior":"Bauraumtemperatur","Archivo de impresión":"Druckdatei","Hora de finalización":"Voraussichtliches Ende","Cabezales y temperaturas":"Druckköpfe und Temperaturen","Control de filamento":"Filamentüberwachung","Visualización y electricidad":"Anzeige und Strom","Modo de tarjeta":"Kartenansicht","Origen del precio eléctrico":"Strompreisquelle","Completo":"Vollständig","Compacto":"Kompakt"},"it":{"Impresora y estado":"Stampante e stato","Estado de la impresora":"Stato stampante","Estado de impresión":"Stato stampa","Herramienta activa":"Testina attiva","Progreso":"Avanzamento","Capa actual":"Strato attuale","Capas totales":"Strati totali","Tiempo restante":"Tempo rimanente","Temperatura de cama":"Temperatura piano","Temperatura interior":"Temperatura camera","Archivo de impresión":"File di stampa","Hora de finalización":"Fine prevista","Cabezales y temperaturas":"Testine e temperature","Control de filamento":"Monitoraggio filamento","Visualización y electricidad":"Visualizzazione ed elettricità","Modo de tarjeta":"Modalità scheda","Origen del precio eléctrico":"Fonte prezzo energia","Completo":"Completo","Compacto":"Compatto"},"pt":{"Impresora y estado":"Impressora e estado","Estado de la impresora":"Estado da impressora","Estado de impresión":"Estado da impressão","Herramienta activa":"Cabeça ativa","Progreso":"Progresso","Capa actual":"Camada atual","Capas totales":"Total de camadas","Tiempo restante":"Tempo restante","Temperatura de cama":"Temperatura da mesa","Temperatura interior":"Temperatura da câmara","Archivo de impresión":"Ficheiro de impressão","Hora de finalización":"Fim previsto","Cabezales y temperaturas":"Cabeças e temperaturas","Control de filamento":"Monitorização do filamento","Visualización y electricidad":"Visualização e eletricidade","Modo de tarjeta":"Modo do cartão","Origen del precio eléctrico":"Origem do preço da eletricidade","Completo":"Completo","Compacto":"Compacto"},"nl":{"Impresora y estado":"Printer en status","Estado de la impresora":"Printerstatus","Estado de impresión":"Afdrukstatus","Herramienta activa":"Actieve printkop","Progreso":"Voortgang","Capa actual":"Huidige laag","Capas totales":"Totaal lagen","Tiempo restante":"Resterende tijd","Temperatura de cama":"Bedtemperatuur","Temperatura interior":"Kamertemperatuur","Archivo de impresión":"Afdrukbestand","Hora de finalización":"Verwachte eindtijd","Cabezales y temperaturas":"Printkoppen en temperaturen","Control de filamento":"Filamentbewaking","Visualización y electricidad":"Weergave en elektriciteit","Modo de tarjeta":"Kaartweergave","Origen del precio eléctrico":"Bron elektriciteitsprijs","Completo":"Volledig","Compacto":"Compact"}};
-const SNAPMAKER_V021_I18N={"Mostrar botón de encendido/apagado":{"en":"Show power on/off button","fr":"Afficher le bouton marche/arrêt","de":"Ein-/Ausschaltknopf anzeigen","it":"Mostra pulsante di accensione/spegnimento","pt":"Mostrar botão de ligar/desligar","nl":"Aan-/uitknop tonen"},"Finalización estimada":{"en":"Estimated finish","fr":"Fin estimée","de":"Voraussichtliches Ende","it":"Fine prevista","pt":"Conclusão prevista","nl":"Verwacht einde"},"Miniatura no disponible":{"en":"Thumbnail unavailable","fr":"Miniature indisponible","de":"Vorschaubild nicht verfügbar","it":"Anteprima non disponibile","pt":"Miniatura indisponível","nl":"Miniatuur niet beschikbaar"},"La impresora comunica una incidencia":{"en":"The printer reports an issue","fr":"L'imprimante signale un problème","de":"Der Drucker meldet ein Problem","it":"La stampante segnala un problema","pt":"A impressora comunica um problema","nl":"De printer meldt een probleem"},"falta filamento":{"en":"filament missing","fr":"filament manquant","de":"Filament fehlt","it":"filamento mancante","pt":"falta filamento","nl":"filament ontbreekt"},"Filamento":{"en":"Filament","fr":"Filament","de":"Filament","it":"Filamento","pt":"Filamento","nl":"Filament"},"Desconocido":{"en":"Unknown","fr":"Inconnu","de":"Unbekannt","it":"Sconosciuto","pt":"Desconhecido","nl":"Onbekend"},"No se pudo ejecutar":{"en":"Could not execute","fr":"Exécution impossible","de":"Ausführung fehlgeschlagen","it":"Impossibile eseguire","pt":"Não foi possível executar","nl":"Uitvoeren mislukt"},"Revisa la conexión de la impresora.":{"en":"Check the printer connection.","fr":"Vérifiez la connexion de l'imprimante.","de":"Prüfe die Druckerverbindung.","it":"Controlla la connessione della stampante.","pt":"Verifique a ligação da impressora.","nl":"Controleer de printerverbinding."},"¿Cancelar la impresión actual?":{"en":"Cancel the current print?","fr":"Annuler l'impression en cours ?","de":"Aktuellen Druck abbrechen?","it":"Annullare la stampa attuale?","pt":"Cancelar a impressão atual?","nl":"Huidige print annuleren?"},"¿Ejecutar PARADA DE EMERGENCIA? Puede interrumpir inmediatamente el funcionamiento.":{"en":"Execute EMERGENCY STOP? This may immediately interrupt operation.","fr":"Exécuter l'ARRÊT D'URGENCE ? Le fonctionnement peut être interrompu immédiatement.","de":"NOT-AUS ausführen? Der Betrieb kann sofort unterbrochen werden.","it":"Eseguire l'ARRESTO DI EMERGENZA? Il funzionamento potrebbe interrompersi subito.","pt":"Executar a PARAGEM DE EMERGÊNCIA? O funcionamento pode ser interrompido imediatamente.","nl":"NOODSTOP uitvoeren? De werking kan onmiddellijk worden onderbroken."},"Encendiéndose":{"en":"Powering on","fr":"Démarrage","de":"Wird eingeschaltet","it":"Accensione in corso","pt":"A ligar","nl":"Wordt ingeschakeld"},"Conectando…":{"en":"Connecting…","fr":"Connexion…","de":"Verbindung wird hergestellt…","it":"Connessione in corso…","pt":"A ligar…","nl":"Verbinden…"},"Introduce el ID de cada bobina de Spoolman. Si no utilizas Spoolman, deja estos campos vacíos.":{"en":"Enter each Spoolman spool ID. Leave these fields empty if you do not use Spoolman.","fr":"Saisissez l'ID de chaque bobine Spoolman. Laissez ces champs vides si vous n'utilisez pas Spoolman.","de":"Gib die ID jeder Spoolman-Spule ein. Lass diese Felder leer, wenn du Spoolman nicht nutzt.","it":"Inserisci l'ID di ogni bobina Spoolman. Lascia vuoti questi campi se non usi Spoolman.","pt":"Introduza o ID de cada bobina Spoolman. Deixe estes campos vazios se não utilizar Spoolman.","nl":"Voer het ID van elke Spoolman-spoel in. Laat deze velden leeg als je Spoolman niet gebruikt."},"Bobina T":{"en":"Spool T","fr":"Bobine T","de":"Spule T","it":"Bobina T","pt":"Bobina T","nl":"Spoel T"},"Bobina ":{"en":"Spool ","fr":"Bobine ","de":"Spule ","it":"Bobina ","pt":"Bobina ","nl":"Spoel "},"Sin Spoolman":{"en":"No Spoolman","fr":"Sans Spoolman","de":"Ohne Spoolman","it":"Senza Spoolman","pt":"Sem Spoolman","nl":"Geen Spoolman"},"Mostrar inventario completo de Spoolman (opcional)":{"en":"Show full Spoolman inventory (optional)","fr":"Afficher l'inventaire Spoolman complet (facultatif)","de":"Gesamten Spoolman-Bestand anzeigen (optional)","it":"Mostra inventario Spoolman completo (opzionale)","pt":"Mostrar inventário completo do Spoolman (opcional)","nl":"Volledige Spoolman-voorraad tonen (optioneel)"},"Visualización y electricidad":{"en":"Display and electricity","fr":"Affichage et électricité","de":"Anzeige und Strom","it":"Visualizzazione ed elettricità","pt":"Visualização e eletricidade","nl":"Weergave en elektriciteit"},"Origen del precio eléctrico":{"en":"Electricity price source","fr":"Source du prix électrique","de":"Strompreisquelle","it":"Fonte prezzo energia","pt":"Origem do preço da eletricidade","nl":"Bron elektriciteitsprijs"},"Sensor de precio (€/kWh)":{"en":"Price sensor (€/kWh)","fr":"Capteur de prix (€/kWh)","de":"Preissensor (€/kWh)","it":"Sensore prezzo (€/kWh)","pt":"Sensor de preço (€/kWh)","nl":"Prijsensor (€/kWh)"},"Precio fijo (€/kWh)":{"en":"Fixed price (€/kWh)","fr":"Prix fixe (€/kWh)","de":"Festpreis (€/kWh)","it":"Prezzo fisso (€/kWh)","pt":"Preço fixo (€/kWh)","nl":"Vaste prijs (€/kWh)"},"0 % = comparación exacta; puedes añadir un margen si lo deseas.":{"en":"0% = exact comparison; you can add a safety margin.","fr":"0 % = comparaison exacte ; vous pouvez ajouter une marge.","de":"0 % = exakter Vergleich; du kannst einen Zuschlag hinzufügen.","it":"0% = confronto esatto; puoi aggiungere un margine.","pt":"0% = comparação exata; pode adicionar uma margem.","nl":"0% = exacte vergelijking; je kunt een marge toevoegen."},"Completo":{"en":"Full","fr":"Complet","de":"Vollständig","it":"Completo","pt":"Completo","nl":"Volledig"},"Compacto":{"en":"Compact","fr":"Compact","de":"Kompakt","it":"Compatto","pt":"Compacto","nl":"Compact"},"Interruptor de alimentación":{"en":"Power switch","fr":"Interrupteur d'alimentation","de":"Netzschalter","it":"Interruttore di alimentazione","pt":"Interruptor de alimentação","nl":"Voedingsschakelaar"},"Cámara de miniatura":{"en":"Thumbnail camera","fr":"Caméra de miniature","de":"Vorschaukamera","it":"Fotocamera anteprima","pt":"Câmara de miniatura","nl":"Miniatuurcamera"},"Pantalla GUI de la impresora":{"en":"Printer GUI screen","fr":"Écran GUI de l'imprimante","de":"GUI-Bildschirm des Druckers","it":"Schermo GUI della stampante","pt":"Ecrã GUI da impressora","nl":"GUI-scherm van de printer"},"Sensor de errores":{"en":"Error sensor","fr":"Capteur d'erreurs","de":"Fehlersensor","it":"Sensore errori","pt":"Sensor de erros","nl":"Foutensensor"},"Luz LED de la impresora":{"en":"Printer LED light","fr":"Lumière LED de l'imprimante","de":"LED-Licht des Druckers","it":"Luce LED della stampante","pt":"Luz LED da impressora","nl":"LED-licht van de printer"},"Actualización disponible (Lava)":{"en":"Update available (Lava)","fr":"Mise à jour disponible (Lava)","de":"Update verfügbar (Lava)","it":"Aggiornamento disponibile (Lava)","pt":"Atualização disponível (Lava)","nl":"Update beschikbaar (Lava)"},"Potencia eléctrica (W)":{"en":"Electric power (W)","fr":"Puissance électrique (W)","de":"Elektrische Leistung (W)","it":"Potenza elettrica (W)","pt":"Potência elétrica (W)","nl":"Elektrisch vermogen (W)"},"Consumo diario (kWh)":{"en":"Daily consumption (kWh)","fr":"Consommation quotidienne (kWh)","de":"Tagesverbrauch (kWh)","it":"Consumo giornaliero (kWh)","pt":"Consumo diário (kWh)","nl":"Dagverbruik (kWh)"},"Energía acumulada (kWh)":{"en":"Total energy (kWh)","fr":"Énergie cumulée (kWh)","de":"Gesamtenergie (kWh)","it":"Energia totale (kWh)","pt":"Energia acumulada (kWh)","nl":"Totale energie (kWh)"},"Controles de impresión":{"en":"Print controls","fr":"Commandes d'impression","de":"Drucksteuerung","it":"Controlli di stampa","pt":"Controlos de impressão","nl":"Printbediening"},"Botón de pausa":{"en":"Pause button","fr":"Bouton de pause","de":"Pausentaste","it":"Pulsante di pausa","pt":"Botão de pausa","nl":"Pauzeknop"},"Botón de reanudación":{"en":"Resume button","fr":"Bouton de reprise","de":"Fortsetzen-Taste","it":"Pulsante di ripresa","pt":"Botão de retoma","nl":"Hervattingsknop"},"Botón de cancelar":{"en":"Cancel button","fr":"Bouton d'annulation","de":"Abbrechen-Taste","it":"Pulsante di annullamento","pt":"Botão de cancelar","nl":"Annuleerknop"},"Botón de emergencia":{"en":"Emergency stop button","fr":"Bouton d'urgence","de":"Not-Aus-Taste","it":"Pulsante di emergenza","pt":"Botão de emergência","nl":"Noodstopknop"},"Presencia de filamento":{"en":"Filament presence","fr":"Présence du filament","de":"Filamentpräsenz","it":"Presenza filamento","pt":"Presença de filamento","nl":"Filamentaanwezigheid"},"Filamento presente en T":{"en":"Filament present in T","fr":"Filament présent dans T","de":"Filament vorhanden in T","it":"Filamento presente in T","pt":"Filamento presente em T","nl":"Filament aanwezig in T"},"Temperaturas de los cabezales":{"en":"Toolhead temperatures","fr":"Températures des têtes","de":"Druckkopftemperaturen","it":"Temperature testine","pt":"Temperaturas das cabeças","nl":"Printkoptemperaturen"},"Temperatura T":{"en":"Temperature T","fr":"Température T","de":"Temperatur T","it":"Temperatura T","pt":"Temperatura T","nl":"Temperatuur T"},"Color del filamento":{"en":"Filament color","fr":"Couleur du filament","de":"Filamentfarbe","it":"Colore filamento","pt":"Cor do filamento","nl":"Filamentkleur"},"Peso del filamento":{"en":"Filament weight","fr":"Poids du filament","de":"Filamentgewicht","it":"Peso filamento","pt":"Peso do filamento","nl":"Filamentgewicht"},"Material":{"en":"Material","fr":"Matériau","de":"Material","it":"Materiale","pt":"Material","nl":"Materiaal"},"Filamento previsto para el trabajo":{"en":"Estimated filament for job","fr":"Filament prévu pour l'impression","de":"Geschätztes Filament für den Druck","it":"Filamento previsto per la stampa","pt":"Filamento previsto para a impressão","nl":"Geschat filament voor de print"},"Mostrar pantalla al iniciar":{"en":"Show printer screen on start","fr":"Afficher l'écran au démarrage","de":"Bildschirm beim Start anzeigen","it":"Mostra schermo all'avvio","pt":"Mostrar ecrã ao iniciar","nl":"Scherm tonen bij start"},"Mostrar potencia, energía y costes":{"en":"Show power, energy and costs","fr":"Afficher puissance, énergie et coûts","de":"Leistung, Energie und Kosten anzeigen","it":"Mostra potenza, energia e costi","pt":"Mostrar potência, energia e custos","nl":"Vermogen, energie en kosten tonen"},"Mostrar gráficos de impresión":{"en":"Show print charts","fr":"Afficher les graphiques d'impression","de":"Druckdiagramme anzeigen","it":"Mostra grafici di stampa","pt":"Mostrar gráficos de impressão","nl":"Printgrafieken tonen"},"Gráficos abiertos por defecto":{"en":"Charts expanded by default","fr":"Graphiques ouverts par défaut","de":"Diagramme standardmäßig geöffnet","it":"Grafici aperti per impostazione predefinita","pt":"Gráficos abertos por predefinição","nl":"Grafieken standaard geopend"},"Gráfico: potencia (W)":{"en":"Chart: power (W)","fr":"Graphique : puissance (W)","de":"Diagramm: Leistung (W)","it":"Grafico: potenza (W)","pt":"Gráfico: potência (W)","nl":"Grafiek: vermogen (W)"},"Gráfico: energía (kWh)":{"en":"Chart: energy (kWh)","fr":"Graphique : énergie (kWh)","de":"Diagramm: Energie (kWh)","it":"Grafico: energia (kWh)","pt":"Gráfico: energia (kWh)","nl":"Grafiek: energie (kWh)"},"Gráfico: coste eléctrico (€)":{"en":"Chart: electricity cost (€)","fr":"Graphique : coût électrique (€)","de":"Diagramm: Stromkosten (€)","it":"Grafico: costo elettrico (€)","pt":"Gráfico: custo elétrico (€)","nl":"Grafiek: elektriciteitskosten (€)"},"Gráficos personalizados y orden":{"en":"Custom charts and order","fr":"Graphiques personnalisés et ordre","de":"Benutzerdefinierte Diagramme und Reihenfolge","it":"Grafici personalizzati e ordine","pt":"Gráficos personalizados e ordem","nl":"Aangepaste grafieken en volgorde"},"Hasta 8 gráficos. Las entidades numéricas se registran mientras la tarjeta esté abierta.":{"en":"Up to 8 charts. Numeric entities are recorded while the card is open.","fr":"Jusqu'à 8 graphiques. Les entités numériques sont enregistrées tant que la carte est ouverte.","de":"Bis zu 8 Diagramme. Numerische Entitäten werden aufgezeichnet, solange die Karte geöffnet ist.","it":"Fino a 8 grafici. Le entità numeriche vengono registrate mentre la scheda è aperta.","pt":"Até 8 gráficos. As entidades numéricas são registadas enquanto o cartão estiver aberto.","nl":"Tot 8 grafieken. Numerieke entiteiten worden vastgelegd zolang de kaart open is."},"Gráfico ":{"en":"Chart ","fr":"Graphique ","de":"Diagramm ","it":"Grafico ","pt":"Gráfico ","nl":"Grafiek "},"Subir":{"en":"Move up","fr":"Monter","de":"Nach oben","it":"Sposta su","pt":"Subir","nl":"Omhoog"},"Bajar":{"en":"Move down","fr":"Descendre","de":"Nach unten","it":"Sposta giù","pt":"Descer","nl":"Omlaag"},"Eliminar gráfico":{"en":"Delete chart","fr":"Supprimer le graphique","de":"Diagramm löschen","it":"Elimina grafico","pt":"Eliminar gráfico","nl":"Grafiek verwijderen"},"Entidad HA":{"en":"HA entity","fr":"Entité HA","de":"HA-Entität","it":"Entità HA","pt":"Entidade HA","nl":"HA-entiteit"},"Entidad de Home Assistant":{"en":"Home Assistant entity","fr":"Entité Home Assistant","de":"Home Assistant-Entität","it":"Entità Home Assistant","pt":"Entidade do Home Assistant","nl":"Home Assistant-entiteit"},"Añadir gráfico":{"en":"Add chart","fr":"Ajouter un graphique","de":"Diagramm hinzufügen","it":"Aggiungi grafico","pt":"Adicionar gráfico","nl":"Grafiek toevoegen"},"Nombre de la tarjeta":{"en":"Card name","fr":"Nom de la carte","de":"Kartenname","it":"Nome scheda","pt":"Nome do cartão","nl":"Kaartnaam"},"Orden de bloques":{"en":"Block order","fr":"Ordre des blocs","de":"Blockreihenfolge","it":"Ordine dei blocchi","pt":"Ordem dos blocos","nl":"Blokvolgorde"},"Arrastra para ordenar · Alt + flechas":{"en":"Drag to reorder · Alt + arrows","fr":"Glisser pour réordonner · Alt + flèches","de":"Ziehen zum Sortieren · Alt + Pfeile","it":"Trascina per riordinare · Alt + frecce","pt":"Arraste para ordenar · Alt + setas","nl":"Sleep om te ordenen · Alt + pijlen"},"Mover ":{"en":"Move ","fr":"Déplacer ","de":"Verschieben: ","it":"Sposta ","pt":"Mover ","nl":"Verplaats "},"Subir bloque":{"en":"Move block up","fr":"Monter le bloc","de":"Block nach oben","it":"Sposta blocco su","pt":"Subir bloco","nl":"Blok omhoog"},"Bajar bloque":{"en":"Move block down","fr":"Descendre le bloc","de":"Block nach unten","it":"Sposta blocco giù","pt":"Descer bloco","nl":"Blok omlaag"},"Ver propiedades de la bobina":{"en":"View spool properties","fr":"Voir les propriétés de la bobine","de":"Spuleneigenschaften anzeigen","it":"Vedi proprietà bobina","pt":"Ver propriedades da bobina","nl":"Spoeleigenschappen bekijken"},"Aviso de filamento en la bobina ":{"en":"Filament warning on spool ","fr":"Alerte filament sur la bobine ","de":"Filamentwarnung an Spule ","it":"Avviso filamento sulla bobina ","pt":"Aviso de filamento na bobina ","nl":"Filamentwaarschuwing op spoel "}," · Revisa el filamento":{"en":" · Check filament","fr":" · Vérifiez le filament","de":" · Filament prüfen","it":" · Controlla il filamento","pt":" · Verifique o filamento","nl":" · Controleer het filament"}," · Puede ser de una impresión anterior":{"en":" · May be from a previous print","fr":" · Peut provenir d'une impression précédente","de":" · Kann von einem früheren Druck stammen","it":" · Potrebbe essere di una stampa precedente","pt":" · Pode ser de uma impressão anterior","nl":" · Kan van een eerdere print zijn"},"Potencia (W)":{"en":"Power (W)","fr":"Puissance (W)","de":"Leistung (W)","it":"Potenza (W)","pt":"Potência (W)","nl":"Vermogen (W)"},"Energía (kWh)":{"en":"Energy (kWh)","fr":"Énergie (kWh)","de":"Energie (kWh)","it":"Energia (kWh)","pt":"Energia (kWh)","nl":"Energie (kWh)"},"Coste eléctrico (€)":{"en":"Electricity cost (€)","fr":"Coût électrique (€)","de":"Stromkosten (€)","it":"Costo elettrico (€)","pt":"Custo elétrico (€)","nl":"Elektriciteitskosten (€)"},"Muestras tomadas mientras la tarjeta está abierta":{"en":"Samples collected while the card is open","fr":"Échantillons relevés pendant que la carte est ouverte","de":"Messwerte, solange die Karte geöffnet ist","it":"Campioni raccolti mentre la scheda è aperta","pt":"Amostras recolhidas enquanto o cartão está aberto","nl":"Metingen verzameld terwijl de kaart open is"},"Energía impresión":{"en":"Print energy","fr":"Énergie d'impression","de":"Druckenergie","it":"Energia stampa","pt":"Energia da impressão","nl":"Printenergie"},"Electricidad":{"en":"Electricity","fr":"Électricité","de":"Strom","it":"Elettricità","pt":"Eletricidade","nl":"Elektriciteit"},"Total":{"en":"Total","fr":"Total","de":"Gesamt","it":"Totale","pt":"Total","nl":"Totaal"},"Ampliar imagen del trabajo actual":{"en":"Enlarge current job image","fr":"Agrandir l'image de l'impression en cours","de":"Bild des aktuellen Drucks vergrößern","it":"Ingrandisci immagine della stampa attuale","pt":"Ampliar imagem da impressão atual","nl":"Afbeelding van huidige print vergroten"},"Ampliar imagen":{"en":"Enlarge image","fr":"Agrandir l'image","de":"Bild vergrößern","it":"Ingrandisci immagine","pt":"Ampliar imagem","nl":"Afbeelding vergroten"},"Actualización disponible":{"en":"Update available","fr":"Mise à jour disponible","de":"Update verfügbar","it":"Aggiornamento disponibile","pt":"Atualização disponível","nl":"Update beschikbaar"},"Brillo LED":{"en":"LED brightness","fr":"Luminosité LED","de":"LED-Helligkeit","it":"Luminosità LED","pt":"Brilho LED","nl":"LED-helderheid"},"Ampliación de imagen":{"en":"Image enlargement","fr":"Agrandissement de l'image","de":"Bildvergrößerung","it":"Ingrandimento immagine","pt":"Ampliação de imagem","nl":"Afbeelding vergroten"},"Cerrar":{"en":"Close","fr":"Fermer","de":"Schließen","it":"Chiudi","pt":"Fechar","nl":"Sluiten"},"No se puede apagar: hay una impresión activa o pausada.":{"en":"Cannot power off: a print is active or paused.","fr":"Impossible d'éteindre : une impression est en cours ou en pause.","de":"Ausschalten nicht möglich: Ein Druck läuft oder ist pausiert.","it":"Impossibile spegnere: una stampa è attiva o in pausa.","pt":"Não é possível desligar: há uma impressão ativa ou em pausa.","nl":"Uitschakelen niet mogelijk: er is een actieve of gepauzeerde print."},"¿Apagar la impresora Snapmaker U1?":{"en":"Turn off the Snapmaker U1 printer?","fr":"Éteindre l'imprimante Snapmaker U1 ?","de":"Snapmaker U1-Drucker ausschalten?","it":"Spegnere la stampante Snapmaker U1?","pt":"Desligar a impressora Snapmaker U1?","nl":"Snapmaker U1-printer uitschakelen?"},"No se pudo cambiar la alimentación de la impresora.":{"en":"Could not change printer power.","fr":"Impossible de modifier l'alimentation de l'imprimante.","de":"Druckerstrom konnte nicht geändert werden.","it":"Impossibile modificare l'alimentazione della stampante.","pt":"Não foi possível alterar a alimentação da impressora.","nl":"Printervoeding kon niet worden gewijzigd."},"Imagen del trabajo actual":{"en":"Current job image","fr":"Image de l'impression en cours","de":"Bild des aktuellen Drucks","it":"Immagine della stampa attuale","pt":"Imagem da impressão atual","nl":"Afbeelding van huidige print"},"Apagar impresora":{"en":"Turn off printer","fr":"Éteindre l'imprimante","de":"Drucker ausschalten","it":"Spegni stampante","pt":"Desligar impressora","nl":"Printer uitschakelen"},"Encender impresora":{"en":"Turn on printer","fr":"Allumer l'imprimante","de":"Drucker einschalten","it":"Accendi stampante","pt":"Ligar impressora","nl":"Printer inschakelen"},"Apagar luz LED":{"en":"Turn off LED light","fr":"Éteindre la lumière LED","de":"LED-Licht ausschalten","it":"Spegni luce LED","pt":"Desligar luz LED","nl":"LED-licht uitschakelen"},"Encender luz LED":{"en":"Turn on LED light","fr":"Allumer la lumière LED","de":"LED-Licht einschalten","it":"Accendi luce LED","pt":"Ligar luz LED","nl":"LED-licht inschakelen"},"Apagar":{"en":"Turn off","fr":"Éteindre","de":"Ausschalten","it":"Spegni","pt":"Desligar","nl":"Uitschakelen"},"Encender":{"en":"Turn on","fr":"Allumer","de":"Einschalten","it":"Accendi","pt":"Ligar","nl":"Inschakelen"},"sin lectura":{"en":"no reading","fr":"aucune lecture","de":"keine Messung","it":"nessuna lettura","pt":"sem leitura","nl":"geen meting"},": falta filamento":{"en":": filament missing","fr":" : filament manquant","de":": Filament fehlt","it":": filamento mancante","pt":": falta filamento","nl":": filament ontbreekt"},": filamento insuficiente (":{"en":": insufficient filament (","fr":" : filament insuffisant (","de":": unzureichendes Filament (","it":": filamento insufficiente (","pt":": filamento insuficiente (","nl":": onvoldoende filament ("}," g con margen)":{"en":" g with margin)","fr":" g avec marge)","de":" g mit Zuschlag)","it":" g con margine)","pt":" g com margem)","nl":" g met marge)"},"Vista previa: apartado disponible cuando la impresora esté encendida o tenga datos.":{"en":"Preview: section available when the printer is powered on or data is present.","fr":"Aperçu : section disponible lorsque l'imprimante est allumée ou que des données sont présentes.","de":"Vorschau: Abschnitt verfügbar, wenn der Drucker eingeschaltet ist oder Daten vorliegen.","it":"Anteprima: sezione disponibile quando la stampante è accesa o sono presenti dati.","pt":"Pré-visualização: secção disponível quando a impressora estiver ligada ou tiver dados.","nl":"Voorbeeld: sectie beschikbaar wanneer de printer aan staat of gegevens aanwezig zijn."},"Estado y encendido":{"en":"Status and power","fr":"État et alimentation","de":"Status und Strom","it":"Stato e alimentazione","pt":"Estado e alimentação","nl":"Status en voeding"},"Imagen de la impresora":{"en":"Printer image","fr":"Image de l'imprimante","de":"Druckerbild","it":"Immagine stampante","pt":"Imagem da impressora","nl":"Printerafbeelding"},"Progreso y temperaturas":{"en":"Progress and temperatures","fr":"Progression et températures","de":"Fortschritt und Temperaturen","it":"Avanzamento e temperature","pt":"Progresso e temperaturas","nl":"Voortgang en temperaturen"},"Trabajo actual y avisos":{"en":"Current job and alerts","fr":"Impression en cours et alertes","de":"Aktueller Druck und Hinweise","it":"Stampa attuale e avvisi","pt":"Impressão atual e avisos","nl":"Huidige print en meldingen"},"Filamento del trabajo":{"en":"Job filament","fr":"Filament de l'impression","de":"Druckfilament","it":"Filamento della stampa","pt":"Filamento da impressão","nl":"Printfilament"},"Potencia, energía y costes":{"en":"Power, energy and costs","fr":"Puissance, énergie et coûts","de":"Leistung, Energie und Kosten","it":"Potenza, energia e costi","pt":"Potência, energia e custos","nl":"Vermogen, energie en kosten"},"Gráficos de impresión":{"en":"Print charts","fr":"Graphiques d'impression","de":"Druckdiagramme","it":"Grafici di stampa","pt":"Gráficos de impressão","nl":"Printgrafieken"},"Cámara en directo":{"en":"Live camera","fr":"Caméra en direct","de":"Live-Kamera","it":"Telecamera live","pt":"Câmara ao vivo","nl":"Live camera"},"Pantalla de la impresora":{"en":"Printer screen","fr":"Écran de l'imprimante","de":"Druckerbildschirm","it":"Schermo stampante","pt":"Ecrã da impressora","nl":"Printerscherm"},"Iluminación":{"en":"Lighting","fr":"Éclairage","de":"Beleuchtung","it":"Illuminazione","pt":"Iluminação","nl":"Verlichting"},"Progreso (%)":{"en":"Progress (%)","fr":"Progression (%)","de":"Fortschritt (%)","it":"Avanzamento (%)","pt":"Progresso (%)","nl":"Voortgang (%)"},"Cabezal activo (T0–T3)":{"en":"Active toolhead (T0–T3)","fr":"Tête active (T0–T3)","de":"Aktiver Druckkopf (T0–T3)","it":"Testina attiva (T0–T3)","pt":"Cabeça ativa (T0–T3)","nl":"Actieve printkop (T0–T3)"},"Temperatura T0":{"en":"T0 temperature","fr":"Température T0","de":"Temperatur T0","it":"Temperatura T0","pt":"Temperatura T0","nl":"Temperatuur T0"},"Temperatura T1":{"en":"T1 temperature","fr":"Température T1","de":"Temperatur T1","it":"Temperatura T1","pt":"Temperatura T1","nl":"Temperatuur T1"},"Temperatura T2":{"en":"T2 temperature","fr":"Température T2","de":"Temperatur T2","it":"Temperatura T2","pt":"Temperatura T2","nl":"Temperatuur T2"},"Temperatura T3":{"en":"T3 temperature","fr":"Température T3","de":"Temperatur T3","it":"Temperatura T3","pt":"Temperatura T3","nl":"Temperatuur T3"},"Miniatura":{"en":"Thumbnail","fr":"Miniature","de":"Vorschaubild","it":"Anteprima","pt":"Miniatura","nl":"Miniatuur"},"Cámara":{"en":"Camera","fr":"Caméra","de":"Kamera","it":"Fotocamera","pt":"Câmara","nl":"Camera"},"Potencia eléctrica":{"en":"Electric power","fr":"Puissance électrique","de":"Elektrische Leistung","it":"Potenza elettrica","pt":"Potência elétrica","nl":"Elektrisch vermogen"},"Precio de electricidad":{"en":"Electricity price","fr":"Prix de l'électricité","de":"Strompreis","it":"Prezzo elettricità","pt":"Preço da eletricidade","nl":"Elektriciteitsprijs"},"detectada":{"en":"detected","fr":"détectée","de":"erkannt","it":"rilevata","pt":"detetada","nl":"gedetecteerd"},"no detectada":{"en":"not detected","fr":"non détectée","de":"nicht erkannt","it":"non rilevata","pt":"não detetada","nl":"niet gedetecteerd"},"Los campos opcionales pueden dejarse vacíos. La configuración avanzada siempre estará disponible.":{"en":"Optional fields can be left empty. Advanced configuration remains available.","fr":"Les champs facultatifs peuvent rester vides. La configuration avancée restera disponible.","de":"Optionale Felder können leer bleiben. Die erweiterte Konfiguration bleibt verfügbar.","it":"I campi opzionali possono restare vuoti. La configurazione avanzata resterà disponibile.","pt":"Os campos opcionais podem ficar vazios. A configuração avançada estará sempre disponível.","nl":"Optionele velden mogen leeg blijven. Geavanceerde configuratie blijft beschikbaar."},"Selecciona el estado de la impresora y el estado de impresión para continuar.":{"en":"Select the printer status and print status to continue.","fr":"Sélectionnez l'état de l'imprimante et l'état d'impression pour continuer.","de":"Wähle Druckerstatus und Druckstatus, um fortzufahren.","it":"Seleziona lo stato della stampante e lo stato di stampa per continuare.","pt":"Selecione o estado da impressora e o estado de impressão para continuar.","nl":"Selecteer de printerstatus en printstatus om door te gaan."},"Arrastra los seis puntos para cambiar el orden de los bloques completos. También puedes usar Alt + ↑/↓ o los botones de flecha. El orden se guarda en esta tarjeta.":{"en":"Drag the six-dot handle to reorder complete blocks. Alt + ↑/↓ and arrow buttons also work. Order is saved in this card.","fr":"Glissez la poignée à six points pour réordonner les blocs complets. Alt + ↑/↓ et les boutons flèches fonctionnent aussi. L'ordre est enregistré dans cette carte.","de":"Ziehe am Sechs-Punkte-Griff, um ganze Blöcke zu sortieren. Alt + ↑/↓ und die Pfeiltasten funktionieren auch. Die Reihenfolge wird in dieser Karte gespeichert.","it":"Trascina la maniglia a sei punti per riordinare i blocchi completi. Funzionano anche Alt + ↑/↓ e i pulsanti freccia. L'ordine viene salvato in questa scheda.","pt":"Arraste o manípulo de seis pontos para reordenar blocos completos. Alt + ↑/↓ e os botões de seta também funcionam. A ordem fica guardada neste cartão.","nl":"Sleep aan de greep met zes stippen om hele blokken te ordenen. Alt + ↑/↓ en de pijlknoppen werken ook. De volgorde wordt in deze kaart opgeslagen."}};
-function snapmakerText(source,lang,fallback){if(lang==="es")return source;const v021=SNAPMAKER_V021_I18N[source];return v021?.[lang]||CARD_I18N[lang]?.[source]||CARD_EXTRA_I18N[lang]?.[source]||CARD_EDITOR_I18N[lang]?.[source]||CARD_EDITOR_EXTRA_I18N[lang]?.[source]||fallback||v021?.en||CARD_I18N.en[source]||source;}
+const SNAPMAKER_V021_I18N={"Mostrar versión de firmware":{"en":"Show firmware version","fr":"Afficher la version du firmware","de":"Firmware-Version anzeigen","it":"Mostra versione firmware","pt":"Mostrar versão do firmware","nl":"Firmwareversie tonen"},"Versión de firmware":{"en":"Firmware version","fr":"Version du firmware","de":"Firmware-Version","it":"Versione firmware","pt":"Versão do firmware","nl":"Firmwareversie"},"Entidad de firmware (opcional)":{"en":"Firmware entity (optional)","fr":"Entité firmware (facultatif)","de":"Firmware-Entität (optional)","it":"Entità firmware (facoltativo)","pt":"Entidade de firmware (opcional)","nl":"Firmware-entiteit (optioneel)"},"Pantalla táctil":{"en":"Touch screen","fr":"Écran tactile","de":"Touchscreen","it":"Schermo touch","pt":"Ecrã tátil","nl":"Aanraakscherm"},"Pantalla táctil incrustada (ruta Ingress, opcional)":{"en":"Embedded touch screen (Ingress path, optional)","fr":"Écran tactile intégré (chemin Ingress, facultatif)","de":"Eingebetteter Touchscreen (Ingress-Pfad, optional)","it":"Schermo touch incorporato (percorso Ingress, facoltativo)","pt":"Ecrã tátil incorporado (caminho Ingress, opcional)","nl":"Ingesloten aanraakscherm (Ingress-pad, optioneel)"},"Fuente de la pantalla de la impresora":{"en":"Printer screen source","fr":"Source de l'écran de l'imprimante","de":"Quelle des Druckerbildschirms","it":"Sorgente dello schermo della stampante","pt":"Fonte do ecrã da impressora","nl":"Bron van het printerscherm"},"Cámara (imagen)":{"en":"Camera (image)","fr":"Caméra (image)","de":"Kamera (Bild)","it":"Fotocamera (immagine)","pt":"Câmara (imagem)","nl":"Camera (afbeelding)"},"Pantalla táctil Ingress":{"en":"Ingress touch screen","fr":"Écran tactile Ingress","de":"Ingress-Touchscreen","it":"Schermo touch Ingress","pt":"Ecrã tátil Ingress","nl":"Ingress-aanraakscherm"},"La pantalla táctil no está disponible con la impresora apagada":{"en":"The touch screen is not available while the printer is powered off","fr":"L'écran tactile n'est pas disponible lorsque l'imprimante est éteinte","de":"Der Touchscreen ist bei ausgeschaltetem Drucker nicht verfügbar","it":"Lo schermo touch non è disponibile con la stampante spenta","pt":"O ecrã tátil não está disponível com a impressora desligada","nl":"Het aanraakscherm is niet beschikbaar als de printer uit staat"},"No se pudo cargar la pantalla táctil Ingress. Revisa el panel Ingress y vuelve a intentarlo.":{"en":"The Ingress touch screen could not load. Check the Ingress panel and try again.","fr":"L'écran tactile Ingress n'a pas pu se charger. Vérifiez le panneau Ingress et réessayez.","de":"Der Ingress-Touchscreen konnte nicht geladen werden. Prüfe das Ingress-Panel und versuche es erneut.","it":"Lo schermo touch Ingress non si è caricato. Controlla il pannello Ingress e riprova.","pt":"O ecrã tátil Ingress não carregou. Verifique o painel Ingress e tente novamente.","nl":"Het Ingress-aanraakscherm kon niet laden. Controleer het Ingress-paneel en probeer opnieuw."},"Mostrar botón de encendido/apagado":{"en":"Show power on/off button","fr":"Afficher le bouton marche/arrêt","de":"Ein-/Ausschaltknopf anzeigen","it":"Mostra pulsante di accensione/spegnimento","pt":"Mostrar botão de ligar/desligar","nl":"Aan-/uitknop tonen"},"Finalización estimada":{"en":"Estimated finish","fr":"Fin estimée","de":"Voraussichtliches Ende","it":"Fine prevista","pt":"Conclusão prevista","nl":"Verwacht einde"},"Miniatura no disponible":{"en":"Thumbnail unavailable","fr":"Miniature indisponible","de":"Vorschaubild nicht verfügbar","it":"Anteprima non disponibile","pt":"Miniatura indisponível","nl":"Miniatuur niet beschikbaar"},"La impresora comunica una incidencia":{"en":"The printer reports an issue","fr":"L'imprimante signale un problème","de":"Der Drucker meldet ein Problem","it":"La stampante segnala un problema","pt":"A impressora comunica um problema","nl":"De printer meldt een probleem"},"falta filamento":{"en":"filament missing","fr":"filament manquant","de":"Filament fehlt","it":"filamento mancante","pt":"falta filamento","nl":"filament ontbreekt"},"Filamento":{"en":"Filament","fr":"Filament","de":"Filament","it":"Filamento","pt":"Filamento","nl":"Filament"},"Desconocido":{"en":"Unknown","fr":"Inconnu","de":"Unbekannt","it":"Sconosciuto","pt":"Desconhecido","nl":"Onbekend"},"No se pudo ejecutar":{"en":"Could not execute","fr":"Exécution impossible","de":"Ausführung fehlgeschlagen","it":"Impossibile eseguire","pt":"Não foi possível executar","nl":"Uitvoeren mislukt"},"Revisa la conexión de la impresora.":{"en":"Check the printer connection.","fr":"Vérifiez la connexion de l'imprimante.","de":"Prüfe die Druckerverbindung.","it":"Controlla la connessione della stampante.","pt":"Verifique a ligação da impressora.","nl":"Controleer de printerverbinding."},"¿Cancelar la impresión actual?":{"en":"Cancel the current print?","fr":"Annuler l'impression en cours ?","de":"Aktuellen Druck abbrechen?","it":"Annullare la stampa attuale?","pt":"Cancelar a impressão atual?","nl":"Huidige print annuleren?"},"¿Ejecutar PARADA DE EMERGENCIA? Puede interrumpir inmediatamente el funcionamiento.":{"en":"Execute EMERGENCY STOP? This may immediately interrupt operation.","fr":"Exécuter l'ARRÊT D'URGENCE ? Le fonctionnement peut être interrompu immédiatement.","de":"NOT-AUS ausführen? Der Betrieb kann sofort unterbrochen werden.","it":"Eseguire l'ARRESTO DI EMERGENZA? Il funzionamento potrebbe interrompersi subito.","pt":"Executar a PARAGEM DE EMERGÊNCIA? O funcionamento pode ser interrompido imediatamente.","nl":"NOODSTOP uitvoeren? De werking kan onmiddellijk worden onderbroken."},"Encendiéndose":{"en":"Powering on","fr":"Démarrage","de":"Wird eingeschaltet","it":"Accensione in corso","pt":"A ligar","nl":"Wordt ingeschakeld"},"Conectando…":{"en":"Connecting…","fr":"Connexion…","de":"Verbindung wird hergestellt…","it":"Connessione in corso…","pt":"A ligar…","nl":"Verbinden…"},"Introduce el ID de cada bobina de Spoolman. Si no utilizas Spoolman, deja estos campos vacíos.":{"en":"Enter each Spoolman spool ID. Leave these fields empty if you do not use Spoolman.","fr":"Saisissez l'ID de chaque bobine Spoolman. Laissez ces champs vides si vous n'utilisez pas Spoolman.","de":"Gib die ID jeder Spoolman-Spule ein. Lass diese Felder leer, wenn du Spoolman nicht nutzt.","it":"Inserisci l'ID di ogni bobina Spoolman. Lascia vuoti questi campi se non usi Spoolman.","pt":"Introduza o ID de cada bobina Spoolman. Deixe estes campos vazios se não utilizar Spoolman.","nl":"Voer het ID van elke Spoolman-spoel in. Laat deze velden leeg als je Spoolman niet gebruikt."},"Bobina T":{"en":"Spool T","fr":"Bobine T","de":"Spule T","it":"Bobina T","pt":"Bobina T","nl":"Spoel T"},"Bobina ":{"en":"Spool ","fr":"Bobine ","de":"Spule ","it":"Bobina ","pt":"Bobina ","nl":"Spoel "},"Sin Spoolman":{"en":"No Spoolman","fr":"Sans Spoolman","de":"Ohne Spoolman","it":"Senza Spoolman","pt":"Sem Spoolman","nl":"Geen Spoolman"},"Mostrar inventario completo de Spoolman (opcional)":{"en":"Show full Spoolman inventory (optional)","fr":"Afficher l'inventaire Spoolman complet (facultatif)","de":"Gesamten Spoolman-Bestand anzeigen (optional)","it":"Mostra inventario Spoolman completo (opzionale)","pt":"Mostrar inventário completo do Spoolman (opcional)","nl":"Volledige Spoolman-voorraad tonen (optioneel)"},"Visualización y electricidad":{"en":"Display and electricity","fr":"Affichage et électricité","de":"Anzeige und Strom","it":"Visualizzazione ed elettricità","pt":"Visualização e eletricidade","nl":"Weergave en elektriciteit"},"Origen del precio eléctrico":{"en":"Electricity price source","fr":"Source du prix électrique","de":"Strompreisquelle","it":"Fonte prezzo energia","pt":"Origem do preço da eletricidade","nl":"Bron elektriciteitsprijs"},"Sensor de precio (€/kWh)":{"en":"Price sensor (€/kWh)","fr":"Capteur de prix (€/kWh)","de":"Preissensor (€/kWh)","it":"Sensore prezzo (€/kWh)","pt":"Sensor de preço (€/kWh)","nl":"Prijsensor (€/kWh)"},"Precio fijo (€/kWh)":{"en":"Fixed price (€/kWh)","fr":"Prix fixe (€/kWh)","de":"Festpreis (€/kWh)","it":"Prezzo fisso (€/kWh)","pt":"Preço fixo (€/kWh)","nl":"Vaste prijs (€/kWh)"},"0 % = comparación exacta; puedes añadir un margen si lo deseas.":{"en":"0% = exact comparison; you can add a safety margin.","fr":"0 % = comparaison exacte ; vous pouvez ajouter une marge.","de":"0 % = exakter Vergleich; du kannst einen Zuschlag hinzufügen.","it":"0% = confronto esatto; puoi aggiungere un margine.","pt":"0% = comparação exata; pode adicionar uma margem.","nl":"0% = exacte vergelijking; je kunt een marge toevoegen."},"Completo":{"en":"Full","fr":"Complet","de":"Vollständig","it":"Completo","pt":"Completo","nl":"Volledig"},"Compacto":{"en":"Compact","fr":"Compact","de":"Kompakt","it":"Compatto","pt":"Compacto","nl":"Compact"},"Interruptor de alimentación":{"en":"Power switch","fr":"Interrupteur d'alimentation","de":"Netzschalter","it":"Interruttore di alimentazione","pt":"Interruptor de alimentação","nl":"Voedingsschakelaar"},"Cámara de miniatura":{"en":"Thumbnail camera","fr":"Caméra de miniature","de":"Vorschaukamera","it":"Fotocamera anteprima","pt":"Câmara de miniatura","nl":"Miniatuurcamera"},"Pantalla GUI de la impresora":{"en":"Printer GUI screen","fr":"Écran GUI de l'imprimante","de":"GUI-Bildschirm des Druckers","it":"Schermo GUI della stampante","pt":"Ecrã GUI da impressora","nl":"GUI-scherm van de printer"},"Sensor de errores":{"en":"Error sensor","fr":"Capteur d'erreurs","de":"Fehlersensor","it":"Sensore errori","pt":"Sensor de erros","nl":"Foutensensor"},"Luz LED de la impresora":{"en":"Printer LED light","fr":"Lumière LED de l'imprimante","de":"LED-Licht des Druckers","it":"Luce LED della stampante","pt":"Luz LED da impressora","nl":"LED-licht van de printer"},"Actualización disponible (Lava)":{"en":"Update available (Lava)","fr":"Mise à jour disponible (Lava)","de":"Update verfügbar (Lava)","it":"Aggiornamento disponibile (Lava)","pt":"Atualização disponível (Lava)","nl":"Update beschikbaar (Lava)"},"Potencia eléctrica (W)":{"en":"Electric power (W)","fr":"Puissance électrique (W)","de":"Elektrische Leistung (W)","it":"Potenza elettrica (W)","pt":"Potência elétrica (W)","nl":"Elektrisch vermogen (W)"},"Consumo diario (kWh)":{"en":"Daily consumption (kWh)","fr":"Consommation quotidienne (kWh)","de":"Tagesverbrauch (kWh)","it":"Consumo giornaliero (kWh)","pt":"Consumo diário (kWh)","nl":"Dagverbruik (kWh)"},"Energía acumulada (kWh)":{"en":"Total energy (kWh)","fr":"Énergie cumulée (kWh)","de":"Gesamtenergie (kWh)","it":"Energia totale (kWh)","pt":"Energia acumulada (kWh)","nl":"Totale energie (kWh)"},"Controles de impresión":{"en":"Print controls","fr":"Commandes d'impression","de":"Drucksteuerung","it":"Controlli di stampa","pt":"Controlos de impressão","nl":"Printbediening"},"Botón de pausa":{"en":"Pause button","fr":"Bouton de pause","de":"Pausentaste","it":"Pulsante di pausa","pt":"Botão de pausa","nl":"Pauzeknop"},"Botón de reanudación":{"en":"Resume button","fr":"Bouton de reprise","de":"Fortsetzen-Taste","it":"Pulsante di ripresa","pt":"Botão de retoma","nl":"Hervattingsknop"},"Botón de cancelar":{"en":"Cancel button","fr":"Bouton d'annulation","de":"Abbrechen-Taste","it":"Pulsante di annullamento","pt":"Botão de cancelar","nl":"Annuleerknop"},"Botón de emergencia":{"en":"Emergency stop button","fr":"Bouton d'urgence","de":"Not-Aus-Taste","it":"Pulsante di emergenza","pt":"Botão de emergência","nl":"Noodstopknop"},"Presencia de filamento":{"en":"Filament presence","fr":"Présence du filament","de":"Filamentpräsenz","it":"Presenza filamento","pt":"Presença de filamento","nl":"Filamentaanwezigheid"},"Filamento presente en T":{"en":"Filament present in T","fr":"Filament présent dans T","de":"Filament vorhanden in T","it":"Filamento presente in T","pt":"Filamento presente em T","nl":"Filament aanwezig in T"},"Temperaturas de los cabezales":{"en":"Toolhead temperatures","fr":"Températures des têtes","de":"Druckkopftemperaturen","it":"Temperature testine","pt":"Temperaturas das cabeças","nl":"Printkoptemperaturen"},"Temperatura T":{"en":"Temperature T","fr":"Température T","de":"Temperatur T","it":"Temperatura T","pt":"Temperatura T","nl":"Temperatuur T"},"Color del filamento":{"en":"Filament color","fr":"Couleur du filament","de":"Filamentfarbe","it":"Colore filamento","pt":"Cor do filamento","nl":"Filamentkleur"},"Peso del filamento":{"en":"Filament weight","fr":"Poids du filament","de":"Filamentgewicht","it":"Peso filamento","pt":"Peso do filamento","nl":"Filamentgewicht"},"Material":{"en":"Material","fr":"Matériau","de":"Material","it":"Materiale","pt":"Material","nl":"Materiaal"},"Filamento previsto para el trabajo":{"en":"Estimated filament for job","fr":"Filament prévu pour l'impression","de":"Geschätztes Filament für den Druck","it":"Filamento previsto per la stampa","pt":"Filamento previsto para a impressão","nl":"Geschat filament voor de print"},"Mostrar pantalla al iniciar":{"en":"Show printer screen on start","fr":"Afficher l'écran au démarrage","de":"Bildschirm beim Start anzeigen","it":"Mostra schermo all'avvio","pt":"Mostrar ecrã ao iniciar","nl":"Scherm tonen bij start"},"Mostrar potencia, energía y costes":{"en":"Show power, energy and costs","fr":"Afficher puissance, énergie et coûts","de":"Leistung, Energie und Kosten anzeigen","it":"Mostra potenza, energia e costi","pt":"Mostrar potência, energia e custos","nl":"Vermogen, energie en kosten tonen"},"Mostrar gráficos de impresión":{"en":"Show print charts","fr":"Afficher les graphiques d'impression","de":"Druckdiagramme anzeigen","it":"Mostra grafici di stampa","pt":"Mostrar gráficos de impressão","nl":"Printgrafieken tonen"},"Gráficos abiertos por defecto":{"en":"Charts expanded by default","fr":"Graphiques ouverts par défaut","de":"Diagramme standardmäßig geöffnet","it":"Grafici aperti per impostazione predefinita","pt":"Gráficos abertos por predefinição","nl":"Grafieken standaard geopend"},"Gráfico: potencia (W)":{"en":"Chart: power (W)","fr":"Graphique : puissance (W)","de":"Diagramm: Leistung (W)","it":"Grafico: potenza (W)","pt":"Gráfico: potência (W)","nl":"Grafiek: vermogen (W)"},"Gráfico: energía (kWh)":{"en":"Chart: energy (kWh)","fr":"Graphique : énergie (kWh)","de":"Diagramm: Energie (kWh)","it":"Grafico: energia (kWh)","pt":"Gráfico: energia (kWh)","nl":"Grafiek: energie (kWh)"},"Gráfico: coste eléctrico (€)":{"en":"Chart: electricity cost (€)","fr":"Graphique : coût électrique (€)","de":"Diagramm: Stromkosten (€)","it":"Grafico: costo elettrico (€)","pt":"Gráfico: custo elétrico (€)","nl":"Grafiek: elektriciteitskosten (€)"},"Gráficos personalizados y orden":{"en":"Custom charts and order","fr":"Graphiques personnalisés et ordre","de":"Benutzerdefinierte Diagramme und Reihenfolge","it":"Grafici personalizzati e ordine","pt":"Gráficos personalizados e ordem","nl":"Aangepaste grafieken en volgorde"},"Hasta 8 gráficos. Las entidades numéricas se registran mientras la tarjeta esté abierta.":{"en":"Up to 8 charts. Numeric entities are recorded while the card is open.","fr":"Jusqu'à 8 graphiques. Les entités numériques sont enregistrées tant que la carte est ouverte.","de":"Bis zu 8 Diagramme. Numerische Entitäten werden aufgezeichnet, solange die Karte geöffnet ist.","it":"Fino a 8 grafici. Le entità numeriche vengono registrate mentre la scheda è aperta.","pt":"Até 8 gráficos. As entidades numéricas são registadas enquanto o cartão estiver aberto.","nl":"Tot 8 grafieken. Numerieke entiteiten worden vastgelegd zolang de kaart open is."},"Gráfico ":{"en":"Chart ","fr":"Graphique ","de":"Diagramm ","it":"Grafico ","pt":"Gráfico ","nl":"Grafiek "},"Subir":{"en":"Move up","fr":"Monter","de":"Nach oben","it":"Sposta su","pt":"Subir","nl":"Omhoog"},"Bajar":{"en":"Move down","fr":"Descendre","de":"Nach unten","it":"Sposta giù","pt":"Descer","nl":"Omlaag"},"Eliminar gráfico":{"en":"Delete chart","fr":"Supprimer le graphique","de":"Diagramm löschen","it":"Elimina grafico","pt":"Eliminar gráfico","nl":"Grafiek verwijderen"},"Entidad HA":{"en":"HA entity","fr":"Entité HA","de":"HA-Entität","it":"Entità HA","pt":"Entidade HA","nl":"HA-entiteit"},"Entidad de Home Assistant":{"en":"Home Assistant entity","fr":"Entité Home Assistant","de":"Home Assistant-Entität","it":"Entità Home Assistant","pt":"Entidade do Home Assistant","nl":"Home Assistant-entiteit"},"Añadir gráfico":{"en":"Add chart","fr":"Ajouter un graphique","de":"Diagramm hinzufügen","it":"Aggiungi grafico","pt":"Adicionar gráfico","nl":"Grafiek toevoegen"},"Nombre de la tarjeta":{"en":"Card name","fr":"Nom de la carte","de":"Kartenname","it":"Nome scheda","pt":"Nome do cartão","nl":"Kaartnaam"},"Orden de bloques":{"en":"Block order","fr":"Ordre des blocs","de":"Blockreihenfolge","it":"Ordine dei blocchi","pt":"Ordem dos blocos","nl":"Blokvolgorde"},"Arrastra para ordenar · Alt + flechas":{"en":"Drag to reorder · Alt + arrows","fr":"Glisser pour réordonner · Alt + flèches","de":"Ziehen zum Sortieren · Alt + Pfeile","it":"Trascina per riordinare · Alt + frecce","pt":"Arraste para ordenar · Alt + setas","nl":"Sleep om te ordenen · Alt + pijlen"},"Mover ":{"en":"Move ","fr":"Déplacer ","de":"Verschieben: ","it":"Sposta ","pt":"Mover ","nl":"Verplaats "},"Subir bloque":{"en":"Move block up","fr":"Monter le bloc","de":"Block nach oben","it":"Sposta blocco su","pt":"Subir bloco","nl":"Blok omhoog"},"Bajar bloque":{"en":"Move block down","fr":"Descendre le bloc","de":"Block nach unten","it":"Sposta blocco giù","pt":"Descer bloco","nl":"Blok omlaag"},"Ver propiedades de la bobina":{"en":"View spool properties","fr":"Voir les propriétés de la bobine","de":"Spuleneigenschaften anzeigen","it":"Vedi proprietà bobina","pt":"Ver propriedades da bobina","nl":"Spoeleigenschappen bekijken"},"Aviso de filamento en la bobina ":{"en":"Filament warning on spool ","fr":"Alerte filament sur la bobine ","de":"Filamentwarnung an Spule ","it":"Avviso filamento sulla bobina ","pt":"Aviso de filamento na bobina ","nl":"Filamentwaarschuwing op spoel "}," · Revisa el filamento":{"en":" · Check filament","fr":" · Vérifiez le filament","de":" · Filament prüfen","it":" · Controlla il filamento","pt":" · Verifique o filamento","nl":" · Controleer het filament"}," · Puede ser de una impresión anterior":{"en":" · May be from a previous print","fr":" · Peut provenir d'une impression précédente","de":" · Kann von einem früheren Druck stammen","it":" · Potrebbe essere di una stampa precedente","pt":" · Pode ser de uma impressão anterior","nl":" · Kan van een eerdere print zijn"},"Potencia (W)":{"en":"Power (W)","fr":"Puissance (W)","de":"Leistung (W)","it":"Potenza (W)","pt":"Potência (W)","nl":"Vermogen (W)"},"Energía (kWh)":{"en":"Energy (kWh)","fr":"Énergie (kWh)","de":"Energie (kWh)","it":"Energia (kWh)","pt":"Energia (kWh)","nl":"Energie (kWh)"},"Coste eléctrico (€)":{"en":"Electricity cost (€)","fr":"Coût électrique (€)","de":"Stromkosten (€)","it":"Costo elettrico (€)","pt":"Custo elétrico (€)","nl":"Elektriciteitskosten (€)"},"Muestras tomadas mientras la tarjeta está abierta":{"en":"Samples collected while the card is open","fr":"Échantillons relevés pendant que la carte est ouverte","de":"Messwerte, solange die Karte geöffnet ist","it":"Campioni raccolti mentre la scheda è aperta","pt":"Amostras recolhidas enquanto o cartão está aberto","nl":"Metingen verzameld terwijl de kaart open is"},"Energía impresión":{"en":"Print energy","fr":"Énergie d'impression","de":"Druckenergie","it":"Energia stampa","pt":"Energia da impressão","nl":"Printenergie"},"Electricidad":{"en":"Electricity","fr":"Électricité","de":"Strom","it":"Elettricità","pt":"Eletricidade","nl":"Elektriciteit"},"Total":{"en":"Total","fr":"Total","de":"Gesamt","it":"Totale","pt":"Total","nl":"Totaal"},"Ampliar imagen del trabajo actual":{"en":"Enlarge current job image","fr":"Agrandir l'image de l'impression en cours","de":"Bild des aktuellen Drucks vergrößern","it":"Ingrandisci immagine della stampa attuale","pt":"Ampliar imagem da impressão atual","nl":"Afbeelding van huidige print vergroten"},"Ampliar imagen":{"en":"Enlarge image","fr":"Agrandir l'image","de":"Bild vergrößern","it":"Ingrandisci immagine","pt":"Ampliar imagem","nl":"Afbeelding vergroten"},"Actualización disponible":{"en":"Update available","fr":"Mise à jour disponible","de":"Update verfügbar","it":"Aggiornamento disponibile","pt":"Atualização disponível","nl":"Update beschikbaar"},"Brillo LED":{"en":"LED brightness","fr":"Luminosité LED","de":"LED-Helligkeit","it":"Luminosità LED","pt":"Brilho LED","nl":"LED-helderheid"},"Ampliación de imagen":{"en":"Image enlargement","fr":"Agrandissement de l'image","de":"Bildvergrößerung","it":"Ingrandimento immagine","pt":"Ampliação de imagem","nl":"Afbeelding vergroten"},"Cerrar":{"en":"Close","fr":"Fermer","de":"Schließen","it":"Chiudi","pt":"Fechar","nl":"Sluiten"},"No se puede apagar: hay una impresión activa o pausada.":{"en":"Cannot power off: a print is active or paused.","fr":"Impossible d'éteindre : une impression est en cours ou en pause.","de":"Ausschalten nicht möglich: Ein Druck läuft oder ist pausiert.","it":"Impossibile spegnere: una stampa è attiva o in pausa.","pt":"Não é possível desligar: há uma impressão ativa ou em pausa.","nl":"Uitschakelen niet mogelijk: er is een actieve of gepauzeerde print."},"¿Apagar la impresora Snapmaker U1?":{"en":"Turn off the Snapmaker U1 printer?","fr":"Éteindre l'imprimante Snapmaker U1 ?","de":"Snapmaker U1-Drucker ausschalten?","it":"Spegnere la stampante Snapmaker U1?","pt":"Desligar a impressora Snapmaker U1?","nl":"Snapmaker U1-printer uitschakelen?"},"No se pudo cambiar la alimentación de la impresora.":{"en":"Could not change printer power.","fr":"Impossible de modifier l'alimentation de l'imprimante.","de":"Druckerstrom konnte nicht geändert werden.","it":"Impossibile modificare l'alimentazione della stampante.","pt":"Não foi possível alterar a alimentação da impressora.","nl":"Printervoeding kon niet worden gewijzigd."},"Imagen del trabajo actual":{"en":"Current job image","fr":"Image de l'impression en cours","de":"Bild des aktuellen Drucks","it":"Immagine della stampa attuale","pt":"Imagem da impressão atual","nl":"Afbeelding van huidige print"},"Apagar impresora":{"en":"Turn off printer","fr":"Éteindre l'imprimante","de":"Drucker ausschalten","it":"Spegni stampante","pt":"Desligar impressora","nl":"Printer uitschakelen"},"Encender impresora":{"en":"Turn on printer","fr":"Allumer l'imprimante","de":"Drucker einschalten","it":"Accendi stampante","pt":"Ligar impressora","nl":"Printer inschakelen"},"Apagar luz LED":{"en":"Turn off LED light","fr":"Éteindre la lumière LED","de":"LED-Licht ausschalten","it":"Spegni luce LED","pt":"Desligar luz LED","nl":"LED-licht uitschakelen"},"Encender luz LED":{"en":"Turn on LED light","fr":"Allumer la lumière LED","de":"LED-Licht einschalten","it":"Accendi luce LED","pt":"Ligar luz LED","nl":"LED-licht inschakelen"},"Apagar":{"en":"Turn off","fr":"Éteindre","de":"Ausschalten","it":"Spegni","pt":"Desligar","nl":"Uitschakelen"},"Encender":{"en":"Turn on","fr":"Allumer","de":"Einschalten","it":"Accendi","pt":"Ligar","nl":"Inschakelen"},"sin lectura":{"en":"no reading","fr":"aucune lecture","de":"keine Messung","it":"nessuna lettura","pt":"sem leitura","nl":"geen meting"},": falta filamento":{"en":": filament missing","fr":" : filament manquant","de":": Filament fehlt","it":": filamento mancante","pt":": falta filamento","nl":": filament ontbreekt"},": filamento insuficiente (":{"en":": insufficient filament (","fr":" : filament insuffisant (","de":": unzureichendes Filament (","it":": filamento insufficiente (","pt":": filamento insuficiente (","nl":": onvoldoende filament ("}," g con margen)":{"en":" g with margin)","fr":" g avec marge)","de":" g mit Zuschlag)","it":" g con margine)","pt":" g com margem)","nl":" g met marge)"},"Vista previa: apartado disponible cuando la impresora esté encendida o tenga datos.":{"en":"Preview: section available when the printer is powered on or data is present.","fr":"Aperçu : section disponible lorsque l'imprimante est allumée ou que des données sont présentes.","de":"Vorschau: Abschnitt verfügbar, wenn der Drucker eingeschaltet ist oder Daten vorliegen.","it":"Anteprima: sezione disponibile quando la stampante è accesa o sono presenti dati.","pt":"Pré-visualização: secção disponível quando a impressora estiver ligada ou tiver dados.","nl":"Voorbeeld: sectie beschikbaar wanneer de printer aan staat of gegevens aanwezig zijn."},"Estado y encendido":{"en":"Status and power","fr":"État et alimentation","de":"Status und Strom","it":"Stato e alimentazione","pt":"Estado e alimentação","nl":"Status en voeding"},"Imagen de la impresora":{"en":"Printer image","fr":"Image de l'imprimante","de":"Druckerbild","it":"Immagine stampante","pt":"Imagem da impressora","nl":"Printerafbeelding"},"Progreso y temperaturas":{"en":"Progress and temperatures","fr":"Progression et températures","de":"Fortschritt und Temperaturen","it":"Avanzamento e temperature","pt":"Progresso e temperaturas","nl":"Voortgang en temperaturen"},"Trabajo actual y avisos":{"en":"Current job and alerts","fr":"Impression en cours et alertes","de":"Aktueller Druck und Hinweise","it":"Stampa attuale e avvisi","pt":"Impressão atual e avisos","nl":"Huidige print en meldingen"},"Filamento del trabajo":{"en":"Job filament","fr":"Filament de l'impression","de":"Druckfilament","it":"Filamento della stampa","pt":"Filamento da impressão","nl":"Printfilament"},"Potencia, energía y costes":{"en":"Power, energy and costs","fr":"Puissance, énergie et coûts","de":"Leistung, Energie und Kosten","it":"Potenza, energia e costi","pt":"Potência, energia e custos","nl":"Vermogen, energie en kosten"},"Gráficos de impresión":{"en":"Print charts","fr":"Graphiques d'impression","de":"Druckdiagramme","it":"Grafici di stampa","pt":"Gráficos de impressão","nl":"Printgrafieken"},"Cámara en directo":{"en":"Live camera","fr":"Caméra en direct","de":"Live-Kamera","it":"Telecamera live","pt":"Câmara ao vivo","nl":"Live camera"},"Pantalla de la impresora":{"en":"Printer screen","fr":"Écran de l'imprimante","de":"Druckerbildschirm","it":"Schermo stampante","pt":"Ecrã da impressora","nl":"Printerscherm"},"Iluminación":{"en":"Lighting","fr":"Éclairage","de":"Beleuchtung","it":"Illuminazione","pt":"Iluminação","nl":"Verlichting"},"Progreso (%)":{"en":"Progress (%)","fr":"Progression (%)","de":"Fortschritt (%)","it":"Avanzamento (%)","pt":"Progresso (%)","nl":"Voortgang (%)"},"Cabezal activo (T0–T3)":{"en":"Active toolhead (T0–T3)","fr":"Tête active (T0–T3)","de":"Aktiver Druckkopf (T0–T3)","it":"Testina attiva (T0–T3)","pt":"Cabeça ativa (T0–T3)","nl":"Actieve printkop (T0–T3)"},"Temperatura T0":{"en":"T0 temperature","fr":"Température T0","de":"Temperatur T0","it":"Temperatura T0","pt":"Temperatura T0","nl":"Temperatuur T0"},"Temperatura T1":{"en":"T1 temperature","fr":"Température T1","de":"Temperatur T1","it":"Temperatura T1","pt":"Temperatura T1","nl":"Temperatuur T1"},"Temperatura T2":{"en":"T2 temperature","fr":"Température T2","de":"Temperatur T2","it":"Temperatura T2","pt":"Temperatura T2","nl":"Temperatuur T2"},"Temperatura T3":{"en":"T3 temperature","fr":"Température T3","de":"Temperatur T3","it":"Temperatura T3","pt":"Temperatura T3","nl":"Temperatuur T3"},"Miniatura":{"en":"Thumbnail","fr":"Miniature","de":"Vorschaubild","it":"Anteprima","pt":"Miniatura","nl":"Miniatuur"},"Cámara":{"en":"Camera","fr":"Caméra","de":"Kamera","it":"Fotocamera","pt":"Câmara","nl":"Camera"},"Potencia eléctrica":{"en":"Electric power","fr":"Puissance électrique","de":"Elektrische Leistung","it":"Potenza elettrica","pt":"Potência elétrica","nl":"Elektrisch vermogen"},"Precio de electricidad":{"en":"Electricity price","fr":"Prix de l'électricité","de":"Strompreis","it":"Prezzo elettricità","pt":"Preço da eletricidade","nl":"Elektriciteitsprijs"},"detectada":{"en":"detected","fr":"détectée","de":"erkannt","it":"rilevata","pt":"detetada","nl":"gedetecteerd"},"no detectada":{"en":"not detected","fr":"non détectée","de":"nicht erkannt","it":"non rilevata","pt":"não detetada","nl":"niet gedetecteerd"},"Los campos opcionales pueden dejarse vacíos. La configuración avanzada siempre estará disponible.":{"en":"Optional fields can be left empty. Advanced configuration remains available.","fr":"Les champs facultatifs peuvent rester vides. La configuration avancée restera disponible.","de":"Optionale Felder können leer bleiben. Die erweiterte Konfiguration bleibt verfügbar.","it":"I campi opzionali possono restare vuoti. La configurazione avanzata resterà disponibile.","pt":"Os campos opcionais podem ficar vazios. A configuração avançada estará sempre disponível.","nl":"Optionele velden mogen leeg blijven. Geavanceerde configuratie blijft beschikbaar."},"Selecciona el estado de la impresora y el estado de impresión para continuar.":{"en":"Select the printer status and print status to continue.","fr":"Sélectionnez l'état de l'imprimante et l'état d'impression pour continuer.","de":"Wähle Druckerstatus und Druckstatus, um fortzufahren.","it":"Seleziona lo stato della stampante e lo stato di stampa per continuare.","pt":"Selecione o estado da impressora e o estado de impressão para continuar.","nl":"Selecteer de printerstatus en printstatus om door te gaan."},"Arrastra los seis puntos para cambiar el orden de los bloques completos. También puedes usar Alt + ↑/↓ o los botones de flecha. El orden se guarda en esta tarjeta.":{"en":"Drag the six-dot handle to reorder complete blocks. Alt + ↑/↓ and arrow buttons also work. Order is saved in this card.","fr":"Glissez la poignée à six points pour réordonner les blocs complets. Alt + ↑/↓ et les boutons flèches fonctionnent aussi. L'ordre est enregistré dans cette carte.","de":"Ziehe am Sechs-Punkte-Griff, um ganze Blöcke zu sortieren. Alt + ↑/↓ und die Pfeiltasten funktionieren auch. Die Reihenfolge wird in dieser Karte gespeichert.","it":"Trascina la maniglia a sei punti per riordinare i blocchi completi. Funzionano anche Alt + ↑/↓ e i pulsanti freccia. L'ordine viene salvato in questa scheda.","pt":"Arraste o manípulo de seis pontos para reordenar blocos completos. Alt + ↑/↓ e os botões de seta também funcionam. A ordem fica guardada neste cartão.","nl":"Sleep aan de greep met zes stippen om hele blokken te ordenen. Alt + ↑/↓ en de pijlknoppen werken ook. De volgorde wordt in deze kaart opgeslagen."},"Opciones detectadas":{"en":"Detected options","fr":"Options détectées","de":"Erkannte Optionen","it":"Opzioni rilevate","pt":"Opções detetadas","nl":"Gedetecteerde opties"},"Usar esta opción":{"en":"Use this option","fr":"Utiliser cette option","de":"Diese Option verwenden","it":"Usa questa opzione","pt":"Usar esta opção","nl":"Deze optie gebruiken"},"Altura de la pantalla táctil (%)":{"en":"Touch screen height (%)","fr":"Hauteur de l'écran tactile (%)","de":"Höhe des Touchscreens (%)","it":"Altezza dello schermo touch (%)","pt":"Altura do ecrã tátil (%)","nl":"Hoogte aanraakscherm (%)"},"Elige la cámara de pantalla o la pantalla táctil Ingress detectada.":{"en":"Choose the screen camera or the detected Ingress touch screen.","fr":"Choisissez la caméra d'écran ou l'écran tactile Ingress détecté.","de":"Wähle die Bildschirmkamera oder den erkannten Ingress-Touchscreen.","it":"Scegli la fotocamera dello schermo o lo schermo touch Ingress rilevato.","pt":"Escolhe a câmara do ecrã ou o ecrã tátil Ingress detetado.","nl":"Kies de schermcamera of het gedetecteerde Ingress-aanraakscherm."}};
+const SNAPMAKER_V033_I18N={"Descargar filamento": {"en": "Unload filament", "fr": "Décharger le filament", "de": "Filament entladen", "it": "Scarica filamento", "pt": "Descarregar filamento", "nl": "Filament ontladen"}, "Descargar": {"en": "Unload", "fr": "Décharger", "de": "Entladen", "it": "Scarica", "pt": "Descarregar", "nl": "Ontladen"}, "¿Descargar el filamento de la bobina ": {"en": "Unload the filament from spool ", "fr": "Décharger le filament de la bobine ", "de": "Filament von Spule ", "it": "Scaricare il filamento dalla bobina ", "pt": "Descarregar o filamento da bobina ", "nl": "Filament van spoel "}, "? La impresora calentará el cabezal y retirará el filamento.": {"en": "? The printer will heat the toolhead and retract the filament.", "fr": " ? L'imprimante chauffera la tête et rétractera le filament.", "de": " entladen? Der Drucker heizt den Druckkopf auf und zieht das Filament zurück.", "it": "? La stampante riscalderà la testina e ritirerà il filamento.", "pt": "? A impressora aquecerá a cabeça e retrairá o filamento.", "nl": " ontladen? De printer warmt de printkop op en trekt het filament terug."}, "No se pudo descargar el filamento. Revisa la conexión de la impresora.": {"en": "Could not unload the filament. Check the printer connection.", "fr": "Impossible de décharger le filament. Vérifiez la connexion de l'imprimante.", "de": "Filament konnte nicht entladen werden. Druckerverbindung prüfen.", "it": "Impossibile scaricare il filamento. Controlla la connessione della stampante.", "pt": "Não foi possível descarregar o filamento. Verifique a ligação da impressora.", "nl": "Filament ontladen mislukt. Controleer de printerverbinding."}, "Mostrar detección de bandeja": {"en": "Show bed detection", "fr": "Afficher la détection du plateau", "de": "Druckbett-Erkennung anzeigen", "it": "Mostra rilevamento piano", "pt": "Mostrar deteção da mesa", "nl": "Beddetectie tonen"}, "Entidad de detección de bandeja (opcional)": {"en": "Bed detection entity (optional)", "fr": "Entité de détection du plateau (facultatif)", "de": "Entität für Druckbett-Erkennung (optional)", "it": "Entità rilevamento piano (facoltativa)", "pt": "Entidade de deteção da mesa (opcional)", "nl": "Entiteit voor beddetectie (optioneel)"}, "Bandeja": {"en": "Bed", "fr": "Plateau", "de": "Druckbett", "it": "Piano", "pt": "Mesa", "nl": "Bed"}, "Objeto en la bandeja": {"en": "Object on the bed", "fr": "Objet sur le plateau", "de": "Objekt auf dem Druckbett", "it": "Oggetto sul piano", "pt": "Objeto na mesa", "nl": "Object op het bed"}, "Bandeja vacía": {"en": "Bed empty", "fr": "Plateau vide", "de": "Druckbett leer", "it": "Piano vuoto", "pt": "Mesa vazia", "nl": "Bed leeg"}, "Sin resultado de detección": {"en": "No detection result", "fr": "Aucun résultat de détection", "de": "Kein Erkennungsergebnis", "it": "Nessun risultato di rilevamento", "pt": "Sem resultado de deteção", "nl": "Geen detectieresultaat"}, "La detección clean_bed de la impresora actúa al iniciar la impresión; Home Assistant no expone su resultado.": {"en": "The printer clean_bed detection runs when a print starts; Home Assistant does not expose its result.", "fr": "La détection clean_bed de l'imprimante agit au début de l'impression ; Home Assistant n'expose pas son résultat.", "de": "Die clean_bed-Erkennung des Druckers läuft beim Druckstart; Home Assistant stellt ihr Ergebnis nicht bereit.", "it": "Il rilevamento clean_bed della stampante agisce all'avvio della stampa; Home Assistant non ne espone il risultato.", "pt": "A deteção clean_bed da impressora atua no início da impressão; o Home Assistant não expõe o resultado.", "nl": "De clean_bed-detectie van de printer werkt bij de start van een print; Home Assistant stelt het resultaat niet beschikbaar.", "Sin dato de sensor": {"en": "No sensor data", "fr": "Aucune donnée de capteur", "de": "Keine Sensordaten", "it": "Nessun dato sensore", "pt": "Sem dados do sensor", "nl": "Geen sensorgegevens"}, "Filamento en cabezal T": {"en": "Filament in toolhead T", "fr": "Filament dans la tête T", "de": "Filament im Druckkopf T", "it": "Filamento nella testina T", "pt": "Filamento na cabeça T", "nl": "Filament in printkop T"}}, "Cargar": {"en": "Load", "fr": "Charger", "de": "Laden", "it": "Carica", "pt": "Carregar", "nl": "Laden"}, "Cargar filamento": {"en": "Load filament", "fr": "Charger le filament", "de": "Filament laden", "it": "Carica filamento", "pt": "Carregar filamento", "nl": "Filament laden"}, "¿Cargar el filamento de la bobina ": {"en": "Load the filament from spool ", "fr": "Charger le filament de la bobine ", "de": "Filament von Spule laden: ", "it": "Caricare il filamento della bobina ", "pt": "Carregar o filamento da bobina ", "nl": "Filament van spoel laden: "}, "? La impresora calentará el cabezal y cargará el filamento.": {"en": "? The printer will heat the toolhead and load the filament.", "fr": " ? L'imprimante chauffera la tête et chargera le filament.", "de": "? Der Drucker heizt den Kopf auf und lädt das Filament.", "it": "? La stampante riscalderà la testina e caricherà il filamento.", "pt": "? A impressora aquecerá a cabeça e carregará o filamento.", "nl": "? De printer verwarmt de kop en laadt het filament."}, "No se pudo cargar el filamento. Revisa la conexión de la impresora.": {"en": "Could not load the filament. Check the printer connection.", "fr": "Impossible de charger le filament. Vérifiez la connexion de l'imprimante.", "de": "Filament konnte nicht geladen werden. Prüfe die Druckerverbindung.", "it": "Impossibile caricare il filamento. Controlla la connessione della stampante.", "pt": "Não foi possível carregar o filamento. Verifique a ligação da impressora.", "nl": "Filament laden mislukt. Controleer de printerverbinding."}, "Acciones de bobina al tocarla (cargar/descargar)": {"en": "Spool actions on tap (load/unload)", "fr": "Actions de bobine au toucher (charger/décharger)", "de": "Spulenaktionen beim Antippen (Laden/Entladen)", "it": "Azioni bobina al tocco (carica/scarica)", "pt": "Ações da bobina ao tocar (carregar/descarregar)", "nl": "Spoelacties bij aanraken (laden/ontladen)"}, "Cargado y listo": {"en": "Loaded and ready", "fr": "Chargé et prêt", "de": "Geladen und bereit", "it": "Caricato e pronto", "pt": "Carregado e pronto", "nl": "Geladen en klaar"}, "Filamento colocado, no cargado": {"en": "Filament fitted, not loaded", "fr": "Filament en place, non chargé", "de": "Filament eingelegt, nicht geladen", "it": "Filamento inserito, non caricato", "pt": "Filamento colocado, não carregado", "nl": "Filament geplaatst, niet geladen"}, "Hueco vacío": {"en": "Empty slot", "fr": "Emplacement vide", "de": "Leerer Platz", "it": "Alloggiamento vuoto", "pt": "Ranhura vazia", "nl": "Lege sleuf"}, "Opciones de la bobina": {"en": "Spool options", "fr": "Options de la bobine", "de": "Spulenoptionen", "it": "Opzioni bobina", "pt": "Opções da bobina", "nl": "Spoelopties"}, "Bobina ": {"en": "Spool ", "fr": "Bobine ", "de": "Spule ", "it": "Bobina ", "pt": "Bobina ", "nl": "Spoel "},"Comprobar bandeja": {"en": "Check bed", "fr": "Vérifier le plateau", "de": "Druckbett prüfen", "it": "Controlla piano", "pt": "Verificar mesa", "nl": "Bed controleren"},"Comprobando…": {"en": "Checking…", "fr": "Vérification…", "de": "Prüfe…", "it": "Controllo…", "pt": "A verificar…", "nl": "Controleren…"},"Script de comprobación de bandeja (opcional)": {"en": "Bed check script (optional)", "fr": "Script de vérification du plateau (facultatif)", "de": "Skript zur Druckbettprüfung (optional)", "it": "Script controllo piano (facoltativo)", "pt": "Script de verificação da mesa (opcional)", "nl": "Bedcontrole-script (optioneel)"},"No se pudo comprobar la bandeja. Revisa el script de comprobación.": {"en": "Could not check the bed. Check the bed-check script.", "fr": "Impossible de vérifier le plateau. Vérifiez le script de vérification.", "de": "Druckbett konnte nicht geprüft werden. Prüfe das Prüfskript.", "it": "Impossibile controllare il piano. Controlla lo script di controllo.", "pt": "Não foi possível verificar a mesa. Verifique o script de verificação.", "nl": "Bed kon niet worden gecontroleerd. Controleer het controlescript."},"Placa en uso": {"en": "Plate in use", "fr": "Plateau occupé", "de": "Druckplatte in Benutzung", "it": "Piano in uso", "pt": "Mesa em uso", "nl": "Bed in gebruik"},"Placa libre": {"en": "Plate free", "fr": "Plateau libre", "de": "Druckplatte frei", "it": "Piano libero", "pt": "Mesa livre", "nl": "Bed vrij"},"Luz al 100% al encender la impresora": {"en": "Light at 100% when the printer turns on", "fr": "Lumière à 100 % à l'allumage de l'imprimante", "de": "Licht auf 100 % beim Einschalten des Druckers", "it": "Luce al 100% all'accensione della stampante", "pt": "Luz a 100% ao ligar a impressora", "nl": "Licht op 100% bij het inschakelen van de printer"},"Halo de luz en la imagen de la impresora": {"en": "Light halo on the printer image", "fr": "Halo lumineux sur l'image de l'imprimante", "de": "Lichthalo auf dem Druckerbild", "it": "Alone luminoso sull'immagine della stampante", "pt": "Halo de luz na imagem da impressora", "nl": "Lichthalo op de printerafbeelding"},"Ver entidad de temperatura de cama": {"en": "View bed temperature entity", "fr": "Voir l'entité de température du plateau", "de": "Betttemperatur-Entität anzeigen", "it": "Mostra entità temperatura piano", "pt": "Ver entidade de temperatura da mesa", "nl": "Bedtemperatuur-entiteit bekijken"},"Ver entidad de temperatura del cabezal": {"en": "View toolhead temperature entity", "fr": "Voir l'entité de température de la tête", "de": "Kopftemperatur-Entität anzeigen", "it": "Mostra entità temperatura testina", "pt": "Ver entidade de temperatura da cabeça", "nl": "Koptemperatuur-entiteit bekijken"},"Pantalla de la impresora como cámara. La pantalla táctil Ingress está aparcada; actívala en Mostrar pantalla táctil Ingress (aparcada).": {"en": "Printer screen as camera. The Ingress touch screen is parked; enable it under Show Ingress touch screen (parked).", "fr": "Écran de l'imprimante en caméra. L'écran tactile Ingress est en pause ; activez-le dans Afficher l'écran tactile Ingress (en pause).", "de": "Druckerbildschirm als Kamera. Der Ingress-Touchscreen ist pausiert; aktiviere ihn unter Ingress-Touchscreen anzeigen (pausiert).", "it": "Schermo stampante come telecamera. Lo schermo tattile Ingress è in pausa; attivalo in Mostra schermo tattile Ingress (in pausa).", "pt": "Ecrã da impressora como câmara. O ecrã tátil Ingress está em pausa; ative-o em Mostrar ecrã tátil Ingress (em pausa).", "nl": "Printerscherm als camera. Het Ingress-aanraakscherm is geparkeerd; schakel het in bij Ingress-aanraakscherm tonen (geparkeerd)."},"Mostrar pantalla táctil Ingress (aparcada)": {"en": "Show Ingress touch screen (parked)", "fr": "Afficher l'écran tactile Ingress (en pause)", "de": "Ingress-Touchscreen anzeigen (pausiert)", "it": "Mostra schermo tattile Ingress (in pausa)", "pt": "Mostrar ecrã tátil Ingress (em pausa)", "nl": "Ingress-aanraakscherm tonen (geparkeerd)"},"Cámara extra superior de inspección de placa (opcional)": {"en": "Extra top bed-inspection camera (optional)", "fr": "Caméra supérieure supplémentaire d'inspection du plateau (facultatif)", "de": "Zusätzliche obere Kamera zur Druckbettprüfung (optional)", "it": "Telecamera superiore extra per ispezione piano (facoltativa)", "pt": "Câmara superior extra de inspeção da mesa (opcional)", "nl": "Extra bovenste camera voor bedinspectie (optioneel)"},"Descargando…":{"en":"Unloading…","fr":"Déchargement…","de":"Entladen…","it":"Scaricamento…","pt":"A descarregar…","nl":"Ontladen…"},"Cargando…":{"en":"Loading…","fr":"Chargement…","de":"Laden…","it":"Caricamento…","pt":"A carregar…","nl":"Laden…"}};
+
+// v0.3.3-beta.22: advanced Spoolman spool properties. Keyed
+// strings so every label exists in all seven languages; only
+// fields really present in Home Assistant are rendered.
+const SNAPMAKER_SPOOL_I18N={
+ properties:{es:"Propiedades de la bobina",en:"Spool properties",fr:"Propriétés de la bobine",de:"Spuleneigenschaften",it:"Proprietà della bobina",pt:"Propriedades da bobina",nl:"Spoeleigenschappen"},
+ spool:{es:"Bobina",en:"Spool",fr:"Bobine",de:"Spule",it:"Bobina",pt:"Bobina",nl:"Spoel"},
+ openEntity:{es:"Abrir entidad en Home Assistant",en:"Open entity in Home Assistant",fr:"Ouvrir l’entité dans Home Assistant",de:"Entität in Home Assistant öffnen",it:"Apri entità in Home Assistant",pt:"Abrir entidade no Home Assistant",nl:"Entiteit openen in Home Assistant"},
+ close:{es:"Cerrar",en:"Close",fr:"Fermer",de:"Schließen",it:"Chiudi",pt:"Fechar",nl:"Sluiten"},
+ filament:{es:"Filamento",en:"Filament",fr:"Filament",de:"Filament",it:"Filamento",pt:"Filamento",nl:"Filament"},
+ vendor:{es:"Marca",en:"Brand",fr:"Marque",de:"Marke",it:"Marca",pt:"Marca",nl:"Merk"},
+ material:{es:"Material",en:"Material",fr:"Matériau",de:"Material",it:"Materiale",pt:"Material",nl:"Materiaal"},
+ color:{es:"Color",en:"Colour",fr:"Couleur",de:"Farbe",it:"Colore",pt:"Cor",nl:"Kleur"},
+ remaining:{es:"Restante",en:"Remaining",fr:"Restant",de:"Verbleibend",it:"Rimanente",pt:"Restante",nl:"Resterend"},
+ initial:{es:"Inicial",en:"Initial",fr:"Initial",de:"Anfänglich",it:"Iniziale",pt:"Inicial",nl:"Initieel"},
+ used:{es:"Usado",en:"Used",fr:"Utilisé",de:"Verbraucht",it:"Usato",pt:"Usado",nl:"Gebruikt"},
+ remainingLength:{es:"Longitud restante",en:"Remaining length",fr:"Longueur restante",de:"Restlänge",it:"Lunghezza rimanente",pt:"Comprimento restante",nl:"Resterende lengte"},
+ usedLength:{es:"Longitud usada",en:"Used length",fr:"Longueur utilisée",de:"Verbrauchte Länge",it:"Lunghezza usata",pt:"Comprimento usado",nl:"Gebruikte lengte"},
+ diameter:{es:"Diámetro",en:"Diameter",fr:"Diamètre",de:"Durchmesser",it:"Diametro",pt:"Diâmetro",nl:"Diameter"},
+ density:{es:"Densidad",en:"Density",fr:"Densité",de:"Dichte",it:"Densità",pt:"Densidade",nl:"Dichtheid"},
+ extruderTemp:{es:"Temperatura de extrusor recomendada",en:"Recommended extruder temperature",fr:"Température d’extrudeur recommandée",de:"Empfohlene Extrudertemperatur",it:"Temperatura estrusore consigliata",pt:"Temperatura do extrusor recomendada",nl:"Aanbevolen extrudertemperatuur"},
+ bedTemp:{es:"Temperatura de cama recomendada",en:"Recommended bed temperature",fr:"Température de plateau recommandée",de:"Empfohlene Betttemperatur",it:"Temperatura piano consigliata",pt:"Temperatura da mesa recomendada",nl:"Aanbevolen bedtemperatuur"},
+ price:{es:"Precio del filamento",en:"Filament price",fr:"Prix du filament",de:"Filamentpreis",it:"Prezzo del filamento",pt:"Preço do filamento",nl:"Filamentprijs"},
+ emptySpoolWeight:{es:"Peso de la bobina vacía",en:"Empty spool weight",fr:"Poids de la bobine vide",de:"Leerspulengewicht",it:"Peso bobina vuota",pt:"Peso da bobina vazia",nl:"Gewicht lege spoel"},
+ location:{es:"Ubicación",en:"Location",fr:"Emplacement",de:"Standort",it:"Posizione",pt:"Localização",nl:"Locatie"},
+ lot:{es:"Lote",en:"Lot",fr:"Lot",de:"Charge",it:"Lotto",pt:"Lote",nl:"Partij"},
+ comment:{es:"Comentario",en:"Comment",fr:"Commentaire",de:"Kommentar",it:"Commento",pt:"Comentário",nl:"Opmerking"},
+ registered:{es:"Registrada",en:"Registered",fr:"Enregistrée",de:"Registriert",it:"Registrata",pt:"Registada",nl:"Geregistreerd"},
+ firstUsed:{es:"Primer uso",en:"First used",fr:"Première utilisation",de:"Erste Verwendung",it:"Primo uso",pt:"Primeira utilização",nl:"Eerst gebruikt"},
+ lastUsed:{es:"Último uso",en:"Last used",fr:"Dernière utilisation",de:"Zuletzt verwendet",it:"Ultimo uso",pt:"Última utilização",nl:"Laatst gebruikt"},
+ archived:{es:"Archivada",en:"Archived",fr:"Archivée",de:"Archiviert",it:"Archiviata",pt:"Arquivada",nl:"Gearchiveerd"},
+ yes:{es:"Sí",en:"Yes",fr:"Oui",de:"Ja",it:"Sì",pt:"Sim",nl:"Ja"},
+ identification:{es:"Identificación",en:"Identification",fr:"Identification",de:"Identifizierung",it:"Identificazione",pt:"Identificação",nl:"Identificatie"},
+ byUid:{es:"UID de etiqueta exacto",en:"Exact tag UID",fr:"UID d’étiquette exact",de:"Exakte Tag-UID",it:"UID etichetta esatto",pt:"UID exato da etiqueta",nl:"Exacte tag-UID"},
+ byConfiguredId:{es:"ID de Spoolman configurado",en:"Configured Spoolman ID",fr:"ID Spoolman configuré",de:"Konfigurierte Spoolman-ID",it:"ID Spoolman configurato",pt:"ID Spoolman configurado",nl:"Geconfigureerde Spoolman-ID"},
+ byWeightEntity:{es:"Entidad de peso Spoolman configurada",en:"Configured Spoolman weight entity",fr:"Entité de poids Spoolman configurée",de:"Konfigurierte Spoolman-Gewichtsentität",it:"Entità peso Spoolman configurata",pt:"Entidade de peso Spoolman configurada",nl:"Geconfigureerde Spoolman-gewichtsentiteit"},
+ byExactWeight:{es:"Peso y material exactos y únicos",en:"Unique exact weight and material",fr:"Poids et matériau exacts et uniques",de:"Eindeutiges exaktes Gewicht und Material",it:"Peso e materiale esatti e unici",pt:"Peso e material exatos e únicos",nl:"Uniek exact gewicht en materiaal"},
+ tagEntity:{es:"Etiqueta de la bobina (opcional, para UID Spoolman)",en:"Spool tag (optional, for Spoolman UID)",fr:"Étiquette de bobine (facultatif, pour UID Spoolman)",de:"Spulen-Tag (optional, für Spoolman-UID)",it:"Etichetta bobina (facoltativo, per UID Spoolman)",pt:"Etiqueta da bobina (opcional, para UID Spoolman)",nl:"Spoeltag (optioneel, voor Spoolman-UID)"},
+ spoolmanHelp:{es:"La bobina se identifica primero por el UID exacto de su etiqueta contra Spoolman. El ID configurado solo es respaldo cuando no hay UID; si no utilizas Spoolman, déjalo vacío.",en:"The spool is identified first by its exact tag UID against Spoolman. The configured ID is only a fallback when there is no UID; leave it empty if you do not use Spoolman.",fr:"La bobine est identifiée d’abord par l’UID exact de son étiquette dans Spoolman. L’ID configuré ne sert que sans UID ; laissez vide sans Spoolman.",de:"Die Spule wird zuerst über ihre exakte Tag-UID in Spoolman identifiziert. Die konfigurierte ID ist nur Ersatz ohne UID; ohne Spoolman leer lassen.",it:"La bobina viene identificata prima con l’UID esatto dell’etichetta in Spoolman. L’ID configurato è solo riserva senza UID; lascia vuoto senza Spoolman.",pt:"A bobina é identificada primeiro pelo UID exato da etiqueta no Spoolman. O ID configurado é apenas reserva sem UID; deixe vazio sem Spoolman.",nl:"De spoel wordt eerst geïdentificeerd via de exacte tag-UID in Spoolman. Het geconfigureerde ID is alleen reserve zonder UID; laat leeg zonder Spoolman."}
+};
+function snapmakerSpoolText(key,lang){const e=SNAPMAKER_SPOOL_I18N[key]||{};return e[lang]||e.en||e.es||key;}
+function snapmakerUidTokens(value){
+  if(Array.isArray(value)&&value.length&&value.every(v=>Number.isInteger(Number(v))&&Number(v)>=0&&Number(v)<=255))
+    return [value.map(v=>Number(v).toString(16).padStart(2,"0")).join("").toUpperCase()];
+  return String(value??"").split(/[\s,;|]+/).map(token=>token.replace(/^#/,"").replace(/[^0-9a-fA-F]/g,"").toUpperCase()).filter(token=>token.length>=6);
+}
+function snapmakerText(source,lang,fallback){if(lang==="es")return source;const v033=SNAPMAKER_V033_I18N[source];if(v033?.[lang])return v033[lang];const v021=SNAPMAKER_V021_I18N[source];return v021?.[lang]||CARD_I18N[lang]?.[source]||CARD_EXTRA_I18N[lang]?.[source]||CARD_EDITOR_I18N[lang]?.[source]||CARD_EDITOR_EXTRA_I18N[lang]?.[source]||fallback||v021?.en||CARD_I18N.en[source]||source;}
+function snapmakerHeadPresent(hass,config,i){const configured=config?.["tool"+i+"_head_present"];const id=configured||Object.keys(hass?.states||{}).find(x=>new RegExp("^binary_sensor\\.e"+i+"_filament(_|$)").test(x))||"";const v=id?hass?.states?.[id]?.state:"";return v==="on"?true:v==="off"?false:null;}
+// v0.3.3-beta.10: chamber-light halo strength in 4 degrees from
+// the real brightness of the configured light entity. Off or
+// unavailable means no halo (never invented); on without a
+// brightness attribute counts as degree 3.
+function snapmakerLightLevel(hass,config){
+  if(config?.show_light_halo===false)return 0;
+  const id=config?.led_light_entity;
+  const st=id?hass?.states?.[id]:null;
+  if(!st||st.state!=="on")return 0;
+  const b=Number(st.attributes?.brightness);
+  if(!Number.isFinite(b)||b<=0)return 3;
+  return Math.min(4,Math.max(1,Math.ceil((b/255)*4)));
+}
 function snapmakerLocale(lang){return {es:"es-ES",en:"en-US",fr:"fr-FR",de:"de-DE",it:"it-IT",pt:"pt-PT",nl:"nl-NL"}[lang]||"en-US";}
-function translateEditor(root,lang){if(lang==="es")return;const dictionary={...(CARD_EDITOR_I18N.en||{}),...(CARD_EDITOR_EXTRA_I18N.en||{}),...Object.fromEntries(Object.entries(SNAPMAKER_V021_I18N).map(([k,v])=>[k,v.en])),...(CARD_EDITOR_I18N[lang]||{}),...(CARD_EDITOR_EXTRA_I18N[lang]||{}),...Object.fromEntries(Object.entries(SNAPMAKER_V021_I18N).map(([k,v])=>[k,v[lang]||v.en]))};const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;while((node=walker.nextNode())){if(node.parentElement?.closest("style,script"))continue;let text=node.nodeValue;for(const [source,target] of Object.entries(dictionary).sort((a,b)=>b[0].length-a[0].length))text=text.split(source).join(target);node.nodeValue=text;}for(const element of root.querySelectorAll("[placeholder],[title],[aria-label]")){for(const attr of ["placeholder","title","aria-label"]){const original=element.getAttribute(attr);if(!original)continue;let translated=original;for(const [source,target] of Object.entries(dictionary).sort((a,b)=>b[0].length-a[0].length))translated=translated.split(source).join(target);if(translated!==original)element.setAttribute(attr,translated);}}}
+// v0.3.3-beta.15: travelling flow dots must contrast with the
+// filament itself. Lightened dots vanished on white filament
+// (user screenshot: printing white, tube looked still), while
+// dark dots would vanish on black. Pick the direction by
+// relative luminance and mix 80% toward black or white, keeping
+// a hint of the filament hue for mid colours.
+function snapmakerFlowColor(color){
+  const m=/^#?([0-9a-fA-F]{6})$/.exec(String(color||"").trim());
+  const rgb=m?[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)):[128,128,128];
+  const lin=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};
+  const lum=0.2126*lin(rgb[0])+0.7152*lin(rgb[1])+0.0722*lin(rgb[2]);
+  const target=lum>0.18?[17,17,17]:[255,255,255];
+  return "#"+rgb.map((v,i)=>Math.round(v+(target[i]-v)*0.8).toString(16).padStart(2,"0")).join("");
+}
+// v0.3.3-beta.16: bed check parked by default. A stale VACÍA
+// result (checked the night before, disc printed/placed later)
+// claimed "Placa libre" with the disc on the plate. The standard
+// camera cannot see the whole plate once the platform lowers, so
+// it can only ever detect occupied; free needs an extra top
+// inspection camera. Results also expire after 5 minutes and any
+// print-state change after the check invalidates them.
+function snapmakerBedCheckedAt(value,fallback){
+  const text=String(value||"").trim();
+  const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})[ ,]+(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(text);
+  if(m)return new Date(Number(m[3]),Number(m[2])-1,Number(m[1]),Number(m[4]),Number(m[5]),Number(m[6]||0)).getTime();
+  const parsed=Date.parse(text);
+  if(Number.isFinite(parsed))return parsed;
+  const fb=Date.parse(fallback||"");
+  return Number.isFinite(fb)?fb:NaN;
+}
+function translateEditor(root,lang){if(lang==="es")return;const dictionary={...Object.fromEntries(Object.entries(SNAPMAKER_V033_I18N).map(([k,v])=>[k,v.en])),...(CARD_EDITOR_I18N.en||{}),...(CARD_EDITOR_EXTRA_I18N.en||{}),...Object.fromEntries(Object.entries(SNAPMAKER_V021_I18N).map(([k,v])=>[k,v.en])),...(CARD_EDITOR_I18N[lang]||{}),...(CARD_EDITOR_EXTRA_I18N[lang]||{}),...Object.fromEntries(Object.entries(SNAPMAKER_V021_I18N).map(([k,v])=>[k,v[lang]||v.en]))};const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;while((node=walker.nextNode())){if(node.parentElement?.closest("style,script"))continue;let text=node.nodeValue;for(const [source,target] of Object.entries(dictionary).sort((a,b)=>b[0].length-a[0].length))text=text.split(source).join(target);node.nodeValue=text;}for(const element of root.querySelectorAll("[placeholder],[title],[aria-label]")){for(const attr of ["placeholder","title","aria-label"]){const original=element.getAttribute(attr);if(!original)continue;let translated=original;for(const [source,target] of Object.entries(dictionary).sort((a,b)=>b[0].length-a[0].length))translated=translated.split(source).join(target);if(translated!==original)element.setAttribute(attr,translated);}}}
 function cardLanguage(config,hass){const selected=config?.language||"auto";const supported=["es","en","fr","de","it","pt","nl"];if(selected!=="auto")return supported.includes(selected)?selected:"en";const detected=(hass?.language||navigator.language||"en").toLowerCase().split(/[-_]/)[0];return supported.includes(detected)?detected:"en";}
-function cardTranslate(text,language){if(language==="es")return text;const map={...CARD_I18N.en,...Object.fromEntries(Object.entries(SNAPMAKER_V021_I18N).map(([k,v])=>[k,v.en])),...(CARD_I18N[language]||{}),...(CARD_EXTRA_I18N[language]||{}),...Object.fromEntries(Object.entries(SNAPMAKER_V021_I18N).map(([k,v])=>[k,v[language]||v.en]))};const keys=Object.keys(map).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));return String(text).replace(new RegExp(keys.join("|"),"g"),match=>map[match]||match);}
+function cardTranslate(text,language){if(language==="es")return text;const map={...Object.fromEntries(Object.entries(SNAPMAKER_V033_I18N).map(([k,v])=>[k,v.en])),...CARD_I18N.en,...Object.fromEntries(Object.entries(SNAPMAKER_V021_I18N).map(([k,v])=>[k,v.en])),...(CARD_I18N[language]||{}),...Object.fromEntries(Object.entries(SNAPMAKER_V033_I18N).map(([k,v])=>[k,v[language]||v.en])),...(CARD_EXTRA_I18N[language]||{}),...Object.fromEntries(Object.entries(SNAPMAKER_V021_I18N).map(([k,v])=>[k,v[language]||v.en]))};const keys=Object.keys(map).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));return String(text).replace(new RegExp(keys.join("|"),"g"),match=>map[match]||match);}
 
 
 // v0.2.0 strings in every supported language (es source + en/fr/de/it/pt/nl).
@@ -80,6 +171,52 @@ function snapmakerLiveCameras(config){
   add(config?.live_camera,"");
   return out;
 }
+// Printer screen detection (v0.3.2-beta.6, fixed beta.7): the
+// Ingress touch screen is detected from the real Home Assistant
+// panel registry (hass.panels), never from a guessed slug. Real
+// panel shapes vary: add-on Ingress panels carry
+// component_name "ingress", panel_iframe "iframe", and the
+// hass_ingress integration registers through panel_custom, so its
+// panels arrive as component_name "custom" with the ingress
+// element in config._panel_custom (beta.6 filtered those out and
+// the panel was never detected). A panel whose path, title or
+// config names the printer and which carries Ingress evidence
+// yields /api/ingress/<panel>/screen/. The screen camera is
+// detected from GUI camera entities. Both options are offered
+// in the editor and in the block switch; the user picks.
+function snapmakerIngressTouchCandidates(hass){
+  const out=[];const seen=new Set();
+  const panels=Array.isArray(hass?.panels)
+    ?hass.panels.map(panel=>[panel?.url_path,panel])
+    :Object.entries(hass?.panels||{});
+  for(const [key,panel] of panels){
+    if(!panel||typeof panel!=="object")continue;
+    const urlPath=String(panel.url_path||key||"").trim().replace(/^\/+|\/+$/g,"");
+    const slug=urlPath.split("/")[0];
+    const title=String(panel.title||panel.sidebar_title||"");
+    const component=String(panel.component_name||"");
+    const config=(panel.config&&typeof panel.config==="object")?panel.config:{};
+    const custom=(config._panel_custom&&typeof config._panel_custom==="object")?config._panel_custom:{};
+    if(!/^[A-Za-z0-9_-]+$/.test(slug))continue;
+    const ingressEvidence=/ingress|iframe/i.test(component)
+      ||/ingress/i.test(String(custom.name||"")+" "+String(custom.module_url||custom.js_url||""))
+      ||typeof config.ingress==="string"&&config.ingress.trim()!==""
+      ||/ingress/i.test(String(panel.name||""));
+    if(!ingressEvidence)continue;
+    const identity=[urlPath,title,config.ingress,custom.name].filter(v=>typeof v==="string").join(" ");
+    if(!/snapmaker|fluidd|mainsail|moonraker|\bu1\b/i.test(identity))continue;
+    const url="/api/ingress/"+slug+"/screen/";
+    if(seen.has(url))continue;
+    seen.add(url);out.push({panel:slug,title:title||slug,url});
+  }
+  return out;
+}
+function snapmakerGuiCameraCandidates(hass){
+  return Object.entries(hass?.states||{})
+    .filter(([id,state])=>id.startsWith("camera.")&&/gui/i.test(id+" "+(state?.attributes?.friendly_name||""))&&/snapmaker|\bu1\b|printer|impresora/i.test(id+" "+(state?.attributes?.friendly_name||"")))
+    .map(([id,state])=>({entity:id,name:state?.attributes?.friendly_name||id,available:!["unknown","unavailable"].includes(state?.state)}))
+    .sort((a,b)=>Number(b.available)-Number(a.available)||a.entity.localeCompare(b.entity));
+}
 class SnapmakerU1Card extends HTMLElement {
   // Home Assistant sets preview=true in the card editor. Only this
   // temporary preview shows every block while the printer is powered off.
@@ -106,17 +243,37 @@ class SnapmakerU1Card extends HTMLElement {
     for(const cam of snapmakerLiveCameras(c))ids.add(cam.entity);
     for(let tool=0;tool<4;tool++){const tempId=this.resolveToolTemperatureEntity(tool);if(tempId)ids.add(tempId);}
     if(c.show_spoolman_inventory===true)for(const id of Object.keys(hass.states))if(/^sensor\.spoolman_spool_\d+(?:_color_hex|_filament_name|_vendor)?$/.test(id))ids.add(id);
+    // Beta.22: tag UID / Spoolman identity and the open spool
+    // properties panel must refresh with real HA data.
+    for(const id of Object.keys(hass.states))if(/^sensor\.spoolman_spool_\d+(?:_(?:extra_card_uids|filament_name|vendor|material|color_hex|location|lot_nr|comment|price))?$/.test(id)||/^sensor\.slot_[0-3]_tag/.test(id))ids.add(id);
     const language=cardLanguage(c,hass);
     const themeSignature=JSON.stringify([hass.themes?.darkMode,hass.themes?.theme,hass.themes?.themes?.[hass.themes?.theme]]);
     const changed=!this._lastHass||this._lastLanguage!==language||this._lastThemeSignature!==themeSignature||[...ids].some(id=>this._lastHass.states?.[id]!==hass.states?.[id]);
     this._lastHass=hass;
     this._lastLanguage=language;
     this._lastThemeSignature=themeSignature;
+    // v0.3.3-beta.10: light at 100% also when the printer is
+    // switched on outside this card, as long as the card is open
+    // to see the off->on transition. Guaranteeing it with the
+    // panel closed needs a Home Assistant automation (documented
+    // in the release notes); a frontend card cannot run then.
+    const powerEntityNow=this.resolvePowerSwitchEntity();
+    const powerStateNow=powerEntityNow?hass.states?.[powerEntityNow]?.state:undefined;
+    if(this._lastPowerState==="off"&&powerStateNow==="on"&&c.led_light_entity&&
+       c.led_full_on_power_on!==false&&!this.preview){
+      this._ledFullPendingUntil=Date.now()+180000;
+    }
+    if(powerStateNow==="on"||powerStateNow==="off")this._lastPowerState=powerStateNow;
     this.maybeApplyLedFullOnPowerOn();
-    if(changed)this.render();
+    // v0.3.3-beta.13: the chamber-light beam refreshes in place on
+    // every hass update, even while the embedded touch screen pauses
+    // full re-renders to protect its iframe. Turning the light on
+    // used to leave the beam stale until some tap forced a render.
+    this.updateLightHaloDom();
+    if(changed&&!this.touchScreenActive(hass))this.render();
   }
   connectedCallback() {
-    if(!this._energyRefreshTimer)this._energyRefreshTimer=setInterval(()=>{if(this.config&&this._hass)this.render();},10000);
+    if(!this._energyRefreshTimer)this._energyRefreshTimer=setInterval(()=>{if(this.config&&this._hass&&!this.touchScreenActive(this._hass))this.render();},10000);
     if(!this._cameraRefreshTimer)this._cameraRefreshTimer=setInterval(()=>{
       const img=this.shadowRoot?.querySelector(".camera-panel img.camera-image");
       const zoomImg=this.shadowRoot?.querySelector(".camera-zoom:not([hidden]) img.camera-zoom-image");
@@ -130,6 +287,7 @@ class SnapmakerU1Card extends HTMLElement {
     },2500);
   }
   disconnectedCallback() {
+    this.cleanupTouchScreenSession();
     if(this._fullscreenRenderListener){document.removeEventListener("fullscreenchange",this._fullscreenRenderListener);this._fullscreenRenderListener=null;}
     if(this._cameraRefreshTimer){clearInterval(this._cameraRefreshTimer);this._cameraRefreshTimer=null;}
     if(this._energyRefreshTimer){clearInterval(this._energyRefreshTimer);this._energyRefreshTimer=null;}
@@ -146,6 +304,30 @@ class SnapmakerU1Card extends HTMLElement {
   // the printer boots, so the order stays pending (max 3 minutes)
   // until the entity answers on/off, then fires once. Without a
   // configured light entity nothing happens.
+  // Update only the chamber-light beam classes/opacity in the
+  // existing DOM (photo, classic diagram, mini). Never re-renders,
+  // so an open Ingress touch-screen iframe is not reloaded and a
+  // running print is untouched. Returns false before first render.
+  updateLightHaloDom(){
+    if(!this.shadowRoot||!this.config)return false;
+    const level=snapmakerLightLevel(this._hass,this.config);
+    let updated=false;
+    for(const wrap of this.shadowRoot.querySelectorAll(".u1-photo-wrap")){
+      for(let i=0;i<=4;i++)wrap.classList.toggle("light-halo-"+i,i===level);
+      wrap.dataset.lightLevel=String(level);
+      updated=true;
+    }
+    for(const beam of this.shadowRoot.querySelectorAll(".classic-chamber-light")){
+      beam.setAttribute("opacity",String([0,.14,.24,.36,.5][level]));
+      updated=true;
+    }
+    for(const wrap of this.shadowRoot.querySelectorAll(".mini-photo-wrap")){
+      for(let i=0;i<=4;i++)wrap.classList.toggle("mini-light-halo-"+i,i===level);
+      wrap.dataset.lightLevel=String(level);
+      updated=true;
+    }
+    return updated;
+  }
   maybeApplyLedFullOnPowerOn(){
     if(!this._ledFullPendingUntil||this._ledFullApplying)return;
     if(Date.now()>this._ledFullPendingUntil){this._ledFullPendingUntil=0;return;}
@@ -192,6 +374,298 @@ class SnapmakerU1Card extends HTMLElement {
   powerButtonVisible(powerEntity){
     return Boolean(powerEntity)&&this.config?.show_power_button!==false;
   }
+  // Firmware version (v0.3.2): no companion integration and no new
+  // required entity. Resolution order: a configured or
+  // unambiguously auto-detected firmware entity (a sensor whose
+  // state is the version, or an update entity with
+  // installed_version), then the Home Assistant device registry
+  // sw_version of the printer device behind the configured
+  // entities (Lava/U1 Companion sets it; Moonraker's own device
+  // does not). The device value refreshes when that integration
+  // reloads, so a configured live entity always wins. Missing or
+  // ambiguous means no firmware line at all, never an invented
+  // version; show_firmware:false hides it.
+  resolveFirmwareVersion(){
+    const c=this.config||{};
+    if(c.show_firmware===false)return "";
+    const states=this._hass?.states||{};
+    const clean=value=>{
+      const text=String(value??"").trim();
+      return /^[A-Za-z0-9][A-Za-z0-9.+_-]{0,39}$/.test(text)&&!["unknown","unavailable","none","on","off"].includes(text.toLowerCase())?text:"";
+    };
+    let entityId=c.firmware_entity||"";
+    if(!entityId){
+      const matches=Object.keys(states).filter(id=>/^(sensor|update)\./.test(id)&&/(snapmaker|lava|u1)/i.test(id)&&/(firmware|software_version)/i.test(id)&&!/card/i.test(id));
+      if(matches.length===1)entityId=matches[0];
+    }
+    if(entityId&&states[entityId]){
+      const attrs=states[entityId].attributes||{};
+      const fromEntity=clean(attrs.installed_version)||clean(attrs.firmware_version)||clean(attrs.version)||clean(states[entityId].state);
+      if(fromEntity)return fromEntity;
+    }
+    const entities=this._hass?.entities||{},devices=this._hass?.devices||{};
+    const seen=new Set(),versions=[];
+    for(const id of [c.exception_sensor,c.active_tool,c.print_state,c.printer_state,c.update_available_sensor,...Object.values(c).filter(v=>typeof v==="string")]){
+      const deviceId=entities[id]?.device_id;
+      if(!deviceId||seen.has(deviceId))continue;
+      seen.add(deviceId);
+      const device=devices[deviceId];
+      const version=clean(device?.sw_version);
+      if(!version)continue;
+      const identity=[device.manufacturer,device.model,device.name].join(" ");
+      if(/moonraker/i.test(identity)&&!/snapmaker/i.test(identity))continue;
+      versions.push({version,score:(/snapmaker/i.test(identity)?2:0)+(/\bu1\b|lava/i.test(identity)?1:0)});
+    }
+    versions.sort((a,b)=>b.score-a.score);
+    return versions.length?versions[0].version:"";
+  }
+  firmwareHtml(lang,className){
+    const version=this.resolveFirmwareVersion();
+    if(!version)return "";
+    const label=snapmakerText("Versión de firmware",lang,"Firmware version");
+    return `<div class="${className}" data-firmware-version="${this.esc(version)}" title="${this.esc(label)}">Firmware ${this.esc(version)}</div>`;
+  }
+  // Embedded touch screen (v0.3.2-beta.4): the extended firmware
+  // serves the real touch UI at /screen/ on the printer, which an
+  // Ingress panel can proxy under the Home Assistant origin (for
+  // example /api/ingress/<panel>/screen/). Only a same-origin path
+  // is accepted, so there is no mixed content and no printer
+  // address or panel slug is hard-coded; empty hides the block.
+  // This replaces the beta.2/3 buttons under the camera.
+  configuredTouchScreenUrl(){
+    const raw=String(this.config?.touch_screen_url||"").trim();
+    return /^\/[A-Za-z0-9._~!$&'()*+,;=:@%/-]*$/.test(raw)&&!raw.startsWith("//")?raw:"";
+  }
+  detectedTouchScreenUrl(){
+    const candidates=snapmakerIngressTouchCandidates(this._hass);
+    return candidates.length===1?candidates[0].url:"";
+  }
+  touchScreenUrl(){
+    return this.configuredTouchScreenUrl()||this.detectedTouchScreenUrl();
+  }
+  touchScreenAspectRatio(){
+    const value=Number(this.config?.touch_screen_aspect_ratio);
+    return Number.isFinite(value)&&value>=20&&value<=200?value:60;
+  }
+  // Ingress touch screen parked (v0.3.3-beta.17, Ivan's choice):
+  // the hass_ingress session never loaded reliably in his app, so
+  // the printer screen is camera-only by default. Nothing is
+  // deleted: show_ingress_touch_screen:true reactivates the
+  // selector, editor options and iframe exactly as before, and
+  // existing printer_screen_source/touch_screen_url config is
+  // kept untouched for that future.
+  ingressTouchEnabled(){
+    return this.config?.show_ingress_touch_screen===true;
+  }
+  printerScreenSource(){
+    if(!this.ingressTouchEnabled())return "camera";
+    if(this._screenSource==="camera"||this._screenSource==="touch")return this._screenSource;
+    if(this.config?.printer_screen_source==="camera")return "camera";
+    if(this.config?.printer_screen_source==="touch")return this.touchScreenUrl()?"touch":"camera";
+    // Unset: a detected/configured Ingress touch screen is the
+    // usable screen, so it wins; the block switch and the editor
+    // still offer the screen camera whenever both exist.
+    return this.touchScreenUrl()?"touch":"camera";
+  }
+  // Ingress session handling (beta.9, corrected after reading the
+  // real addon-iframe-card and hass_ingress sources line by line):
+  // beta.8 called window.__ingressSession for /api/ingress/ paths,
+  // but that global is the Supervisor (hassio) session manager.
+  // hass_ingress has its own: window.__haIngressSession, websocket
+  // ha-ingress/session + ha-ingress/validate_session, cookie
+  // ingress_token on path /api/ingress/. Without that cookie the
+  // backend redirects the iframe to the panel route and the frame
+  // sits on the HA "Loading..." splash (Ivan, mobile, beta.8).
+  // addon-iframe-card itself does NOT create a session for
+  // /api/ingress/ URLs (its _fixConfig only treats hassio paths
+  // and add-on slugs as ingress); it only runs _fixAppShow, whose
+  // partial-panel-resolver preload makes the panel element create
+  // the ha-ingress cookie as a side effect. We create the cookie
+  // directly, exactly like the panel element does, and keep the
+  // _fixAppShow preload verbatim as a fallback. Supervisor paths
+  // (/api/hassio_ingress/<token>/...) keep the ingress_session
+  // cookie from supervisor/ingress/session, validated every
+  // minute. Tokens live only in cookies/memory, never in config.
+  ingressKind(url){
+    if(/^\/api\/hassio_ingress\//.test(url||""))return "hassio";
+    if(/^\/api\/ingress\//.test(url||""))return "ingress";
+    return "";
+  }
+  setHassioIngressCookie(session){
+    document.cookie="ingress_session="+session+";path=/api/hassio_ingress/;SameSite=Strict"+(location.protocol==="https:"?";Secure":"");
+  }
+  async createHassioIngressSession(){
+    let session="";
+    try{
+      const resp=await this._hass.callWS({type:"supervisor/ingress/session"});
+      session=resp?.session||"";
+    }catch(error){
+      if(error?.code!=="unknown_command")throw error;
+      const resp=await this._hass.callWS({type:"supervisor/api",endpoint:"/ingress/session",method:"post"});
+      session=resp?.session||"";
+    }
+    if(!session)throw new Error("ingress session missing");
+    this._hassioIngressSession=session;
+    this.setHassioIngressCookie(session);
+    return session;
+  }
+  async validateHassioIngressSession(){
+    const session=this._hassioIngressSession;
+    if(!session)return this.createHassioIngressSession();
+    try{
+      await this._hass.callWS({type:"supervisor/ingress/validate_session",session});
+    }catch(error){
+      if(error?.code!=="unknown_command")return this.createHassioIngressSession();
+      try{
+        await this._hass.callWS({type:"supervisor/api",endpoint:"/ingress/validate_session",method:"post",data:{session}});
+      }catch(validateError){
+        return this.createHassioIngressSession();
+      }
+    }
+    this.setHassioIngressCookie(session);
+    return session;
+  }
+  setHaIngressCookie(session){
+    document.cookie="ingress_token="+session+";path=/api/ingress/;SameSite=Strict"+(location.protocol==="https:"?";Secure":"");
+  }
+  async createHaIngressSession(){
+    // Prefer hass_ingress' own helper when its entrypoint has
+    // loaded; it sets the same cookie and keeps it validated.
+    if(window.__haIngressSession?.init){
+      const ok=await window.__haIngressSession.init(this._hass);
+      if(ok)return window.__haIngressSession.session||"";
+    }
+    const resp=await this._hass.callWS({type:"ha-ingress/session"});
+    const session=resp?.session||"";
+    if(!session)throw new Error("ha-ingress session missing");
+    this._haIngressSession=session;
+    this.setHaIngressCookie(session);
+    return session;
+  }
+  async validateHaIngressSession(){
+    if(window.__haIngressSession?.init){
+      const ok=await window.__haIngressSession.init(this._hass);
+      if(ok)return;
+    }
+    const session=this._haIngressSession;
+    if(!session)return this.createHaIngressSession();
+    try{
+      await this._hass.callWS({type:"ha-ingress/validate_session",session});
+      this.setHaIngressCookie(session);
+    }catch(error){
+      return this.createHaIngressSession();
+    }
+  }
+  async prepareIngressPanel(url){
+    await this.createHaIngressSession();
+    // _fixAppShow, verbatim from addon-iframe-card: in the
+    // companion app, /api/ingress/... may redirect to the panel
+    // route with a replace parameter; loading that route once
+    // through partial-panel-resolver registers the panel element
+    // before the iframe src is set.
+    try{
+      if(!window.externalApp&&!window.webkit)return;
+      if(!url.startsWith("/api/ingress/"))return;
+      const response=await fetch(url);
+      if(!response.ok||!response.redirected)return;
+      const target=new URL(response.url);
+      if(target.origin!==location.origin||!target.searchParams.has("replace"))return;
+      const resolver=document.createElement("partial-panel-resolver");
+      resolver.hass=this._hass;
+      resolver.route={prefix:"",path:target.pathname};
+      const root=this.shadowRoot||this;
+      root.appendChild(resolver);
+      await new Promise(resolve=>setTimeout(resolve,1000));
+      root.removeChild(resolver);
+      await this.createHaIngressSession();
+    }catch(error){}
+  }
+  cleanupTouchScreenSession(){
+    if(this._ingressKeepAliveTimer){clearInterval(this._ingressKeepAliveTimer);this._ingressKeepAliveTimer=null;}
+    if(this._ingressReconnectHandler&&this._ingressConnection){
+      this._ingressConnection.removeEventListener?.("ready",this._ingressReconnectHandler);
+    }
+    this._ingressReconnectHandler=null;this._ingressConnection=null;
+    this._ingressSessionHeld=false;
+    this._touchScreenPreparedUrl="";
+  }
+  async prepareTouchScreenFrame(frame,url,lang){
+    if(!frame||!url||frame.src)return;
+    if(this._touchScreenPreparingUrl===url)return;
+    this._touchScreenPreparingUrl=url;
+    try{
+      const kind=this.ingressKind(url);
+      if(kind==="hassio")await this.createHassioIngressSession();
+      else if(kind==="ingress")await this.prepareIngressPanel(url);
+      if(this._touchScreenPreparingUrl!==url||!frame.isConnected&&frame.dataset?.touchSrc!==url)return;
+      frame.src=url;
+      this._touchScreenPreparedUrl=url;
+      if(kind){
+        if(this._ingressKeepAliveTimer)clearInterval(this._ingressKeepAliveTimer);
+        this._ingressKeepAliveTimer=setInterval(async()=>{
+          try{
+            if(kind==="hassio")await this.validateHassioIngressSession();
+            else await this.validateHaIngressSession();
+          }catch(error){}
+        },60000);
+        const connection=this._hass?.connection;
+        if(connection?.addEventListener&&connection!==this._ingressConnection){
+          this._ingressConnection=connection;
+          this._ingressReconnectHandler=async()=>{
+            try{
+              if(kind==="hassio")await this.validateHassioIngressSession();
+              else await this.prepareIngressPanel(url);
+            }catch(error){}
+            const current=this.shadowRoot?.querySelector("iframe[data-touch-src]");
+            if(current?.src)current.src=current.src;
+          };
+          connection.addEventListener("ready",this._ingressReconnectHandler);
+        }
+      }
+    }catch(error){
+      console.error("Snapmaker U1 Ingress touch screen failed to load",error?.code||error?.message||error);
+      const message=snapmakerText("No se pudo cargar la pantalla táctil Ingress. Revisa el panel Ingress y vuelve a intentarlo.",lang,"The Ingress touch screen could not load. Check the Ingress panel and try again.");
+      const note=document.createElement("p");
+      note.className="touch-screen-error";note.textContent=message;
+      frame.replaceWith(note);
+    }finally{
+      if(this._touchScreenPreparingUrl===url)this._touchScreenPreparingUrl="";
+    }
+  }
+  touchScreenHtml(lang,powerState,guiCameraUrl){
+    const url=this.ingressTouchEnabled()?this.touchScreenUrl():"";
+    const source=this.printerScreenSource();
+    const showTouch=source==="touch"&&url;
+    if(!url&&!guiCameraUrl)return "";
+    if(powerState==="off"&&showTouch){
+      const message=snapmakerText("La pantalla táctil no está disponible con la impresora apagada",lang,"The touch screen is not available while the printer is powered off");
+      return `<div class="gui-screen touch-screen touch-screen-off">${this.screenSourceSwitchHtml(lang,source,url,guiCameraUrl)}<p>${this.esc(message)}</p></div>`;
+    }
+    if(showTouch){
+      const label=snapmakerText("Pantalla táctil",lang,"Touch screen");
+      // data-touch-src, not src: the iframe only loads once its
+      // block is expanded (lazy), wired after blocks assemble.
+      return `<div class="gui-screen touch-screen">${this.screenSourceSwitchHtml(lang,source,url,guiCameraUrl)}<iframe data-touch-src="${this.esc(url)}" title="${this.esc(label)}" allow="fullscreen" style="aspect-ratio:100/${this.touchScreenAspectRatio()}"></iframe></div>`;
+    }
+    if(!guiCameraUrl)return "";
+    return `<div class="gui-screen">${this.screenSourceSwitchHtml(lang,source,url,guiCameraUrl)}<img src="${this.esc(guiCameraUrl)}" alt="Snapmaker U1 GUI" loading="lazy" style="display:block;width:100%;height:auto;max-height:400px;object-fit:contain;margin-top:10px;border-radius:8px"></div>`;
+  }
+  screenSourceSwitchHtml(lang,source,url,guiCameraUrl){
+    if(!url||!guiCameraUrl)return "";
+    const cameraLabel=snapmakerText("Cámara (imagen)",lang,"Camera (image)");
+    const touchLabel=snapmakerText("Pantalla táctil Ingress",lang,"Ingress touch screen");
+    return `<div class="screen-source-switch" role="group"><button type="button" data-screen-source="camera" class="${source==="camera"?"active":""}" aria-pressed="${source==="camera"}">${this.esc(cameraLabel)}</button><button type="button" data-screen-source="touch" class="${source==="touch"?"active":""}" aria-pressed="${source==="touch"}">${this.esc(touchLabel)}</button></div>`;
+  }
+  touchScreenActive(hass){
+    // While the embedded screen is open, re-rendering would reload
+    // the iframe and lose the user's place, so state-driven
+    // re-renders pause until the block is collapsed or the printer
+    // power state changes.
+    if(!this._touchScreenOpen)return false;
+    const powerEntity=this.resolvePowerSwitchEntity();
+    const powerState=powerEntity?hass?.states?.[powerEntity]?.state:"";
+    return powerState===this._touchScreenPowerState;
+  }
   resolvePowerSwitchEntity(){
     const c=this.config||{};
     if(c.power_switch_entity)return c.power_switch_entity;
@@ -218,6 +692,401 @@ class SnapmakerU1Card extends HTMLElement {
     try{await this._hass.callService("switch",turningOff?"turn_off":"turn_on",{entity_id:powerEntity});if(!turningOff&&c.led_light_entity){this._ledFullPendingUntil=Date.now()+180000;this.maybeApplyLedFullOnPowerOn();}}
     catch(error){console.error("Snapmaker U1 power control failed",error);window.alert(snapmakerText("No se pudo cambiar la alimentación de la impresora.",lang,"Could not change printer power."));}
     finally{this._commandPending=false;}
+  }
+  // Spool load/unload actions (v0.3.3-beta.3): options appear
+  // only when tapping a fitted, visible spool; an empty slot has
+  // no spool to tap and offers nothing. Load uses the printer's
+  // own AUTO_FEEDING macro (LOAD=1, verified read-only in the
+  // macro config, same path CHANGE_TOOL uses); unload keeps
+  // TOOL_UNLOAD. Both go through the HA send_gcode service, or
+  // the Moonraker device when configured. Never fired in tests.
+  spoolActionsEnabled(c){
+    if(c.show_unload_buttons===false)return false;
+    if(c.show_unload_buttons===true)return true;
+    return Boolean(this._hass?.services?.snapmaker_u1?.send_gcode||c.unload_device_id||[0,1,2,3].some(i=>c["tool"+i+"_present"]&&this._hass?.states?.[c["tool"+i+"_present"]])||Object.keys(this._hass?.states||{}).some(id=>/^binary_sensor\.(e[0-3]_filament|slot_[0-3]_filament_present)/.test(id)));
+  }
+  spoolOptionsHtml(i,stateKey,stateLabel,blocked,lang){
+    const loadBtn=`<button type="button" class="spool-option-button" data-spool-action="load" data-spool-tool-action="${i}" ${blocked?"disabled":""}>${snapmakerText("Cargar",lang,"Load")}</button>`;
+    const unloadBtn=`<button type="button" class="spool-option-button" data-spool-action="unload" data-spool-tool-action="${i}" ${blocked?"disabled":""}>${snapmakerText("Descargar",lang,"Unload")}</button>`;
+    this.clearSpoolActionIfDone(i);
+    const process=this.spoolActionProcess();
+    const pending=process?.tool===i?process:null;
+    const pendingBtn=pending?`<button type="button" class="spool-option-button" data-spool-action-pending="${pending.action}" disabled>${snapmakerText(pending.action==="load"?"Cargando…":"Descargando…",lang,pending.action==="load"?"Loading…":"Unloading…")}</button>`:"";
+    const actions=pending?pendingBtn:stateKey==="loaded"?unloadBtn:stateKey==="pending-remove"?loadBtn:loadBtn+unloadBtn;
+    return `<div class="spool-options" data-spool-options="${i}" role="group" aria-label="${snapmakerText("Opciones de la bobina",lang,"Spool options")} ${i+1}"><span class="spool-options-title">${snapmakerText("Bobina ",lang,"Spool ")}${i+1} · ${this.esc(stateLabel)}</span><span class="spool-options-buttons">${actions}<button type="button" class="spool-option-button spool-option-props" data-spool-props="${i}">${snapmakerText("Ver propiedades de la bobina",lang,"View spool properties")}</button><button type="button" class="spool-option-button spool-option-close" data-spool-close="1" aria-label="${snapmakerText("Cerrar",lang,"Close")}">✕</button></span></div>`;
+  }
+
+  // v0.3.3-beta.22: advanced Spoolman properties (user asked
+  // whether View spool properties could show more than the HA
+  // entity, perhaps Spoolman info). Real HA check 25/12/2026:
+  // sensor.spoolman_spool_<id> carries rich attributes (name,
+  // vendor, material, colour, remaining/initial/used, lengths,
+  // density/diameter, recommended temperatures, price, dates,
+  // archived, extra_card_uids) plus sibling entities such as
+  // _location. Identity is exact first: Lava tag card_uid bytes
+  // (sensor.slot_<i>_tag_manufactured_lava) against Spoolman
+  // extra_card_uids, so similar white/transparent spools never
+  // cross. A configured ID is only a fallback when no UID is
+  // known; a known UID with no Spoolman match never falls back
+  // to a possibly stale configured ID.
+  spoolTagUid(i){
+    const c=this.config||{},states=this._hass?.states||{};
+    const configured=c["tool"+i+"_tag"];
+    const candidates=[configured,
+      "sensor.slot_"+i+"_tag_manufactured_lava",
+      ...Object.keys(states).filter(id=>new RegExp("^sensor\\.(slot_"+i+"_tag|tool"+i+"_tag|t"+i+"_tag)").test(id))].filter(Boolean);
+    for(const id of [...new Set(candidates)]){
+      const st=states[id];if(!st)continue;
+      const attrs=st.attributes||{};
+      for(const value of [attrs.card_uid,attrs.card_uids,attrs.uid,attrs.extra_card_uids,st.state]){
+        const tokens=snapmakerUidTokens(value);
+        // A bare numeric/unknown state is not a UID.
+        if(tokens.length&&!/^(unknown|unavailable)$/i.test(String(value)))return tokens[0];
+      }
+    }
+    return "";
+  }
+  resolveSpoolmanSpool(i){
+    const c=this.config||{},states=this._hass?.states||{};
+    const uid=this.spoolTagUid(i);
+    const mainEntity=id=>"sensor.spoolman_spool_"+id;
+    if(uid){
+      const matches=new Set();
+      for(const [entity,st] of Object.entries(states)){
+        const main=/^sensor\.spoolman_spool_(\d+)$/.exec(entity);
+        const extra=/^sensor\.spoolman_spool_(\d+)_extra_card_uids$/.exec(entity);
+        const values=main?[st?.attributes?.extra_card_uids]:extra?[st?.state,st?.attributes?.extra_card_uids]:[];
+        if(values.some(value=>snapmakerUidTokens(value).includes(uid)))
+          matches.add(Number((main||extra)[1]));
+      }
+      if(matches.size===1){
+        const id=[...matches][0];
+        if(states[mainEntity(id)])return {id,entity:mainEntity(id),source:"uid",uid};
+      }
+      // Known tag, no unique Spoolman record: honest fallback
+      // to the plain entity, never a stale configured ID.
+      return null;
+    }
+    const configuredWeight=String(c["tool"+i+"_weight"]||"");
+    const weightMatch=/^sensor\.spoolman_spool_(\d+)$/.exec(configuredWeight);
+    if(weightMatch&&states[configuredWeight])
+      return {id:Number(weightMatch[1]),entity:configuredWeight,source:"weight-entity",uid:""};
+    const configuredId=Number(Array.isArray(c.spoolman_spool_ids)?c.spoolman_spool_ids[i]:0);
+    if(Number.isInteger(configuredId)&&configuredId>0&&states[mainEntity(configuredId)])
+      return {id:configuredId,entity:mainEntity(configuredId),source:"configured-id",uid:""};
+    // Last resort for an untagged spool: only a unique exact
+    // remaining-weight + material (+ colour when both known)
+    // match. Ambiguity means no identification at all.
+    const weight=Number(this.read(c["tool"+i+"_weight"]));
+    const material=String(this.read(c["tool"+i+"_material"])||"").trim().toLowerCase();
+    const color=String(this.read(c["tool"+i+"_color"])||"").replace(/^#/,"").trim().toUpperCase();
+    if(Number.isFinite(weight)&&weight>0&&material&&!["unknown","unavailable","libre"].includes(material)){
+      const candidates=Object.entries(states).filter(([entity,st])=>{
+        if(!/^sensor\.spoolman_spool_\d+$/.test(entity)||st?.attributes?.archived===true)return false;
+        const remaining=Number(st?.attributes?.remaining_weight??st?.state);
+        if(!Number.isFinite(remaining)||Math.abs(remaining-weight)>0.01)return false;
+        if(String(st?.attributes?.filament_material||"").trim().toLowerCase()!==material)return false;
+        const spoolColor=String(st?.attributes?.filament_color_hex||"").replace(/^#/,"").trim().toUpperCase();
+        return !color||!spoolColor||spoolColor===color;
+      });
+      if(candidates.length===1){
+        const entity=candidates[0][0];
+        return {id:Number(entity.split("_").pop()),entity,source:"exact-weight",uid:""};
+      }
+    }
+    return null;
+  }
+  spoolPropertiesCss(){
+    return `
+      .spool-props-backdrop{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.58);display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box}
+      .spool-props-dialog{width:min(560px,100%);max-height:min(88vh,760px);overflow:auto;box-sizing:border-box;border-radius:18px;padding:18px;background:var(--ha-card-background,var(--card-background-color,#fff));color:var(--primary-text-color,#212121);border:1px solid var(--divider-color,rgba(127,127,127,.35));box-shadow:0 18px 55px rgba(0,0,0,.45);font-family:system-ui,sans-serif}
+      .spool-props-head{display:flex;align-items:flex-start;gap:12px}.spool-props-head h2{margin:0;font-size:19px;line-height:1.25;overflow-wrap:anywhere}.spool-props-head p{margin:3px 0 0;color:var(--secondary-text-color,#727272);font-size:12.5px;overflow-wrap:anywhere}
+      .spool-props-swatch{width:34px;height:34px;flex:none;border-radius:50%;background:var(--filament,#808080);border:2px solid color-mix(in srgb,var(--filament,#808080) 45%,#fff);box-shadow:inset 0 0 0 5px rgba(127,127,127,.18),0 1px 5px rgba(0,0,0,.35)}
+      .spool-props-close{margin-left:auto;flex:none;width:38px;height:38px;border-radius:11px;border:1px solid var(--divider-color,rgba(127,127,127,.35));background:transparent;color:inherit;font-size:17px;cursor:pointer}
+      .spool-props-close:focus-visible,.spool-props-entity:focus-visible{outline:3px solid var(--primary-color,#03a9f4);outline-offset:2px}
+      .spool-props-remaining{margin:16px 0 4px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}.spool-props-remaining strong{font-size:28px}.spool-props-remaining span{color:var(--secondary-text-color,#727272);font-weight:700}
+      .spool-props-bar{height:10px;border-radius:999px;background:color-mix(in srgb,var(--primary-text-color,#212121) 14%,transparent);overflow:hidden}.spool-props-bar i{display:block;height:100%;border-radius:inherit;background:var(--filament,#58c7f4);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+      .spool-props-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:15px}
+      .spool-props-field{border:1px solid var(--divider-color,rgba(127,127,127,.3));border-radius:12px;padding:9px 11px;min-width:0}.spool-props-field small{display:block;color:var(--secondary-text-color,#727272);font-size:11px;line-height:1.3}.spool-props-field b{display:block;margin-top:2px;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+      .spool-props-field.wide{grid-column:1/-1}.spool-props-field .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+      .spool-props-entity{margin-top:16px;width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--divider-color,rgba(127,127,127,.4));background:transparent;color:var(--primary-color,#03a9f4);font:700 14px system-ui;cursor:pointer}
+      @media(max-width:430px){.spool-props-backdrop{align-items:flex-end;padding:8px}.spool-props-dialog{max-height:92vh;padding:15px;border-radius:16px}.spool-props-grid{grid-template-columns:1fr 1fr;gap:7px}.spool-props-remaining strong{font-size:24px}}
+      @media(max-width:330px){.spool-props-grid{grid-template-columns:1fr}}
+    `;
+  }
+  spoolPropertiesHtml(i,lang){
+    const resolved=this.resolveSpoolmanSpool(i);
+    if(!resolved)return "";
+    const states=this._hass?.states||{},st=states[resolved.entity];
+    if(!st)return "";
+    const attrs=st.attributes||{};
+    const sibling=suffix=>states[resolved.entity+"_"+suffix]?.state;
+    const valid=value=>value!==null&&value!==undefined&&String(value).trim()!==""&&!["unknown","unavailable","none","null"].includes(String(value).trim().toLowerCase());
+    const first=(...values)=>values.find(valid);
+    const num=value=>{const n=Number(value);return valid(value)&&Number.isFinite(n)?n:null;};
+    const fmt=(value,digits=0)=>num(value)?.toLocaleString(snapmakerLocale(lang),{minimumFractionDigits:digits,maximumFractionDigits:digits});
+    const grams=value=>{const text=fmt(value,0);return text===undefined?null:text+" g";};
+    const metres=value=>{const n=num(value);return n===null?null:(n/1000).toLocaleString(snapmakerLocale(lang),{maximumFractionDigits:1})+" m";};
+    const date=value=>{
+      if(!valid(value))return null;
+      const parsed=Date.parse(value);if(!Number.isFinite(parsed))return String(value);
+      return new Intl.DateTimeFormat(snapmakerLocale(lang),{dateStyle:"medium",timeStyle:"short"}).format(new Date(parsed));
+    };
+    const name=first(attrs.filament_name,sibling("filament_name"),attrs.friendly_name);
+    const vendor=first(attrs.filament_vendor_name,sibling("vendor"));
+    const material=first(attrs.filament_material,sibling("material"));
+    const colorRaw=first(attrs.filament_color_hex,sibling("color_hex"));
+    const color=/^#?[0-9a-fA-F]{6}$/.test(String(colorRaw||"").trim())?(String(colorRaw).trim().startsWith("#")?String(colorRaw).trim():"#"+String(colorRaw).trim()):"#808080";
+    const remaining=num(first(attrs.remaining_weight,st.state));
+    const initial=num(attrs.initial_weight??attrs.filament_weight);
+    const used=num(attrs.used_weight);
+    const remainingPct=remaining!==null&&initial>0?Math.max(0,Math.min(100,remaining/initial*100)):null;
+    const sourceLabel=snapmakerSpoolText({uid:"byUid","configured-id":"byConfiguredId","weight-entity":"byWeightEntity","exact-weight":"byExactWeight"}[resolved.source]||"byConfiguredId",lang);
+    const price=num(first(attrs.price,attrs.filament_price,sibling("price")));
+    const priceUnit=states[resolved.entity+"_price"]?.attributes?.unit_of_measurement;
+    const fields=[
+      ["filament",name],["vendor",vendor],["material",material],
+      ["color",valid(colorRaw)?color:null],
+      ["initial",grams(initial)],["used",grams(used)],
+      ["remainingLength",metres(first(attrs.remaining_length,sibling("remaining_length")))],
+      ["usedLength",metres(first(attrs.used_length,sibling("used_length")))],
+      ["diameter",fmt(first(attrs.filament_diameter,sibling("diameter")),2)?fmt(first(attrs.filament_diameter,sibling("diameter")),2)+" mm":null],
+      ["density",fmt(first(attrs.filament_density,sibling("density")),2)?fmt(first(attrs.filament_density,sibling("density")),2)+" g/cm³":null],
+      ["extruderTemp",fmt(first(attrs.filament_settings_extruder_temp,sibling("extruder_temp")),0)?fmt(first(attrs.filament_settings_extruder_temp,sibling("extruder_temp")),0)+" °C":null],
+      ["bedTemp",fmt(first(attrs.filament_settings_bed_temp,sibling("bed_temp")),0)?fmt(first(attrs.filament_settings_bed_temp,sibling("bed_temp")),0)+" °C":null],
+      ["price",price===null?null:price.toLocaleString(snapmakerLocale(lang),{minimumFractionDigits:2,maximumFractionDigits:2})+" "+(priceUnit||"€")],
+      ["emptySpoolWeight",grams(num(attrs.spool_weight)>0?attrs.spool_weight:num(attrs.filament_spool_weight)>0?attrs.filament_spool_weight:null)],
+      ["location",first(attrs.location,valid(sibling("location"))&&String(sibling("location")).toLowerCase()!=="unknown"?sibling("location"):null)],
+      ["lot",first(attrs.lot_nr,attrs.lot_number,sibling("lot_nr"),sibling("lot"))],
+      ["comment",first(attrs.comment,sibling("comment"))],
+      ["registered",date(first(attrs.registered,sibling("registered")))],
+      ["firstUsed",date(first(attrs.first_used,sibling("first_used")))],
+      ["lastUsed",date(first(attrs.last_used,sibling("last_used")))],
+      ["archived",attrs.archived===true?snapmakerSpoolText("yes",lang):null]
+    ].filter(([,value])=>valid(value));
+    // v0.3.3-beta.23: without a real, identifiable Spoolman
+    // record the user asked for only the HA entity. A sparse
+    // record (for example remaining grams alone) is not an
+    // advanced panel either: no empty/intermediate Spoolman
+    // dialog and no redundant secondary entity button.
+    if(fields.length+(remaining!==null?1:0)<3)return "";
+    const fieldHtml=fields.map(([key,value])=>`<div class="spool-props-field${["filament","comment"].includes(key)?" wide":""}"><small>${this.esc(snapmakerSpoolText(key,lang))}</small><b>${this.esc(value)}</b></div>`).join("");
+    const title=name||(snapmakerSpoolText("spool",lang)+" "+(i+1));
+    const subtitle=[snapmakerSpoolText("spool",lang)+" "+(i+1),"Spoolman #"+resolved.id,material,vendor].filter(valid).join(" · ");
+    return `<div class="spool-props-backdrop" data-spool-props-backdrop="${i}"><section class="spool-props-dialog" data-spool-properties="${i}" data-spoolman-id="${resolved.id}" data-spoolman-source="${resolved.source}" role="dialog" aria-modal="true" aria-label="${this.esc(snapmakerSpoolText("properties",lang))} ${i+1}" style="--filament:${color}">
+      <div class="spool-props-head"><span class="spool-props-swatch" aria-hidden="true"></span><div><h2>${this.esc(title)}</h2><p>${this.esc(subtitle)}</p></div><button type="button" class="spool-props-close" data-spool-props-close="${i}" aria-label="${this.esc(snapmakerSpoolText("close",lang))}">✕</button></div>
+      ${remaining!==null?`<div class="spool-props-remaining"><strong>${this.esc(grams(remaining))}</strong><span>${this.esc(snapmakerSpoolText("remaining",lang))}${remainingPct!==null?" · "+remainingPct.toLocaleString(snapmakerLocale(lang),{maximumFractionDigits:1})+" %":""}</span></div>${remainingPct!==null?`<div class="spool-props-bar" role="progressbar" aria-label="${this.esc(snapmakerSpoolText("remaining",lang))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(remainingPct)}"><i style="width:${remainingPct}%"></i></div>`:""}`:""}
+      <div class="spool-props-grid">${fieldHtml}
+        <div class="spool-props-field"><small>Spoolman ID</small><b>${resolved.id}</b></div>
+        <div class="spool-props-field"><small>${this.esc(snapmakerSpoolText("identification",lang))}</small><b>${this.esc(sourceLabel)}</b></div>
+        ${resolved.uid?`<div class="spool-props-field wide"><small>UID</small><b class="mono">${this.esc(resolved.uid)}</b></div>`:""}
+      </div>
+      <button type="button" class="spool-props-entity" data-spool-entity="${this.esc(resolved.entity)}">${this.esc(snapmakerSpoolText("openEntity",lang))}</button>
+    </section></div>`;
+  }
+  openSpoolProperties(i,lang){
+    if(this.spoolPropertiesHtml(i,lang)){
+      this._spoolPropertiesTool=i;this._spoolPropertiesFocus=true;this.render();return true;
+    }
+    // No Spoolman detected/configured, no unique record for
+    // this spool, or only a sparse record: open just the HA
+    // entity directly. Close spool options/panel first so the
+    // entity dialog is the only thing shown. Users without a
+    // weight entity still land on their material/colour/
+    // presence/head/tag entity instead of nothing happening.
+    const c=this.config||{};
+    const entity=["weight","material","color","present","head_present","tag"]
+      .map(suffix=>c["tool"+i+"_"+suffix])
+      .find(candidate=>candidate&&this._hass?.states?.[candidate]);
+    this._spoolPropertiesTool=null;this._spoolOptionsTool=null;this.render();
+    if(entity)
+      this.dispatchEvent(new CustomEvent("hass-more-info",{bubbles:true,composed:true,detail:{entityId:entity}}));
+    return false;
+  }
+  bindSpoolProperties(){
+    const close=()=>{this._spoolPropertiesTool=null;this.render();};
+    for(const button of this.shadowRoot.querySelectorAll("button[data-spool-props-close]"))
+      button.addEventListener("click",close);
+    for(const backdrop of this.shadowRoot.querySelectorAll("[data-spool-props-backdrop]")){
+      backdrop.addEventListener("click",event=>{if(event.target===backdrop)close();});
+      backdrop.addEventListener("keydown",event=>{if(event.key==="Escape"){event.preventDefault();close();}});
+    }
+    for(const button of this.shadowRoot.querySelectorAll("button[data-spool-entity]")){
+      button.addEventListener("click",()=>{
+        const entity=button.dataset.spoolEntity;
+        if(entity&&this._hass?.states?.[entity])
+          this.dispatchEvent(new CustomEvent("hass-more-info",{bubbles:true,composed:true,detail:{entityId:entity}}));
+      });
+    }
+    if(this._spoolPropertiesFocus){
+      this._spoolPropertiesFocus=false;
+      this.shadowRoot.querySelector("button[data-spool-props-close]")?.focus?.();
+    }
+  }
+  // v0.3.3-beta.18: load/unload macros take minutes (heat,
+  // retract/feed, park). The send_gcode service waits for the
+  // macro and can reject on its own timeout while the printer
+  // keeps running it: real case 25/12/2026, unloading spool 3
+  // showed "No se pudo descargar" about a minute in while
+  // machine_state was auto_unload, head 2 was active and heating
+  // to 270 C, and the macro finished. So: only an immediate
+  // rejection with no sign of the macro running is a failure.
+  // Otherwise the spool shows Cargando…/Descargando… and the
+  // head sensor / machine state decide when it is done.
+  // notifyOnError=false: Home Assistant would otherwise toast
+  // "No se pudo realizar la acción snapmaker_u1/send_gcode.
+  // Timeout talking to ..." itself; the card reports real
+  // failures on its own instead.
+  // v0.3.3-beta.20: the process must be visible beside the
+  // spool itself, not only inside the tap options. Derive it
+  // from the real machine state plus active toolhead as well as
+  // the local pending order, so it survives a panel reload and
+  // also shows when loading/unloading started outside the card.
+  spoolActionProcess(){
+    const states=this._hass?.states||{};
+    let machineAction=null;
+    for(const [id,st] of Object.entries(states)){
+      if(!/machine_state/.test(id))continue;
+      const v=String(st?.state||"").toLowerCase();
+      if(/(auto_unload|unloading)/.test(v)){machineAction="unload";break;}
+      if(/(auto_load|loading)/.test(v)){machineAction="load";break;}
+    }
+    if(machineAction){
+      const c=this.config||{};
+      const configuredActive=this.read(c.active_tool);
+      let tool=/^[0-3]$/.test(String(configuredActive).trim())?Number(configuredActive):null;
+      if(tool===null){
+        const active=Object.entries(states).find(([id])=>/active_tool/.test(id));
+        if(/^[0-3]$/.test(String(active?.[1]?.state).trim()))tool=Number(active[1].state);
+      }
+      if(tool===null){
+        const heating=[0,1,2,3].filter(i=>{
+          const target=Object.entries(states).find(([id])=>new RegExp("extruder"+i+"_target").test(id));
+          return Number(target?.[1]?.state)>0;
+        });
+        if(heating.length===1)tool=heating[0];
+      }
+      if(tool!==null)return {tool,action:machineAction,source:"machine"};
+      // Machine is busy but the spool is not identifiable: do
+      // not invent which bobina to mark.
+      return this._spoolActionPending?{...this._spoolActionPending,source:"local"}:null;
+    }
+    return this._spoolActionPending?{...this._spoolActionPending,source:"local"}:null;
+  }
+  spoolActionPillHtml(i,lang,extraClass=""){
+    const process=this.spoolActionProcess();
+    if(!process||process.tool!==i)return "";
+    const label=snapmakerText(process.action==="load"?"Cargando…":"Descargando…",lang,process.action==="load"?"Loading…":"Unloading…");
+    return `<span class="spool-action-pill spool-action-${process.action} ${extraClass}" data-spool-action-process="${process.action}" data-spool-action-tool="${i}" data-spool-action-source="${process.source}" role="status" aria-live="polite"><span class="spool-action-spinner" aria-hidden="true"></span><span>${this.esc(label)}</span></span>`;
+  }
+  spoolActionBusy(i){
+    const process=this.spoolActionProcess();
+    if(process?.source==="machine")return process.tool===i;
+    const states=this._hass?.states||{};
+    for(const [id,st] of Object.entries(states)){
+      const v=String(st?.state||"").toLowerCase();
+      if(/idle_timeout_state/.test(id)&&v==="printing")return true;
+    }
+    const active=Object.entries(states).find(([id])=>/active_tool/.test(id));
+    const target=Object.entries(states).find(([id])=>new RegExp("extruder"+i+"_target").test(id));
+    return Number(active?.[1]?.state)===i&&Number(target?.[1]?.state)>0;
+  }
+  clearSpoolActionIfDone(i){
+    const pending=this._spoolActionPending;
+    if(!pending||pending.tool!==i)return;
+    const head=snapmakerHeadPresent(this._hass,this.config||{},i);
+    const sensorDone=pending.action==="unload"?head===false:head===true;
+    const elapsed=Date.now()-pending.startedAt;
+    if(elapsed>300000||(!this.spoolActionBusy(i)&&(sensorDone||(pending.settled&&elapsed>15000)))){
+      this._spoolActionPending=null;
+    }
+  }
+  async runSpoolAction(i,action,lang,graceMs=8000){
+    if(this._commandPending)return false;
+    const c=this.config||{};
+    const confirmText=action==="load"
+      ?snapmakerText("¿Cargar el filamento de la bobina ",lang,"Load the filament from spool ")+(i+1)+snapmakerText("? La impresora calentará el cabezal y cargará el filamento.",lang)
+      :snapmakerText("¿Descargar el filamento de la bobina ",lang,"Unload the filament from spool ")+(i+1)+snapmakerText("? La impresora calentará el cabezal y retirará el filamento.",lang);
+    if(!window.confirm(confirmText))return false;
+    this._commandPending=true;
+    const beforeHead=snapmakerHeadPresent(this._hass,c,i);
+    this._spoolActionPending={tool:i,action,startedAt:Date.now(),beforeHead,settled:false};
+    this.render();
+    const template=action==="load"?(c.load_command||"AUTO_FEEDING EXTRUDER={lane} LOAD=1"):(c.unload_command||"TOOL_UNLOAD LANE=E{lane}");
+    const script=String(template).replaceAll("{lane}",String(i)).replaceAll("{tool}",String(i));
+    const call=(async()=>{
+      if(c.unload_device_id)await this._hass.callService("moonraker","send_gcode",{device_id:c.unload_device_id,gcode:script},undefined,false);
+      else await this._hass.callService("snapmaker_u1","send_gcode",{script},undefined,false);
+    })();
+    const fail=(error)=>{
+      console.error("Snapmaker U1 spool "+action+" failed",error);
+      this._spoolActionPending=null;
+      window.alert(snapmakerText(action==="load"?"No se pudo cargar el filamento. Revisa la conexión de la impresora.":"No se pudo descargar el filamento. Revisa la conexión de la impresora.",lang));
+      this.render();
+    };
+    const macroRunning=()=>this.spoolActionBusy(i)||snapmakerHeadPresent(this._hass,c,i)!==beforeHead;
+    let graceTimer;
+    const grace=new Promise(resolve=>{graceTimer=setTimeout(()=>resolve("grace"),graceMs);});
+    const outcome=await Promise.race([call.then(()=>"ok",error=>({error})),grace]);
+    this._commandPending=false;
+    if(outcome==="grace"){
+      // Still running after the grace period: the order was
+      // accepted. A later service timeout is not a failure
+      // while the macro shows signs of running.
+      call.then(()=>{
+        if(this._spoolActionPending)this._spoolActionPending.settled=true;
+        this.render();
+      },error=>{
+        if(macroRunning()){
+          console.warn("Snapmaker U1 spool "+action+" service timed out, macro still running",error);
+          if(this._spoolActionPending)this._spoolActionPending.settled=true;
+          this.render();
+        }else fail(error);
+      });
+      this.render();
+      return true;
+    }
+    clearTimeout(graceTimer);
+    if(outcome?.error){
+      if(macroRunning()){
+        console.warn("Snapmaker U1 spool "+action+" service rejected, macro running",outcome.error);
+        if(this._spoolActionPending)this._spoolActionPending.settled=true;
+        this.render();
+        return true;
+      }
+      fail(outcome.error);
+      return false;
+    }
+    if(this._spoolActionPending)this._spoolActionPending.settled=true;
+    this.render();
+    return true;
+  }
+  bindSpoolOptions(lang){
+    for(const button of this.shadowRoot.querySelectorAll("button[data-spool-action]")){
+      button.addEventListener("click",async()=>{
+        if(button.disabled||this._commandPending)return;
+        button.disabled=true;
+        await this.runSpoolAction(Number(button.dataset.spoolToolAction),button.dataset.spoolAction,lang);
+      });
+    }
+    for(const button of this.shadowRoot.querySelectorAll("button[data-spool-props]")){
+      button.addEventListener("click",()=>this.openSpoolProperties(Number(button.dataset.spoolProps),lang));
+    }
+    this.bindSpoolProperties();
+    // v0.3.3-beta.11: bed/hotend temperature chips on the photo
+    // open their Home Assistant entity (more-info), like spool
+    // properties. Buttons, so keyboard Enter/Space work too;
+    // stopPropagation keeps piece zoom and spool taps untouched.
+    for(const chip of this.shadowRoot.querySelectorAll("button[data-temp-entity]")){
+      chip.addEventListener("click",(ev)=>{
+        ev.stopPropagation();
+        const entity=chip.dataset.tempEntity;
+        if(entity&&this._hass?.states?.[entity])this.dispatchEvent(new CustomEvent("hass-more-info",{bubbles:true,composed:true,detail:{entityId:entity}}));
+      });
+    }
+    for(const button of this.shadowRoot.querySelectorAll("button[data-spool-close]")){
+      button.addEventListener("click",()=>{this._spoolOptionsTool=null;this.render();});
+    }
   }
   render() {
     if (!this.shadowRoot || !this.config) return;
@@ -251,6 +1120,7 @@ class SnapmakerU1Card extends HTMLElement {
     const statusMissing=value=>["unknown","unavailable","none",""].includes(String(value).trim().toLowerCase());
     const offline=statusMissing(printer)||statusMissing(state);
     const updateAvailable=this.read(c.update_available_sensor)==="on";
+    const firmwareHtml=this.firmwareHtml(lang,"firmware-version");
     const powerEntity=this.resolvePowerSwitchEntity();
     const powerState=powerEntity?this._hass?.states?.[powerEntity]?.state:"unavailable";
     const powerReady=powerState==="on"||powerState==="off";
@@ -310,6 +1180,37 @@ class SnapmakerU1Card extends HTMLElement {
       const value=spoolData[i].color;
       const v=String(value).trim();return /^#?[0-9a-fA-F]{6}$/.test(v)?(v.startsWith("#")?v:"#"+v):"#808080";
     });
+    // Spool state per bobina (v0.3.3-beta.21): loaded and ready
+    // = no dot; empty/free slot = no dot either, only its number
+    // and Empty/Free label; filament fitted but not loaded =
+    // orange dot, the only remaining dot. No sensor data /
+    // powered off shows no
+    // dot: nothing is asserted without a sensor. The
+    // in-use spool while printing keeps its existing glow/blink,
+    // so no fourth dot colour is needed.
+    const spoolStates=[0,1,2,3].map(i=>{
+      const head=snapmakerHeadPresent(this._hass,c,i);
+      const isEmpty=spoolData[i].empty||slotPresent[i]===false;
+      if(head===true)return {key:"loaded",label:snapmakerText("Cargado y listo",lang,"Loaded and ready")};
+      if(slotPresent[i]===true&&head===false)return {key:"pending-remove",label:snapmakerText("Filamento colocado, no cargado",lang,"Filament fitted, not loaded")};
+      if(isEmpty)return {key:"free",label:snapmakerText("Hueco vacío",lang,"Empty slot")};
+      return {key:"unknown",label:snapmakerText("Sin dato de sensor",lang,"No sensor data")};
+    });
+    const spoolStateDot=(i,extra="")=>{
+      const st=spoolStates[i];
+      if(st.key==="loaded"||st.key==="free"||st.key==="unknown")return `<span class="spool-state-dot state-none ${extra}" data-spool-state="${st.key}" data-spool-state-tool="${i}" aria-hidden="true"></span>`;
+      return `<span class="spool-state-dot state-${st.key} ${extra}" data-spool-state="${st.key}" data-spool-state-tool="${i}" role="img" aria-label="${this.esc(st.label)}" title="${this.esc(st.label)}"></span>`;
+    };
+    // Load/unload options appear only on tapping a fitted spool
+    // (beta.3); no visible button row. An empty slot shows no
+    // spool, only number and Empty/Free label, no dot, and
+    // tapping does nothing.
+    const spoolActionsOn=this.spoolActionsEnabled(c);
+    this.clearSpoolActionIfDone(this._spoolActionPending?.tool);
+    const spoolActionProcess=this.spoolActionProcess();
+    const optionsTool=Number.isInteger(this._spoolOptionsTool)?this._spoolOptionsTool:null;
+    const spoolOptionsHtml=spoolActionsOn&&optionsTool!==null&&spoolStates[optionsTool].key!=="free"&&!spoolData[optionsTool].empty
+      ?this.spoolOptionsHtml(optionsTool,spoolStates[optionsTool].key,spoolStates[optionsTool].label,offline||printing||paused,lang):"";
     // Dynamic printer photo: spool overlays reuse spoolData,
     // active tool and planned-tools data.
     // Mapping matches the card layout: T0 upper-left, T1 lower-left,
@@ -328,7 +1229,8 @@ class SnapmakerU1Card extends HTMLElement {
       const box=photoSpoolBoxes[i],data=spoolData[i];
       const rawWeight=data.weight,weight=Number(rawWeight);
       const hasGrams=rawWeight!==""&&valid(rawWeight)&&Number.isFinite(weight);
-      const isEmpty=data.empty||(!hasGrams&&!valid(data.material));
+      const actionProcess=spoolActionProcess?.tool===i?spoolActionProcess:null;
+      const isEmpty=!actionProcess&&(data.empty||(!hasGrams&&!valid(data.material)));
       const color=headColors[i];
       const isActive=!isEmpty&&printing&&active===i;
       const isPlanned=!isEmpty&&(printing||paused)&&(plannedTools[i]||active===i);
@@ -340,7 +1242,7 @@ class SnapmakerU1Card extends HTMLElement {
       // pill background.
       const labelSide=i<2?"label-left":"label-right";
       const meta=isEmpty?`<span class="photo-material">${this.esc(emptyLabel)}</span>`:[material?`<span class="photo-material">${this.esc(material)}</span>`:"",hasGrams?`<span class="photo-weight">${Math.round(weight)} g</span>`:""].filter(Boolean).join("");
-      return `<div class="photo-spool ${i<2?"photo-left":"photo-right"} ${i%2===0?"photo-upper":"photo-lower"} ${isEmpty?"photo-empty":""} ${isActive?"photo-active":""} ${isPlanned&&!isActive?"photo-planned":""}" data-photo-tool="${i}" data-photo-empty="${isEmpty}" data-photo-color="${color}"${hasGrams&&!isEmpty?` data-photo-grams="${Math.round(weight)}"`:""}${material&&!isEmpty?` data-photo-material="${this.esc(material)}"`:""} style="left:${box.left}%;top:${box.top}%;width:${box.width}%;height:${box.height}%;--filament:${color};--photo-phase:${photoPhase}">${isEmpty?"":`<span class="photo-winding"></span>`}<span class="photo-number ${labelSide}">${i+1}</span>${meta?`<span class="photo-meta ${labelSide}">${meta}</span>`:""}</div>`;
+      return `<div class="photo-spool ${i<2?"photo-left":"photo-right"} ${i%2===0?"photo-upper":"photo-lower"} ${isEmpty?"photo-empty":""} ${isActive?"photo-active":""} ${isPlanned&&!isActive?"photo-planned":""} ${actionProcess?`photo-action-process photo-action-${actionProcess.action}`:""}" data-photo-tool="${i}" data-photo-empty="${isEmpty}" data-photo-color="${color}"${actionProcess?` data-photo-action-process="${actionProcess.action}"`:""}${hasGrams&&!isEmpty?` data-photo-grams="${Math.round(weight)}"`:""}${material&&!isEmpty?` data-photo-material="${this.esc(material)}"`:""} style="left:${box.left}%;top:${box.top}%;width:${box.width}%;height:${box.height}%;--filament:${color};--photo-phase:${photoPhase}">${isEmpty?"":`<span class="photo-winding"></span>`}<span class="photo-number ${labelSide}"><span>${i+1}</span>${spoolStateDot(i)}</span>${meta?`<span class="photo-meta ${labelSide}">${meta}</span>`:""}${actionProcess?this.spoolActionPillHtml(i,lang,"photo-action-pill"):""}</div>`;
     }).join("");
     // Glowing PTFE tube overlay (beta.12): paths measured on the
     // 800x660 photo crop, one per toolhead. Only the active tool's
@@ -358,7 +1260,12 @@ class SnapmakerU1Card extends HTMLElement {
       const tubeActive=!empty&&printing&&active===i;
       const tubePlanned=!empty&&!tubeActive&&(printing||paused)&&plannedTools[i];
       if(!tubeActive&&!tubePlanned)return "";
-      return `<path class="photo-tube ${tubeActive?"photo-tube-active":"photo-tube-planned"}" data-photo-tube="${i}" data-photo-tube-state="${tubeActive?"active":"planned"}" d="${photoTubePaths[i]}" style="--filament:${headColors[i]}"/>`;
+      const tubeState=tubeActive?"active":"planned";
+      // v0.3.3-beta.14: only the actively printing spool's tube
+      // flows with movement. A planned job spool keeps a discreet
+      // fixed glow on its tube, no travelling dots; loaded spools
+      // outside the job get no tube mark at all.
+      return `<path class="photo-tube photo-tube-${tubeState}" data-photo-tube="${i}" data-photo-tube-state="${tubeState}" d="${photoTubePaths[i]}" style="--filament:${headColors[i]}"/>${tubeActive?`<path class="photo-tube-flowline photo-tube-flowline-active" data-photo-tube-flow="${i}" d="${photoTubePaths[i]}" style="--filament:${headColors[i]};--flow:${snapmakerFlowColor(headColors[i])}"/>`:""}`;
     }).join("")}</svg>`;
     const photoBgMode=["dark","light","auto"].includes(c.printer_image_background)?c.printer_image_background:"auto";
     const photoTheme=photoBgMode==="auto";
@@ -380,7 +1287,7 @@ class SnapmakerU1Card extends HTMLElement {
     const tempValue=(id)=>{const raw=this.read(id);if(!valid(raw))return null;const n=Number(raw);return Number.isFinite(n)?Math.round(n):null;};
     const bedTemp=tempValue(c.bed_temperature);
     const hotendTemp=printing&&active!==null?tempValue(this.resolveToolTemperatureEntity(active)):null;
-    const photoBedTemp=bedTemp===null?"":`<div class="photo-bed-temp" data-photo-bed-temp="${bedTemp}" aria-hidden="true">${bedTemp} °C</div>`;
+    const photoBedTemp=bedTemp===null?"":`<button type="button" class="photo-bed-temp" data-photo-bed-temp="${bedTemp}" data-temp-entity="${this.esc(c.bed_temperature||"")}" title="${this.esc(snapmakerText("Ver entidad de temperatura de cama",lang,"View bed temperature entity"))}" aria-label="${this.esc(snapmakerText("Ver entidad de temperatura de cama",lang,"View bed temperature entity"))}: ${bedTemp} °C">${bedTemp} °C</button>`;
     // Growing piece on the build plate (beta.16): the real job
     // thumbnail when the configured thumbnail camera has one,
     // otherwise a drawn benchy in the active filament colour. It
@@ -429,7 +1336,7 @@ class SnapmakerU1Card extends HTMLElement {
     // low progress, when only its base is visible.
     const pieceLabel=this.esc(snapmakerV020Text("enlargePiece",lang));
     const photoPiece=(printing||paused||pieceComplete)?`<div class="photo-piece${photoThumbUrl?" photo-piece-zoom":""}" data-photo-piece="${photoThumbUrl?"thumbnail":"benchy"}" data-photo-piece-state="${pieceComplete?"complete":printing?"printing":"paused"}" data-photo-piece-progress="${pieceProgress.toFixed(0)}"${photoThumbUrl?` role="button" tabindex="0" aria-label="${pieceLabel}" title="${pieceLabel}"`:` aria-hidden="true"`} style="--piece-reveal:${pieceReveal}%;--filament:${carriageColor}"><div class="photo-piece-reveal" aria-hidden="true">${photoThumbUrl?`<img class="photo-piece-thumb" src="${this.esc(photoThumbUrl)}" alt="" draggable="false" loading="lazy">`:benchySvg}</div></div>`:"";
-    const photoHotendTemp=hotendTemp===null?"":`<span class="photo-hotend-temp" data-photo-hotend-temp="${hotendTemp}" data-photo-hotend-tool="${active}">${hotendTemp} °C</span>`;
+    const photoHotendTemp=hotendTemp===null?"":`<button type="button" class="photo-hotend-temp" data-photo-hotend-temp="${hotendTemp}" data-photo-hotend-tool="${active}" data-temp-entity="${this.esc(this.resolveToolTemperatureEntity(active)||"")}" title="${this.esc(snapmakerText("Ver entidad de temperatura del cabezal",lang,"View toolhead temperature entity"))}" aria-label="${this.esc(snapmakerText("Ver entidad de temperatura del cabezal",lang,"View toolhead temperature entity"))}: ${hotendTemp} °C">${hotendTemp} °C</button>`;
     const photoCarriage=`<div class="photo-carriage ${printing?"moving":""}" data-photo-carriage="${printing?"moving":"parked"}" aria-hidden="true" style="--filament:${carriageColor};--carriage-phase:${carriagePhase}">${photoHotendTemp}<span class="photo-carriage-dot"></span><span class="photo-nozzle"></span></div>`;
     // Classic printer diagram (beta.21): the pre-beta.20
     // "Printer and spools" SVG scene, recovered from the archive
@@ -441,7 +1348,8 @@ class SnapmakerU1Card extends HTMLElement {
     // animated filament lines and head temperatures match.
     const printerImageStyle=c.printer_image_style==="classic"?"classic":"photo";
     const spool=(i)=>{
-      if(spoolData[i].empty){const emptyLabel=({es:"Libre",en:"Empty",fr:"Vide",de:"Leer",it:"Vuoto",pt:"Vazio",nl:"Leeg"})[lang]||"Empty";return `<div class="tool empty"><div class="empty-slot">${i+1}<small>${emptyLabel}</small></div></div>`;}
+      const actionProcess=spoolActionProcess?.tool===i?spoolActionProcess:null;
+      if(spoolData[i].empty&&!actionProcess){const emptyLabel=({es:"Libre",en:"Empty",fr:"Vide",de:"Leer",it:"Vuoto",pt:"Vazio",nl:"Leeg"})[lang]||"Empty";return `<div class="tool empty"><div class="empty-slot"><span>${i+1}</span>${spoolStateDot(i)}<small>${emptyLabel}</small></div></div>`;}
       const color=spoolData[i].color;
       const normalizedColor=String(color).trim();
       const safeColor=/^#?[0-9a-fA-F]{6}$/.test(normalizedColor)?(normalizedColor.startsWith("#")?normalizedColor:"#"+normalizedColor):"#808080";
@@ -454,7 +1362,7 @@ class SnapmakerU1Card extends HTMLElement {
       const selected=!offline && active===i && (printing||paused);
       const feeding=printing && selected;
       const planned=plannedTools[i] || selected;
-      return `<div data-spool-tool="${i}" role="button" tabindex="0" title="${snapmakerText("Ver propiedades de la bobina",lang,"View spool properties")}" class="tool ${selected?"selected":""} ${feeding?"feeding":""} ${planned?"planned":""}" style="--filament:${safeColor}"><strong class="tool-name">${i+1}</strong><div class="spool-side"><div class="spool-rim"></div><div class="spool-winding"></div><div class="spool-rim rear"></div></div><small>${material}</small><span>${grams}</span>${feeding?`<em class="tool-active-label">${this.esc(snapmakerV020Text("inUse",lang))}</em>`:planned?`<em class="tool-planned">${this.esc(cardTranslate("En este trabajo",lang))}</em>`:""}</div>`;
+      return `<div data-spool-tool="${i}"${actionProcess?` data-spool-action-process="${actionProcess.action}"`:""} role="button" tabindex="0" title="${snapmakerText("Ver propiedades de la bobina",lang,"View spool properties")}" class="tool ${selected?"selected":""} ${feeding?"feeding":""} ${planned?"planned":""} ${actionProcess?`tool-action-process tool-action-${actionProcess.action}`:""}" style="--filament:${safeColor}"><strong class="tool-name"><span>${i+1}</span>${spoolStateDot(i)}</strong><div class="spool-side"><div class="spool-rim"></div><div class="spool-winding"></div><div class="spool-rim rear"></div></div><small>${material}</small><span>${grams}</span>${actionProcess?this.spoolActionPillHtml(i,lang,"classic-action-pill"):feeding?`<em class="tool-active-label">${this.esc(snapmakerV020Text("inUse",lang))}</em>`:planned?`<em class="tool-planned">${this.esc(cardTranslate("En este trabajo",lang))}</em>`:""}</div>`;
     };
     const leftTools=spool(0)+spool(1),rightTools=spool(2)+spool(3);
     const heads=headColors.map((color,i)=>{
@@ -484,16 +1392,22 @@ class SnapmakerU1Card extends HTMLElement {
       const bendX=ex-sign*12;
       return `M${sx} ${sy} C${sx+sign*32} ${sy},${edgeX-sign*28} ${laneY},${edgeX} ${laneY} L${bendX} ${laneY} Q${ex} ${laneY},${ex} ${laneY+12} L${ex} ${entryY}`;
     };
-    const filamentGuides=headColors.map((color,i)=>
-      spoolData[i].empty?"":`<path d="${filamentRoute(i)}" fill="none" stroke="#0a1520" stroke-width="5" stroke-linecap="round"/><path d="${filamentRoute(i)}" fill="none" stroke="${color}" stroke-width="2.5" stroke-opacity=".85" stroke-linecap="round"/>`
-    ).join("");
+    const filamentGuides=headColors.map((color,i)=>{
+      if(spoolData[i].empty)return "";
+      // v0.3.3-beta.14: planned job spool = discreet fixed glow
+      // on its route, no movement; only the active spool gets the
+      // animated filament-track below. Loaded non-job: plain guide.
+      const guidePlanned=(printing||paused)&&plannedTools[i]&&active!==i;
+      return `<path d="${filamentRoute(i)}" fill="none" stroke="#0a1520" stroke-width="5" stroke-linecap="round"/><path class="${guidePlanned?"filament-guide-planned":"filament-guide"}" data-filament-guide="${i}" data-filament-guide-state="${guidePlanned?"planned":"loaded"}" d="${filamentRoute(i)}" fill="none" stroke="${color}" stroke-width="2.5" stroke-opacity=".85" stroke-linecap="round" style="--filament:${color}"/>`;
+    }).join("");
     const filamentPaths=headColors.map((color,i)=>{
       if(!printing || active!==i || spoolData[i].empty) return "";
-      return `<path class="filament-track" d="${filamentRoute(i)}" fill="none" stroke="${color}" stroke-width="3.5" stroke-linecap="round"/>`;
+      return `<path class="filament-track" data-filament-track="${i}" d="${filamentRoute(i)}" fill="none" stroke="${snapmakerFlowColor(color)}" stroke-width="3.5" stroke-linecap="round"/>`;
     }).join("");
-    const classicHtml=`<div class="u1-photo-wrap u1-classic-wrap" data-printer-image-style="classic"><div class="scene-layout ${offline?"offline":""}"><svg class="filament-overlay" viewBox="0 0 600 350" preserveAspectRatio="none" aria-hidden="true">${filamentGuides}${filamentPaths}</svg><div class="tools-side">${leftTools}</div><div class="scene ${offline?"offline":""}">
+    const lightLevel=snapmakerLightLevel(this._hass,c);
+    const classicHtml=`<div class="u1-photo-wrap u1-classic-wrap light-halo-${lightLevel}" data-printer-image-style="classic" data-light-level="${lightLevel}"><div class="scene-layout ${offline?"offline":""}"><svg class="filament-overlay" viewBox="0 0 600 350" preserveAspectRatio="none" aria-hidden="true">${filamentGuides}${filamentPaths}</svg><div class="tools-side">${leftTools}</div><div class="scene ${offline?"offline":""}">
 <svg class="machine" viewBox="0 -20 360 270" role="img" aria-label="Snapmaker U1, vista frontal estilizada">
-<defs><linearGradient id="u1shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6c7984"/><stop offset=".5" stop-color="#303d49"/><stop offset="1" stop-color="#151f29"/></linearGradient><linearGradient id="u1glass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#29485c" stop-opacity=".8"/><stop offset="1" stop-color="#09141e" stop-opacity=".9"/></linearGradient></defs>
+<defs><linearGradient id="u1shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6c7984"/><stop offset=".5" stop-color="#303d49"/><stop offset="1" stop-color="#151f29"/></linearGradient><linearGradient id="u1beam" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe1a8" stop-opacity=".95"/><stop offset=".55" stop-color="#ffcf87" stop-opacity=".45"/><stop offset="1" stop-color="#ffbe6e" stop-opacity=".12"/></linearGradient><linearGradient id="u1glass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#29485c" stop-opacity=".8"/><stop offset="1" stop-color="#09141e" stop-opacity=".9"/></linearGradient></defs>
 <ellipse cx="181" cy="236" rx="160" ry="11" fill="#000" opacity=".42"/>
 <path d="M30 47 L45 32 V215 L30 218Z" fill="#283847" stroke="#718a9c" stroke-width="1.5"/>
 <path d="M329 32 L344 47 V216 L329 221Z" fill="#182733" stroke="#667c8d" stroke-width="1.5"/>
@@ -502,7 +1416,7 @@ class SnapmakerU1Card extends HTMLElement {
 <path d="M46 31 L70 12 H312 L329 32 V221 L310 235 H45 L31 217 V46Z" fill="url(#u1shell)" stroke="#8b9aa6" stroke-width="2"/>
 <path d="M50 42 L75 26 H300 L314 42 V203 H50Z" fill="#111b25" stroke="#738796" stroke-width="2"/>
 <path d="M72 48 H294 V190 H72Z" fill="url(#u1glass)" stroke="#415767" stroke-width="2"/><path d="M76 53 H290 V186 H76Z" fill="none" stroke="#9cc0d0" stroke-opacity=".22" stroke-width="2"/><path d="M80 57 L97 57 L97 183" fill="none" stroke="#ffffff" stroke-opacity=".09" stroke-width="4"/>
-<path d="M88 94 V144 M278 94 V144" stroke="#496579" stroke-width="3" opacity=".55"/><path d="M85 61 H281 M85 74 H281" stroke="#6b8799" stroke-width="3" opacity=".6"/><path d="M91 84 H275" stroke="#a8cad6" stroke-width="2" opacity=".25"/>
+<polygon class="classic-chamber-light" points="122,52 244,52 276,164 90,164" fill="url(#u1beam)" opacity="${[0,.14,.24,.36,.5][lightLevel]}"/><path d="M88 94 V144 M278 94 V144" stroke="#496579" stroke-width="3" opacity=".55"/><path d="M85 61 H281 M85 74 H281" stroke="#6b8799" stroke-width="3" opacity=".6"/><path d="M91 84 H275" stroke="#a8cad6" stroke-width="2" opacity=".25"/>
 <path d="M91 166 L118 151 H265 L284 166 V184 H91Z" fill="#344a59" stroke="#81929d" stroke-width="2"/><path d="M118 151 L132 143 H252 L265 151Z" fill="#617c8d" stroke="#a4b8c3" stroke-width="1.5"/><path d="M131 146 H253" stroke="#d2e4ed" stroke-width="1" opacity=".65"/>
 <path d="M117 155 H266" stroke="#b3bdc3" stroke-width="4"/>
 <path d="M100 163 H276" stroke="#a6c5d7" stroke-width="1.5" opacity=".45"/>
@@ -519,13 +1433,13 @@ class SnapmakerU1Card extends HTMLElement {
 <g opacity=".8"><rect x="72" y="17" width="40" height="7" rx="2" fill="#283c49"/><rect x="121" y="17" width="40" height="7" rx="2" fill="#283c49"/><rect x="171" y="17" width="40" height="7" rx="2" fill="#283c49"/><rect x="221" y="17" width="40" height="7" rx="2" fill="#283c49"/></g>
 <path d="M102 47 C107 62 105 70 112 78 M154 47 C158 58 157 64 162 72 M206 47 C211 59 211 65 216 72 M258 47 C265 61 268 66 270 78" fill="none" stroke="#647d8e" stroke-width="2" stroke-dasharray="3 4" opacity=".5"/><path d="M99 52 L130 52 M245 52 L275 52" stroke="#b3d6ec" opacity=".3" stroke-width="2"/>
 ${heads}
-</svg></div><div class="tools-side">${rightTools}</div></div></div>`;
-    const photoHtml=`<div class="u1-photo-wrap" data-printer-image-style="photo"><div class="u1-photo photo-${photoBgName} ${offline?"photo-offline":""}" data-photo-background="${photoBgName}"><img src="${photoSrc}" alt="${this.esc(snapmakerV020Text("photoAlt",lang))}" draggable="false">${photoTubes}${photoCarriage}${photoSpools}${photoPiece}${photoBedTemp}</div></div>`;
+</svg></div><div class="tools-side">${rightTools}</div></div>${spoolOptionsHtml}</div>`;
+    const photoHtml=`<div class="u1-photo-wrap light-halo-${lightLevel}" data-printer-image-style="photo" data-light-level="${lightLevel}"><div class="u1-photo photo-${photoBgName} ${offline?"photo-offline":""}" data-photo-background="${photoBgName}"><img src="${photoSrc}" alt="${this.esc(snapmakerV020Text("photoAlt",lang))}" draggable="false"><div class="photo-chamber-light" aria-hidden="true"></div>${photoTubes}${photoCarriage}${photoSpools}${photoPiece}${photoBedTemp}</div>${spoolOptionsHtml}</div>`;
     const controls=[
       {key:"pause",label:"Pausar",icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',entity:c.pause_button,enabled:printing},
       {key:"resume",label:"Reanudar",icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',entity:c.resume_button,enabled:paused},
       {key:"cancel",label:"Parar",icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>',entity:c.cancel_button,enabled:printing||paused},
-      {key:"emergency",label:"Emergencia",icon:"!",entity:c.emergency_button,enabled:!offline}
+      {key:"emergency",label:"Emergencia",icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 3.2 22.4 20.4H1.6Z M11 9.6h2v6h-2Z M11 16.9h2v2h-2Z"/></svg>',entity:c.emergency_button,enabled:!offline}
     ];
     const controlsHtml=`<div class="printer-controls">${controls.map(item=>`<button type="button" class="printer-action ${item.key}" data-action="${item.key}" ${!item.enabled||this.read(item.entity)==="unavailable"?"disabled":""} title="${item.label}"><span>${item.icon}</span>${item.label}</button>`).join("")}</div>`;
     const showInventory=c.show_spoolman_inventory===true;
@@ -756,8 +1670,50 @@ ${heads}
       const token=state?.attributes?.access_token;
       return isMjpeg&&token&&/^camera\.[a-z0-9_]+$/.test(entity)?"/api/camera_proxy_stream/"+entity+"?token="+encodeURIComponent(token):"";
     };
+    // Parked by default (beta.16): only an explicit
+    // show_bed_detection:true enables indicator and button.
+    const bedEnabled=c.show_bed_detection===true;
+    const bedEntity=c.bed_detection_entity||Object.keys(this._hass?.states||{}).find(id=>/^(binary_sensor|sensor|input_text|input_select)\.[a-z0-9_]*(clean_bed|bed_object|object_on_bed|plate_object)[a-z0-9_]*$/.test(id))||"";
+    const bedRaw=bedEntity?this.read(bedEntity):"";
+    const bedStateRaw=bedRaw==="on"||/object|occupied|present|dirty|ocupad/i.test(String(bedRaw))?"object":bedRaw==="off"||/empty|clean|clear|vac[ií]a|vacia/i.test(String(bedRaw))?"empty":"unknown";
+    const bedDetailEntity=bedEntity?bedEntity.replace(/resultado$/,"detalle"):"";
+    const bedDetail=bedDetailEntity&&bedDetailEntity!==bedEntity&&this._hass?.states?.[bedDetailEntity]?this.read(bedDetailEntity):"";
+    const bedCheckedEntity=bedEntity?bedEntity.replace(/resultado$/,"comprobada"):"";
+    const bedChecked=bedCheckedEntity&&bedCheckedEntity!==bedEntity&&this._hass?.states?.[bedCheckedEntity]?this.read(bedCheckedEntity):"";
+    const bedCheckedAt=snapmakerBedCheckedAt(bedChecked,this._hass?.states?.[bedEntity]?.last_changed);
+    const bedResultFresh=Number.isFinite(bedCheckedAt)&&now-bedCheckedAt>=-60000&&now-bedCheckedAt<=5*60000;
+    const bedPrintStateChangedAt=Date.parse(this._hass?.states?.[c.print_state]?.last_changed||"");
+    let bedInvalidated=Number.isFinite(bedPrintStateChangedAt)&&Number.isFinite(bedCheckedAt)&&bedPrintStateChangedAt>bedCheckedAt+1000;
+    try{
+      const bedLatchKey="snapmaker-u1-bed-invalidated-"+bedEntity;
+      if((printing||paused)&&Number.isFinite(bedCheckedAt))localStorage.setItem(bedLatchKey,String(bedCheckedAt));
+      if(Number(localStorage.getItem(bedLatchKey))===bedCheckedAt)bedInvalidated=true;
+    }catch(e){}
+    const bedInspectionCamera=typeof c.bed_inspection_camera==="string"&&/^camera\.[a-z0-9_]+$/.test(c.bed_inspection_camera)&&this._hass?.states?.[c.bed_inspection_camera]&&!["unknown","unavailable"].includes(this._hass.states[c.bed_inspection_camera].state)?c.bed_inspection_camera:"";
+    // Standard camera never proves free: empty only counts with
+    // an extra top inspection camera seeing the whole plate.
+    const bedState=bedEnabled&&bedResultFresh&&!bedInvalidated&&(bedStateRaw!=="empty"||bedInspectionCamera)?bedStateRaw:"unknown";
+    const bedCheckScript=c.bed_check_script||Object.keys(this._hass?.states||{}).find(id=>/^script\.[a-z0-9_]*(comprobar_bandeja|check_bed|bed_check)[a-z0-9_]*$/.test(id))||"";
+    const bedChecking=bedCheckScript&&this.read(bedCheckScript)==="on";
+    // Beta.6 (user request): while printing or paused the bed is
+    // in use, so there is nothing to check; the check button
+    // shows only when the printer is stopped/available (known
+    // state, not printing, not paused, not powered off).
+    const bedStopped=!offline&&!printing&&!paused&&powerState!=="off";
+    // Plate status under the printer image, sure states only:
+    // in use while printing/paused or on an OCUPADA result, free
+    // only on a VACÍA result while stopped. NO_SEGURO, no result
+    // or any doubt shows nothing at all.
+    const plateSure=bedEnabled&&!offline&&powerState!=="off"&&(printing||paused||bedState==="object"||bedState==="empty");
+    const plateInUse=printing||paused||bedState==="object";
+    const plateHtml=plateSure?`<div class="plate-status ${plateInUse?"plate-in-use":"plate-free"}"><span class="bed-dot" aria-hidden="true"></span>${plateInUse?snapmakerText("Placa en uso",lang,"Plate in use"):snapmakerText("Placa libre",lang,"Plate free")}</div>`:"";
+    // Under the camera only the check button (stopped only),
+    // plus detail/timestamp when the result is a sure one. With
+    // doubt there is no status text, just the button to check.
+    const bedSure=bedState==="object"||bedState==="empty";
+    const bedHtml=bedStopped&&bedEnabled&&bedCheckScript?`<div class="bed-detection bed-${bedState}">${bedSure?`<span class="bed-dot" aria-hidden="true"></span><b>${snapmakerText("Bandeja",lang,"Bed")}:</b> ${bedState==="object"?snapmakerText("Objeto en la bandeja",lang,"Object on the bed"):snapmakerText("Bandeja vacía",lang,"Bed empty")}`:""}<button type="button" class="bed-check-button" data-bed-check-script="${this.esc(bedCheckScript)}" data-bed-inspection-camera="${this.esc(bedInspectionCamera)}" ${bedChecking?"disabled":""}>${bedChecking?snapmakerText("Comprobando…",lang,"Checking…"):snapmakerText("Comprobar bandeja",lang,"Check bed")}</button>${bedSure&&bedDetail&&bedDetail!=="unknown"&&bedDetail!=="unavailable"?`<small>${this.esc(bedDetail)}${bedChecked&&bedChecked!=="unknown"&&bedChecked!=="unavailable"?" · "+this.esc(bedChecked):""}</small>`:""}</div>`:"";
     const cameraHtml=c.show_camera!==false&&liveCameras.some(cam=>cam.available)?`<div class="camera-panel"><div class="camera-grid${liveCameras.length>1?" multi":""}">${liveCameras.map(cam=>cam.available?`<figure class="camera-tile"><div class="native-camera-host" data-camera-entity="${this.esc(cam.entity)}" data-camera-name="${this.esc(cam.name)}"></div>${liveCameras.length>1?`<figcaption>${this.esc(cam.name)}</figcaption>`:""}</figure>`:`<figure class="camera-tile camera-unavailable"><div class="camera-unavailable-box"><span>${this.esc(cam.name)}</span><small>${this.esc(snapmakerV020Text("cameraUnavailable",lang))}</small></div></figure>`).join("")}</div></div>`:"";
-    const guiHtml=c.gui_camera&&powerState==="on"&&guiCameraUrl?`<div class="gui-screen"><img src="${this.esc(guiCameraUrl)}" alt="Snapmaker U1 GUI" loading="lazy" style="display:block;width:100%;height:auto;max-height:400px;object-fit:contain;margin-top:10px;border-radius:8px"></div>`:"";
+    const guiHtml=powerState==="on"||(this.ingressTouchEnabled()&&this.touchScreenUrl())?this.touchScreenHtml(lang,powerState,powerState==="on"?guiCameraUrl:""):"";
     const inventoryHtml=showInventory&&inventory.length?`<div class="inventory"><div class="inventory-count"><span>${inventory.length} bobinas</span></div><div class="inventory-grid">${inventory.map(item=>`<div class="inventory-item"><span class="inventory-reel" style="--filament:${item.color}"></span><div class="inventory-info"><b>${this.esc(item.name)}</b><small>${this.esc(item.vendor)}</small><strong>${Math.round(item.grams)} g</strong></div></div>`).join("")}</div></div>`:"";
     this.shadowRoot.innerHTML=`<style>
       :host{display:block;color:#edf5ff;font-family:system-ui,sans-serif}
@@ -770,7 +1726,7 @@ ${heads}
       .electricity{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:11px}.electricity-usage,.electricity-costs{display:flex;flex-wrap:wrap;gap:8px;width:100%}.electricity-costs span{flex:1 1 80px;min-width:0}@media(max-width:550px){.electricity-costs{flex-wrap:nowrap;gap:5px}.electricity-costs span{font-size:10px;padding:7px 5px;white-space:nowrap;text-align:center}}.electricity span{background:#162c3e;border:1px solid #33495c;border-radius:8px;padding:8px}.chart-toggle-row{margin-top:9px}.chart-visibility-toggle{padding:7px 11px;background:var(--u1-tile,#172a3a);border:1px solid var(--u1-line,#33495c);color:var(--u1-text,#edf5ff);border-radius:8px;font:inherit;font-size:11px;cursor:pointer}.chart-visibility-toggle:focus-visible{outline:2px solid var(--u1-accent,#65c9ff);outline-offset:2px}.filament-check{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:11px}.filament-check span{padding:6px 8px;border-radius:7px;background:#193b30}.filament-check .low{background:#603223;color:#ffe3bf}.compact{padding:11px!important}.compact .top{margin-bottom:2px}.compact .title{font-size:14px;letter-spacing:.055em}.compact .status{font-size:11px}.compact .metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:3px}.compact .metric{padding:5px 4px;border-radius:7px}.compact .metric label{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.compact .metric b{font-size:11px;white-space:nowrap}.compact .electricity{gap:4px;margin-top:5px;font-size:10px}.compact .electricity span{padding:5px}.compact .printer-controls{gap:4px;margin-top:6px}.compact .printer-action{padding:6px 2px;font-size:10px;gap:2px;border-radius:7px}.compact .printer-action span{font-size:16px}.compact .preview-panel,.compact .camera-panel,.compact .inventory{margin-top:5px;padding:7px;border-radius:8px}.compact .filament-check{margin-top:4px;gap:4px}.compact .bar{margin-top:7px}.compact .foot{font-size:10px}.compact .inventory[open]{padding:8px}@media(max-width:350px){.compact .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
       .preview-panel{margin-top:10px;border:1px solid #344b5e;border-radius:10px;padding:10px;background:#102131}.preview-panel summary{cursor:pointer;font-size:12px;font-weight:650}.preview-body{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px;color:#b5c7d8;font-size:12px}.preview-body img{width:100%;max-height:260px;object-fit:contain;border-radius:8px;background:#06121b}.preview-body strong{max-width:100%;overflow-wrap:anywhere}.preview-body small{color:#a7bece}.printer-warnings{margin-top:10px;padding:10px;border:1px solid #d48b50;border-radius:10px;background:#4b2b20;color:#ffe1c1;font-size:12px}.job-summary{display:flex;align-items:center;gap:10px;margin-top:10px;padding:9px;border:1px solid #304658;border-radius:10px;background:#132536;min-width:0}.job-summary img{width:70px;height:70px;object-fit:contain;border-radius:7px;background:#081522}.job-summary>div{display:flex;flex-direction:column;gap:4px;min-width:0}.job-summary small,.job-summary span{font-size:11px;color:#a7bece}.job-summary strong{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.camera-panel{margin-top:10px;border:1px solid #344b5e;border-radius:10px;padding:10px;background:#102131}.camera-panel summary{cursor:pointer;font-size:12px;font-weight:650}.energy-charts{margin:10px 0;padding:12px;border:1px solid var(--divider-color,#344b5e);border-radius:12px;background:var(--secondary-background-color,#1d2935);color:var(--primary-text-color,#edf5ff)}.energy-charts summary{cursor:pointer;font-weight:650;color:var(--primary-text-color,#edf5ff)}.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}.chart-grid>div{min-width:0}.chart-grid small{display:block;color:var(--primary-text-color,#b5cbd9)}.chart-with-axis{display:flex;align-items:stretch;gap:4px;margin-top:4px}.chart-y-axis{display:flex;flex-direction:column;justify-content:space-between;flex:0 0 auto;font-size:9px;line-height:1.1;color:var(--secondary-text-color,#93a8b8);text-align:right;min-width:24px}.chart-grid svg{width:100%;min-width:0;flex:1;height:75px;display:block;background:var(--card-background-color,#071723);border-radius:6px}.chart-note{color:var(--secondary-text-color,#93a8b8);display:block;margin-top:8px}
       .camera-image{width:100%;height:auto;max-height:300px;object-fit:contain;margin-top:10px;border-radius:8px;background:#06121b;cursor:zoom-in}
-      .camera-zoom[hidden]{display:none!important}.job-thumbnail-zoom{cursor:zoom-in}.job-thumbnail-zoom:focus-visible,.camera-enlarge-trigger:focus-visible{outline:3px solid var(--u1-accent,#65c9ff);outline-offset:2px}
+      .screen-source-switch{display:flex;gap:6px;margin-bottom:10px}.screen-source-switch button{flex:1;padding:7px 10px;border:1px solid #47637a;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}.screen-source-switch button.active{background:var(--u1-accent,#65c9ff);color:#06121b;font-weight:700}.touch-screen{margin-top:10px;border:1px solid #344b5e;border-radius:10px;padding:10px;background:#102131}.touch-screen iframe{display:block;width:100%;border:0;border-radius:8px;background:#1a1a1a}.touch-screen-off p{margin:0;color:#a7bece;font-size:12px}.camera-zoom[hidden]{display:none!important}.job-thumbnail-zoom{cursor:zoom-in}.job-thumbnail-zoom:focus-visible,.camera-enlarge-trigger:focus-visible{outline:3px solid var(--u1-accent,#65c9ff);outline-offset:2px}
       .native-camera-host{position:relative;min-height:70px}
       .native-camera-host .camera-enlarge-trigger{position:absolute;inset:0;width:100%;height:100%;z-index:3;border:0;background:transparent;cursor:zoom-in}
       .camera-grid{display:grid;gap:8px}.camera-grid.multi{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.camera-tile{margin:0;min-width:0}.camera-tile figcaption{text-align:center;font-size:11px;color:var(--u1-muted,#8aa);padding:4px 2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.camera-unavailable-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:90px;border:1px dashed var(--u1-line,#33495c);border-radius:8px;color:var(--u1-muted,#8aa);font-size:12px;text-align:center;padding:8px}
@@ -803,9 +1759,9 @@ ${heads}
       .camera-zoom{position:fixed;inset:0;z-index:9999;background:rgba(2,8,15,.96);display:flex;align-items:center;justify-content:center;padding:54px 12px 12px;box-sizing:border-box}
       .camera-zoom-image{max-width:100%;max-height:100%;object-fit:contain}.camera-zoom-toolbar{position:absolute;top:10px;right:14px;display:flex;gap:8px}
       .camera-zoom-toolbar button{background:#203c53;color:#fff;border:1px solid #64809a;border-radius:8px;padding:8px 12px;cursor:pointer}
-      .top{display:flex;align-items:center;justify-content:space-between;gap:12px}.title{font-size:18px;font-weight:750;letter-spacing:.08em}.status{font-size:12px;color:#a5b9c8}
+      .top{display:flex;align-items:center;justify-content:space-between;gap:12px}.title-wrap{min-width:0}.title{font-size:18px;font-weight:750;letter-spacing:.08em}.firmware-version{font-size:11px;color:var(--u1-muted,#8aa0b4);letter-spacing:.02em;margin-top:1px;white-space:nowrap}.status{font-size:12px;color:#a5b9c8}
       .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}.metric{background:#142536;border:1px solid #304658;border-radius:10px;padding:6px 9px;min-height:0}.metric label{display:block;color:#9fb4c4;font-size:11px}.metric b{display:block;font-size:14px;margin-top:2px}
-      .hot-active{border-color:#73b9e5;background:#1b3245}.printer-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:10px}.printer-action{border:1px solid #47637a;border-radius:10px;background:#1a3449;color:#e9f6ff;padding:10px 3px;font:600 11px system-ui;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}.printer-action span{font-size:19px;line-height:0}.printer-action svg{width:19px;height:19px;fill:currentColor;display:block}.printer-action.cancel{border-color:#a37d51}.printer-action.emergency{background:#69262b;border-color:#d66a6a;color:white}.printer-action:disabled{opacity:.35;cursor:not-allowed}.bar{height:7px;border-radius:8px;background:#304456;margin-top:18px;overflow:hidden}.bar>div{height:100%;background:#49b8fa;transition:width .4s}.foot{margin-top:8px;color:#b8c9d7;font-size:12px;display:flex;justify-content:space-between}
+      .hot-active{border-color:#73b9e5;background:#1b3245}.spool-options{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%;margin-top:10px;box-sizing:border-box;padding:8px 10px;border:1px solid var(--u1-line,#47637a);border-radius:12px;background:var(--u1-tile,#1a3449)}.spool-options-title{font-size:12px;font-weight:650;color:var(--u1-text,#e9f6ff)}.spool-options-buttons{display:inline-flex;flex-wrap:wrap;gap:6px;margin-left:auto}.spool-option-button{padding:7px 12px;border:1px solid var(--u1-line,#47637a);border-radius:10px;background:var(--u1-surface,#122636);color:var(--u1-text,#e9f6ff);font:600 12px system-ui;cursor:pointer}.spool-option-button:not(:disabled):hover{border-color:var(--u1-accent,#58c7f4)}.spool-option-button:disabled{opacity:.45;cursor:not-allowed}.spool-state-dot{display:inline-block;width:9px;height:9px;flex:none;border-radius:50%;box-sizing:border-box}.spool-state-dot.state-pending-remove{background:#f5821f;border:1px solid #b85c0d}.spool-state-dot.state-none{visibility:hidden;border:1px solid transparent;background:transparent}.plate-status{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;box-sizing:border-box;gap:7px;margin-top:8px;font-size:12px;font-weight:650;color:var(--u1-text,#e9f6ff)}.plate-status .bed-dot{width:10px;height:10px;border-radius:50%;flex:none}.plate-in-use .bed-dot{background:#e0a23c}.plate-free .bed-dot{background:#37c976}.bed-detection{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:10px;padding:9px 11px;border:1px solid var(--u1-line);border-radius:10px;background:var(--u1-tile);font-size:12px}.bed-detection small{flex-basis:100%;color:var(--u1-muted)}.bed-dot{width:10px;height:10px;border-radius:50%;background:#9aa7b1;flex:none}.bed-object .bed-dot{background:#e0a23c}.bed-empty .bed-dot{background:#37c976}.bed-check-button{margin-left:auto;padding:6px 12px;border:1px solid var(--u1-line,#47637a);border-radius:9px;background:var(--u1-surface,#122636);color:var(--u1-text,#e9f6ff);font:600 12px system-ui;cursor:pointer}.bed-check-button:disabled{opacity:.5;cursor:wait}.printer-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:10px}.printer-action{border:1px solid #47637a;border-radius:10px;background:#1a3449;color:#e9f6ff;padding:10px 3px;font:600 11px system-ui;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}.printer-action span{font-size:19px;line-height:0}.printer-action svg{width:19px;height:19px;fill:currentColor;display:block}.printer-action.cancel{border-color:#a37d51}.printer-action.emergency{background:#69262b;border-color:#d66a6a;color:white}.printer-action:disabled{opacity:.35;cursor:not-allowed}.bar{height:7px;border-radius:8px;background:#304456;margin-top:18px;overflow:hidden}.bar>div{height:100%;background:#49b8fa;transition:width .4s}.foot{margin-top:8px;color:#b8c9d7;font-size:12px;display:flex;justify-content:space-between}
       
       @media(max-width:480px){ha-card{padding:12px}}
     
@@ -864,17 +1820,43 @@ ${heads}
          card width, so the outer material/weight column, the number
          and the spool all fit without clipping on mobile. */
       /* Classic diagram style (beta.21, recovered from archive branch) */
-      .empty-slot{width:43px;height:78px;border:1px dashed #516778;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#8ba3b6;font-size:13px}.empty-slot small{font-size:10px}ha-card .u1-block .scene-layout{margin-top:0}.scene{margin:12px auto 8px;width:min(360px,100%);height:auto;position:relative;transition:filter .5s,opacity .5s}.machine{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 16px #0007)}.print-carriage{transform-origin:center;will-change:transform}.print-carriage.moving{animation:carriage-sweep 3.2s ease-in-out infinite}.filament-track{stroke-dasharray:7 8;animation:filament-move 1.1s linear infinite;opacity:.9;filter:drop-shadow(0 0 3px #d1e8ff)}.head-planned:not(.head-printing){filter:drop-shadow(0 0 2px var(--head-color))}.head-printing{filter:drop-shadow(0 0 6px var(--head-color))}.scene.offline{opacity:.55}.scene-layout.offline .tool{opacity:.55}.scene-layout.offline .filament-overlay{opacity:.5}.printer{height:100%;border:9px solid #506779;border-radius:13px 13px 5px 5px;background:linear-gradient(140deg,#23394c,#0b1722);box-shadow:inset 0 0 0 4px #101b28,0 8px 24px #0008;position:relative}.scene-layout{position:relative;display:grid;grid-template-columns:minmax(68px,1fr) minmax(0,4.1fr) minmax(68px,1fr);gap:5px;align-items:center;margin-top:14px;isolation:isolate}.scene-layout .tools-side:first-child{margin-right:0;z-index:2}.scene-layout .tools-side:last-child{margin-left:0;z-index:2}.filament-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:visible}.scene-layout .scene{z-index:1;transform:scale(1.02);filter:drop-shadow(0 9px 10px #0008)}.tools-side{display:flex;flex-direction:column;gap:12px;min-width:0}.scene-layout .scene{width:100%;margin:0}.tool{border:0;border-radius:9px;padding:5px 1px;background:transparent;display:flex;align-items:center;flex-direction:column;gap:5px;min-width:0}.tool.planned:not(.selected) .spool-side{filter:drop-shadow(0 0 5px var(--filament))}.tool-planned{font-style:normal;font-size:9px;color:#a8cde4;white-space:nowrap}.tool.selected{background:transparent;box-shadow:none}.spool-side{position:relative;width:43px;height:78px;transform:perspective(160px) rotateY(-17deg);filter:drop-shadow(0 3px 5px #0008)}.tools-side:last-child .spool-side{transform:perspective(160px) rotateY(17deg)}.spool-winding{position:absolute;left:5px;right:5px;top:7px;bottom:7px;border-radius:8px;background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--filament) 72%,#111) 0px,var(--filament) 3px,color-mix(in srgb,var(--filament) 60%,#000) 5px);box-shadow:inset 3px 0 5px #0007,inset -3px 0 4px #fff3}.spool-rim{position:absolute;z-index:2;left:0;top:1px;bottom:1px;width:6px;border-radius:45%;background:linear-gradient(90deg,#aeb7bc,#414b54);border:1px solid #8b979f}.spool-side:after{content:"";position:absolute;inset:12px 8px;border:1px solid #ffffff24;border-radius:4px;pointer-events:none}.spool-rim.rear{left:auto;right:0;background:linear-gradient(90deg,#48515a,#a4b0b8)}.feeding .spool-winding{animation:filament-flow 1.8s linear infinite}.feeding .spool-side{filter:drop-shadow(0 0 8px var(--filament))}.tool small{font-size:10px;color:#a7b8c8;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tool span{font-size:11px}.tool.selected{background:transparent;border:0;box-shadow:none;padding:5px 1px}.tool-active-label{display:block;color:var(--u1-accent-strong);font-size:10px;font-weight:800;line-height:1.2;text-align:center;white-space:nowrap}.tool.selected .spool-side{filter:drop-shadow(0 0 5px var(--u1-accent))}.tool-name{font-size:10px;font-weight:800;color:var(--u1-muted,#8aa);line-height:1}
+      .empty-slot{width:43px;height:78px;border:1px dashed #516778;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#8ba3b6;font-size:13px}.empty-slot small{font-size:10px}ha-card .u1-block .scene-layout{margin-top:0}.scene{margin:12px auto 8px;width:min(360px,100%);height:auto;position:relative;transition:filter .5s,opacity .5s}.machine{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 16px #0007)}.print-carriage{transform-origin:center;will-change:transform}.print-carriage.moving{animation:carriage-sweep 3.2s ease-in-out infinite}.filament-track{stroke-dasharray:7 8;animation:filament-move 1.1s linear infinite;opacity:.9;filter:drop-shadow(0 0 3px #d1e8ff)}.filament-guide-planned{filter:drop-shadow(0 0 3px color-mix(in srgb,var(--filament) 38%,#fff))}.head-planned:not(.head-printing){filter:drop-shadow(0 0 3px color-mix(in srgb,var(--head-color) 30%,#fff)) drop-shadow(0 0 1px #000c)}.head-printing{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--head-color) 30%,#fff)) drop-shadow(0 0 1px #000c)}.scene.offline{opacity:.55}.scene-layout.offline .tool{opacity:.55}.scene-layout.offline .filament-overlay{opacity:.5}.printer{height:100%;border:9px solid #506779;border-radius:13px 13px 5px 5px;background:linear-gradient(140deg,#23394c,#0b1722);box-shadow:inset 0 0 0 4px #101b28,0 8px 24px #0008;position:relative}.scene-layout{position:relative;display:grid;grid-template-columns:minmax(68px,1fr) minmax(0,4.1fr) minmax(68px,1fr);gap:5px;align-items:center;margin-top:14px;isolation:isolate}.scene-layout .tools-side:first-child{margin-right:0;z-index:2}.scene-layout .tools-side:last-child{margin-left:0;z-index:2}.filament-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:visible}.scene-layout .scene{z-index:1;transform:scale(1.02);filter:drop-shadow(0 9px 10px #0008)}.tools-side{display:flex;flex-direction:column;gap:12px;min-width:0}.scene-layout .scene{width:100%;margin:0}.tool{border:0;border-radius:9px;padding:5px 1px;background:transparent;display:flex;align-items:center;flex-direction:column;gap:5px;min-width:0}.tool.planned:not(.selected) .spool-side{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 1px #000c)}.tool-planned{font-style:normal;font-size:9px;color:#a8cde4;white-space:nowrap}.tool.selected{background:transparent;box-shadow:none}.spool-side{position:relative;width:43px;height:78px;transform:perspective(160px) rotateY(-17deg);filter:drop-shadow(0 3px 5px #0008)}.tools-side:last-child .spool-side{transform:perspective(160px) rotateY(17deg)}.spool-winding{position:absolute;left:5px;right:5px;top:7px;bottom:7px;border-radius:8px;background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--filament) 72%,#111) 0px,var(--filament) 3px,color-mix(in srgb,var(--filament) 60%,#000) 5px);box-shadow:inset 3px 0 5px #0007,inset -3px 0 4px #fff3}.spool-rim{position:absolute;z-index:2;left:0;top:1px;bottom:1px;width:6px;border-radius:45%;background:linear-gradient(90deg,#aeb7bc,#414b54);border:1px solid #8b979f}.spool-side:after{content:"";position:absolute;inset:12px 8px;border:1px solid #ffffff24;border-radius:4px;pointer-events:none}.spool-rim.rear{left:auto;right:0;background:linear-gradient(90deg,#48515a,#a4b0b8)}.feeding .spool-winding{animation:filament-flow 1.8s linear infinite}.feeding .spool-side{filter:drop-shadow(0 0 9px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 1px #000c)}.tool small{font-size:10px;color:#a7b8c8;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tool span{font-size:11px}.tool.selected{background:transparent;border:0;box-shadow:none;padding:5px 1px}.tool-active-label{display:block;color:var(--u1-accent-strong);font-size:10px;font-weight:800;line-height:1.2;text-align:center;white-space:nowrap}.tool.selected .spool-side{filter:drop-shadow(0 0 5px var(--u1-accent))}.tool-name{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:800;color:var(--u1-muted,#8aa);line-height:1}.empty-slot .spool-state-dot{margin:2px 0}
       @keyframes carriage-sweep{0%,100%{transform:translateX(0)}25%{transform:translateX(73px)}50%{transform:translateX(0)}75%{transform:translateX(-73px)}}@keyframes filament-move{to{stroke-dashoffset:-30}}@keyframes filament-flow{50%{filter:brightness(1.35);background-position:0 8px}}
       .compact .scene-layout{grid-template-columns:minmax(44px,1fr) minmax(0,2.8fr) minmax(44px,1fr);gap:2px;max-width:320px;margin:0 auto}.compact .scene{max-width:205px;margin:1px auto 0}.compact .tool{transform:scale(.82);transform-origin:center center}.compact .tools-side{gap:2px}.compact .filament-overlay{opacity:.8}.compact .scene{max-width:180px}.compact .tool{transform:scale(.74)}
       @media(max-width:480px){.scene-layout{grid-template-columns:minmax(57px,1fr) minmax(0,3.8fr) minmax(57px,1fr);gap:3px}.spool-side{width:28px;height:56px}.spool-winding{top:5px;bottom:5px}.tool{padding:6px 2px}.tool small{font-size:9px}.tool span{font-size:9px}}
       @media(prefers-reduced-motion:reduce){.feeding,.feeding .spool-winding,.filament-track,.print-carriage.moving{animation:none}}
-      .u1-photo-wrap{display:flex;flex-direction:column;align-items:center;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden}
+      .u1-photo-wrap{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden}
+      /* v0.3.3-beta.12: chamber light inside the printer, much
+         simpler (user): no halo behind the image. One warm beam
+         falls from the top of the chamber window onto the piece
+         and plate, 4 degrees from the real light brightness.
+         Under carriage/spools/piece/temperature chip (later DOM
+         siblings), pointer-events none, so nothing is covered or
+         blocked; the classic diagram draws the same beam as an
+         SVG polygon inside its glass. */
+      .photo-chamber-light{position:absolute;left:30%;top:45%;width:40%;height:42%;clip-path:polygon(16% 0,84% 0,100% 100%,0 100%);background:radial-gradient(ellipse 62% 18% at 50% 96%,rgba(255,214,150,.75),transparent 70%),linear-gradient(180deg,rgba(255,226,168,.9),rgba(255,205,130,.42) 55%,rgba(255,190,110,.14));opacity:0;pointer-events:none;transition:opacity .6s ease}
+      .u1-photo-wrap.light-halo-1 .photo-chamber-light{opacity:.16}
+      .u1-photo-wrap.light-halo-2 .photo-chamber-light{opacity:.3}
+      .u1-photo-wrap.light-halo-3 .photo-chamber-light{opacity:.46}
+      .u1-photo-wrap.light-halo-4 .photo-chamber-light{opacity:.64}
+      @media(prefers-reduced-motion:reduce){.photo-chamber-light{transition:none}}
       .u1-photo{position:relative;width:min(430px,calc(100% - 96px));aspect-ratio:1600/1320;border-radius:14px;overflow:hidden;background:#101216;box-shadow:0 8px 22px #0006}
       .u1-photo.photo-dark{background:#101216}
       .u1-photo img{display:block;width:100%;height:100%;object-fit:cover;user-select:none}
       .u1-photo.photo-offline img{filter:grayscale(.55) brightness(.72)}
-      .photo-spool{position:absolute;pointer-events:none}
+      /* Fitted photo spool + its number/material label is a real
+         tap target (beta.4): beta.3 hung the tap handler on this
+         element while it had pointer-events:none, so taps fell
+         through and the load/unload options never opened. The
+         transparent ::before widens the hit area over the label
+         column for mobile fingers; an empty slot stays inert. */
+      .photo-spool{position:absolute}
+      .photo-spool.photo-empty{pointer-events:none}
+      .photo-spool:not(.photo-empty){pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+      .photo-spool:not(.photo-empty)::before{content:"";position:absolute;top:-8px;bottom:-8px;z-index:1}
+      .photo-left:not(.photo-empty)::before{left:-84px;right:-10px}
+      .photo-right:not(.photo-empty)::before{left:-10px;right:-84px}
+      .photo-spool:not(.photo-empty):focus-visible{outline:3px solid var(--u1-accent,#65c9ff);outline-offset:3px;border-radius:8px}
       .photo-winding{position:absolute;inset:0;border-radius:42%/6%;background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--filament) 84%,#000) 0 2px,var(--filament) 2px 4px,color-mix(in srgb,var(--filament) 88%,#fff) 4px 5px);box-shadow:inset 2px 0 4px #0006,inset -2px 0 3px #fff3,inset 0 5px 7px #fff2,inset 0 -7px 9px #0006;opacity:1}
       .u1-photo.photo-light{background:#e7edf2;box-shadow:0 8px 22px #0003,inset 0 0 0 1px #b9c6d2}
       /* Auto: transparent cut-out directly on the HA card background,
@@ -887,9 +1869,17 @@ ${heads}
       /* Glowing filament tube for the active toolhead (beta.12). */
       .photo-tubes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
       .photo-tube{fill:none;stroke:var(--filament);stroke-linecap:round}
-      .photo-tube-planned{stroke-width:5;opacity:.38;filter:drop-shadow(0 0 3px var(--filament))}
-      .photo-tube-active{stroke-width:7;stroke-dasharray:11 9;opacity:.95;filter:drop-shadow(0 0 5px var(--filament)) drop-shadow(0 0 11px var(--filament));animation:photo-tube-flow 1.1s linear infinite;animation-delay:var(--photo-phase,0s)}
-      @keyframes photo-tube-flow{to{stroke-dashoffset:-40}}
+      /* v0.3.3-beta.14: movement means printing now. Only the
+         active spool's tube carries travelling light dots (base
+         tube near the real colour, a black tube stays dark, no
+         weird grey halo). A planned job spool's tube keeps a
+         discreet fixed glow with no movement, and loaded spools
+         outside the job get no tube mark. */
+      .photo-tube-planned{stroke:color-mix(in srgb,var(--filament) 78%,#fff);stroke-width:4;opacity:.5;filter:drop-shadow(0 0 2px color-mix(in srgb,var(--filament) 38%,#fff))}
+      .photo-tube-active{stroke:color-mix(in srgb,var(--filament) 72%,#fff);stroke-width:5;opacity:.85;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--filament) 35%,#fff))}
+      .photo-tube-flowline{fill:none;stroke:var(--flow,#fff);stroke-linecap:round;stroke-dasharray:.1 15;animation:photo-tube-flow .95s linear infinite;animation-delay:var(--photo-phase,0s)}
+      .photo-tube-flowline-active{stroke-width:3.6;opacity:1;filter:drop-shadow(0 0 2px var(--flow,#fff))}
+      @keyframes photo-tube-flow{to{stroke-dashoffset:-30.2}}
       .photo-carriage{position:absolute;left:46.6%;top:22.2%;width:6.8%;height:13%;border-radius:22% 22% 10% 10%;background:linear-gradient(180deg,#fdfdfd,#dfe3e6 70%,#c9ced3);box-shadow:inset -2px 0 4px #0003,inset 2px 0 4px #fff,0 3px 7px #0007;pointer-events:none;will-change:transform}
       .photo-carriage-dot{position:absolute;left:50%;bottom:9%;width:58%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 38% 34%,#ffb347,#f58a07 62%,#c25e00);box-shadow:inset 0 0 0 2px #8a4a0033}
       .photo-nozzle{position:absolute;left:50%;bottom:-7%;width:16%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:var(--filament,#f59e0b);opacity:.0}
@@ -911,16 +1901,21 @@ ${heads}
       .photo-left .photo-winding::after{right:calc(100% + 18%)}
       .photo-right .photo-winding::before{left:100%}
       .photo-right .photo-winding::after{left:calc(100% + 18%)}
-      /* Job spools glow steadily, no blinking; only the spool
+      /* v0.3.3-beta.9: job/active halo mixes the filament colour
+         with white (30% filament), so a black spool in the job
+         shows a light-grey outline/halo on dark backgrounds
+         instead of an invisible black glow; a white spool keeps
+         a dark edge shadow for light backgrounds. Job spools
+         glow steadily, no blinking; only the spool
          printing right now blinks/pulses (beta.17). No number
          underline at all. Paused: fixed glow on the job spools,
          no pulse. Stopped/off: no glow. */
-      .photo-planned .photo-winding{outline:2px solid var(--filament);outline-offset:2px;filter:drop-shadow(0 0 9px var(--filament)) drop-shadow(0 0 3px var(--filament))}
-      .photo-active .photo-winding{animation:photo-spool-blink 1.2s ease-in-out infinite;animation-delay:var(--photo-phase,0s);outline:2px solid var(--filament);outline-offset:2px}
-      .photo-active::after{content:"";position:absolute;inset:-7px;border-radius:42%/6%;border:2px solid var(--filament);animation:photo-spool-pulse 1.6s ease-out infinite;animation-delay:var(--photo-phase,0s)}
-      @keyframes photo-spool-blink{0%,100%{background-position:0 0;filter:brightness(1) drop-shadow(0 0 5px var(--filament))}50%{background-position:0 10px;filter:brightness(1.35) drop-shadow(0 0 13px var(--filament)) drop-shadow(0 0 4px var(--filament))}}
+      .photo-planned .photo-winding{outline:1.5px solid color-mix(in srgb,var(--filament) 42%,#fff);outline-offset:2px;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--filament) 38%,#fff)) drop-shadow(0 0 1px #000c)}
+      .photo-active .photo-winding{animation:photo-spool-blink 1.2s ease-in-out infinite;animation-delay:var(--photo-phase,0s);outline:2px solid color-mix(in srgb,var(--filament) 30%,#fff);outline-offset:2px}
+      .photo-active::after{content:"";position:absolute;inset:-7px;border-radius:42%/6%;border:2px solid color-mix(in srgb,var(--filament) 30%,#fff);box-shadow:0 0 0 1px #0009,0 0 10px color-mix(in srgb,var(--filament) 30%,#fff);animation:photo-spool-pulse 1.6s ease-out infinite;animation-delay:var(--photo-phase,0s)}
+      @keyframes photo-spool-blink{0%,100%{background-position:0 0;filter:brightness(1) drop-shadow(0 0 5px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 1px #000c)}50%{background-position:0 10px;filter:brightness(1.35) drop-shadow(0 0 13px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 4px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 1px #000c)}}
       @keyframes photo-spool-pulse{0%{opacity:.95;transform:scale(.96)}70%{opacity:0;transform:scale(1.14)}100%{opacity:0;transform:scale(1.14)}}
-      .photo-number{position:absolute;top:50%;transform:translateY(-50%);font-size:19px;font-weight:900;line-height:1;color:#fff;text-shadow:0 1px 2px #000,0 0 8px #000d,0 0 14px #0009}
+      .photo-number{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:19px;font-weight:900;line-height:1;color:#fff;text-shadow:0 1px 2px #000,0 0 8px #000d,0 0 14px #0009}
       /* Beta.14 columns, outside-in: material/weight, number, spool.
          Both text columns centre on their spool, so upper and lower
          labels can never meet. */
@@ -931,7 +1926,7 @@ ${heads}
       .photo-meta.label-right{left:calc(100% + 36px);align-items:flex-start;text-align:left}
       .photo-material{font-size:11px;font-weight:750}
       .photo-weight{font-size:11px;font-weight:650;color:#c7d5df}
-      .photo-active .photo-number{filter:drop-shadow(0 0 5px var(--filament))}
+      .photo-active .photo-number{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--filament) 30%,#fff))}
       ha-card.power-off:not(.editor-preview) .u1-photo{width:min(320px,calc(100% - 96px))}
       .compact .u1-photo{width:min(320px,calc(100% - 96px))}
       /* Live temperatures (beta.16): dark translucent chips stay
@@ -939,18 +1934,43 @@ ${heads}
          and photo-background variant. Bed chip sits centred just
          under the front edge of the build plate, clear of the
          growing piece; hotend chip rides above the moving
-         carriage so it always points at the printing head. */
-      .photo-piece{position:absolute;left:50%;bottom:20.5%;width:23%;height:29%;transform:translateX(-50%);pointer-events:none}
+         carriage so it always points at the printing head.
+         v0.3.3-beta.8: bed chip and piece lowered together by
+         2.5 points (user screenshot) so the piece sits lower on
+         the plate, keeping their gap and clear of the centred
+         plate status under the image. */
+      .photo-piece{position:absolute;left:50%;bottom:18%;width:23%;height:29%;transform:translateX(-50%);pointer-events:none}
       .photo-piece-reveal{width:100%;height:100%;clip-path:inset(calc(100% - var(--piece-reveal,3%)) 0 0 0);transition:clip-path 1.2s linear;filter:drop-shadow(0 4px 5px #0009)}
       .photo-piece-zoom{pointer-events:auto;cursor:zoom-in}
       .photo-piece-zoom:focus-visible{outline:3px solid var(--u1-accent,#65c9ff);outline-offset:2px;border-radius:6px}
       .photo-piece-thumb{display:block;width:100%;height:100%;object-fit:contain;object-position:bottom center}
       .photo-benchy{display:block;width:100%;height:100%}
-      .photo-bed-temp{position:absolute;left:50%;top:84.2%;transform:translate(-50%,-50%);padding:2px 8px;border-radius:999px;background:#10161cd9;border:1px solid #ffffff38;color:#fff;font-size:12px;font-weight:800;line-height:1.35;white-space:nowrap;pointer-events:none;box-shadow:0 2px 7px #0008}
-      .photo-hotend-temp{position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%);padding:2px 7px;border-radius:999px;background:#10161cd9;border:1px solid color-mix(in srgb,var(--filament,#f59e0b) 65%,#fff);color:#fff;font-size:11px;font-weight:800;line-height:1.35;white-space:nowrap;pointer-events:none;box-shadow:0 2px 7px #0008,0 0 7px color-mix(in srgb,var(--filament,#f59e0b) 55%,transparent)}
-      @media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after,.photo-carriage.moving,.photo-carriage.moving .photo-nozzle,.photo-tube-active{animation:none}.photo-piece-reveal{transition:none}.photo-active .photo-winding{filter:brightness(1.3) drop-shadow(0 0 14px var(--filament)) drop-shadow(0 0 5px var(--filament))}.photo-active::after{opacity:.9}}
+      .photo-bed-temp:focus-visible,.photo-hotend-temp:focus-visible{outline:3px solid var(--u1-accent,#65c9ff);outline-offset:2px}
+      .photo-bed-temp{position:absolute;left:50%;top:86.7%;transform:translate(-50%,-50%);padding:2px 8px;border-radius:999px;background:#10161cd9;border:1px solid #ffffff38;color:#fff;font-size:12px;font-weight:800;line-height:1.35;white-space:nowrap;pointer-events:auto;cursor:pointer;font-family:inherit;box-shadow:0 2px 7px #0008}
+      .photo-hotend-temp{position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%);padding:2px 7px;border-radius:999px;background:#10161cd9;border:1px solid color-mix(in srgb,var(--filament,#f59e0b) 65%,#fff);color:#fff;font-size:11px;font-weight:800;line-height:1.35;white-space:nowrap;pointer-events:auto;cursor:pointer;font-family:inherit;box-shadow:0 2px 7px #0008,0 0 7px color-mix(in srgb,var(--filament,#f59e0b) 55%,transparent)}
+      @media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after,.photo-carriage.moving,.photo-carriage.moving .photo-nozzle,.photo-tube-active,.photo-tube-flowline{animation:none}.photo-tube-flowline{opacity:.45}.photo-piece-reveal{transition:none}.photo-active .photo-winding{filter:brightness(1.3) drop-shadow(0 0 14px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 5px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 1px #000c)}.photo-active::after{opacity:.9}}
+      /* v0.3.3-beta.20: load/unload in progress beside the spool
+         itself (user, while testing loading): pill with spinner
+         towards the printer body so it never clips the outer
+         material/number labels on mobile, plus ring/pulse on the
+         winding. Same pill in the classic diagram under the spool. */
+      .spool-action-pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;box-sizing:border-box;padding:3px 7px;border-radius:999px;background:#10161ce8;border:1px solid color-mix(in srgb,var(--filament,#58c7f4) 55%,#fff);color:#fff;font-size:10px;font-weight:800;line-height:1.25;white-space:nowrap;box-shadow:0 2px 8px #0009,0 0 8px color-mix(in srgb,var(--filament,#58c7f4) 45%,transparent);pointer-events:none}
+      .spool-action-spinner{width:10px;height:10px;flex:none;border-radius:50%;border:2px solid #ffffff45;border-top-color:#fff;animation:spool-action-spin .8s linear infinite}
+      @keyframes spool-action-spin{to{transform:rotate(360deg)}}
+      .photo-action-pill{position:absolute;top:50%;transform:translateY(-50%);z-index:4}
+      .photo-left .photo-action-pill{left:calc(100% + 9px)}
+      .photo-right .photo-action-pill{right:calc(100% + 9px)}
+      .photo-action-process .photo-winding{animation:photo-spool-blink 1.2s ease-in-out infinite;outline:2px solid color-mix(in srgb,var(--filament) 30%,#fff);outline-offset:2px}
+      .photo-action-process::after{content:"";position:absolute;inset:-7px;border-radius:42%/6%;border:2px solid color-mix(in srgb,var(--filament) 30%,#fff);box-shadow:0 0 0 1px #0009,0 0 10px color-mix(in srgb,var(--filament) 30%,#fff);animation:photo-spool-pulse 1.6s ease-out infinite;pointer-events:none}
+      .classic-action-pill{max-width:100%;white-space:normal;text-align:center;overflow-wrap:anywhere}
+      .tool-action-process .spool-winding{animation:filament-flow 1.2s linear infinite}
+      .tool-action-process .spool-side{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--filament) 35%,#fff)) drop-shadow(0 0 1px #000c)}
+      .tool-action-process .spool-side::before{content:"";position:absolute;inset:-5px;border-radius:14px;border:2px solid color-mix(in srgb,var(--filament) 35%,#fff);box-shadow:0 0 8px color-mix(in srgb,var(--filament) 40%,transparent);animation:spool-action-ring 1.6s ease-out infinite;pointer-events:none}
+      @keyframes spool-action-ring{0%{opacity:.95;transform:scale(.96)}70%{opacity:0;transform:scale(1.12)}100%{opacity:0;transform:scale(1.12)}}
+      @media(max-width:380px){.photo-action-pill{font-size:9px;padding:2px 5px;gap:4px}.spool-action-spinner{width:8px;height:8px;border-width:1.5px}.photo-left .photo-action-pill{left:calc(100% + 6px)}.photo-right .photo-action-pill{right:calc(100% + 6px)}}
+      @media(prefers-reduced-motion:reduce){.spool-action-spinner,.photo-action-process .photo-winding,.photo-action-process::after,.tool-action-process .spool-winding,.tool-action-process .spool-side::before{animation:none}.photo-action-process::after,.tool-action-process .spool-side::before{opacity:.9}}
 
-</style><ha-card class="${c.display_mode==="compact"?"compact":""} ${powerState==="off"?"power-off":""} ${editorPreview?"editor-preview":""}"><div class="top">${this.powerButtonVisible(powerEntity)?`<button class="power-toggle ${powerState==="on"?"on":""}" type="button" title="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" aria-label="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" ${!powerReady?"disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M5.6 5.6a9 9 0 1 0 12.8 0"/></svg></button>`:""}${c.title===undefined?`<div class="title">SNAPMAKER U1</div>`:String(c.title).trim()?`<div class="title">${this.esc(c.title)}</div>`:""}${updateAvailable?`<div class="update-notice" title="${snapmakerText("Actualización disponible",lang,"Update available")}">⬆ ${snapmakerText("Actualización disponible",lang,"Update available")}</div>`:""}<div class="status">${displayStatus}</div></div>${printerImageStyle==="classic"?classicHtml:photoHtml}<div class="progress-top" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="bar"><div style="width:${progress}%"></div></div><div class="foot"><span>${(normalizedState==="standby"?"En espera":normalizedState==="ready"?"Disponible":statusMissing(state)?({es:"Conectando…",en:"Connecting…",fr:"Connexion…",de:"Verbindung wird hergestellt…",it:"Connessione in corso…",pt:"A ligar…",nl:"Verbinden…"}[lang]||"Connecting…"):this.esc(state))}</span><span>${progressValid?progress.toFixed(0)+"%":"—"}</span></div></div><div class="metrics" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="metric"><label>Capa</label><b>${layer} / ${total}</b></div><div class="metric"><label>Tiempo restante</label><b>${remaining}</b></div><div class="metric"><label>${snapmakerV020Text("adaptiveEta",lang)}</label><b>${adaptiveEtaText}</b></div><div class="metric"><label>Interior</label><b>${chamber}</b></div></div>${powerState==="off"?"":jobHtml+filamentHtml+warningsHtml+electricityHtml+chartsHtml+controlsHtml+previewHtml+cameraHtml+guiHtml}${powerState!=="off"&&ledEntity?`<div class="led-control ${ledOn?"on":""}"><div class="led-header"><button class="led-toggle" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText(ledOn?"Apagar luz LED":"Encender luz LED",lang)}" title="${snapmakerText(ledOn?"Apagar":"Encender",lang)}">💡</button></div><input class="led-brightness" type="range" min="0" max="100" value="${ledBrightness}" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText("Brillo LED",lang,"LED brightness")}"></div>`:""}${inventoryHtml}</ha-card><dialog class="u1-media-dialog" aria-label="${snapmakerText("Ampliación de imagen",lang,"Image enlargement")}"><div class="u1-media-header"><strong class="u1-media-title"></strong><button class="u1-media-close" type="button" aria-label="${snapmakerText("Cerrar",lang,"Close")}">✕</button></div><div class="u1-media-content"></div></dialog>`;
+${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"?"compact":""} ${powerState==="off"?"power-off":""} ${editorPreview?"editor-preview":""}"><div class="top">${this.powerButtonVisible(powerEntity)?`<button class="power-toggle ${powerState==="on"?"on":""}" type="button" title="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" aria-label="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" ${!powerReady?"disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M5.6 5.6a9 9 0 1 0 12.8 0"/></svg></button>`:""}<div class="title-wrap">${c.title===undefined?`<div class="title">SNAPMAKER U1</div>`:String(c.title).trim()?`<div class="title">${this.esc(c.title)}</div>`:""}${firmwareHtml}</div>${updateAvailable?`<div class="update-notice" title="${snapmakerText("Actualización disponible",lang,"Update available")}">⬆ ${snapmakerText("Actualización disponible",lang,"Update available")}</div>`:""}<div class="status">${displayStatus}</div></div>${printerImageStyle==="classic"?classicHtml:photoHtml}${plateHtml}<div class="progress-top" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="bar"><div style="width:${progress}%"></div></div><div class="foot"><span>${(normalizedState==="standby"?"En espera":normalizedState==="ready"?"Disponible":statusMissing(state)?({es:"Conectando…",en:"Connecting…",fr:"Connexion…",de:"Verbindung wird hergestellt…",it:"Connessione in corso…",pt:"A ligar…",nl:"Verbinden…"}[lang]||"Connecting…"):this.esc(state))}</span><span>${progressValid?progress.toFixed(0)+"%":"—"}</span></div></div><div class="metrics" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="metric"><label>Capa</label><b>${layer} / ${total}</b></div><div class="metric"><label>Tiempo restante</label><b>${remaining}</b></div><div class="metric"><label>${snapmakerV020Text("adaptiveEta",lang)}</label><b>${adaptiveEtaText}</b></div><div class="metric"><label>Interior</label><b>${chamber}</b></div></div>${powerState==="off"?"":jobHtml+filamentHtml+warningsHtml+electricityHtml+chartsHtml+controlsHtml+previewHtml+cameraHtml+bedHtml}${guiHtml}${powerState!=="off"&&ledEntity?`<div class="led-control ${ledOn?"on":""}"><div class="led-header"><button class="led-toggle" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText(ledOn?"Apagar luz LED":"Encender luz LED",lang)}" title="${snapmakerText(ledOn?"Apagar":"Encender",lang)}">💡</button></div><input class="led-brightness" type="range" min="0" max="100" value="${ledBrightness}" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText("Brillo LED",lang,"LED brightness")}"></div>`:""}${inventoryHtml}</ha-card><dialog class="u1-media-dialog" aria-label="${snapmakerText("Ampliación de imagen",lang,"Image enlargement")}"><div class="u1-media-header"><strong class="u1-media-title"></strong><button class="u1-media-close" type="button" aria-label="${snapmakerText("Cerrar",lang,"Close")}">✕</button></div><div class="u1-media-content"></div></dialog>${Number.isInteger(this._spoolPropertiesTool)?this.spoolPropertiesHtml(this._spoolPropertiesTool,lang):""}`;
     // Move existing card nodes (never clone them) into clearly identified,
     // individually reorderable visual blocks before attaching their listeners.
     const cardSurface=this.shadowRoot.querySelector("ha-card");
@@ -1011,7 +2031,20 @@ ${heads}
       }
       cardSurface.replaceChildren(...blockElements);
       // The editing preview is for layout only, never for printer actions.
-      if(editorPreview)cardSurface.querySelectorAll(".power-toggle,.printer-action,.led-toggle,.led-brightness").forEach(control=>{control.disabled=true;});
+      if(editorPreview)cardSurface.querySelectorAll(".power-toggle,.printer-action,.spool-option-button,.led-toggle,.led-brightness,.bed-check-button").forEach(control=>{control.disabled=true;});
+      const touchFrame=cardSurface.querySelector("iframe[data-touch-src]");
+      const touchSection=touchFrame?.closest(".u1-block");
+      this._touchScreenOpen=Boolean(touchFrame&&!editorPreview&&!touchSection?.classList.contains("collapsed"));
+      if(this._touchScreenOpen){
+        const powerEntity=this.resolvePowerSwitchEntity();
+        this._touchScreenPowerState=powerEntity?this._hass?.states?.[powerEntity]?.state:"";
+        this.prepareTouchScreenFrame(touchFrame,touchFrame.dataset.touchSrc,lang);
+      }else if(this._touchScreenPreparedUrl||this._ingressKeepAliveTimer){
+        this.cleanupTouchScreenSession();
+      }
+      cardSurface.querySelectorAll("[data-screen-source]").forEach(button=>{
+        button.addEventListener("click",()=>{this._screenSource=button.dataset.screenSource;this._touchScreenOpen=false;this.cleanupTouchScreenSession();this.render();});
+      });
     }
     if(lang!=="es"){
       const walker=document.createTreeWalker(this.shadowRoot,NodeFilter.SHOW_TEXT);
@@ -1025,18 +2058,27 @@ ${heads}
     for(const el of this.shadowRoot.querySelectorAll("[data-photo-tool],[data-spool-tool]")){
       if(el.dataset.photoEmpty==="true")continue;
       el.setAttribute("role","button");el.tabIndex=0;
-      el.title=snapmakerText("Ver propiedades de la bobina",lang,"View spool properties");
+      el.title=spoolActionsOn?snapmakerText("Opciones de la bobina",lang,"Spool options"):snapmakerText("Ver propiedades de la bobina",lang,"View spool properties");
       const openSpool=()=>{
         const i=Number(el.dataset.photoTool??el.dataset.spoolTool);
-        const id=Number(Array.isArray(c.spoolman_spool_ids)?c.spoolman_spool_ids[i]:null);
-        const entity=id>0?"sensor.spoolman_spool_"+id:c["tool"+i+"_weight"];
-        if(!entity||!this._hass?.states?.[entity])return;
-        this.dispatchEvent(new CustomEvent("hass-more-info",{bubbles:true,composed:true,detail:{entityId:entity}}));
+        if(spoolActionsOn){this._spoolOptionsTool=this._spoolOptionsTool===i?null:i;this.render();return;}
+        this.openSpoolProperties(i,lang);
       };
       el.addEventListener("click",openSpool);
       el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openSpool();}});
       el.style.cursor="pointer";
     }
+    this.bindSpoolOptions(lang);
+    const bedCheckButton=this.shadowRoot.querySelector("button.bed-check-button");
+    bedCheckButton?.addEventListener("click",async()=>{
+      const script=bedCheckButton.dataset.bedCheckScript;
+      // Stale DOM guard: never launch a bed check while a job is
+      // printing or paused, even if the button is still on screen.
+      if(!script||bedCheckButton.disabled||printing||paused||offline)return;
+      bedCheckButton.disabled=true;
+      try{await this._hass.callService("script","turn_on",{entity_id:script,variables:{bed_inspection_camera:bedCheckButton.dataset.bedInspectionCamera||""}});}
+      catch(error){console.error("Snapmaker bed check failed",error);window.alert(snapmakerText("No se pudo comprobar la bandeja. Revisa el script de comprobación.",lang,"Could not check the bed. Check the bed-check script."));bedCheckButton.disabled=false;}
+    });
     const powerButton=this.shadowRoot.querySelector("button.power-toggle");
     powerButton?.addEventListener("click",()=>this.togglePrinterPower(powerButton,lang));
     for(const button of this.shadowRoot.querySelectorAll("button.printer-action")){
@@ -1045,10 +2087,10 @@ ${heads}
         const action=button.dataset.action;
         const item=controls.find(x=>x.key===action);
         if(!item||!item.enabled||this.read(item.entity)==="unavailable")return;
-        if((action==="cancel"||action==="emergency")&&!window.confirm(action==="emergency"?"¿Ejecutar PARADA DE EMERGENCIA? Puede interrumpir inmediatamente el funcionamiento.":"¿Cancelar la impresión actual?"))return;
+        if((action==="cancel"||action==="emergency")&&!window.confirm(action==="emergency"?snapmakerText("¿Ejecutar PARADA DE EMERGENCIA? Puede interrumpir inmediatamente el funcionamiento.",lang,"Execute EMERGENCY STOP? This may immediately interrupt operation."):snapmakerText("¿Cancelar la impresión actual?",lang,"Cancel the current print?")))return;
         this._commandPending=true;button.disabled=true;
         try{await this._hass.callService("button","press",{entity_id:item.entity});}
-        catch(error){console.error("Snapmaker U1 control failed",error);window.alert("No se pudo ejecutar "+item.label+". Revisa la conexión de la impresora.");}
+        catch(error){console.error("Snapmaker U1 control failed",error);window.alert(snapmakerText("No se pudo ejecutar",lang,"Could not execute")+" "+snapmakerText(item.label,lang,item.label)+". "+snapmakerText("Revisa la conexión de la impresora.",lang,"Check the printer connection."));}
         finally{this._commandPending=false;}
       });
     }
@@ -1371,6 +2413,8 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
     const slotPresent=[0,1,2,3].map(i=>{const v=this.read(c["tool"+i+"_present"]);return v==="on"?true:v==="off"?false:null;});
     const plannedTools=[0,1,2,3].map(i=>{const raw=this.read(c["tool"+i+"_job_estimated"]);return (printing||paused)&&Number.isFinite(Number(raw))&&Number(raw)>0;});
     const emptyLabel=({es:"Libre",en:"Empty",fr:"Vide",de:"Leer",it:"Vuoto",pt:"Vazio",nl:"Leeg"})[lang]||"Empty";
+    this.clearSpoolActionIfDone(this._spoolActionPending?.tool);
+    const spoolActionProcess=this.spoolActionProcess();
     const miniSpoolInfo=[];
     const spools=[0,1,2,3].map(i=>{
       const color=this.read(c["tool"+i+"_color"]),weight=this.read(c["tool"+i+"_weight"]),material=this.read(c["tool"+i+"_material"]);
@@ -1391,14 +2435,20 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
       }
       const rawWeight=data.weight,grams=Number(rawWeight);
       const hasGrams=rawWeight!==""&&valid(rawWeight)&&Number.isFinite(grams);
-      const isEmpty=data.empty||(!hasGrams&&!valid(data.material));
+      const actionProcess=spoolActionProcess?.tool===i?spoolActionProcess:null;
+      const isEmpty=!actionProcess&&(data.empty||(!hasGrams&&!valid(data.material)));
       const safeColor=/^#?[0-9a-fA-F]{6}$/.test(String(data.color).trim())?(String(data.color).trim().startsWith("#")?String(data.color).trim():"#"+String(data.color).trim()):"#808080";
       const isActive=!isEmpty&&printing&&active===i;
       const isPlanned=!isEmpty&&(printing||paused)&&(plannedTools[i]||active===i);
-      miniSpoolInfo[i]={color:safeColor,empty:isEmpty,active:isActive,planned:isPlanned};
+      miniSpoolInfo[i]={color:safeColor,empty:isEmpty,active:isActive,planned:isPlanned,actionProcess};
       const materialText=isEmpty?emptyLabel:(valid(data.material)?String(data.material).trim().split(/\s+/)[0]:"—");
       const gramsText=isEmpty?"":(hasGrams?Math.round(grams)+" g":"—");
-      return `<div class="mini-spool${isActive?" mini-active":""}${isPlanned&&!isActive?" mini-planned":""}${isEmpty?" mini-empty":""}" data-mini-spool="${i}" data-mini-spool-state="${isEmpty?"empty":isActive?"active":isPlanned?"planned":"loaded"}"${isActive?` title="${this.esc(snapmakerV020Text("inUse",lang))}"`:""}><span class="mini-dot" style="--filament:${safeColor}"></span><b>${i+1}</b><span class="mini-material">${this.esc(materialText)}</span><small>${this.esc(gramsText)}</small></div>`;
+      const headPresent=snapmakerHeadPresent(this._hass,c,i);const pendingRemove=!isEmpty&&slotPresent[i]===true&&headPresent===false;
+      const miniStateKey=headPresent===true?"loaded":pendingRemove?"pending-remove":isEmpty?"free":"unknown";
+      const miniStateLabel=miniStateKey==="loaded"?snapmakerText("Cargado y listo",lang,"Loaded and ready"):pendingRemove?snapmakerText("Filamento colocado, no cargado",lang,"Filament fitted, not loaded"):isEmpty?snapmakerText("Hueco vacío",lang,"Empty slot"):snapmakerText("Sin dato de sensor",lang,"No sensor data");
+      miniSpoolInfo[i].stateKey=miniStateKey;miniSpoolInfo[i].stateLabel=miniStateLabel;
+      const miniDot=(miniStateKey==="pending-remove")?`<span class="spool-state-dot state-${miniStateKey}" data-spool-state="${miniStateKey}" data-spool-state-tool="${i}" role="img" aria-label="${this.esc(miniStateLabel)}" title="${this.esc(miniStateLabel)}"></span>`:`<span class="spool-state-dot state-none" data-spool-state="${miniStateKey}" data-spool-state-tool="${i}" aria-hidden="true"></span>`;
+      return `<div class="mini-spool${isActive?" mini-active":""}${isPlanned&&!isActive?" mini-planned":""}${isEmpty?" mini-empty":""}${pendingRemove?" mini-pending-remove":""}${actionProcess?` mini-action-process mini-action-${actionProcess.action}`:""}" data-mini-spool="${i}" data-mini-spool-state="${isEmpty?"empty":pendingRemove?"pending-remove":isActive?"active":isPlanned?"planned":"loaded"}"${actionProcess?` data-mini-spool-action-process="${actionProcess.action}"`:""} title="${this.esc(miniStateLabel)}" style="--filament:${safeColor}"><span class="mini-dot"></span><b class="mini-number"><span>${i+1}</span>${miniDot}</b><span class="mini-material">${this.esc(materialText)}</span><small>${this.esc(gramsText)}</small>${actionProcess?this.spoolActionPillHtml(i,lang,"mini-action-pill"):""}</div>`;
     }).join("");
     if(!offline){try{localStorage.setItem(spoolCacheKey,JSON.stringify(saved));}catch(e){}}
     const pauseAction=paused?{key:"resume",label:"Reanudar",icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',entity:c.resume_button,enabled:true}:{key:"pause",label:"Pausar",icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',entity:c.pause_button,enabled:printing};
@@ -1407,7 +2457,8 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
     const powerLabel=snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang);
     const powerHtml=this.powerButtonVisible(powerEntity)?`<button type="button" class="mini-power-toggle${powerState==="on"?" on":""}" data-mini-action="power" ${powerReady?"":"disabled"} title="${this.esc(powerLabel)}" aria-label="${this.esc(powerLabel)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M5.6 5.6a9 9 0 1 0 12.8 0"/></svg></button>`:"";
     const controlsHtml=controls.map(item=>`<button type="button" class="mini-action ${item.key}" data-mini-action="${item.key}" ${!item.enabled||this.read(item.entity)==="unavailable"?"disabled":""}><span aria-hidden="true">${item.icon}</span>${this.esc(snapmakerText(item.label,lang,item.label))}</button>`).join("");
-    const headerHtml=`<div class="mini-header">${powerHtml}<div class="mini-title">${this.esc(c.title||"SNAPMAKER U1")}</div></div>`;
+    const miniActionsOn=this.spoolActionsEnabled(c);const miniOptionsTool=Number.isInteger(this._spoolOptionsTool)?this._spoolOptionsTool:null;const miniOptionsHtml=miniActionsOn&&miniOptionsTool!==null&&miniSpoolInfo[miniOptionsTool]&&!miniSpoolInfo[miniOptionsTool].empty?this.spoolOptionsHtml(miniOptionsTool,miniSpoolInfo[miniOptionsTool].stateKey,miniSpoolInfo[miniOptionsTool].stateLabel,offline||printing||paused,lang):"";
+    const headerHtml=`<div class="mini-header">${powerHtml}<div class="mini-title-wrap"><div class="mini-title">${this.esc(c.title||"SNAPMAKER U1")}</div>${this.firmwareHtml(lang,"mini-firmware-version")}</div></div>`;
     // Coloured spools on the reduced photo, same boxes and winding
     // as the main dynamic photo (1 upper-left, 2 lower-left, 3
     // upper-right, 4 lower-right); empty slot shows nothing, the
@@ -1416,7 +2467,7 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
     const miniPhotoSpools=miniSpoolBoxes.map((box,i)=>{
       const info=miniSpoolInfo[i]||{empty:true};
       if(info.empty)return "";
-      return `<span class="mini-photo-spool${i<2?" mini-photo-left":" mini-photo-right"}${info.active?" mini-photo-active":info.planned?" mini-photo-planned":""}" data-mini-photo-spool="${i}" data-mini-photo-color="${info.color}" style="left:${box.left}%;top:${box.top}%;width:${box.width}%;height:${box.height}%;--filament:${info.color}"><span class="mini-photo-winding"></span></span>`;
+      return `<span class="mini-photo-spool${i<2?" mini-photo-left":" mini-photo-right"}${info.active?" mini-photo-active":info.planned?" mini-photo-planned":""}${info.actionProcess?` mini-photo-action-process mini-photo-action-${info.actionProcess.action}`:""}" data-mini-photo-spool="${i}" data-mini-photo-color="${info.color}"${info.actionProcess?` data-mini-photo-action-process="${info.actionProcess.action}"`:""} style="left:${box.left}%;top:${box.top}%;width:${box.width}%;height:${box.height}%;--filament:${info.color};--flow:${snapmakerFlowColor(info.color)}"><span class="mini-photo-winding"></span></span>`;
     }).join("");
     // Remaining and layer are separate nowrap pieces with a plain
     // gap, like the temperatures: a "·" separator used to wrap to
@@ -1431,7 +2482,7 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
       :host{display:block}
       ha-card{padding:12px;box-sizing:border-box;background:var(--ha-card-background,var(--card-background-color,#fff));color:var(--primary-text-color,#212121);border-radius:var(--ha-card-border-radius,12px)}
       .mini-header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
-      .mini-title{font-weight:750;font-size:15px;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .mini-title-wrap{min-width:0}.mini-title{font-weight:750;font-size:15px;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini-firmware-version{font-size:11px;color:var(--secondary-text-color,#727272);letter-spacing:.02em;white-space:nowrap}
       .mini-power-toggle{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;flex:none;border:1px solid var(--divider-color,rgba(127,127,127,.35));border-radius:9px;background:transparent;color:var(--secondary-text-color,#727272);cursor:pointer;padding:3px;transition:background .2s,color .2s,border-color .2s}
       .mini-power-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
       .mini-power-toggle:hover{color:var(--primary-text-color,#212121)}
@@ -1439,6 +2490,15 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
       .mini-power-toggle:disabled{opacity:.4;cursor:default}
       .mini-top{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;align-items:center}
       .mini-photo-wrap{position:relative;width:118px;max-width:100%;aspect-ratio:1600/1320}
+      /* v0.3.3-beta.12: same simple inner beam as the main photo,
+         reduced: light from the top of the chamber onto the plate,
+         no halo behind the mini image. */
+      .mini-chamber-light{position:absolute;left:30%;top:45%;width:40%;height:42%;clip-path:polygon(16% 0,84% 0,100% 100%,0 100%);background:radial-gradient(ellipse 62% 18% at 50% 96%,rgba(255,214,150,.75),transparent 70%),linear-gradient(180deg,rgba(255,226,168,.9),rgba(255,205,130,.42) 55%,rgba(255,190,110,.14));opacity:0;pointer-events:none;transition:opacity .6s ease}
+      .mini-photo-wrap.mini-light-halo-1 .mini-chamber-light{opacity:.16}
+      .mini-photo-wrap.mini-light-halo-2 .mini-chamber-light{opacity:.3}
+      .mini-photo-wrap.mini-light-halo-3 .mini-chamber-light{opacity:.46}
+      .mini-photo-wrap.mini-light-halo-4 .mini-chamber-light{opacity:.64}
+      @media (prefers-reduced-motion:reduce){.mini-chamber-light{transition:none}}
       .mini-photo{width:100%;height:100%;object-fit:cover;display:block}
       .mini-photo.off{filter:grayscale(.7);opacity:.55}
       .mini-photo-spool{position:absolute;pointer-events:none}
@@ -1449,10 +2509,10 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
       .mini-photo-left .mini-photo-winding::after{right:calc(100% + 18%)}
       .mini-photo-right .mini-photo-winding::before{left:100%}
       .mini-photo-right .mini-photo-winding::after{left:calc(100% + 18%)}
-      .mini-photo-planned .mini-photo-winding{outline:1px solid var(--filament);outline-offset:1px;filter:drop-shadow(0 0 4px var(--filament))}
-      .mini-photo-active .mini-photo-winding{animation:mini-photo-blink 1.2s ease-in-out infinite;outline:1px solid var(--filament);outline-offset:1px}
-      @keyframes mini-photo-blink{0%,100%{filter:brightness(1) drop-shadow(0 0 2px var(--filament))}50%{filter:brightness(1.35) drop-shadow(0 0 6px var(--filament))}}
-      @media (prefers-reduced-motion:reduce){.mini-photo-active .mini-photo-winding{animation:none;filter:brightness(1.25) drop-shadow(0 0 5px var(--filament))}}
+      .mini-photo-planned .mini-photo-winding{animation:none;outline:1.5px solid color-mix(in srgb,var(--filament) 42%,#fff);outline-offset:1px;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--filament) 38%,#fff)) drop-shadow(0 0 1px #000c)}
+      .mini-photo-active .mini-photo-winding{animation:mini-photo-blink 1.2s ease-in-out infinite;outline:2px solid var(--flow,#fff);outline-offset:1px}
+      @keyframes mini-photo-blink{0%,100%{filter:brightness(1) drop-shadow(0 0 3px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 1px #000c)}50%{filter:brightness(1.35) drop-shadow(0 0 7px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 1px #000c)}}
+      @media (prefers-reduced-motion:reduce){.mini-photo-active .mini-photo-winding{animation:none;filter:brightness(1.25) drop-shadow(0 0 6px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 1px #000c)}}
       .mini-status{color:var(--primary-color,#03a9f4);font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .mini-progress{font-size:34px;font-weight:800;line-height:1.05}
       .mini-eta{color:var(--secondary-text-color,#727272);font-size:13px;overflow-wrap:anywhere}
@@ -1467,17 +2527,40 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
       .mini-material{grid-column:1/-1;font-weight:600;font-size:11px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .mini-spool small{grid-column:1/-1;color:var(--secondary-text-color,#727272);font-size:11.5px;min-height:14px;white-space:nowrap}
       .mini-spool.mini-active{border-color:var(--primary-color,#03a9f4);box-shadow:0 0 0 1px var(--primary-color,#03a9f4)}
-      .mini-spool.mini-planned{border-color:var(--primary-color,#03a9f4)}
-      .mini-spool.mini-empty{opacity:.65}
+      .mini-spool.mini-planned{border-color:var(--primary-color,#03a9f4)}.mini-spool.mini-planned .mini-dot{box-shadow:0 0 0 2px color-mix(in srgb,var(--filament) 30%,#fff)}.mini-spool.mini-active .mini-dot{box-shadow:0 0 0 2px color-mix(in srgb,var(--filament) 30%,#fff),0 0 7px color-mix(in srgb,var(--filament) 30%,#fff)}
+      .mini-spool.mini-empty{opacity:.65}.mini-spool.mini-empty .mini-dot{visibility:hidden}.mini-spool.mini-pending-remove{border-color:#e0a23c}.mini-pending-label{grid-column:1/-1;font-style:normal;font-size:10px;line-height:1.25;color:#e0a23c;font-weight:650}
+      .mini-number{display:inline-flex;flex-direction:column;align-items:center;gap:2px;line-height:1}
+      /* v0.3.3-beta.20: same load/unload pill in the mini chip,
+         full chip width so it reads at mobile size, plus ring on
+         the reduced-photo spool. */
+      .spool-action-pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;box-sizing:border-box;padding:3px 6px;border-radius:999px;background:#10161ce8;border:1px solid color-mix(in srgb,var(--filament,#58c7f4) 55%,#fff);color:#fff;font-size:10px;font-weight:800;line-height:1.25;white-space:nowrap;box-shadow:0 2px 8px #0009;pointer-events:none}
+      .spool-action-spinner{width:10px;height:10px;flex:none;border-radius:50%;border:2px solid #ffffff45;border-top-color:#fff;animation:spool-action-spin .8s linear infinite}
+      @keyframes spool-action-spin{to{transform:rotate(360deg)}}
+      .mini-action-pill{grid-column:1/-1;width:100%;margin-top:2px}
+      .mini-spool.mini-action-process{border-color:color-mix(in srgb,var(--filament,#58c7f4) 65%,#fff);box-shadow:0 0 0 1px color-mix(in srgb,var(--filament,#58c7f4) 55%,transparent),0 0 8px color-mix(in srgb,var(--filament,#58c7f4) 35%,transparent)}
+      .mini-photo-action-process .mini-photo-winding{animation:mini-photo-blink 1.2s ease-in-out infinite;outline:2px solid color-mix(in srgb,var(--filament) 30%,#fff);outline-offset:1px}
+      .mini-photo-action-process::after{content:"";position:absolute;inset:-4px;border-radius:42%/6%;border:2px solid color-mix(in srgb,var(--filament) 30%,#fff);box-shadow:0 0 6px color-mix(in srgb,var(--filament) 35%,#fff);animation:mini-photo-action-pulse 1.6s ease-out infinite;pointer-events:none}
+      @keyframes mini-photo-action-pulse{0%{opacity:.95;transform:scale(.96)}70%{opacity:0;transform:scale(1.14)}100%{opacity:0;transform:scale(1.14)}}
+      @media (prefers-reduced-motion:reduce){.spool-action-spinner,.mini-photo-action-process .mini-photo-winding,.mini-photo-action-process::after{animation:none}.mini-photo-action-process::after{opacity:.9}}
+      .spool-state-dot{display:inline-block;width:8px;height:8px;flex:none;border-radius:50%;box-sizing:border-box}
+      .spool-state-dot.state-pending-remove{background:#f5821f;border:1px solid #b85c0d}
+      
+      .spool-state-dot.state-none{visibility:hidden;border:1px solid transparent;background:transparent}
+      .spool-options{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;padding:8px 10px;border:1px solid var(--divider-color,rgba(127,127,127,.35));border-radius:12px}
+      .spool-options-title{font-size:12px;font-weight:650}
+      .spool-options-buttons{display:inline-flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+      .spool-option-button{padding:7px 12px;border:1px solid var(--divider-color,rgba(127,127,127,.35));border-radius:10px;background:transparent;color:var(--primary-text-color,#212121);font:600 12px system-ui;cursor:pointer}
+      .spool-option-button:disabled{opacity:.45;cursor:not-allowed}
       .mini-controls{display:flex;gap:8px;margin-top:10px}
       .mini-action{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:8px 4px;font-size:13px;white-space:nowrap;border-radius:10px;border:1px solid var(--divider-color,rgba(127,127,127,.35));background:transparent;color:var(--primary-text-color,#212121);font:inherit;font-weight:600;cursor:pointer}
       .mini-action span{line-height:0}.mini-action svg{width:16px;height:16px;fill:currentColor;display:block;flex:none}       .mini-action:disabled{opacity:.4;cursor:default}
       @media (max-width:380px){.mini-top{grid-template-columns:92px minmax(0,1fr)}.mini-photo-wrap{width:92px}.mini-progress{font-size:28px}}
+      ${this.spoolPropertiesCss()}
     </style>
     <ha-card data-mini-card="true">
       ${headerHtml}
       <div class="mini-top">
-        <div class="mini-photo-wrap"><img class="mini-photo${offline||powerState==="off"?" off":""}" src="${SNAPMAKER_U1_PHOTO_CUTOUT}" alt="${this.esc(snapmakerV020Text("photoAlt",lang))}" draggable="false">${miniPhotoSpools}</div>
+        <div class="mini-photo-wrap mini-light-halo-${snapmakerLightLevel(this._hass,this.config)}" data-light-level="${snapmakerLightLevel(this._hass,this.config)}"><img class="mini-photo${offline||powerState==="off"?" off":""}" src="${SNAPMAKER_U1_PHOTO_CUTOUT}" alt="${this.esc(snapmakerV020Text("photoAlt",lang))}" draggable="false"><div class="mini-chamber-light" aria-hidden="true"></div>${miniPhotoSpools}</div>
         <div class="mini-info">
           <div class="mini-status" data-mini-status="${this.esc(statusSource)}">${this.esc(statusText)}</div>
           <div class="mini-progress">${progressValid?Math.round(progress)+" %":"—"}</div>
@@ -1485,9 +2568,11 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
           ${temps?`<div class="mini-temps">${temps}</div>`:""}
         </div>
       </div>
-      <div class="mini-spools">${spools}</div>
+      <div class="mini-spools">${spools}</div>${miniOptionsHtml}
       <div class="mini-controls">${controlsHtml}</div>
-    </ha-card>`;
+    </ha-card>${Number.isInteger(this._spoolPropertiesTool)?this.spoolPropertiesHtml(this._spoolPropertiesTool,lang):""}`;
+    for(const el of this.shadowRoot.querySelectorAll("[data-mini-spool]")){const i=Number(el.dataset.miniSpool);if(miniSpoolInfo[i]?.empty)continue;el.setAttribute("role","button");el.tabIndex=0;el.style.cursor="pointer";el.title=miniActionsOn?snapmakerText("Opciones de la bobina",lang,"Spool options"):snapmakerText("Ver propiedades de la bobina",lang,"View spool properties");const toggle=()=>{if(miniActionsOn){this._spoolOptionsTool=this._spoolOptionsTool===i?null:i;this.render();}else this.openSpoolProperties(i,lang);};el.addEventListener("click",toggle);el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle();}});}
+    this.bindSpoolOptions(lang);
     for(const button of this.shadowRoot.querySelectorAll("button.mini-action,button.mini-power-toggle")){
       button.addEventListener("click",async()=>{
         if(button.disabled||this._commandPending)return;
@@ -1507,14 +2592,14 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
 // Stable block IDs persist independently in each Lovelace card configuration.
 const SNAPMAKER_BLOCK_DEFINITIONS=[
   {id:"header",es:"Estado y encendido",en:"Status and power",fr:"État et alimentation",de:"Status und Strom",it:"Stato e alimentazione",pt:"Estado e alimentação",nl:"Status en voeding",selectors:[".top"]},
-  {id:"photo",es:"Imagen de la impresora",en:"Printer image",fr:"Image de l'imprimante",de:"Druckerbild",it:"Immagine stampante",pt:"Imagem da impressora",nl:"Printerafbeelding",selectors:[".u1-photo-wrap"]},
+  {id:"photo",es:"Imagen de la impresora",en:"Printer image",fr:"Image de l'imprimante",de:"Druckerbild",it:"Immagine stampante",pt:"Imagem da impressora",nl:"Printerafbeelding",selectors:[".u1-photo-wrap",".plate-status"]},
   {id:"progress",es:"Progreso y temperaturas",en:"Progress and temperatures",fr:"Progression et températures",de:"Fortschritt und Temperaturen",it:"Avanzamento e temperature",pt:"Progresso e temperaturas",nl:"Voortgang en temperaturen",selectors:[".progress-top",".metrics"]},
   {id:"job",es:"Trabajo actual y avisos",en:"Current job and alerts",fr:"Impression en cours et alertes",de:"Aktueller Druck und Hinweise",it:"Stampa attuale e avvisi",pt:"Impressão atual e avisos",nl:"Huidige print en meldingen",selectors:[".job-summary",".printer-warnings"]},
   {id:"filament",es:"Filamento del trabajo",en:"Job filament",fr:"Filament de l'impression",de:"Druckfilament",it:"Filamento della stampa",pt:"Filamento da impressão",nl:"Printfilament",selectors:[".filament-check"]},
   {id:"energy",es:"Potencia, energía y costes",en:"Power, energy and costs",fr:"Puissance, énergie et coûts",de:"Leistung, Energie und Kosten",it:"Potenza, energia e costi",pt:"Potência, energia e custos",nl:"Vermogen, energie en kosten",selectors:[".electricity"]},
   {id:"charts",es:"Gráficos de impresión",en:"Print charts",fr:"Graphiques d'impression",de:"Druckdiagramme",it:"Grafici di stampa",pt:"Gráficos de impressão",nl:"Printgrafieken",selectors:[".energy-charts"]},
   {id:"controls",es:"Controles de impresión",en:"Print controls",fr:"Commandes d'impression",de:"Drucksteuerung",it:"Controlli di stampa",pt:"Controlos de impressão",nl:"Printbediening",selectors:[".printer-controls"]},
-  {id:"camera",es:"Cámara en directo",en:"Live camera",fr:"Caméra en direct",de:"Live-Kamera",it:"Telecamera live",pt:"Câmara ao vivo",nl:"Live camera",selectors:[".camera-panel"]},
+  {id:"camera",es:"Cámara en directo",en:"Live camera",fr:"Caméra en direct",de:"Live-Kamera",it:"Telecamera live",pt:"Câmara ao vivo",nl:"Live camera",selectors:[".camera-panel",".bed-detection"]},
   {id:"gui",es:"Pantalla de la impresora",en:"Printer screen",fr:"Écran de l'imprimante",de:"Druckerbildschirm",it:"Schermo stampante",pt:"Ecrã da impressora",nl:"Printerscherm",selectors:[".gui-screen"]},
   {id:"led",es:"Iluminación",en:"Lighting",fr:"Éclairage",de:"Beleuchtung",it:"Illuminazione",pt:"Iluminação",nl:"Verlichting",selectors:[".led-control"]},
   {id:"inventory",es:"Inventario Spoolman",en:"Spoolman inventory",fr:"Inventaire Spoolman",de:"Spoolman-Bestand",it:"Inventario Spoolman",pt:"Inventário Spoolman",nl:"Spoolman-voorraad",selectors:[".inventory"]}
@@ -1624,7 +2709,7 @@ class SnapmakerU1CardEditor extends HTMLElement {
   detectEntities(){
     const states=this._hass?.states||{};
     const all=Object.keys(states);
-    const specs={printer_state:["sensor",["printer_state","printer_status"]],print_state:["sensor",["current_print_state","print_state"]],progress:["sensor",["progress"]],active_tool:["sensor",["active_tool"]],current_layer:["sensor",["current_layer"]],total_layers:["sensor",["total_layer"]],time_left:["sensor",["print_time_left","time_left"]],bed_temperature:["sensor",["bed_temperature"]],chamber_temperature:["sensor",["cavity_temp","chamber_temperature"]],filename:["sensor",["filename"]],print_eta:["sensor",["print_eta"]],thumbnail_camera:["camera",["thumbnail"]],live_camera:["camera",["case","live"]],exception_sensor:["binary_sensor",["exception"]],led_light_entity:["light",["led_cavity_led","snapmaker"]],update_available_sensor:["binary_sensor",["update_available_lava","update_available"]],power_switch_entity:["switch",["impresora3d","impresora_3d","printer_power","snapmaker_u1_power","u1_power"]],pause_button:["button",["pause_print"]],resume_button:["button",["resume_print"]],cancel_button:["button",["cancel_print"]],emergency_button:["button",["emergency_stop"]],power_sensor:["sensor",["energy_power","printer_power"]],daily_energy_sensor:["sensor",["energy_today","daily_energy"]],energy_sensor:["sensor",["energy_total"]],electricity_price_sensor:["sensor",["precio_kwh","electricity_price"]]};
+    const specs={printer_state:["sensor",["printer_state","printer_status"]],print_state:["sensor",["current_print_state","print_state"]],progress:["sensor",["progress"]],active_tool:["sensor",["active_tool"]],current_layer:["sensor",["current_layer"]],total_layers:["sensor",["total_layer"]],time_left:["sensor",["print_time_left","time_left"]],bed_temperature:["sensor",["bed_temperature"]],chamber_temperature:["sensor",["cavity_temp","chamber_temperature"]],filename:["sensor",["filename"]],print_eta:["sensor",["print_eta"]],thumbnail_camera:["camera",["thumbnail"]],live_camera:["camera",["case","live"]],exception_sensor:["binary_sensor",["exception"]],led_light_entity:["light",["led_cavity_led","snapmaker"]],update_available_sensor:["binary_sensor",["update_available_lava","update_available"]],firmware_entity:["sensor",["firmware_version","firmware"]],power_switch_entity:["switch",["impresora3d","impresora_3d","printer_power","snapmaker_u1_power","u1_power"]],pause_button:["button",["pause_print"]],resume_button:["button",["resume_print"]],cancel_button:["button",["cancel_print"]],emergency_button:["button",["emergency_stop"]],power_sensor:["sensor",["energy_power","printer_power"]],daily_energy_sensor:["sensor",["energy_today","daily_energy"]],energy_sensor:["sensor",["energy_total"]],electricity_price_sensor:["sensor",["precio_kwh","electricity_price"]]};
     for(let i=0;i<4;i++){
       specs["extruder"+(i+1)+"_temperature"]=["sensor",["head_"+i+"_nozzle_temperature",i===0?"extruder_temperature":"extruder"+i+"_temperature"]];
       for(const [k,terms,domain] of [["present",["slot_"+i+"_filament_present"],"binary_sensor"],["job_estimated",["slot_"+i+"_job_filament_estimated"],"sensor"],["color",["u1_t"+i+"_color"],"sensor"],["weight",["u1_t"+i+"_peso","u1_t"+i+"_weight"],"sensor"],["material",["t"+i+"_filamento_display"],"sensor"]])specs["tool"+i+"_"+k]=[domain,terms];
@@ -1698,21 +2783,22 @@ class SnapmakerU1CardEditor extends HTMLElement {
         ["active_tool","Herramienta activa"],["progress","Progreso"],
         ["current_layer","Capa actual"],["total_layers","Capas totales"],
         ["time_left","Tiempo restante"],["bed_temperature","Temperatura de cama"],
-        ["chamber_temperature","Temperatura interior"],["filename","Archivo de impresión"],["print_eta","Hora de finalización"],["thumbnail_camera","Cámara de miniatura"],["gui_camera","Pantalla GUI de la impresora"],["exception_sensor","Sensor de errores"],["led_light_entity","Luz LED de la impresora"],["update_available_sensor","Actualización disponible (Lava)"],["power_sensor","Potencia eléctrica (W)"],["daily_energy_sensor","Consumo diario (kWh)"],["energy_sensor","Energía acumulada (kWh)"]
+        ["chamber_temperature","Temperatura interior"],["filename","Archivo de impresión"],["print_eta","Hora de finalización"],["thumbnail_camera","Cámara de miniatura"],["exception_sensor","Sensor de errores"],["led_light_entity","Luz LED de la impresora"],["update_available_sensor","Actualización disponible (Lava)"],["firmware_entity","Entidad de firmware (opcional)"],["power_sensor","Potencia eléctrica (W)"],["daily_energy_sensor","Consumo diario (kWh)"],["energy_sensor","Energía acumulada (kWh)"]
       ]],
-      ["Controles de impresión", [["pause_button","Botón de pausa"],["resume_button","Botón de reanudación"],["cancel_button","Botón de cancelar"],["emergency_button","Botón de emergencia"]]],
-      ["Presencia de filamento", [0,1,2,3].map(i=>["tool"+i+"_present","Filamento presente en T"+i])],
+      ["Controles de impresión", [["pause_button","Botón de pausa"],["resume_button","Botón de reanudación"],["cancel_button","Botón de cancelar"],["emergency_button","Botón de emergencia"],["bed_detection_entity","Entidad de detección de bandeja (opcional)"],["bed_check_script","Script de comprobación de bandeja (opcional)"],["bed_inspection_camera","Cámara extra superior de inspección de placa (opcional)"]]],
+      ["Presencia de filamento", [0,1,2,3].flatMap(i=>[["tool"+i+"_present","Filamento presente en T"+i],["tool"+i+"_head_present","Filamento en cabezal T"+i]])],
       ["Temperaturas de los cabezales",[0,1,2,3].map(i=>["extruder"+(i+1)+"_temperature","Temperatura T"+i])],
       ...[0,1,2,3].map(i=>["Bobina T"+i,[
         ["tool"+i+"_color","Color del filamento"],
         ["tool"+i+"_weight","Peso del filamento"],
         ["tool"+i+"_material","Material"],
-        ["tool"+i+"_job_estimated","Filamento previsto para el trabajo"]
+        ["tool"+i+"_job_estimated","Filamento previsto para el trabajo"],
+        ["tool"+i+"_tag",snapmakerSpoolText("tagEntity",cardLanguage(this._config,this._hass))]
       ]])
     ];
     const lang=cardLanguage(this._config,this._hass);
     const style=`<style>:host{display:block;color:var(--primary-text-color)}.group{border:1px solid var(--divider-color);border-radius:12px;padding:12px;margin:12px 0}.group summary{cursor:pointer;font-size:15px;font-weight:650;padding:4px 0;list-style-position:inside}.group[open] summary{margin-bottom:12px}h3{font-size:15px;margin:0 0 12px}label{display:block;font-size:13px;margin:10px 0 5px}ha-entity-picker{display:block;width:100%}input{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--divider-color);border-radius:8px;background:var(--card-background-color);color:var(--primary-text-color)}p{font-size:12px;color:var(--secondary-text-color)}</style>`;
-    this.shadowRoot.innerHTML=style+`<label for="snapmaker-card-title">${snapmakerText("Nombre de la tarjeta",lang,"Card name")}</label><input id="snapmaker-card-title" type="text" placeholder="" value="${String(this._config.title||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}">`+sections.map(([title,fields],index)=>`<details class="group" data-editor-group="${index}" ${this._openGroups?.has(String(index))?"open":""}><summary>${title}</summary>${fields.map(([key,label])=>`<label>${label}</label><ha-entity-picker data-key="${key}" allow-custom-entity></ha-entity-picker>`).join("")}</details>`).join("")+`<details class="group" data-editor-group="spoolman" ${this._openGroups?.has("spoolman")?"open":""}><summary>Spoolman (opcional)</summary><p>Introduce el ID de cada bobina de Spoolman. Si no utilizas Spoolman, deja estos campos vacíos.</p>${[0,1,2,3].map(i=>`<label>Bobina T${i} · ID de Spoolman</label><input data-spool="${i}" type="number" min="1" step="1" placeholder="Sin Spoolman"></input>`).join("")}</details>`;
+    this.shadowRoot.innerHTML=style+`<label for="snapmaker-card-title">${snapmakerText("Nombre de la tarjeta",lang,"Card name")}</label><input id="snapmaker-card-title" type="text" placeholder="" value="${String(this._config.title||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}">`+sections.map(([title,fields],index)=>`<details class="group" data-editor-group="${index}" ${this._openGroups?.has(String(index))?"open":""}><summary>${title}</summary>${fields.map(([key,label])=>`<label>${label}</label><ha-entity-picker data-key="${key}" allow-custom-entity></ha-entity-picker>`).join("")}</details>`).join("")+`<details class="group" data-editor-group="spoolman" ${this._openGroups?.has("spoolman")?"open":""}><summary>Spoolman (opcional)</summary><p>${snapmakerSpoolText("spoolmanHelp",lang)}</p>${[0,1,2,3].map(i=>`<label>Bobina T${i} · ID de Spoolman</label><input data-spool="${i}" type="number" min="1" step="1" placeholder="Sin Spoolman"></input>`).join("")}</details>`;
     this.shadowRoot.prepend(languageRow);
     const blockOrderEditor=this.buildBlockOrderEditor();
     blockOrderEditor.insertAdjacentHTML("afterbegin",`<style>
@@ -1747,12 +2833,12 @@ class SnapmakerU1CardEditor extends HTMLElement {
     const syncPriceFields=()=>{extra.querySelector("[data-sensor-row]").hidden=mode.value!=="sensor";extra.querySelector("[data-fixed-row]").hidden=mode.value!=="fixed";};
     mode.addEventListener("change",()=>{this.change("electricity_price_mode",mode.value);syncPriceFields();});syncPriceFields();
     const rateInput=extra.querySelector("[data-rate]");rateInput.value=this._config.electricity_price??"";rateInput.addEventListener("change",()=>this.change("electricity_price",rateInput.value===""?null:Number(rateInput.value)));
-    for(const [key,label] of [["show_power_button","Mostrar botón de encendido/apagado"],["camera_open_default","Cámara abierta por defecto"],["gui_open_default","Mostrar pantalla al iniciar"],["show_energy","Mostrar potencia, energía y costes"],["show_print_charts","Mostrar gráficos de impresión"],["charts_open_default","Gráficos abiertos por defecto"],["chart_power","Gráfico: potencia (W)"],["chart_energy","Gráfico: energía (kWh)"],["chart_cost","Gráfico: coste eléctrico (€)"]]){
+    for(const [key,label] of [["show_unload_buttons","Acciones de bobina al tocarla (cargar/descargar)"],["show_bed_detection","Mostrar detección de bandeja"],["show_ingress_touch_screen","Mostrar pantalla táctil Ingress (aparcada)"],["led_full_on_power_on","Luz al 100% al encender la impresora"],["show_light_halo","Halo de luz en la imagen de la impresora"],["show_power_button","Mostrar botón de encendido/apagado"],["show_firmware","Mostrar versión de firmware"],["camera_open_default","Cámara abierta por defecto"],["gui_open_default","Mostrar pantalla al iniciar"],["show_energy","Mostrar potencia, energía y costes"],["show_print_charts","Mostrar gráficos de impresión"],["charts_open_default","Gráficos abiertos por defecto"],["chart_power","Gráfico: potencia (W)"],["chart_energy","Gráfico: energía (kWh)"],["chart_cost","Gráfico: coste eléctrico (€)"]]){
       const row=document.createElement("label");
       row.style.cssText="display:flex;align-items:center;gap:10px;margin:10px 0;padding:12px;border:1px solid var(--divider-color);border-radius:10px";
-      const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.style.width="auto";checkbox.checked=["show_power_button","show_energy","show_print_charts","charts_open_default","chart_power","chart_energy","chart_cost"].includes(key)?this._config[key]!==false:this._config[key]===true;
+      const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.style.width="auto";checkbox.checked=["show_unload_buttons","show_power_button","show_firmware","led_full_on_power_on","show_light_halo","show_energy","show_print_charts","charts_open_default","chart_power","chart_energy","chart_cost"].includes(key)?this._config[key]!==false:this._config[key]===true;
       checkbox.addEventListener("change",()=>this.change(key,checkbox.checked));
-      row.append(checkbox,document.createTextNode(label));this.shadowRoot.appendChild(row);
+      row.append(checkbox,document.createTextNode(snapmakerText(label,lang)));this.shadowRoot.appendChild(row);
     }
     const chartEditor=document.createElement("details");
     chartEditor.className="group";
@@ -1847,6 +2933,96 @@ class SnapmakerU1CardEditor extends HTMLElement {
     const camLang=cardLanguage(this._config,this._hass);
     cameraEditor.innerHTML='<summary>'+snapmakerV020Text("liveCameras",camLang)+'</summary><div data-camera-rows></div><div data-camera-suggestions></div><div data-camera-actions></div>';
     this.shadowRoot.appendChild(cameraEditor);
+    // Printer screen has its own editor section (beta.6), separate
+    // from Live cameras: detected Ingress touch screen and screen
+    // camera options, source choice and the GUI camera entity.
+    if(!String(this._config.type||"").includes("mini-card")){
+      const screenEditor=document.createElement("details");
+      screenEditor.className="group";
+      screenEditor.dataset.editorGroup="printer-screen";
+      screenEditor.open=this._openGroups?.has("printer-screen")??false;
+      screenEditor.addEventListener("toggle",()=>{if(!this._openGroups)this._openGroups=new Set();if(screenEditor.open)this._openGroups.add("printer-screen");else this._openGroups.delete("printer-screen");});
+      screenEditor.innerHTML='<summary>'+snapmakerText("Pantalla de la impresora",camLang,"Printer screen")+'</summary>';
+      const ingressEnabled=this._config.show_ingress_touch_screen===true;
+      const help=document.createElement("p");
+      help.textContent=ingressEnabled?snapmakerText("Elige la cámara de pantalla o la pantalla táctil Ingress detectada.",camLang,"Choose the screen camera or the detected Ingress touch screen."):snapmakerText("Pantalla de la impresora como cámara. La pantalla táctil Ingress está aparcada; actívala en Mostrar pantalla táctil Ingress (aparcada).",camLang,"Printer screen as camera. The Ingress touch screen is parked; enable it under Show Ingress touch screen (parked).");
+      screenEditor.appendChild(help);
+      const ingressCandidates=snapmakerIngressTouchCandidates(this._hass);
+      const guiCandidates=snapmakerGuiCameraCandidates(this._hass);
+      const configuredTouch=String(this._config.touch_screen_url||"").trim();
+      const detectedTouch=ingressCandidates.length===1?ingressCandidates[0].url:"";
+      const status=document.createElement("p");
+      status.dataset.screenDetectedOptions="";
+      const cameraState=this._config.gui_camera&&this._hass?.states?.[this._config.gui_camera]?this._config.gui_camera:(guiCandidates[0]?.entity||"");
+      status.textContent=snapmakerText("Opciones detectadas",camLang,"Detected options")+": "+
+        snapmakerText("Cámara (imagen)",camLang,"Camera (image)")+" "+
+        (cameraState?cameraState+" · "+snapmakerText("detectada",camLang,"detected"):snapmakerText("no detectada",camLang,"not detected"))+
+        (ingressEnabled?" | "+snapmakerText("Pantalla táctil Ingress",camLang,"Ingress touch screen")+" "+
+        ((configuredTouch||detectedTouch)?(configuredTouch||detectedTouch)+" · "+snapmakerText("detectada",camLang,"detected"):snapmakerText("no detectada",camLang,"not detected")):"");
+      screenEditor.appendChild(status);
+      const chip=(text,fn)=>{
+        const button=document.createElement("button");
+        button.type="button";
+        button.style.cssText="display:block;margin:4px 0 10px;padding:7px 12px;border:1px solid var(--primary-color);border-radius:999px;background:transparent;color:var(--primary-color);cursor:pointer;font-size:12px";
+        button.textContent="✨ "+text+" · "+snapmakerText("Usar esta opción",camLang,"Use this option");
+        button.addEventListener("click",fn);
+        screenEditor.appendChild(button);
+      };
+      for(const candidate of ingressEnabled?ingressCandidates:[]){
+        if(candidate.url===configuredTouch)continue;
+        chip(candidate.title+" · "+candidate.url,()=>{
+          const config={...this._config,touch_screen_url:candidate.url,printer_screen_source:"touch"};
+          this._config=config;
+          this.dispatchEvent(new CustomEvent("config-changed",{detail:{config},bubbles:true,composed:true}));
+          this.render();
+        });
+      }
+      for(const candidate of guiCandidates){
+        if(candidate.entity===this._config.gui_camera)continue;
+        chip(candidate.name+" · "+candidate.entity,()=>{
+          const config={...this._config,gui_camera:candidate.entity,printer_screen_source:"camera"};
+          this._config=config;
+          this.dispatchEvent(new CustomEvent("config-changed",{detail:{config},bubbles:true,composed:true}));
+          this.render();
+        });
+      }
+      const sourceLabel=document.createElement("label");
+      sourceLabel.textContent=snapmakerText("Fuente de la pantalla de la impresora",camLang,"Printer screen source");
+      const sourceSelect=document.createElement("select");
+      sourceSelect.dataset.printerScreenSource="";
+      for(const [value,key,fallback] of [["camera","Cámara (imagen)","Camera (image)"],["touch","Pantalla táctil Ingress","Ingress touch screen"]]){
+        const option=document.createElement("option");
+        option.value=value;option.textContent=snapmakerText(key,camLang,fallback);
+        sourceSelect.appendChild(option);
+      }
+      sourceSelect.value=this._config.printer_screen_source==="camera"?"camera":(this._config.printer_screen_source==="touch"||configuredTouch||detectedTouch?"touch":"camera");
+      sourceSelect.addEventListener("change",()=>this.change("printer_screen_source",sourceSelect.value));
+      if(ingressEnabled)screenEditor.append(sourceLabel,sourceSelect);
+      const guiLabel=document.createElement("label");
+      guiLabel.textContent=snapmakerText("Pantalla GUI de la impresora",camLang,"Printer GUI screen");
+      const guiPicker=document.createElement("ha-entity-picker");
+      guiPicker.dataset.key="gui_camera";
+      guiPicker.includeDomains=["camera"];
+      guiPicker.allowCustomEntity=true;
+      screenEditor.append(guiLabel,guiPicker);
+      const touchLabel=document.createElement("label");
+      touchLabel.textContent=snapmakerText("Pantalla táctil incrustada (ruta Ingress, opcional)",camLang,"Embedded touch screen (Ingress path, optional)");
+      const touchInput=document.createElement("input");
+      touchInput.dataset.touchScreenUrl="";touchInput.type="text";
+      touchInput.placeholder=detectedTouch||"/api/ingress/<panel>/screen/";
+      touchInput.value=configuredTouch;
+      touchInput.addEventListener("change",()=>this.change("touch_screen_url",touchInput.value.trim()));
+      if(ingressEnabled)screenEditor.append(touchLabel,touchInput);
+      const ratioLabel=document.createElement("label");
+      ratioLabel.textContent=snapmakerText("Altura de la pantalla táctil (%)",camLang,"Touch screen height (%)");
+      const ratioInput=document.createElement("input");
+      ratioInput.dataset.touchScreenAspectRatio="";ratioInput.type="number";
+      ratioInput.min="20";ratioInput.max="200";ratioInput.step="1";
+      ratioInput.value=this._config.touch_screen_aspect_ratio||60;
+      ratioInput.addEventListener("change",()=>this.change("touch_screen_aspect_ratio",Number(ratioInput.value)||""));
+      if(ingressEnabled)screenEditor.append(ratioLabel,ratioInput);
+      this.shadowRoot.appendChild(screenEditor);
+    }
     const saveCameras=list=>{
       const config={...this._config};
       const clean=list.filter(cam=>/^camera\.[a-z0-9_]+$/i.test(cam.entity||""));

@@ -171,7 +171,7 @@ console.log('Live camera and current-job thumbnail lightbox regression checks pa
 
 // Movable blocks must be stable, unique and backwards-compatible.
 const blockIds=vm.runInContext('SNAPMAKER_BLOCK_DEFINITIONS.map(b=>b.id)',context);
-assert.equal(blockIds.length,12,'Expected twelve individually movable card blocks');
+assert.equal(blockIds.length,12,'Expected thirteen individually movable card blocks');
 assert.equal(new Set(blockIds).size,12,'Duplicate block identifiers');
 assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(undefined)',context)], [...blockIds], 'Existing cards must keep current default order');
 const customOrder=vm.runInContext('snapmakerBlockOrder(["camera","progress","camera","unknown"])',context);
@@ -308,7 +308,7 @@ assert(blockIds.includes('photo'), 'Photo must be its own reorderable block');
 assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(["printer","header"])', context)].slice(0, 3),
   ['header', 'photo', 'progress'],
   'Old printer block ID in existing block_order must be ignored (beta.20)');
-assert(source.includes('@media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after,.photo-carriage.moving,.photo-carriage.moving .photo-nozzle,.photo-tube-active{animation:none}.photo-piece-reveal{transition:none}.photo-active .photo-winding{filter:brightness(1.3) drop-shadow(0 0 14px var(--filament)) drop-shadow(0 0 5px var(--filament))}.photo-active::after{opacity:.9}}'),
+assert(source.includes('@media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after,.photo-carriage.moving,.photo-carriage.moving .photo-nozzle,.photo-tube-active,.photo-tube-flowline{animation:none}.photo-tube-flowline{opacity:.45}.photo-piece-reveal{transition:none}.photo-active .photo-winding{filter:brightness(1.3) drop-shadow(0 0 14px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 5px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 1px #000c)}.photo-active::after{opacity:.9}}'),
   'Photo animation must respect prefers-reduced-motion');
 assert(source.includes('const isActive=!isEmpty&&printing&&active===i'),
   'Photo active spool must follow the real active tool only while printing');
@@ -346,7 +346,7 @@ console.log('v0.2.0-beta.4 photo spool coverage, material labels and wide framin
 // numbering 1-4 (internal T0-T3 + 1), no pill background.
 for (const marker of [
   'photo-number','photo-meta','photo-material','photo-weight',
-  '<span class="photo-number ${labelSide}">${i+1}</span>',
+  '<span class="photo-number ${labelSide}"><span>${i+1}</span>${spoolStateDot(i)}</span>',
   '.photo-meta{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column',
   '.photo-meta.label-left{right:calc(100% + 36px);align-items:flex-end',
   '.photo-meta.label-right{left:calc(100% + 36px);align-items:flex-start',
@@ -365,7 +365,7 @@ console.log('v0.2.0-beta.5 stacked plain-text labels with 1-4 numbering verified
 // v0.2.0-beta.6: spool number beside the spool in the outer margin,
 // larger and strongly shadowed (above the spool was hard to read).
 for (const marker of [
-  '.photo-number{position:absolute;top:50%;transform:translateY(-50%);font-size:19px;font-weight:900',
+  '.photo-number{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:19px;font-weight:900',
   '.photo-number.label-left{right:calc(100% + 18px)}',
   '.photo-number.label-right{left:calc(100% + 18px)}',
   'text-shadow:0 1px 2px #000,0 0 8px #000d'
@@ -418,7 +418,7 @@ console.log('v0.2.0-beta.8 HA-theme background and carriage animation verified.'
 // have the spools erased; winding+flange+hub are drawn only when a
 // spool is loaded, and a slot with no spool data counts as empty.
 for (const marker of [
-  'const isEmpty=data.empty||(!hasGrams&&!valid(data.material))',
+  'const isEmpty=!actionProcess&&(data.empty||(!hasGrams&&!valid(data.material)))',
   'data-photo-empty="${isEmpty}"',
   '${isEmpty?"":`<span class="photo-winding"></span>`}',
   '.photo-winding::before{content:""',
@@ -451,7 +451,7 @@ console.log('v0.2.0-beta.10 photo artifact/flange cleanup verified.');
 // width, so mobile dashboards never clip the right-hand labels.
 for (const marker of [
   '.u1-photo{position:relative;width:min(430px,calc(100% - 96px))',
-  '.u1-photo-wrap{display:flex;flex-direction:column;align-items:center;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden}',
+  '.u1-photo-wrap{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden}',
   'ha-card.power-off:not(.editor-preview) .u1-photo{width:min(320px,calc(100% - 96px))}',
   '.compact .u1-photo{width:min(320px,calc(100% - 96px))}',
   '.photo-winding::before{content:"";position:absolute;top:-3%;width:24%;height:106%;border-radius:50%/4%'
@@ -464,7 +464,7 @@ console.log('v0.2.0-beta.11 responsive photo stage verified.');
 // static mark on other job tubes, still when not printing.
 for (const marker of [
   'photoTubePaths','photo-tubes','photo-tube-active','photo-tube-planned',
-  'data-photo-tube-state','photo-tube-flow','stroke-dasharray:11 9',
+  'data-photo-tube-state','photo-tube-flow','stroke-dasharray:.1 15',
   'const tubeActive=!empty&&printing&&active===i',
   'const tubePlanned=!empty&&!tubeActive&&(printing||paused)&&plannedTools[i]'
 ]) assert(source.includes(marker), 'Beta.12 glowing tube missing: ' + marker);
@@ -509,7 +509,7 @@ console.log('v0.2.0-beta.14 outside-in photo labels verified.');
 for (const gone of ['photoLegend','u1-photo-legend','Bobina y tubo animados','Animated spool and tube']) {
   assert(!source.includes(gone), 'Beta.15 legend must stay removed: ' + gone);
 }
-assert(source.includes('.u1-photo-wrap{display:flex;flex-direction:column;align-items:center;width:100%'),
+assert(source.includes('.u1-photo-wrap{position:relative;display:flex;flex-direction:column;align-items:center;width:100%'),
   'Beta.15 photo wrap must have no caption gap');
 assert(!source.includes('align-items:center;gap:6px;width:100%'),
   'Beta.15 dead caption gap must not return');
@@ -526,7 +526,7 @@ for (const marker of [
   'data-photo-bed-temp="${bedTemp}"',
   'data-photo-hotend-temp="${hotendTemp}"',
   'data-photo-hotend-tool="${active}"',
-  '.photo-bed-temp{position:absolute;left:50%;top:84.2%',
+  '.photo-bed-temp{position:absolute;left:50%;top:86.7%',
   '.photo-hotend-temp{position:absolute;left:50%;bottom:calc(100% + 5px)'
 ]) assert(source.includes(marker), 'Beta.16 photo temperature missing: ' + marker);
 assert(!source.includes('const bedTemp=printing?tempValue'),
@@ -554,7 +554,7 @@ for (const marker of [
   'data-photo-piece-progress="${pieceProgress.toFixed(0)}"',
   'const pieceReveal=Math.max(3,Math.min(100,pieceProgress))',
   'clip-path:inset(calc(100% - var(--piece-reveal,3%)) 0 0 0)',
-  '.photo-piece{position:absolute;left:50%;bottom:20.5%;width:23%;height:29%',
+  '.photo-piece{position:absolute;left:50%;bottom:18%;width:23%;height:29%',
   'photo-piece-thumb','photo-benchy',
   '.photo-piece-reveal{transition:none}'
 ]) assert(source.includes(marker), 'Beta.16 growing piece missing: ' + marker);
@@ -576,12 +576,12 @@ for (const marker of [
   'const hotendTemp=printing&&active!==null?tempValue'
 ]) assert(source.includes(marker), 'Beta.16 completed piece missing: ' + marker);
 // Geometry: piece spans 38.5%-61.5% of the photo, clear of the side
-// spool labels; bed chip centred at 84.2% sits below the piece base
-// (79.5%) so they never overlap, even on a 320px card.
+// spool labels; bed chip centred at 86.7% sits below the piece base
+// (82%, lowered together in v0.3.3-beta.8) so they never overlap, even on a 320px card.
 assert(0.5 - 0.23 / 2 > 0.24, 'Beta.16 piece must clear left spool labels');
 assert(0.5 + 0.23 / 2 < 0.76, 'Beta.16 piece must clear right spool labels');
 const beta16StageH = beta16Photo * 1320 / 1600;
-assert(0.842 * beta16StageH - 11 >= 0.795 * beta16StageH - 6,
+assert(0.867 * beta16StageH - 11 >= 0.82 * beta16StageH - 6,
   'Beta.16 bed chip must sit below the piece base');
 console.log('v0.2.0-beta.16 growing piece on the plate verified.');
 
@@ -618,12 +618,12 @@ console.log('v0.2.0-beta.17 piece click-to-enlarge verified.');
 assert(!source.includes('text-decoration:underline'),
   'Beta.17 no number underline at all');
 for (const marker of [
-  '.photo-planned .photo-winding{outline:2px solid var(--filament);outline-offset:2px;filter:drop-shadow(0 0 9px var(--filament))',
+  '.photo-planned .photo-winding{outline:1.5px solid color-mix(in srgb,var(--filament) 42%,#fff);outline-offset:2px;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--filament) 38%,#fff))',
   '.photo-active .photo-winding{animation:photo-spool-blink 1.2s ease-in-out infinite',
   '@keyframes photo-spool-blink',
   '.photo-active::after{content:"";position:absolute;inset:-7px',
   'animation:photo-spool-pulse 1.6s ease-out infinite',
-  '.photo-active .photo-winding{filter:brightness(1.3) drop-shadow(0 0 14px var(--filament))'
+  '.photo-active .photo-winding{filter:brightness(1.3) drop-shadow(0 0 14px color-mix(in srgb,var(--filament) 30%,#fff))'
 ]) assert(source.includes(marker), 'Beta.17 glow/blink missing: ' + marker);
 assert(!/\.photo-planned \.photo-winding\{[^}]*animation/.test(source),
   'Beta.17 job spools must glow steadily without blinking');
@@ -657,7 +657,7 @@ for (const gone of [
   'details.gui-screen','details.camera-panel',
   'details.energy-charts','details.inventory'
 ]) assert(!source.includes(gone), 'Beta.18 inner collapsible must be gone: ' + gone);
-for (const sel of ['selectors:[".energy-charts"]','selectors:[".camera-panel"]',
+for (const sel of ['selectors:[".energy-charts"]','selectors:[".camera-panel",".bed-detection"]',
   'selectors:[".gui-screen"]','selectors:[".inventory"]'])
   assert(source.includes(sel), 'Beta.18 block selector must stay: ' + sel);
 console.log('v0.2.0-beta.18 no redundant inner collapsible verified.');
@@ -788,7 +788,7 @@ assert(source.includes('<select data-image-style>') &&
   'Beta.21 choice must be a visual editor menu, no YAML editing');
 assert(!blockIds.includes('printer'),
   'Beta.21 classic is a style of the image block, not a separate block');
-assert.equal(blockIds.length, 12, 'Beta.21 still 12 blocks');
+assert.equal(blockIds.length, 12, 'Still 12 blocks');
 for (const marker of ['class="scene-layout','filamentGuides','filamentPaths',
   'tool-active-label','head-printing','print-carriage moving',
   'querySelectorAll("[data-photo-tool],[data-spool-tool]")',
@@ -1388,3 +1388,1400 @@ console.log('v0.3.0-beta.7 mini temperature separator and equal control icons ve
     'Configured time_left sensor must win over the derived remaining');
 }
 console.log('v0.3.1-beta.2 separator-free remaining/layer verified.');
+
+// v0.3.2-beta.1: firmware version under the title (main + mini)
+// without a companion integration or a new required entity, and
+// the emergency button icon aligned with Pause/Resume/Stop.
+// Ivan's real install: Moonraker /machine/system_info reports
+// firmware 2.1.2 (software 2.1.2-paxx12-25), Lava exposes only
+// binary_sensor.update_available_lava with no version, and the
+// Lava device registry sw_version reads 2.0.0-paxx12-23 until the
+// integration reloads. Resolution: configured/auto-detected
+// firmware entity first, then device sw_version; none = no line.
+{
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  const config = {printer_state:'sensor.printer_state_snapmaker_u1_despacho',
+    print_state:'sensor.current_print_state_snapmaker_u1_despacho',
+    progress:'sensor.progress_snapmaker_u1_despacho',
+    update_available_sensor:'binary_sensor.update_available_lava',
+    exception_sensor:'binary_sensor.exception_lava', language:'es'};
+  const states = {
+    'sensor.printer_state_snapmaker_u1_despacho':{state:'ready'},
+    'sensor.current_print_state_snapmaker_u1_despacho':{state:'standby'},
+    'sensor.progress_snapmaker_u1_despacho':{state:'0'},
+    'binary_sensor.update_available_lava':{state:'off',attributes:{device_class:'update'}},
+    'binary_sensor.exception_lava':{state:'off',attributes:{exceptions:[]}}};
+  const render = (cfg, hass) => {
+    const el = new MiniCard();
+    el.shadowRoot = {innerHTML:'', querySelectorAll:() => []};
+    el.config = cfg; el._hass = hass; el.render();
+    return el.shadowRoot.innerHTML;
+  };
+  // Device registry fallback exactly like Ivan's Lava device.
+  const deviceHass = {states, language:'es', themes:{},
+    entities:{'binary_sensor.exception_lava':{device_id:'dev-lava'},
+      'sensor.printer_state_snapmaker_u1_despacho':{device_id:'dev-moonraker'}},
+    devices:{'dev-lava':{manufacturer:'Snapmaker',model:'U1',name:'lava',sw_version:'2.0.0-paxx12-23'},
+      'dev-moonraker':{manufacturer:'moonraker',model:'moonraker',name:'SnapMaker U1',sw_version:null}}};
+  const fromDevice = render(config, deviceHass);
+  assert(fromDevice.includes('data-firmware-version="2.0.0-paxx12-23"') &&
+    fromDevice.includes('Firmware 2.0.0-paxx12-23'),
+    'Mini must show the Lava device sw_version under the title');
+  assert(fromDevice.indexOf('mini-title') < fromDevice.indexOf('mini-firmware-version'),
+    'Firmware line must sit under the mini title');
+  // A configured live entity wins over the device registry value.
+  const entityHass = {...deviceHass, states:{...states,
+    'sensor.u1_firmware':{state:'2.1.2'}}};
+  const fromEntity = render({...config, firmware_entity:'sensor.u1_firmware'}, entityHass);
+  assert(fromEntity.includes('Firmware 2.1.2') && !fromEntity.includes('2.0.0-paxx12-23'),
+    'Configured firmware entity must win over device sw_version');
+  // An update entity contributes installed_version.
+  const updateHass = {states:{...states,
+    'update.snapmaker_u1_firmware':{state:'off',attributes:{installed_version:'2.1.2',latest_version:'2.1.2'}}},
+    language:'es', themes:{}};
+  assert(render(config, updateHass).includes('Firmware 2.1.2'),
+    'Unambiguous firmware update entity must auto-detect');
+  // No source at all: no firmware line, card unchanged.
+  const none = render(config, {states, language:'es', themes:{}});
+  assert(!none.includes('data-firmware-version') && none.includes('SNAPMAKER U1'),
+    'Without a firmware source the line must hide, not invent a version');
+  // Toggle hides it even with a source; German label translates.
+  assert(!render({...config, show_firmware:false}, deviceHass).includes('data-firmware-version'),
+    'show_firmware:false must hide the firmware line');
+  const german = render({...config, language:'de'}, deviceHass);
+  assert(german.includes('title="Firmware-Version"') && german.includes('Firmware 2.0.0-paxx12-23'),
+    'German firmware label missing');
+  // Editor wiring + i18n in all seven languages.
+  assert(source.includes('["firmware_entity","Entidad de firmware (opcional)"]'),
+    'Editor firmware entity field missing');
+  assert(source.includes('["show_firmware","Mostrar versión de firmware"]'),
+    'Editor show_firmware toggle missing');
+  for (const key of ['Mostrar versión de firmware','Versión de firmware','Entidad de firmware (opcional)']) {
+    const entry = JSON.parse(vm.runInContext(
+      'JSON.stringify(SNAPMAKER_V021_I18N[' + JSON.stringify(key) + '])', context));
+    for (const locale of ['en','fr','de','it','pt','nl'])
+      assert(entry[locale] && entry[locale].trim(), 'Missing firmware translation: ' + locale + '/' + key);
+  }
+  // Main card shares the resolver and header line.
+  assert(source.includes('this.firmwareHtml(lang,"firmware-version")'),
+    'Main card firmware line missing');
+  // Emergency: SVG warning triangle in the same 19px box as the
+  // other main controls, no small text "!" above the label, and
+  // the confirmation/alert go through i18n like the mini card.
+  assert(!source.includes('icon:"!"'), 'Emergency text glyph must be gone');
+  assert(source.includes('fill-rule="evenodd" d="M12 3.2 22.4 20.4H1.6Z'),
+    'Emergency SVG warning triangle missing');
+  assert(source.includes('.printer-action svg{width:19px;height:19px'),
+    'Emergency icon must share the main control icon size');
+  assert(source.includes('snapmakerText("¿Ejecutar PARADA DE EMERGENCIA?'),
+    'Emergency confirmation must be translated');
+  assert(!source.includes('window.confirm(action==="emergency"?"'),
+    'Hardcoded Spanish emergency confirmation must be gone');
+  assert(!source.includes('window.alert("No se pudo ejecutar "'),
+    'Hardcoded Spanish control failure alert must be gone');
+  // Mini has no emergency button by design; Pause/Stop stay.
+  assert(!fromDevice.includes('data-mini-action="emergency"'),
+    'Mini card must not gain an emergency button');
+}
+console.log('v0.3.2-beta.1 firmware version and emergency icon verified.');
+
+// v0.3.2-beta.5: the optional buttons under the camera (printer
+// panel + touch screen, beta.2/3) are removed at the user's
+// request. Existing configurations that still carry
+// printer_panel_url / printer_touch_screen_url must keep working
+// with the keys simply ignored: no buttons, no editor fields, no
+// leftover i18n entries. Firmware line and emergency icon stay.
+{
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  const el = new MiniCard();
+  el.config = {printer_panel_url: '/snapmaker_u1',
+    printer_touch_screen_url: 'http://printer.local/screen/'};
+  assert.equal(el.config.printer_panel_url, '/snapmaker_u1',
+    'Legacy panel key must be tolerated, not rejected');
+  for (const gone of ['printer_panel_url','printer_touch_screen_url',
+      'printerLinksHtml','printerPanelLinkHtml','printerTouchScreenLinkHtml',
+      'data-printer-panel-url','data-printer-touch-screen-url',
+      'printer-panel-link','Abrir pantalla de la impresora',
+      'Abrir pantalla táctil','Panel de la impresora (URL o ruta, opcional)',
+      'Pantalla táctil de la impresora (URL, opcional)'])
+    assert(!source.includes(gone), 'Removed camera-button code remains: ' + gone);
+  assert(source.includes('firmwareHtml'), 'Firmware line must stay');
+  assert(!source.includes('192.168.'), 'No LAN address may be hard-coded in the card');
+}
+console.log('v0.3.2-beta.5 camera buttons removed, legacy keys ignored.');
+
+// v0.3.2-beta.5: firmware line in the real frontend + embedded
+// touch screen. Ivan reported no firmware line in beta.3: the
+// frontend hass.devices entries are display-only (id/name/area, no
+// sw_version), so the beta.1 device fallback never matched outside
+// tests that simulated the full registry. The card now fetches
+// config/device_registry/list over the websocket once and merges
+// it. The touch screen replaces the removed buttons: an embedded
+// same-origin Ingress iframe (Ivan proved /api/ingress/<panel>/
+// screen/ works in an iframe card), lazy, never reloading while
+// open, clear message when powered off.
+{
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  const config = {exception_sensor:'binary_sensor.exception_lava',
+    printer_state:'sensor.printer_state_snapmaker_u1_despacho', language:'es'};
+  const states = {'binary_sensor.exception_lava':{state:'off',attributes:{}},
+    'sensor.printer_state_snapmaker_u1_despacho':{state:'ready'}};
+  // Touch screen URL validation: same-origin Ingress path only.
+  const touch = new MiniCard();
+  const urlFor = value => { touch.config = {touch_screen_url:value}; return touch.touchScreenUrl(); };
+  assert.equal(urlFor('/api/ingress/snapmaker_u1/screen/'),
+    '/api/ingress/snapmaker_u1/screen/', 'Ingress screen path must be accepted');
+  assert.equal(urlFor('http://printer.local/screen/'), '',
+    'http LAN touch URL must be rejected (mixed content)');
+  assert.equal(urlFor('//evil.example/screen/'), '', 'Protocol-relative URL rejected');
+  assert.equal(urlFor(''), '', 'Empty touch URL hides the block');
+  touch.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/',
+    printer_screen_source:'touch', show_ingress_touch_screen:true};
+  const onHtml = touch.touchScreenHtml('es','on','https://example.local/gui.png');
+  assert(onHtml.includes('data-touch-src="/api/ingress/snapmaker_u1/screen/"') &&
+    onHtml.includes('aspect-ratio:100/60') &&
+    !onHtml.includes(' src='), 'Touch iframe must defer src at 60% aspect');
+  assert(touch.touchScreenHtml('es','off','').includes('no está disponible'),
+    'Powered-off touch block must explain itself');
+  assert(touch.touchScreenHtml('de','off','').includes('nicht verfügbar'),
+    'German powered-off touch message missing');
+  touch.config = {};
+  assert.equal(touch.touchScreenHtml('es','on',''), '', 'No source means no screen block');
+  // Beta.6: an unset source prefers the configured/detected
+  // Ingress touch screen; explicit camera still wins, and the
+  // visible switch offers both sources when both exist.
+  touch.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/',
+    show_ingress_touch_screen:true};
+  const touchDefaultHtml = touch.touchScreenHtml('es','on','https://example.local/gui.png');
+  assert(touchDefaultHtml.includes('data-touch-src=') &&
+    touchDefaultHtml.includes('data-screen-source="camera"'),
+    'Unset source must prefer the Ingress touch screen');
+  touch.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/',
+    printer_screen_source:'camera', show_ingress_touch_screen:true};
+  const cameraHtml = touch.touchScreenHtml('es','on','https://example.local/gui.png');
+  assert(cameraHtml.includes('<img') && cameraHtml.includes('data-screen-source="touch"') &&
+    cameraHtml.includes('Pantalla táctil Ingress'),
+    'Explicit camera source with visible switch to Ingress touch');
+  assert(onHtml.includes('data-screen-source="camera"'),
+    'Touch source must offer switching back to camera');
+  assert(source.includes('data-touch-screen-url') || source.includes('touchScreenUrl'),
+    'Editor touch screen field missing');
+  assert(source.includes('data-printer-screen-source') || source.includes('printerScreenSource'), 'Editor screen source selector missing');
+  for (const key of ['Pantalla táctil','Pantalla táctil incrustada (ruta Ingress, opcional)',
+      'La pantalla táctil no está disponible con la impresora apagada','Fuente de la pantalla de la impresora','Cámara (imagen)','Pantalla táctil Ingress']) {
+    const entry = JSON.parse(vm.runInContext(
+      'JSON.stringify(SNAPMAKER_V021_I18N[' + JSON.stringify(key) + '])', context));
+    for (const locale of ['en','fr','de','it','pt','nl'])
+      assert(entry[locale] && entry[locale].trim(), 'Missing touch translation: ' + locale + '/' + key);
+  }
+}
+console.log('v0.3.2-beta.5 embedded touch screen verified.');
+
+// v0.3.2-beta.6: Printer screen gets its own editor section,
+// separate from Live cameras, and detects the available options:
+// Ingress touch screen from the real panel registry (no guessed
+// slug, ambiguous panels never auto-pick) and GUI screen cameras.
+{
+  const candidates = vm.runInContext(`snapmakerIngressTouchCandidates({panels:{
+    snapmaker_u1:{url_path:'snapmaker_u1',title:'Snapmaker U1',component_name:'ingress'},
+    lovelace:{url_path:'lovelace',title:'Resumen',component_name:'lovelace'},
+    frigate:{url_path:'frigate',title:'Frigate',component_name:'ingress'}}})`, context);
+  assert.equal(candidates.length, 1, 'Only the printer Ingress panel is a candidate');
+  assert.equal(candidates[0].url, '/api/ingress/snapmaker_u1/screen/',
+    'Detected Ingress screen path');
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  const el = new MiniCard();
+  el.config = {show_ingress_touch_screen:true};
+  el._hass = {panels:{snapmaker_u1:{url_path:'snapmaker_u1',title:'Snapmaker U1',component_name:'ingress'}}};
+  assert.equal(el.touchScreenUrl(), '/api/ingress/snapmaker_u1/screen/',
+    'Single detected Ingress panel works without manual configuration');
+  assert.equal(el.printerScreenSource(), 'touch',
+    'Detected Ingress touch screen is the default source when enabled');
+  el.config = {printer_screen_source:'camera'};
+  assert.equal(el.printerScreenSource(), 'camera',
+    'Explicit camera choice beats detection');
+  el.config = {};
+  el._hass = {panels:{
+    snapmaker_u1:{url_path:'snapmaker_u1',title:'Snapmaker U1',component_name:'ingress'},
+    fluidd:{url_path:'fluidd',title:'Fluidd',component_name:'ingress'}}};
+  assert.equal(el.touchScreenUrl(), '',
+    'Ambiguous Ingress panels must not auto-pick a slug');
+  const gui = vm.runInContext(`snapmakerGuiCameraCandidates({states:{
+    'camera.gui_snapmaker_u1_despacho':{state:'unavailable',attributes:{friendly_name:'SnapMaker U1 Gui'}},
+    'camera.gui_snapmaker_u1_despacho_2':{state:'idle',attributes:{friendly_name:'SnapMaker U1 Gui'}},
+    'camera.patio':{state:'streaming',attributes:{friendly_name:'Patio'}}}})`, context);
+  assert.equal(gui.length, 2, 'Both GUI screen cameras detected');
+  assert.equal(gui[0].entity, 'camera.gui_snapmaker_u1_despacho_2',
+    'Available GUI camera first');
+  assert(source.includes('dataset.editorGroup="printer-screen"'),
+    'Printer screen must have its own editor section');
+  const cameraSection = source.slice(source.indexOf('cameraEditor.innerHTML'),
+    source.indexOf('dataset.editorGroup="printer-screen"'));
+  assert(!cameraSection.includes('printerScreenSource') &&
+    !cameraSection.includes('touchScreenUrl'),
+    'Screen fields must leave the Live cameras editor section');
+  for (const key of ['Pantalla de la impresora','Opciones detectadas',
+      'Usar esta opción','Altura de la pantalla táctil (%)',
+      'Elige la cámara de pantalla o la pantalla táctil Ingress detectada.']) {
+    const entry = JSON.parse(vm.runInContext(
+      'JSON.stringify(SNAPMAKER_V021_I18N[' + JSON.stringify(key) + '])', context));
+    for (const locale of ['en','fr','de','it','pt','nl'])
+      assert(entry[locale] && entry[locale].trim(),
+        'Missing beta.6 translation: ' + locale + '/' + key);
+  }
+}
+console.log('v0.3.2-beta.6 printer screen section and detection verified.');
+
+// v0.3.2-beta.7: real panel shapes. hass_ingress registers via
+// panel_custom, so its panel arrives as component_name "custom"
+// with the ingress element in config._panel_custom; beta.6
+// filtered that out and Iván's editor said "Ingress no
+// detectada". Detection must accept that shape (and array
+// panels), still reject non-printer ingress panels, and the
+// editor source selector must honour an explicit touch choice.
+{
+  const hassIngress = vm.runInContext(`snapmakerIngressTouchCandidates({panels:{
+    snapmaker_u1:{url_path:'snapmaker_u1',title:'Snapmaker U1',component_name:'custom',
+      config:{_panel_custom:{name:'ha-panel-ingress',module_url:'/api/ingress/static/entrypoint.js'}}},
+    frigate:{url_path:'frigate',title:'Frigate',component_name:'custom',
+      config:{_panel_custom:{name:'ha-panel-ingress'}}},
+    lovelace:{url_path:'lovelace',title:'Resumen',component_name:'lovelace'}}})`, context);
+  assert.equal(hassIngress.length, 1,
+    'hass_ingress panel_custom shape must be detected, others rejected');
+  assert.equal(hassIngress[0].url, '/api/ingress/snapmaker_u1/screen/',
+    'hass_ingress detected screen path');
+  const arrayPanels = vm.runInContext(`snapmakerIngressTouchCandidates({panels:[
+    {url_path:'fluidd',title:'Fluidd',component_name:'ingress',config:{ingress:'fluidd'}},
+    {url_path:'config',title:'Configuración',component_name:'config'}]})`, context);
+  assert.equal(arrayPanels.length, 1, 'Array-shaped panels registry detected');
+  assert.equal(arrayPanels[0].url, '/api/ingress/fluidd/screen/',
+    'Add-on ingress panel screen path');
+  const noEvidence = vm.runInContext(`snapmakerIngressTouchCandidates({panels:{
+    snapmaker_u1:{url_path:'snapmaker_u1',title:'Snapmaker U1',component_name:'custom',
+      config:{_panel_custom:{name:'my-panel'}}}}})`, context);
+  assert.equal(noEvidence.length, 0,
+    'Custom panel without ingress evidence is not a touch screen');
+  assert(source.includes('printer_screen_source==="touch"||configuredTouch||detectedTouch'),
+    'Editor selector must honour explicit touch source');
+}
+console.log('v0.3.2-beta.7 real panel shapes verified.');
+
+// v0.3.2-beta.8: Ingress session before iframe src. Ivan's mobile
+// capture sat on the HA "Loading..." splash: a bare iframe to
+// /api/ingress/<panel>/screen/ redirects to the panel route in
+// the companion app and never loads. Like addon-iframe-card, the
+// card must create/validate the Ingress session and preload the
+// panel in the app before setting src; supervisor paths need the
+// ingress_session cookie. No sandbox (hui-iframe has none), and
+// the 10 s energy timer must not re-render/reload the frame.
+{
+  assert(!source.includes('sandbox="allow-scripts'),
+    'Touch iframe must not be sandboxed like the working iframe card');
+  assert(source.includes('allow="fullscreen"'), 'Touch iframe fullscreen allow missing');
+  assert(source.includes('!this.touchScreenActive(this._hass))this.render()'),
+    'Energy timer must not reload the open touch screen');
+  assert(source.includes('supervisor/ingress/session') &&
+    source.includes('supervisor/ingress/validate_session') &&
+    source.includes('ingress_session=') &&
+    source.includes('partial-panel-resolver') &&
+    source.includes('prepareTouchScreenFrame(touchFrame'),
+    'Ingress session preparation missing');
+  const entry = JSON.parse(vm.runInContext(
+    'JSON.stringify(SNAPMAKER_V021_I18N[' +
+    JSON.stringify('No se pudo cargar la pantalla táctil Ingress. Revisa el panel Ingress y vuelve a intentarlo.') + '])', context));
+  for (const locale of ['en','fr','de','it','pt','nl'])
+    assert(entry[locale] && entry[locale].trim(), 'Missing beta.8 translation: ' + locale);
+
+  context.setInterval = () => 1;
+  context.clearInterval = () => {};
+  context.setTimeout = (fn) => { fn(); return 1; };
+  context.location = {protocol: 'https:', origin: 'https://ha.local'};
+  context.URL = URL;
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  const el = new MiniCard();
+  const calls = [];
+  el._hass = {callWS: async (msg) => { calls.push(msg.type); return {session: 'test-session'}; }};
+  const frame = {src: '', dataset: {touchSrc: '/api/hassio_ingress/token/screen/'}, isConnected: true,
+    replaceWith() { throw new Error('frame must not be replaced on success'); }};
+  const appFrame = {src: '', dataset: {touchSrc: '/api/ingress/snapmaker_u1/screen/'}, isConnected: true,
+    replaceWith() { throw new Error('app frame must not be replaced on success'); }};
+  let resolverRoute = null;
+  context.window.externalApp = true;
+  context.fetch = async () => ({ok: true, redirected: true,
+    url: 'https://ha.local/snapmaker_u1/screen/?replace=1'});
+  context.document.createElement = () => ({style: {}, remove() {}});
+  el.shadowRoot = {appendChild(node) { resolverRoute = node.route; }, removeChild() {}};
+  (async () => {
+    await el.prepareTouchScreenFrame(frame, frame.dataset.touchSrc, 'es');
+    assert.equal(frame.src, '/api/hassio_ingress/token/screen/',
+      'Hassio iframe src set after session creation');
+    assert(calls.includes('supervisor/ingress/session'),
+      'Supervisor ingress session must be created first');
+    assert(String(context.document.cookie).includes('ingress_session=test-session') &&
+      String(context.document.cookie).includes('path=/api/hassio_ingress/'),
+      'Ingress session cookie must be set for hassio path');
+    el.cleanupTouchScreenSession();
+    // beta.9: /api/ingress/ is hass_ingress, whose session is
+    // ha-ingress/session + ingress_token cookie, NOT the
+    // Supervisor __ingressSession beta.8 wrongly called.
+    calls.length = 0;
+    context.document.cookie = '';
+    await el.prepareTouchScreenFrame(appFrame, appFrame.dataset.touchSrc, 'es');
+    assert.equal(appFrame.src, '/api/ingress/snapmaker_u1/screen/',
+      'App iframe src set after panel preload');
+    assert(calls.includes('ha-ingress/session'),
+      'hass_ingress session must be created for /api/ingress/ paths');
+    assert(!calls.includes('supervisor/ingress/session'),
+      'Supervisor session must not be used for hass_ingress paths');
+    assert(String(context.document.cookie).includes('ingress_token=test-session') &&
+      String(context.document.cookie).includes('path=/api/ingress/'),
+      'ingress_token cookie must be set for hass_ingress path');
+    assert(resolverRoute && resolverRoute.path === '/snapmaker_u1/screen/',
+      'Companion app must preload the panel route before iframe load');
+    assert(!source.includes('window.__ingressSession?.init'),
+      'Wrong Supervisor session global must not be called');
+    el.cleanupTouchScreenSession();
+    console.log('v0.3.2-beta.9 hass_ingress session verified.');
+  })().catch((error) => { console.error(error); process.exitCode = 1; });
+}
+
+// v0.3.3-beta.3, refined in beta.21: three spool states
+// (loaded and ready = no dot; empty/free slot = no dot, only
+// number and Empty/Free label; filament fitted but not loaded
+// = orange dot, the only remaining dot) and
+// load/unload options only on tapping a fitted spool. An empty
+// slot shows no spool and offers nothing on tap. Load uses the
+// printer AUTO_FEEDING macro (LOAD=1, verified read-only in the
+// macro config); unload keeps TOOL_UNLOAD. No real load/unload
+// in tests.
+{
+  assert(source.includes('TOOL_UNLOAD LANE=E{lane}'), 'Unload must use TOOL_UNLOAD macro per lane');
+  assert(source.includes('AUTO_FEEDING EXTRUDER={lane} LOAD=1'), 'Load must use AUTO_FEEDING LOAD=1 per lane');
+  assert(source.includes('callService("snapmaker_u1","send_gcode",{script},undefined,false)'), 'Spool actions must use snapmaker_u1.send_gcode without HA error toast');
+  assert(source.includes('callService("moonraker","send_gcode"'), 'Spool actions must support Moonraker device fallback');
+  assert(!source.includes('class="spool-actions"'), 'Visible unload row must be gone');
+  assert(!source.includes('spool-unload-button'), 'Visible per-spool unload buttons must be gone');
+  assert(source.includes('data-spool-options="${i}"'), 'Tap options panel missing');
+  assert(source.includes('data-spool-action="load"') && source.includes('data-spool-action="unload"'), 'Load and unload options missing');
+  assert(source.includes('spoolStates[optionsTool].key!=="free"'), 'Empty slot must offer no options');
+  assert(source.includes('miniSpoolInfo[i]?.empty)continue'), 'Mini empty slot must not be tappable');
+  assert(source.includes('el.dataset.photoEmpty==="true")continue'), 'Photo empty slot must not be tappable');
+  assert(source.includes('offline||printing||paused,lang'), 'Spool actions blocked offline/printing/paused');
+  assert(source.includes('show_unload_buttons'), 'Spool actions optional in editor (compat key)');
+  assert(source.includes('Acciones de bobina al tocarla (cargar/descargar)'), 'Editor label must say tap actions');
+  assert(source.includes('Cargado y listo'), 'Loaded-and-ready state label missing');
+  assert(source.includes('Filamento colocado, no cargado'), 'Fitted-not-loaded state label missing');
+  assert(source.includes('Hueco vacío'), 'Empty-slot state label missing');
+  assert(!source.includes('.spool-state-dot.state-free'), 'Empty/free slot must have no white dot (beta.21)');
+  assert(source.includes('st.key==="loaded"||st.key==="free"||st.key==="unknown"'), 'Photo/classic free slot must render the invisible no-dot placeholder');
+  assert(source.includes('const miniDot=(miniStateKey==="pending-remove")?'), 'Mini free slot must render no dot; only pending-remove is dotted');
+  assert(source.includes('.mini-spool.mini-empty .mini-dot{visibility:hidden}'), 'Mini empty colour circle must not show as a white dot');
+  assert(source.includes('.spool-state-dot.state-pending-remove{background:#f5821f'), 'Fitted-not-loaded dot must be orange');
+  assert(!source.includes('state-loaded{background:#e53935'), 'Red loaded dot must be gone');
+  assert(!source.includes('state-free{background:'), 'No coloured free-slot dot may remain');
+  assert(!source.includes('Punto rojo: cargado en cabezal'), 'Long dot legend must be gone');
+  assert(source.includes('state-none{visibility:hidden'), 'Loaded/unknown must show no dot');
+  assert(source.includes('bed_detection_entity'), 'Bed detection entity optional');
+  assert(source.includes('Sin resultado de detección'), 'Bed indicator must be honest without result entity');
+  assert(!source.includes('Bandeja vacía</b>'), 'Bed must never claim empty without a result');
+  for (const key of ['Cargar filamento','Cargado y listo','Filamento colocado, no cargado','Hueco vacío','Opciones de la bobina']) {
+    assert(source.includes('"'+key+'":'), 'Beta.3 i18n key missing: ' + key);
+  }
+  console.log('v0.3.3-beta.3 three spool states and tap load/unload options verified.');
+}
+
+// v0.3.3-beta.4: tapping a fitted spool in the photo must open
+// its options. Beta.3 hung the click handler on .photo-spool
+// while that element had pointer-events:none, so the tap fell
+// through and nothing opened (user report, not cache). A fitted
+// spool plus its label is now a real tap target with a widened
+// transparent hit area; an empty slot stays inert; the piece
+// zoom keeps its own pointer-events.
+{
+  assert(!source.includes('.photo-spool{position:absolute;pointer-events:none}'),
+    'Beta.4 photo spool must not swallow its own tap handler');
+  assert(source.includes('.photo-spool:not(.photo-empty){pointer-events:auto;cursor:pointer'),
+    'Beta.4 fitted photo spool must receive taps');
+  assert(source.includes('.photo-spool.photo-empty{pointer-events:none}'),
+    'Beta.4 empty photo slot must stay inert');
+  assert(source.includes('.photo-left:not(.photo-empty)::before{left:-84px;right:-10px}'),
+    'Beta.4 left spool hit area must cover its label column');
+  assert(source.includes('.photo-right:not(.photo-empty)::before{left:-10px;right:-84px}'),
+    'Beta.4 right spool hit area must cover its label column');
+  assert(source.includes('.photo-piece-zoom{pointer-events:auto;cursor:zoom-in}'),
+    'Beta.4 piece zoom must keep working');
+  assert(source.includes('el.addEventListener("click",openSpool)'),
+    'Beta.4 spool tap handler missing');
+  console.log('v0.3.3-beta.4 photo spool tap target verified.');
+}
+
+// v0.3.3-beta.5: bed check fed by an external AI script
+// (prototype: LLM Vision). The card stays visual-only: it
+// auto-detects an input_text/input_select bed_object result
+// helper (Spanish VACÍA/OCUPADA/NO_SEGURO values included),
+// shows its detail/timestamp siblings when present, and offers
+// a Check bed button only when a bed-check script is configured
+// or auto-detected. No script, no button; no result, no claim.
+{
+  assert(source.includes('input_text|input_select'), 'Beta.5 bed helper autodetect missing');
+  assert(source.includes('ocupad'), 'Beta.5 Spanish OCUPADA value missing');
+  assert(source.includes('bed_check_script'), 'Beta.5 bed check script config missing');
+  assert(source.includes('comprobar_bandeja|check_bed|bed_check'), 'Beta.5 bed check script autodetect missing');
+  assert(source.includes('bed-check-button'), 'Beta.5 check bed button missing');
+  assert(source.includes('callService("script","turn_on"'), 'Beta.5 button must call the script');
+  assert(source.includes('"Comprobar bandeja":'), 'Beta.5 i18n key missing');
+  console.log('v0.3.3-beta.5 bed check script button verified.');
+}
+
+// v0.3.3-beta.6: bed check only when the printer is stopped
+// (user request). While printing or paused the bed is in use:
+// no check button and no previous result shown, so nothing
+// confuses. Offline hides it too (stopped cannot be confirmed).
+// The click handler also refuses stale DOM while in use.
+{
+  assert(source.includes('const bedStopped=!offline&&!printing&&!paused&&powerState!=="off";'),
+    'Beta.6 bed indicator must require stopped printer');
+  assert(source.includes('const bedHtml=bedStopped&&bedEnabled&&bedCheckScript'),
+    'Beta.6 bed html must be gated on stopped state');
+  assert(source.includes('bedCheckButton.disabled||printing||paused||offline'),
+    'Beta.6 bed check click must refuse while in use');
+  const config = {printer_state:'sensor.printer_state', print_state:'sensor.print_state',
+    show_bed_detection:true, bed_inspection_camera:'camera.extra_superior',
+    bed_detection_entity:'input_text.u1_bed_object_resultado',
+    bed_check_script:'script.comprobar_bandeja_u1', language:'es'};
+  const renderMain = (printState, printerState = 'ready', result = 'OCUPADA') => {
+    const el = new CardClass();
+    el.shadowRoot = {innerHTML:'', querySelector:() => null, querySelectorAll:() => []};
+    el.config = config;
+    el._hass = {states:{
+      'sensor.printer_state':{state:printerState},
+      'sensor.print_state':{state:printState,last_changed:new Date(Date.now()-3600000).toISOString()},
+      'camera.extra_superior':{state:'idle'},
+      'input_text.u1_bed_object_resultado':{state:result,last_changed:new Date().toISOString()},
+      'input_text.u1_bed_object_detalle':{state:'Confianza 95% · pieza'},
+      'input_text.u1_bed_object_comprobada':{state:new Date().toISOString()},
+      'script.comprobar_bandeja_u1':{state:'off'}},
+      language:'es', themes:{}};
+    el.render();
+    return el.shadowRoot.innerHTML;
+  };
+  for (const inUse of ['printing', 'paused']) {
+    const html = renderMain(inUse);
+    assert(!html.includes('data-bed-check-script='),
+      'Beta.6 no bed check button while ' + inUse);
+    assert(html.includes('Placa en uso') && !html.includes('Placa libre'),
+      'Beta.6 plate in use under the image while ' + inUse);
+    assert(html.indexOf('data-printer-image-style') < html.indexOf('class="plate-status'),
+      'Beta.6 plate status must sit under the printer image');
+  }
+  // Even a previous VACÍA must not claim free while in use.
+  assert(renderMain('printing', 'ready', 'VACÍA').includes('Placa en uso'),
+    'Beta.6 printing wins over a previous empty result');
+  const stopped = renderMain('standby');
+  assert(stopped.includes('data-bed-check-script="script.comprobar_bandeja_u1"') &&
+    stopped.includes('>Comprobar bandeja</button>'),
+    'Beta.6 bed check button must show when stopped');
+  assert(stopped.includes('Placa en uso'),
+    'Beta.6 OCUPADA result must show plate in use when stopped');
+  const free = renderMain('standby', 'ready', 'VACÍA');
+  assert(free.includes('Placa libre') && free.includes('>Comprobar bandeja</button>'),
+    'Beta.6 VACÍA while stopped must show plate free plus button');
+  for (const doubt of ['NO_SEGURO', 'unknown', '']) {
+    const html = renderMain('standby', 'ready', doubt);
+    assert(!html.includes('Placa en uso') && !html.includes('Placa libre') &&
+      !html.includes('Sin resultado de detección'),
+      'Beta.6 doubt must show no plate status: ' + JSON.stringify(doubt));
+    assert(html.includes('>Comprobar bandeja</button>'),
+      'Beta.6 check button must stay available when stopped');
+  }
+  for (const key of ['Placa en uso', 'Placa libre'])
+    assert(source.includes('"'+key+'":'), 'Beta.6 i18n key missing: ' + key);
+  assert(source.includes('selectors:[".u1-photo-wrap",".plate-status"]'),
+    'Beta.6 plate status must belong to the printer image block');
+  const complete = renderMain('complete');
+  assert(complete.includes('>Comprobar bandeja</button>'),
+    'Beta.6 bed check must show after a finished print');
+  const offline = renderMain('unavailable', 'unavailable');
+  assert(!offline.includes('data-bed-check-script=') &&
+    !offline.includes('Placa en uso') && !offline.includes('Placa libre'),
+    'Beta.6 bed check and plate status must hide when offline');
+  console.log('v0.3.3-beta.6 bed check only when stopped verified.');
+}
+
+// v0.3.3-beta.16: bed check parked by default (user decision
+// 25/12/2026). A stale VACÍA from the night before claimed
+// "Placa libre" with the scan disc on the plate, and the
+// standard camera cannot see the whole plate once the platform
+// lowers. Parked: no indicator, no button unless explicitly
+// enabled; even then free needs an extra top inspection camera,
+// a fresh (<=5 min) result and no print-state change after it.
+{
+  const base = {printer_state:'sensor.printer_state', print_state:'sensor.print_state',
+    bed_detection_entity:'input_text.u1_bed_object_resultado',
+    bed_check_script:'script.comprobar_bandeja_u1', language:'es'};
+  const render = (config, result, checkedAt, printChangedAt) => {
+    const el = new CardClass();
+    el.shadowRoot = {innerHTML:'', querySelector:() => null, querySelectorAll:() => []};
+    el.config = config;
+    el._hass = {states:{
+      'sensor.printer_state':{state:'ready'},
+      'sensor.print_state':{state:'standby',last_changed:printChangedAt},
+      'camera.extra_superior':{state:'idle'},
+      'input_text.u1_bed_object_resultado':{state:result,last_changed:checkedAt},
+      'input_text.u1_bed_object_detalle':{state:'Confianza 95% · disco'},
+      'input_text.u1_bed_object_comprobada':{state:checkedAt},
+      'script.comprobar_bandeja_u1':{state:'off'}},
+      language:'es', themes:{}};
+    el.render();
+    return el.shadowRoot.innerHTML;
+  };
+  const nowIso = new Date().toISOString();
+  const hourAgo = new Date(Date.now()-3600000).toISOString();
+  const nightBefore = new Date(Date.now()-13*3600000).toISOString();
+  // Parked by default: nothing, even fresh VACÍA with camera.
+  const parked = render({...base, bed_inspection_camera:'camera.extra_superior'}, 'VACÍA', nowIso, hourAgo);
+  assert(!parked.includes('Placa libre') && !parked.includes('Placa en uso') &&
+    !parked.includes('data-bed-check-script='),
+    'Beta.16 parked by default must hide indicator and button');
+  // Enabled but standard camera only: never free.
+  const standard = render({...base, show_bed_detection:true}, 'VACÍA', nowIso, hourAgo);
+  assert(!standard.includes('Placa libre') && !standard.includes('Bandeja vacía'),
+    'Beta.16 standard camera must never claim plate free');
+  assert(standard.includes('data-bed-check-script='),
+    'Beta.16 enabled check button must show when stopped');
+  // Enabled, extra camera, fresh: free allowed.
+  const free = render({...base, show_bed_detection:true,
+    bed_inspection_camera:'camera.extra_superior'}, 'VACÍA', nowIso, hourAgo);
+  assert(free.includes('Placa libre'),
+    'Beta.16 fresh empty with top camera may claim plate free');
+  // Stale result (night before, the real disc case): nothing.
+  const stale = render({...base, show_bed_detection:true,
+    bed_inspection_camera:'camera.extra_superior'}, 'VACÍA', nightBefore, hourAgo);
+  assert(!stale.includes('Placa libre') && !stale.includes('Bandeja vacía'),
+    'Beta.16 stale empty result must show nothing');
+  const staleOccupied = render({...base, show_bed_detection:true}, 'OCUPADA', nightBefore, hourAgo);
+  assert(!staleOccupied.includes('Placa en uso'),
+    'Beta.16 stale occupied result must show nothing');
+  // Print-state change after the check invalidates it.
+  const invalidated = render({...base, show_bed_detection:true,
+    bed_inspection_camera:'camera.extra_superior'}, 'VACÍA',
+    new Date(Date.now()-120000).toISOString(), nowIso);
+  assert(!invalidated.includes('Placa libre'),
+    'Beta.16 print-state change after check must invalidate result');
+  // Fresh occupied with standard camera still detects object.
+  const occupied = render({...base, show_bed_detection:true}, 'OCUPADA', nowIso, hourAgo);
+  assert(occupied.includes('Placa en uso'),
+    'Beta.16 fresh occupied must show plate in use');
+  assert(source.includes('bed_inspection_camera'),
+    'Beta.16 inspection camera option missing');
+  assert(source.includes('variables:{bed_inspection_camera:'),
+    'Beta.16 card must pass inspection camera to the script');
+  console.log('v0.3.3-beta.16 bed check parked, stale/standard-camera free blocked verified.');
+}
+
+// v0.3.3-beta.7: plate status centred under the printer image
+// (user screenshot: it sat at the left with no dot). Cause was
+// a stray extra closing brace before .plate-status, which
+// dropped the whole rule in the browser.
+{
+  assert(!source.includes('background:transparent}}.plate-status'),
+    'Beta.7 stray brace before .plate-status must be gone');
+  assert(source.includes('.plate-status{display:flex;align-items:center;justify-content:center;text-align:center;width:100%'),
+    'Beta.7 plate status must be centred across the block');
+  console.log('v0.3.3-beta.7 plate status centred verified.');
+}
+
+// v0.3.3-beta.8: bed temperature chip and growing piece lowered
+// together by 2.5 points (user screenshot while printing: lower
+// the plate temperature label so the piece image sits lower).
+// Geometry only: no real temperature or print state changes.
+{
+  const pieceBottom = Number(source.match(
+    /\.photo-piece\{[^}]*bottom:([\d.]+)%/)[1]);
+  const bedTop = Number(source.match(
+    /\.photo-bed-temp\{[^}]*top:([\d.]+)%/)[1]);
+  assert(pieceBottom === 18,
+    'Beta.8 piece bottom must be 18% (was 20.5%): ' + pieceBottom);
+  assert(bedTop === 86.7,
+    'Beta.8 bed chip top must be 86.7% (was 84.2%): ' + bedTop);
+  // Both moved the same 2.5 points, so the gap between the
+  // piece bottom edge (100 - bottom) and the chip centre is
+  // unchanged at 4.7 points, and the chip stays inside the
+  // photo, clear of the plate status under the image.
+  assert(Math.abs((bedTop - (100 - pieceBottom)) - 4.7) < 1e-9,
+    'Beta.8 piece-to-chip gap must stay 4.7 points');
+  assert(bedTop < 92 && pieceBottom > 10,
+    'Beta.8 piece and chip must stay inside the photo');
+  assert(source.includes('.photo-piece-thumb{display:block;width:100%;height:100%;object-fit:contain;object-position:bottom center}'),
+    'Beta.8 thumbnail must stay anchored to the piece box bottom');
+  assert(source.includes('@media(prefers-reduced-motion:reduce)') &&
+    source.includes('.photo-piece-reveal{transition:none}'),
+    'Beta.8 reduced motion must keep disabling the piece transition');
+  assert(source.includes('.plate-status{display:flex;align-items:center;justify-content:center'),
+    'Beta.8 plate status must stay centred under the image');
+  console.log('v0.3.3-beta.8 bed chip and piece lowered together verified.');
+}
+
+// v0.3.3-beta.9: dark filament in the job must be visible.
+// User screenshot: white PETG (spool 2) glowed as printing,
+// black PETG (spool 3) in the same job showed nothing, because
+// the planned/active halo used the raw filament colour and a
+// black glow on a dark background is invisible. Halo now mixes
+// 30% filament with white: black -> light grey (rgb 179), any
+// colour keeps its tint lightened, white keeps a dark edge
+// shadow so it still reads on light backgrounds.
+{
+  const halo = 'color-mix(in srgb,var(--filament) 30%,#fff)';
+  // Colour math: 30% of black + 70% white = 178.5 grey, far
+  // from both the dark card (~#10161c) and a light card.
+  const blackHalo = Math.round(0.3 * 0 + 0.7 * 255);
+  assert(blackHalo >= 170 && blackHalo <= 190,
+    'Beta.9 black halo must be light grey: ' + blackHalo);
+  for (const marker of [
+    '.photo-planned .photo-winding{outline:1.5px solid color-mix(in srgb,var(--filament) 42%,#fff)',
+    '.photo-active .photo-winding{animation:photo-spool-blink',
+    'outline:2px solid ' + halo + ';outline-offset:2px}',
+    '.photo-active::after{content:"";position:absolute;inset:-7px;border-radius:42%/6%;border:2px solid ' + halo,
+    '@keyframes photo-spool-blink{0%,100%{background-position:0 0;filter:brightness(1) drop-shadow(0 0 5px ' + halo,
+    '.photo-tube-planned{stroke:color-mix(in srgb,var(--filament) 78%,#fff)',
+    '.photo-tube-active{stroke:color-mix(in srgb,var(--filament) 72%,#fff)',
+    '.tool.planned:not(.selected) .spool-side{filter:drop-shadow(0 0 6px ' + halo,
+    '.feeding .spool-side{filter:drop-shadow(0 0 9px ' + halo,
+    '.head-planned:not(.head-printing){filter:drop-shadow(0 0 3px color-mix(in srgb,var(--head-color) 30%,#fff))',
+    '.mini-photo-planned .mini-photo-winding{animation:none;outline:1.5px solid color-mix(in srgb,var(--filament) 42%,#fff)',
+    '.mini-photo-active .mini-photo-winding{animation:mini-photo-blink 1.2s ease-in-out infinite;outline:2px solid var(--flow,#fff)', // beta.15 contrast outline
+    '.mini-spool.mini-planned .mini-dot{box-shadow:0 0 0 2px ' + halo + '}',
+    '.mini-spool.mini-active .mini-dot{box-shadow:0 0 0 2px ' + halo,
+  ]) assert(source.includes(marker), 'Beta.9 dark-filament halo missing: ' + marker);
+  // No raw-filament glow left on planned/active cues: a pure
+  // black drop-shadow/outline would vanish again on dark.
+  assert(!/\.photo-planned \.photo-winding\{[^}]*var\(--filament\)\)/.test(source),
+    'Beta.9 planned photo halo must not use raw filament colour');
+  assert(!source.includes('outline:2px solid var(--filament)'),
+    'Beta.9 no raw filament outline may remain');
+  assert(!source.includes('border:2px solid var(--filament)'),
+    'Beta.9 pulse ring must not use raw filament colour');
+  // White filament on light theme: dark edge shadow present.
+  assert(source.includes('drop-shadow(0 0 1px #000c)'),
+    'Beta.9 halo must keep a dark edge for white filament');
+  // Loaded-and-ready stays dotless: state dot logic untouched.
+  assert(source.includes('state-none') && source.includes('state-pending-remove') &&
+    !source.includes('.spool-state-dot.state-free'),
+    'Beta.21 spool states: only the orange fitted-not-loaded dot remains');
+  // Reduced motion: static halo, no blink, still visible.
+  assert(source.includes('.photo-active .photo-winding{filter:brightness(1.3) drop-shadow(0 0 14px ' + halo),
+    'Beta.9 reduced-motion active halo must use lightened colour');
+  assert(source.includes('.mini-photo-active .mini-photo-winding{animation:none;filter:brightness(1.25) drop-shadow(0 0 6px ' + halo),
+    'Beta.9 mini reduced-motion halo must use lightened colour');
+  console.log('v0.3.3-beta.9 dark filament job halo verified.');
+}
+
+// v0.3.3-beta.10: chamber light always on at power-on + light
+// halo in 4 degrees. User: check the light is always on when
+// the printer turns on, and maybe a light halo on the image
+// with 4 strength degrees. Real entity checked live:
+// light.led_cavity_led_snapmaker_u1_despacho on, brightness 255.
+{
+  // Degree math mirrors snapmakerLightLevel.
+  const level = (state, brightness, cfg = {}) => {
+    if (cfg.show_light_halo === false) return 0;
+    if (state !== 'on') return 0;
+    if (!Number.isFinite(brightness) || brightness <= 0) return 3;
+    return Math.min(4, Math.max(1, Math.ceil((brightness / 255) * 4)));
+  };
+  assert(level('off', 255) === 0 && level('unavailable', 255) === 0,
+    'Beta.10 no halo when light off/unavailable');
+  assert(level('on', 30) === 1 && level('on', 100) === 2 &&
+    level('on', 170) === 3 && level('on', 255) === 4,
+    'Beta.10 four degrees from real brightness');
+  assert(level('on', NaN) === 3, 'Beta.10 on without brightness = degree 3');
+  assert(level('on', 255, { show_light_halo: false }) === 0,
+    'Beta.10 halo can be switched off in the editor');
+  for (const marker of [
+    'function snapmakerLightLevel(hass,config)',
+    'data-light-level="${lightLevel}"',
+    '.u1-photo-wrap.light-halo-4 .photo-chamber-light{opacity:.64}',
+    '.u1-photo-wrap.light-halo-1 .photo-chamber-light{opacity:.16}',
+    '.mini-photo-wrap.mini-light-halo-4 .mini-chamber-light{opacity:.64}',
+    // External power-on seen by the open card queues light 100%.
+    'this._lastPowerState==="off"&&powerStateNow==="on"',
+    'c.led_full_on_power_on!==false',
+    '"led_full_on_power_on","Luz al 100% al encender la impresora"',
+    '"show_light_halo","Halo de luz en la imagen de la impresora"',
+  ]) assert(source.includes(marker), 'Beta.10 light halo/power missing: ' + marker);
+  for (const key of ['Luz al 100% al encender la impresora',
+                     'Halo de luz en la imagen de la impresora'])
+    assert(source.includes('"' + key + '":'), 'Beta.10 i18n key missing: ' + key);
+  console.log('v0.3.3-beta.10 light at power-on and 4-degree halo verified.');
+}
+
+// v0.3.3-beta.11: temperature chips on the photo open their
+// entity. User: where the bed temperature is shown it must
+// lead to the entity. Hotend chip does the same for coherence.
+{
+  for (const marker of [
+    '<button type="button" class="photo-bed-temp"',
+    'data-temp-entity="${this.esc(c.bed_temperature||"")}"',
+    '<button type="button" class="photo-hotend-temp"',
+    'data-temp-entity="${this.esc(this.resolveToolTemperatureEntity(active)||"")}"',
+    'querySelectorAll("button[data-temp-entity]")',
+    'new CustomEvent("hass-more-info"',
+    '.photo-bed-temp:focus-visible,.photo-hotend-temp:focus-visible',
+  ]) assert(source.includes(marker), 'Beta.11 temp chip entity missing: ' + marker);
+  assert(!source.includes('class="photo-bed-temp" data-photo-bed-temp="${bedTemp}" aria-hidden'),
+    'Beta.11 bed chip must not be aria-hidden decoration');
+  for (const key of ['Ver entidad de temperatura de cama',
+                     'Ver entidad de temperatura del cabezal'])
+    assert(source.includes('"' + key + '":'), 'Beta.11 i18n key missing: ' + key);
+  console.log('v0.3.3-beta.11 temperature chips open their entity verified.');
+}
+
+// v0.3.3-beta.12: chamber light inside the printer, much simpler.
+// User: the light halo inside the printer, as if the light came
+// from above and lit the piece. No halo behind the image any
+// more: one warm beam inside the chamber window, under piece,
+// spools and temperature chip, 4 degrees from real brightness.
+{
+  for (const marker of [
+    '<div class="photo-chamber-light" aria-hidden="true"></div>${photoTubes}',
+    '<div class="mini-chamber-light" aria-hidden="true"></div>${miniPhotoSpools}',
+    'class="classic-chamber-light" points="122,52 244,52 276,164 90,164"',
+    '.photo-chamber-light{position:absolute;left:30%;top:45%;width:40%;height:42%;clip-path:polygon(16% 0,84% 0,100% 100%,0 100%)',
+    '.mini-chamber-light{position:absolute;left:30%;top:45%;width:40%;height:42%',
+    '.u1-photo-wrap.light-halo-2 .photo-chamber-light{opacity:.3}',
+    '.u1-photo-wrap.light-halo-3 .photo-chamber-light{opacity:.46}',
+    '@media(prefers-reduced-motion:reduce){.photo-chamber-light{transition:none}}',
+  ]) assert(source.includes(marker), 'Beta.12 inner chamber light missing: ' + marker);
+  // External halo behind the image is gone in photo, classic, mini.
+  assert(!source.includes('.u1-photo-wrap::before'),
+    'Beta.12 must not keep the halo behind the printer image');
+  assert(!source.includes('.mini-photo-wrap::before'),
+    'Beta.12 must not keep the halo behind the mini image');
+  // Beam never blocks taps on piece, spools or temperature chip.
+  const beam = source.match(/\.photo-chamber-light\{[^}]+\}/)[0];
+  assert(beam.includes('pointer-events:none') && beam.includes('opacity:0'),
+    'Beta.12 beam must be inert and off by default');
+  console.log('v0.3.3-beta.12 inner chamber light beam verified.');
+}
+
+// v0.3.3-beta.13: chamber-light beam refreshes immediately when
+// the light turns on or brightness changes, without a tap and
+// without re-rendering (which would reload an open Ingress
+// touch-screen iframe). User: turned the light on and the beam
+// did not show until tapping the piece.
+{
+  for (const marker of [
+    'updateLightHaloDom(){',
+    'this.updateLightHaloDom();\n    if(changed&&!this.touchScreenActive(hass))this.render();',
+    'wrap.classList.toggle("light-halo-"+i,i===level)',
+    'wrap.classList.toggle("mini-light-halo-"+i,i===level)',
+    'beam.setAttribute("opacity",String([0,.14,.24,.36,.5][level]))',
+    // Classic beam always in DOM so it can rise from degree 0 in place.
+    '<polygon class="classic-chamber-light" points="122,52 244,52 276,164 90,164" fill="url(#u1beam)" opacity="${[0,.14,.24,.36,.5][lightLevel]}"/>',
+  ]) assert(source.includes(marker), 'Beta.13 beam refresh missing: ' + marker);
+  assert(!source.includes('${lightLevel?`<polygon class="classic-chamber-light"'),
+    'Beta.13 classic beam must not be omitted at degree 0');
+
+  // Functional: fake DOM, light off -> on -> dim -> off, with the
+  // touch screen open pausing full re-renders the whole time.
+  const fakeEl = () => {
+    const classes = new Set();
+    return {
+      dataset: {}, attrs: {},
+      classList: { toggle: (name, on) => on ? classes.add(name) : classes.delete(name),
+                   contains: name => classes.has(name) },
+      setAttribute(name, value) { this.attrs[name] = value; },
+    };
+  };
+  const photoWrap = fakeEl(), classicBeam = fakeEl(), miniWrap = fakeEl();
+  const CardClass = registered.get('snapmaker-u1-card');
+  const card = new CardClass();
+  card.config = { led_light_entity: 'light.led_cavity_led_snapmaker_u1_despacho',
+                  power_switch_entity: 'switch.impresora3d', language: 'es' };
+  card.shadowRoot = { querySelectorAll: sel =>
+    sel === '.u1-photo-wrap' ? [photoWrap] :
+    sel === '.classic-chamber-light' ? [classicBeam] :
+    sel === '.mini-photo-wrap' ? [miniWrap] : [] };
+  let renders = 0;
+  card.render = () => { renders++; };
+  card._touchScreenOpen = true;
+  card._touchScreenPowerState = 'on';
+  const hassWith = (state, brightness) => ({
+    language: 'es', themes: {},
+    states: {
+      'switch.impresora3d': { state: 'on', attributes: {} },
+      'light.led_cavity_led_snapmaker_u1_despacho':
+        { state, attributes: brightness === undefined ? {} : { brightness } },
+    },
+  });
+  card.hass = hassWith('off');
+  assert(photoWrap.classList.contains('light-halo-0') &&
+         miniWrap.classList.contains('mini-light-halo-0') &&
+         classicBeam.attrs.opacity === '0',
+    'Beta.13 beam off with light off');
+  card.hass = hassWith('on', 255);
+  assert(photoWrap.classList.contains('light-halo-4') &&
+         !photoWrap.classList.contains('light-halo-0') &&
+         photoWrap.dataset.lightLevel === '4' &&
+         miniWrap.classList.contains('mini-light-halo-4') &&
+         classicBeam.attrs.opacity === '0.5',
+    'Beta.13 beam degree 4 immediately on light on, no tap');
+  card.hass = hassWith('on', 100);
+  assert(photoWrap.classList.contains('light-halo-2') &&
+         classicBeam.attrs.opacity === '0.24',
+    'Beta.13 beam follows brightness change in place');
+  card.hass = hassWith('off');
+  assert(photoWrap.classList.contains('light-halo-0') &&
+         classicBeam.attrs.opacity === '0',
+    'Beta.13 beam disappears when light turns off');
+  assert(renders === 0,
+    'Beta.13 beam refresh must not re-render/reload the touch iframe');
+  console.log('v0.3.3-beta.13 immediate chamber-light beam refresh verified.');
+}
+
+// v0.3.3-beta.13 (same beta): black job tube must not glow
+// weird. User: the shine on the black tube looks very strange;
+// preferred the earlier movement sensation. Base tube stays near
+// the real colour, light dots travel along it; planned spool
+// halo discreet; reduced motion static and soft.
+{
+  for (const marker of [
+    'class="photo-tube-flowline photo-tube-flowline-active"',
+    '.photo-tube-planned{stroke:color-mix(in srgb,var(--filament) 78%,#fff);stroke-width:4;opacity:.5',
+    '.photo-tube-flowline{fill:none;stroke:var(--flow,#fff);stroke-linecap:round;stroke-dasharray:.1 15;animation:photo-tube-flow .95s linear infinite',
+    '.photo-tube-flowline-active{stroke-width:3.6;opacity:1',
+    '.photo-planned .photo-winding{outline:1.5px solid color-mix(in srgb,var(--filament) 42%,#fff)',
+    '.photo-tube-active,.photo-tube-flowline{animation:none}.photo-tube-flowline{opacity:.45}',
+  ]) assert(source.includes(marker), 'Beta.13 tube flow missing: ' + marker);
+  assert(!source.includes('.photo-tube-planned{stroke:color-mix(in srgb,var(--filament) 40%,#fff)'),
+    'Beta.13 planned tube must not keep the weird static grey glow');
+  assert(!source.includes('drop-shadow(0 0 11px color-mix(in srgb,var(--filament) 30%,#fff))'),
+    'Beta.13 active tube must not keep the big static halo');
+  console.log('v0.3.3-beta.13 black tube flow movement verified.');
+}
+
+// v0.3.3-beta.14: movement means printing now. User screenshot:
+// printing white (spool 2 active) but both tubes moved, because
+// the planned black spool 3 also carried the animated flowline.
+// Only the active tube flows; planned job spools keep a discreet
+// fixed glow; loaded non-job spools get no tube mark. Photo,
+// classic diagram and Mini Card; reduced motion stays static.
+{
+  assert(!source.includes('photo-tube-flowline-planned'),
+    'Beta.14 planned tube must not carry a flowline');
+  assert(source.includes('${tubeActive?`<path class="photo-tube-flowline photo-tube-flowline-active"'),
+    'Beta.14 flowline must render only for the active tube');
+  assert(source.includes('.filament-guide-planned{filter:drop-shadow(0 0 3px'),
+    'Beta.14 classic planned route needs a fixed discreet glow');
+  assert(source.includes('.mini-photo-planned .mini-photo-winding{animation:none;'),
+    'Beta.14 mini planned spool must not animate');
+  const config = {printer_state:'sensor.printer_state', print_state:'sensor.print_state',
+    progress:'sensor.progress', active_tool:'sensor.active_tool', language:'es'};
+  const states = {
+    'sensor.printer_state':{state:'printing'}, 'sensor.print_state':{state:'printing'},
+    'sensor.progress':{state:'42'}, 'sensor.active_tool':{state:'1'}};
+  const spools = [['#ff0000','570','PLA+','0'],['#ffffff','991','PETG','120'],
+    ['#000000','359','PETG','80'],['#ffffff','711','PLA+','0']];
+  spools.forEach(([color, weight, material, job], i) => {
+    config['tool' + i + '_color'] = 'sensor.t' + i + '_color';
+    config['tool' + i + '_weight'] = 'sensor.t' + i + '_weight';
+    config['tool' + i + '_material'] = 'sensor.t' + i + '_material';
+    config['tool' + i + '_present'] = 'binary_sensor.t' + i + '_present';
+    config['tool' + i + '_job_estimated'] = 'sensor.t' + i + '_job';
+    states['sensor.t' + i + '_color'] = {state: color};
+    states['sensor.t' + i + '_weight'] = {state: weight};
+    states['sensor.t' + i + '_material'] = {state: material};
+    states['binary_sensor.t' + i + '_present'] = {state: 'on'};
+    states['sensor.t' + i + '_job'] = {state: job};
+  });
+  const renderMain = (style) => {
+    const el = new CardClass();
+    el.shadowRoot = {innerHTML:'', querySelector:() => null, querySelectorAll:() => []};
+    el.config = {...config, printer_image_style: style};
+    el._hass = {states, language:'es', themes:{}};
+    el.render();
+    return el.shadowRoot.innerHTML;
+  };
+  const photo = renderMain('photo');
+  assert.equal((photo.match(/data-photo-tube-flow=/g) || []).length, 1,
+    'Beta.14 exactly one tube may flow');
+  assert(photo.includes('data-photo-tube-flow="1"'),
+    'Beta.14 the flowing tube must be the active spool 2');
+  assert(photo.includes('data-photo-tube="2" data-photo-tube-state="planned"') &&
+    !photo.includes('data-photo-tube-flow="2"'),
+    'Beta.14 planned spool 3 tube fixed glow, no movement');
+  assert(!photo.includes('data-photo-tube="0"') && !photo.includes('data-photo-tube="3"'),
+    'Beta.14 loaded non-job spools get no tube mark');
+  const classic = renderMain('classic');
+  assert.equal((classic.match(/class="filament-track"/g) || []).length, 1,
+    'Beta.14 classic exactly one animated filament line');
+  assert(classic.includes('data-filament-guide="2" data-filament-guide-state="planned"'),
+    'Beta.14 classic planned route marked fixed');
+  assert(classic.includes('data-filament-guide="0" data-filament-guide-state="loaded"'),
+    'Beta.14 classic non-job route plain');
+  console.log('v0.3.3-beta.14 only the active tube flows verified.');
+}
+
+// v0.3.3-beta.15: flow dots contrast with the filament. User
+// screenshot: printing white, the white tube showed no movement
+// because the dots were lightened toward white. Light filament
+// gets dark travelling dots, dark filament light dots, mid
+// colours a calculated contrast; only the active tube moves.
+{
+  assert(source.includes('function snapmakerFlowColor(color)'),
+    'Beta.15 flow contrast helper missing');
+  assert(source.includes('.photo-tube-flowline{fill:none;stroke:var(--flow,#fff);'),
+    'Beta.15 photo flowline must use the contrast colour');
+  const config = {printer_state:'sensor.printer_state', print_state:'sensor.print_state',
+    progress:'sensor.progress', active_tool:'sensor.active_tool', language:'es'};
+  const states = {
+    'sensor.printer_state':{state:'printing'}, 'sensor.print_state':{state:'printing'},
+    'sensor.progress':{state:'42'}, 'sensor.active_tool':{state:'1'}};
+  const spools = [['#ff0000','570','PLA+','0'],['#ffffff','991','PETG','120'],
+    ['#000000','359','PETG','80'],['#808080','711','PLA+','0']];
+  spools.forEach(([color, weight, material, job], i) => {
+    config['tool' + i + '_color'] = 'sensor.t' + i + '_color';
+    config['tool' + i + '_weight'] = 'sensor.t' + i + '_weight';
+    config['tool' + i + '_material'] = 'sensor.t' + i + '_material';
+    config['tool' + i + '_present'] = 'binary_sensor.t' + i + '_present';
+    config['tool' + i + '_job_estimated'] = 'sensor.t' + i + '_job';
+    states['sensor.t' + i + '_color'] = {state: color};
+    states['sensor.t' + i + '_weight'] = {state: weight};
+    states['sensor.t' + i + '_material'] = {state: material};
+    states['binary_sensor.t' + i + '_present'] = {state: 'on'};
+    states['sensor.t' + i + '_job'] = {state: job};
+  });
+  const renderMain = (style) => {
+    const el = new CardClass();
+    el.shadowRoot = {innerHTML:'', querySelector:() => null, querySelectorAll:() => []};
+    el.config = {...config, printer_image_style: style};
+    el._hass = {states, language:'es', themes:{}};
+    el.render();
+    return el.shadowRoot.innerHTML;
+  };
+  const lumOf = (hex) => {
+    const rgb = [1,3,5].map(i => parseInt(hex.slice(i, i+2), 16) / 255)
+      .map(v => v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4));
+    return 0.2126*rgb[0] + 0.7152*rgb[1] + 0.0722*rgb[2];
+  };
+  // White active: dark dots on the white tube.
+  const photoWhite = renderMain('photo');
+  const flowWhite = /data-photo-tube-flow="1"[^>]*--flow:(#[0-9a-f]{6})/.exec(photoWhite);
+  assert(flowWhite && lumOf(flowWhite[1]) < 0.1,
+    'Beta.15 white filament needs dark flow dots, got ' + (flowWhite && flowWhite[1]));
+  assert(!photoWhite.includes('data-photo-tube-flow="2"'),
+    'Beta.15 planned black spool still fixed, no movement');
+  const classicWhite = renderMain('classic');
+  const trackWhite = /data-filament-track="1"[^>]*stroke="(#[0-9a-f]{6})"/.exec(classicWhite);
+  assert(trackWhite && lumOf(trackWhite[1]) < 0.1,
+    'Beta.15 classic white filament needs dark flow dashes');
+  // Black active: light dots on the black tube.
+  states['sensor.active_tool'] = {state:'2'};
+  const photoBlack = renderMain('photo');
+  const flowBlack = /data-photo-tube-flow="2"[^>]*--flow:(#[0-9a-f]{6})/.exec(photoBlack);
+  assert(flowBlack && lumOf(flowBlack[1]) > 0.5,
+    'Beta.15 black filament needs light flow dots, got ' + (flowBlack && flowBlack[1]));
+  assert(!photoBlack.includes('data-photo-tube-flow="1"'),
+    'Beta.15 planned white spool fixed, no movement');
+  console.log('v0.3.3-beta.15 flow contrast white/black verified.');
+}
+
+// v0.3.3-beta.17: Ingress touch screen parked by default
+// (Ivan's choice 25/12/2026): printer screen is camera-only,
+// no selector, no iframe, even with a saved touch config;
+// show_ingress_touch_screen:true reactivates everything and
+// the saved config is preserved untouched.
+{
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  const el = new MiniCard();
+  el.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/',
+    printer_screen_source:'touch'};
+  assert.equal(el.ingressTouchEnabled(), false, 'Ingress parked by default');
+  assert.equal(el.printerScreenSource(), 'camera',
+    'Parked Ingress forces camera source despite saved touch config');
+  const parkedHtml = el.touchScreenHtml('es','on','https://example.local/gui.png');
+  assert(parkedHtml.includes('<img') && !parkedHtml.includes('data-touch-src') &&
+    !parkedHtml.includes('data-screen-source'),
+    'Parked Ingress shows camera only, no switch, no iframe');
+  assert.equal(el.touchScreenHtml('es','off',''), '',
+    'Parked Ingress shows nothing powered off without camera');
+  el.config = {...el.config, show_ingress_touch_screen:true};
+  assert.equal(el.printerScreenSource(), 'touch',
+    'Explicit opt-in reactivates the saved touch config');
+  assert(el.touchScreenHtml('es','on','https://example.local/gui.png')
+    .includes('data-touch-src='), 'Reactivated Ingress iframe returns');
+  assert(source.includes('show_ingress_touch_screen') &&
+    source.includes('if(ingressEnabled)screenEditor.append(sourceLabel,sourceSelect)'),
+    'Editor Ingress options hidden unless explicitly enabled');
+  for (const key of ['Mostrar pantalla táctil Ingress (aparcada)']) {
+    const entry = JSON.parse(vm.runInContext(
+      'JSON.stringify(SNAPMAKER_V033_I18N[' + JSON.stringify(key) + '])', context));
+    for (const locale of ['en','fr','de','it','pt','nl'])
+      assert(entry[locale] && entry[locale].trim(),
+        'Missing parked-Ingress translation: ' + locale + '/' + key);
+  }
+}
+console.log('v0.3.3-beta.17 Ingress parked, camera only verified.');
+
+
+// v0.3.3-beta.20: load/unload must be visible beside the spool
+// itself (user, while testing loading), not only in the tap
+// options: pill with spinner + ring/pulse in the dynamic photo,
+// classic diagram and mini chip/photo. Derived from real
+// machine_state auto_load/auto_unload + active toolhead, so it
+// survives reload and shows for processes started outside the
+// card; local pending still covers the first moments. It
+// disappears when the machine returns to idle.
+{
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  const config = {printer_state:'sensor.printer_state', print_state:'sensor.print_state',
+    progress:'sensor.progress', active_tool:'sensor.active_tool_lava', language:'es',
+    power_switch_entity:'switch.power'};
+  const states = {
+    'sensor.printer_state':{state:'ready'}, 'sensor.print_state':{state:'standby'},
+    'sensor.progress':{state:'0'}, 'sensor.active_tool_lava':{state:'2'},
+    'sensor.machine_state_lava':{state:'auto_load'},
+    'switch.power':{state:'on'}};
+  const spools = [['#ffffff','570','PLA+'],['#ffffff','790','PETG'],
+    ['#000000','310','PETG'],['#ffffff','711','PLA+']];
+  spools.forEach(([color, weight, material], i) => {
+    config['tool' + i + '_color'] = 'sensor.t' + i + '_color';
+    config['tool' + i + '_weight'] = 'sensor.t' + i + '_weight';
+    config['tool' + i + '_material'] = 'sensor.t' + i + '_material';
+    config['tool' + i + '_present'] = 'binary_sensor.t' + i + '_present';
+    states['sensor.t' + i + '_color'] = {state: color};
+    states['sensor.t' + i + '_weight'] = {state: weight};
+    states['sensor.t' + i + '_material'] = {state: material};
+    states['binary_sensor.t' + i + '_present'] = {state: 'on'};
+    states['binary_sensor.e' + i + '_filament_snapmaker_u1_despacho'] = {state: i === 2 ? 'off' : 'on'};
+  });
+  const renderMain = (style, overrides = {}, setup = null, language = 'es') => {
+    const el = new CardClass();
+    el.shadowRoot = {innerHTML:'', querySelector:() => null, querySelectorAll:() => []};
+    el.config = {...config, printer_image_style: style, language};
+    el._hass = {states:{...states, ...overrides}, language, themes:{}};
+    if (setup) setup(el);
+    el.render();
+    return el.shadowRoot.innerHTML;
+  };
+  const renderMini = (overrides = {}, setup = null, language = 'es') => {
+    const el = new MiniCard();
+    el.shadowRoot = {innerHTML:'', querySelector:() => null, querySelectorAll:() => []};
+    el.config = {...config, language};
+    el._hass = {states:{...states, ...overrides}, language, themes:{}};
+    if (setup) setup(el);
+    el.render();
+    return el.shadowRoot.innerHTML;
+  };
+  // External/reloaded process: no local pending at all.
+  const photo = renderMain('photo');
+  assert(photo.includes('data-photo-action-process="load"') &&
+    photo.includes('photo-action-process photo-action-load'),
+    'Beta.20 photo spool must carry the loading process class');
+  assert(photo.includes('class="spool-action-pill spool-action-load photo-action-pill"') &&
+    photo.includes('data-spool-action-process="load" data-spool-action-tool="2" data-spool-action-source="machine"') &&
+    photo.includes('spool-action-spinner') && photo.includes('>Cargando…</span>'),
+    'Beta.20 photo pill with spinner beside spool 3 missing');
+  assert.equal((photo.match(/data-spool-action-process=/g) || []).length, 1,
+    'Beta.20 exactly one photo pill');
+  const classic = renderMain('classic');
+  assert(classic.includes('tool-action-process tool-action-load') &&
+    classic.includes('classic-action-pill') && classic.includes('>Cargando…</span>'),
+    'Beta.20 classic diagram pill beside spool missing');
+  const mini = renderMini();
+  assert(mini.includes('mini-action-process mini-action-load') &&
+    mini.includes('data-mini-spool-action-process="load"') &&
+    mini.includes('mini-action-pill') && mini.includes('>Cargando…</span>'),
+    'Beta.20 mini chip pill missing');
+  assert(mini.includes('mini-photo-action-process mini-photo-action-load') &&
+    mini.includes('data-mini-photo-action-process="load"'),
+    'Beta.20 mini photo spool ring missing');
+  // Local pending before machine_state flips: unloading spool 2.
+  const local = renderMain('photo',
+    {'sensor.machine_state_lava':{state:'idle'}, 'sensor.active_tool_lava':{state:'1'}},
+    el => { el._spoolActionPending = {tool:1, action:'unload', startedAt:Date.now(), settled:false}; });
+  assert(local.includes('data-spool-action-process="unload" data-spool-action-tool="1" data-spool-action-source="local"') &&
+    local.includes('>Descargando…</span>'),
+    'Beta.20 local pending unload pill missing');
+  // Finished: machine idle and no local pending, no pill anywhere.
+  const done = renderMain('photo', {'sensor.machine_state_lava':{state:'idle'}});
+  assert(!done.includes('data-spool-action-process=') && !done.includes('data-photo-action-process='),
+    'Beta.20 pill must disappear when the process finishes');
+  assert(!renderMini({'sensor.machine_state_lava':{state:'idle'}}).includes('data-mini-spool-action-process='),
+    'Beta.20 mini pill must disappear when the process finishes');
+  // Busy machine but spool unidentifiable: never invent a bobina.
+  const unknown = renderMain('photo', {'sensor.active_tool_lava':{state:'unavailable'}});
+  assert(!unknown.includes('data-spool-action-process='),
+    'Beta.20 must not mark a spool when the active tool is unknown');
+  // Languages reuse the beta.18 strings in all seven locales.
+  context.NodeFilter = {SHOW_TEXT: 4};
+  context.document.createTreeWalker = () => ({nextNode: () => null});
+  assert(renderMain('photo', {}, null, 'de').includes('>Laden…</span>'),
+    'Beta.20 German loading pill missing');
+  assert(renderMain('photo', {}, null, 'fr').includes('>Chargement…</span>'),
+    'Beta.20 French loading pill missing');
+  assert(source.includes('@media(prefers-reduced-motion:reduce){.spool-action-spinner,.photo-action-process .photo-winding'),
+    'Beta.20 reduced-motion must stop spinner/ring animation');
+  assert(source.includes('@media(max-width:380px){.photo-action-pill{font-size:9px'),
+    'Beta.20 pill must shrink on mobile');
+  console.log('v0.3.3-beta.20 spool load/unload process pill verified.');
+}
+
+// v0.3.3-beta.18: unloading spool 3 in real use (25/12/2026)
+// showed "No se pudo descargar" about a minute in while the
+// macro kept running (machine_state auto_unload, head 2 active
+// heating to 270 C) and finished. The send_gcode service waits
+// for the long macro and rejects on timeout; that must not be
+// declared a failure. Only an immediate rejection with no sign
+// of the macro running alerts. Pending spool shows
+// Descargando…/Cargando… until sensor/machine state settles.
+(async () => {
+  context.setTimeout = setTimeout;
+  context.clearTimeout = clearTimeout;
+  let alerts = [];
+  context.window.confirm = () => true;
+  context.window.alert = (msg) => { alerts.push(msg); };
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+  // Timeout rejection while macro running: no false failure.
+  const el = new MiniCard();
+  el.config = {};
+  el.render = () => {};
+  el._hass = {states: {
+    'sensor.machine_state_lava': {state: 'auto_unload'},
+    'binary_sensor.e2_filament_snapmaker_u1_despacho': {state: 'on'},
+    'sensor.active_tool_lava': {state: '2'},
+    'number.extruder2_target_snapmaker_u1_despacho': {state: '270'}
+  }, callService: (...args) => { el._callArgs = args; return sleep(40).then(() => { throw new Error('service timeout'); }); }};
+  const accepted = await el.runSpoolAction(2, 'unload', 'es', 10);
+  assert.equal(accepted, true, 'Beta.18 long macro must be accepted after grace');
+  await sleep(90);
+  assert.equal(alerts.length, 0, 'Beta.18 timeout with macro running must not alert: ' + alerts);
+  assert.equal(el._callArgs[4], false, 'Beta.19 notifyOnError must be false so HA shows no timeout toast');
+  assert(el._spoolActionPending && el._spoolActionPending.action === 'unload',
+    'Beta.18 pending unload state must remain while macro runs');
+  const pendingHtml = el.spoolOptionsHtml(2, 'loaded', 'Cargado y listo', false, 'es');
+  assert(pendingHtml.includes('Descargando…') && pendingHtml.includes('data-spool-action-pending="unload"'),
+    'Beta.18 spool options must show Descargando…');
+  assert(!pendingHtml.includes('data-spool-action="unload"'),
+    'Beta.18 pending spool must not offer unload again');
+
+  // Immediate rejection, no macro evidence: real failure alerts.
+  const el2 = new MiniCard();
+  el2.config = {};
+  el2.render = () => {};
+  el2._hass = {states: {
+    'sensor.machine_state_lava': {state: 'idle'},
+    'binary_sensor.e2_filament_snapmaker_u1_despacho': {state: 'on'}
+  }, callService: () => Promise.reject(new Error('printer offline'))};
+  const rejected = await el2.runSpoolAction(2, 'unload', 'es', 1000);
+  assert.equal(rejected, false, 'Beta.18 immediate rejection must fail');
+  assert.equal(alerts.length, 1, 'Beta.18 immediate rejection must alert once');
+  assert.equal(el2._spoolActionPending, null, 'Beta.18 failed action clears pending');
+
+  // Load accepted after grace shows Cargando….
+  const el3 = new MiniCard();
+  el3.config = {};
+  el3.render = () => {};
+  el3._hass = {states: {
+    'sensor.machine_state_lava': {state: 'idle'},
+    'binary_sensor.e1_filament_snapmaker_u1_despacho': {state: 'off'}
+  }, callService: () => sleep(30)};
+  assert.equal(await el3.runSpoolAction(1, 'load', 'es', 10), true,
+    'Beta.18 long load macro must be accepted after grace');
+  assert(el3.spoolOptionsHtml(1, 'pending-remove', 'Filamento colocado, no cargado', false, 'es')
+    .includes('Cargando…'), 'Beta.18 spool options must show Cargando…');
+
+  for (const key of ['Descargando…', 'Cargando…']) {
+    const entry = JSON.parse(vm.runInContext(
+      'JSON.stringify(SNAPMAKER_V033_I18N[' + JSON.stringify(key) + '])', context));
+    for (const locale of ['en','fr','de','it','pt','nl'])
+      assert(entry[locale] && entry[locale].trim(),
+        'Missing pending-action translation: ' + locale + '/' + key);
+  }
+  console.log('v0.3.3-beta.18 spool action timeout / pending state verified.');
+})().catch((error) => { console.error(error); process.exitCode = 1; });
+
+// v0.3.3-beta.22: advanced Spoolman spool properties. Real HA
+// check: sensor.spoolman_spool_<id> attributes carry the rich
+// record; Lava tag card_uid bytes identify the exact spool.
+// Similar white/transparent spools must never cross, and a
+// stale configured ID must not override a known UID.
+{
+  const el = new CardClass();
+  el.config = {language:'es', spoolman_spool_ids:[1,2,4,3],
+    tool0_weight:'sensor.u1_t0_peso_spoolman',
+    tool0_material:'sensor.t0_filamento_display',
+    tool0_color:'sensor.u1_t0_color_spoolman'};
+  const spool = (id, attrs) => ({state:String(attrs.remaining_weight), attributes:{id, archived:false, ...attrs}});
+  el._hass = {language:'es', states:{
+    'sensor.slot_0_tag_manufactured_lava':{state:'unknown',attributes:{card_uid:[4,74,53,44,207,42,129]}},
+    'sensor.spoolman_spool_1':spool(1,{filament_name:'PLA viejo',filament_material:'PLA',remaining_weight:10,initial_weight:500,extra_card_uids:'F01F9845'}),
+    'sensor.spoolman_spool_16':spool(16,{filament_name:'PLA+ blanco',filament_vendor_name:'Sunlu',filament_material:'PLA+',filament_color_hex:'FFFFFF',remaining_weight:569.586,initial_weight:1000,used_weight:430.414,remaining_length:190973,used_length:144311,filament_diameter:1.75,filament_density:1.24,filament_settings_extruder_temp:210,filament_settings_bed_temp:60,filament_price:12,last_used:'2026-12-17T21:07:15Z',extra_card_uids:'044A352CCF2A81'}),
+    'sensor.spoolman_spool_16_location':{state:'Estantería A'},
+    'sensor.u1_t0_peso_spoolman':{state:'569.586'},
+    'sensor.t0_filamento_display':{state:'PLA+'},
+    'sensor.u1_t0_color_spoolman':{state:'#FFFFFF'}
+  }};
+  const resolved = el.resolveSpoolmanSpool(0);
+  assert.equal(resolved.id, 16, 'Beta.22 exact tag UID must beat stale configured ID 1');
+  assert.equal(resolved.source, 'uid', 'Beta.22 identification source must be UID');
+  const html = el.spoolPropertiesHtml(0, 'es');
+  for (const marker of ['data-spool-properties="0"','data-spoolman-id="16"','PLA+ blanco','Sunlu','570 g','57 %','Estantería A','210 °C','60 °C','UID de etiqueta exacto','044A352CCF2A81','Abrir entidad en Home Assistant','role="dialog"','aria-modal="true"','role="progressbar"'])
+    assert(html.includes(marker), 'Beta.22 properties panel missing: ' + marker);
+  assert(!html.includes('PLA viejo'), 'Beta.22 stale configured spool must not render');
+  // Known UID with no Spoolman match: no stale-ID fallback.
+  el._hass.states['sensor.slot_0_tag_manufactured_lava'].attributes.card_uid=[1,2,3,4];
+  assert.equal(el.resolveSpoolmanSpool(0), null,
+    'Beta.22 unknown UID must not fall back to configured ID');
+  assert.equal(el.spoolPropertiesHtml(0,'es'), '',
+    'Beta.22 unknown UID must fall back to plain entity');
+  // No UID: configured ID remains the honest fallback.
+  delete el._hass.states['sensor.slot_0_tag_manufactured_lava'];
+  assert.equal(el.resolveSpoolmanSpool(0).id, 1,
+    'Beta.22 configured ID fallback without UID');
+  // Mini and main share the panel; tap without actions opens it.
+  assert(source.includes('this.openSpoolProperties(i,lang)'),
+    'Beta.22 spool tap must open advanced properties');
+  assert((source.match(/spoolPropertiesHtml\(this\._spoolPropertiesTool,lang\)/g)||[]).length===2,
+    'Beta.22 panel must render in main and mini cards');
+  assert(source.includes('@media(max-width:430px){.spool-props-backdrop'),
+    'Beta.22 panel must fit mobile');
+  assert(source.includes('event.key==="Escape"'),
+    'Beta.22 panel must close with Escape');
+  for (const key of Object.keys(JSON.parse(vm.runInContext('JSON.stringify(SNAPMAKER_SPOOL_I18N)',context)))) {
+    const entry = JSON.parse(vm.runInContext('JSON.stringify(SNAPMAKER_SPOOL_I18N['+JSON.stringify(key)+'])',context));
+    for (const locale of ['es','en','fr','de','it','pt','nl'])
+      assert(entry[locale] && entry[locale].trim(), 'Beta.22 missing translation '+locale+'/'+key);
+  }
+  console.log('v0.3.3-beta.22 advanced Spoolman properties verified.');
+}
+
+// v0.3.3-beta.23: no Spoolman means only the HA entity.
+// No detected/configured Spoolman, no unique record for the
+// spool, an ambiguous match or a sparse record must open the
+// plain entity directly: no empty/intermediate Spoolman panel
+// and no redundant secondary button. A valid record keeps the
+// advanced panel plus its entity button.
+{
+  context.CustomEvent = class CustomEvent {
+    constructor(type, init = {}) { this.type = type; this.detail = init.detail; }
+  };
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  const capture = (el) => {
+    const events = [];
+    el.render = () => {};
+    el.dispatchEvent = (event) => { events.push(event); return true; };
+    return events;
+  };
+  const spool = (id, attrs) => ({state:String(attrs.remaining_weight ?? 'unknown'),
+    attributes:{id, archived:false, ...attrs}});
+
+  // Without Spoolman at all (and without a weight entity):
+  // direct entity only, options closed first.
+  for (const Klass of [CardClass, MiniCard]) {
+    const el = new Klass();
+    el.config = {language:'es', tool0_material:'sensor.t0_filamento_display'};
+    el._hass = {language:'es', states:{
+      'sensor.t0_filamento_display':{state:'PLA+'}}};
+    el._spoolOptionsTool = 0;
+    const events = capture(el);
+    assert.equal(el.openSpoolProperties(0,'es'), false,
+      'Beta.23 no Spoolman must not open a panel');
+    assert.equal(el._spoolPropertiesTool, null,
+      'Beta.23 no Spoolman must leave no panel state');
+    assert.equal(el._spoolOptionsTool, null,
+      'Beta.23 entity-only fallback must close spool options');
+    assert.equal(events.length, 1, 'Beta.23 must open exactly one entity');
+    assert.equal(events[0].type, 'hass-more-info');
+    assert.equal(events[0].detail.entityId, 'sensor.t0_filamento_display',
+      'Beta.23 without weight entity must open the material entity');
+  }
+
+  // Ambiguous UID (two records claim the tag): entity only.
+  {
+    const el = new CardClass();
+    el.config = {language:'es', spoolman_spool_ids:[16],
+      tool0_weight:'sensor.u1_t0_peso'};
+    el._hass = {language:'es', states:{
+      'sensor.slot_0_tag_manufactured_lava':{state:'unknown',
+        attributes:{card_uid:'044A352CCF2A81'}},
+      'sensor.spoolman_spool_16':spool(16,{filament_name:'A',
+        filament_material:'PLA+',remaining_weight:570,initial_weight:1000,
+        extra_card_uids:'044A352CCF2A81'}),
+      'sensor.spoolman_spool_17':spool(17,{filament_name:'B',
+        filament_material:'PLA+',remaining_weight:570,initial_weight:1000,
+        extra_card_uids:'044A352CCF2A81'}),
+      'sensor.u1_t0_peso':{state:'570'}}};
+    const events = capture(el);
+    assert.equal(el.resolveSpoolmanSpool(0), null,
+      'Beta.23 ambiguous UID must not identify a record');
+    assert.equal(el.openSpoolProperties(0,'es'), false);
+    assert.equal(events[0].detail.entityId, 'sensor.u1_t0_peso',
+      'Beta.23 ambiguous UID must open only the entity');
+  }
+
+  // Ambiguous exact-weight match without UID/config: entity only.
+  {
+    const el = new CardClass();
+    el.config = {language:'es', tool0_weight:'sensor.u1_t0_peso',
+      tool0_material:'sensor.t0_filamento_display',
+      tool0_color:'sensor.u1_t0_color'};
+    el._hass = {language:'es', states:{
+      'sensor.spoolman_spool_16':spool(16,{filament_name:'A',
+        filament_material:'PLA+',filament_color_hex:'FFFFFF',
+        remaining_weight:570,initial_weight:1000}),
+      'sensor.spoolman_spool_17':spool(17,{filament_name:'B',
+        filament_material:'PLA+',filament_color_hex:'FFFFFF',
+        remaining_weight:570,initial_weight:1000}),
+      'sensor.u1_t0_peso':{state:'570'},
+      'sensor.t0_filamento_display':{state:'PLA+'},
+      'sensor.u1_t0_color':{state:'#FFFFFF'}}};
+    const events = capture(el);
+    assert.equal(el.resolveSpoolmanSpool(0), null,
+      'Beta.23 ambiguous exact match must not identify a record');
+    assert.equal(el.openSpoolProperties(0,'es'), false);
+    assert.equal(events[0].detail.entityId, 'sensor.u1_t0_peso');
+  }
+
+  // Sparse configured record (remaining grams alone): entity only,
+  // no near-empty Spoolman dialog with a redundant button.
+  {
+    const el = new CardClass();
+    el.config = {language:'es', spoolman_spool_ids:[16],
+      tool0_weight:'sensor.u1_t0_peso'};
+    el._hass = {language:'es', states:{
+      'sensor.spoolman_spool_16':spool(16,{remaining_weight:570}),
+      'sensor.u1_t0_peso':{state:'570'}}};
+    const events = capture(el);
+    assert.equal(el.spoolPropertiesHtml(0,'es'), '',
+      'Beta.23 sparse Spoolman record must not render a panel');
+    assert.equal(el.openSpoolProperties(0,'es'), false);
+    assert.equal(events[0].detail.entityId, 'sensor.u1_t0_peso');
+  }
+
+  // Valid unique record: advanced panel, no entity event yet,
+  // secondary entity button still inside the panel.
+  {
+    const el = new MiniCard();
+    el.config = {language:'es', spoolman_spool_ids:[16],
+      tool0_weight:'sensor.u1_t0_peso'};
+    el._hass = {language:'es', states:{
+      'sensor.spoolman_spool_16':spool(16,{filament_name:'PLA+ blanco',
+        filament_vendor_name:'Sunlu',filament_material:'PLA+',
+        filament_color_hex:'FFFFFF',remaining_weight:570,
+        initial_weight:1000,used_weight:430}),
+      'sensor.u1_t0_peso':{state:'570'}}};
+    const events = capture(el);
+    assert.equal(el.openSpoolProperties(0,'es'), true,
+      'Beta.23 valid Spoolman record must keep the advanced panel');
+    assert.equal(el._spoolPropertiesTool, 0);
+    assert.equal(events.length, 0,
+      'Beta.23 valid panel must not also open the entity');
+    assert(el.spoolPropertiesHtml(0,'es')
+      .includes('Abrir entidad en Home Assistant'),
+      'Beta.23 valid panel keeps the secondary entity button');
+  }
+  console.log('v0.3.3-beta.23 entity-only without Spoolman verified.');
+}
