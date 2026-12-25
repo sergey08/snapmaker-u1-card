@@ -660,7 +660,8 @@ class SnapmakerU1Card extends HTMLElement {
     const loadBtn=`<button type="button" class="spool-option-button" data-spool-action="load" data-spool-tool-action="${i}" ${blocked?"disabled":""}>${snapmakerText("Cargar",lang,"Load")}</button>`;
     const unloadBtn=`<button type="button" class="spool-option-button" data-spool-action="unload" data-spool-tool-action="${i}" ${blocked?"disabled":""}>${snapmakerText("Descargar",lang,"Unload")}</button>`;
     this.clearSpoolActionIfDone(i);
-    const pending=this._spoolActionPending?.tool===i?this._spoolActionPending:null;
+    const process=this.spoolActionProcess();
+    const pending=process?.tool===i?process:null;
     const pendingBtn=pending?`<button type="button" class="spool-option-button" data-spool-action-pending="${pending.action}" disabled>${snapmakerText(pending.action==="load"?"Cargando…":"Descargando…",lang,pending.action==="load"?"Loading…":"Unloading…")}</button>`:"";
     const actions=pending?pendingBtn:stateKey==="loaded"?unloadBtn:stateKey==="pending-remove"?loadBtn:loadBtn+unloadBtn;
     return `<div class="spool-options" data-spool-options="${i}" role="group" aria-label="${snapmakerText("Opciones de la bobina",lang,"Spool options")} ${i+1}"><span class="spool-options-title">${snapmakerText("Bobina ",lang,"Spool ")}${i+1} · ${this.esc(stateLabel)}</span><span class="spool-options-buttons">${actions}<button type="button" class="spool-option-button spool-option-props" data-spool-props="${i}">${snapmakerText("Ver propiedades de la bobina",lang,"View spool properties")}</button><button type="button" class="spool-option-button spool-option-close" data-spool-close="1" aria-label="${snapmakerText("Cerrar",lang,"Close")}">✕</button></span></div>`;
@@ -679,11 +680,54 @@ class SnapmakerU1Card extends HTMLElement {
   // "No se pudo realizar la acción snapmaker_u1/send_gcode.
   // Timeout talking to ..." itself; the card reports real
   // failures on its own instead.
+  // v0.3.3-beta.20: the process must be visible beside the
+  // spool itself, not only inside the tap options. Derive it
+  // from the real machine state plus active toolhead as well as
+  // the local pending order, so it survives a panel reload and
+  // also shows when loading/unloading started outside the card.
+  spoolActionProcess(){
+    const states=this._hass?.states||{};
+    let machineAction=null;
+    for(const [id,st] of Object.entries(states)){
+      if(!/machine_state/.test(id))continue;
+      const v=String(st?.state||"").toLowerCase();
+      if(/(auto_unload|unloading)/.test(v)){machineAction="unload";break;}
+      if(/(auto_load|loading)/.test(v)){machineAction="load";break;}
+    }
+    if(machineAction){
+      const c=this.config||{};
+      const configuredActive=this.read(c.active_tool);
+      let tool=/^[0-3]$/.test(String(configuredActive).trim())?Number(configuredActive):null;
+      if(tool===null){
+        const active=Object.entries(states).find(([id])=>/active_tool/.test(id));
+        if(/^[0-3]$/.test(String(active?.[1]?.state).trim()))tool=Number(active[1].state);
+      }
+      if(tool===null){
+        const heating=[0,1,2,3].filter(i=>{
+          const target=Object.entries(states).find(([id])=>new RegExp("extruder"+i+"_target").test(id));
+          return Number(target?.[1]?.state)>0;
+        });
+        if(heating.length===1)tool=heating[0];
+      }
+      if(tool!==null)return {tool,action:machineAction,source:"machine"};
+      // Machine is busy but the spool is not identifiable: do
+      // not invent which bobina to mark.
+      return this._spoolActionPending?{...this._spoolActionPending,source:"local"}:null;
+    }
+    return this._spoolActionPending?{...this._spoolActionPending,source:"local"}:null;
+  }
+  spoolActionPillHtml(i,lang,extraClass=""){
+    const process=this.spoolActionProcess();
+    if(!process||process.tool!==i)return "";
+    const label=snapmakerText(process.action==="load"?"Cargando…":"Descargando…",lang,process.action==="load"?"Loading…":"Unloading…");
+    return `<span class="spool-action-pill spool-action-${process.action} ${extraClass}" data-spool-action-process="${process.action}" data-spool-action-tool="${i}" data-spool-action-source="${process.source}" role="status" aria-live="polite"><span class="spool-action-spinner" aria-hidden="true"></span><span>${this.esc(label)}</span></span>`;
+  }
   spoolActionBusy(i){
+    const process=this.spoolActionProcess();
+    if(process?.source==="machine")return process.tool===i;
     const states=this._hass?.states||{};
     for(const [id,st] of Object.entries(states)){
       const v=String(st?.state||"").toLowerCase();
-      if(/machine_state/.test(id)&&/(auto_unload|auto_load|unloading|loading)/.test(v))return true;
       if(/idle_timeout_state/.test(id)&&v==="printing")return true;
     }
     const active=Object.entries(states).find(([id])=>/active_tool/.test(id));
@@ -907,6 +951,8 @@ class SnapmakerU1Card extends HTMLElement {
     // (beta.3); no visible button row. An empty slot shows no
     // spool, only number and white dot, and tapping does nothing.
     const spoolActionsOn=this.spoolActionsEnabled(c);
+    this.clearSpoolActionIfDone(this._spoolActionPending?.tool);
+    const spoolActionProcess=this.spoolActionProcess();
     const optionsTool=Number.isInteger(this._spoolOptionsTool)?this._spoolOptionsTool:null;
     const spoolOptionsHtml=spoolActionsOn&&optionsTool!==null&&spoolStates[optionsTool].key!=="free"&&!spoolData[optionsTool].empty
       ?this.spoolOptionsHtml(optionsTool,spoolStates[optionsTool].key,spoolStates[optionsTool].label,offline||printing||paused,lang):"";
@@ -928,7 +974,8 @@ class SnapmakerU1Card extends HTMLElement {
       const box=photoSpoolBoxes[i],data=spoolData[i];
       const rawWeight=data.weight,weight=Number(rawWeight);
       const hasGrams=rawWeight!==""&&valid(rawWeight)&&Number.isFinite(weight);
-      const isEmpty=data.empty||(!hasGrams&&!valid(data.material));
+      const actionProcess=spoolActionProcess?.tool===i?spoolActionProcess:null;
+      const isEmpty=!actionProcess&&(data.empty||(!hasGrams&&!valid(data.material)));
       const color=headColors[i];
       const isActive=!isEmpty&&printing&&active===i;
       const isPlanned=!isEmpty&&(printing||paused)&&(plannedTools[i]||active===i);
@@ -940,7 +987,7 @@ class SnapmakerU1Card extends HTMLElement {
       // pill background.
       const labelSide=i<2?"label-left":"label-right";
       const meta=isEmpty?`<span class="photo-material">${this.esc(emptyLabel)}</span>`:[material?`<span class="photo-material">${this.esc(material)}</span>`:"",hasGrams?`<span class="photo-weight">${Math.round(weight)} g</span>`:""].filter(Boolean).join("");
-      return `<div class="photo-spool ${i<2?"photo-left":"photo-right"} ${i%2===0?"photo-upper":"photo-lower"} ${isEmpty?"photo-empty":""} ${isActive?"photo-active":""} ${isPlanned&&!isActive?"photo-planned":""}" data-photo-tool="${i}" data-photo-empty="${isEmpty}" data-photo-color="${color}"${hasGrams&&!isEmpty?` data-photo-grams="${Math.round(weight)}"`:""}${material&&!isEmpty?` data-photo-material="${this.esc(material)}"`:""} style="left:${box.left}%;top:${box.top}%;width:${box.width}%;height:${box.height}%;--filament:${color};--photo-phase:${photoPhase}">${isEmpty?"":`<span class="photo-winding"></span>`}<span class="photo-number ${labelSide}"><span>${i+1}</span>${spoolStateDot(i)}</span>${meta?`<span class="photo-meta ${labelSide}">${meta}</span>`:""}</div>`;
+      return `<div class="photo-spool ${i<2?"photo-left":"photo-right"} ${i%2===0?"photo-upper":"photo-lower"} ${isEmpty?"photo-empty":""} ${isActive?"photo-active":""} ${isPlanned&&!isActive?"photo-planned":""} ${actionProcess?`photo-action-process photo-action-${actionProcess.action}`:""}" data-photo-tool="${i}" data-photo-empty="${isEmpty}" data-photo-color="${color}"${actionProcess?` data-photo-action-process="${actionProcess.action}"`:""}${hasGrams&&!isEmpty?` data-photo-grams="${Math.round(weight)}"`:""}${material&&!isEmpty?` data-photo-material="${this.esc(material)}"`:""} style="left:${box.left}%;top:${box.top}%;width:${box.width}%;height:${box.height}%;--filament:${color};--photo-phase:${photoPhase}">${isEmpty?"":`<span class="photo-winding"></span>`}<span class="photo-number ${labelSide}"><span>${i+1}</span>${spoolStateDot(i)}</span>${meta?`<span class="photo-meta ${labelSide}">${meta}</span>`:""}${actionProcess?this.spoolActionPillHtml(i,lang,"photo-action-pill"):""}</div>`;
     }).join("");
     // Glowing PTFE tube overlay (beta.12): paths measured on the
     // 800x660 photo crop, one per toolhead. Only the active tool's
@@ -1046,7 +1093,8 @@ class SnapmakerU1Card extends HTMLElement {
     // animated filament lines and head temperatures match.
     const printerImageStyle=c.printer_image_style==="classic"?"classic":"photo";
     const spool=(i)=>{
-      if(spoolData[i].empty){const emptyLabel=({es:"Libre",en:"Empty",fr:"Vide",de:"Leer",it:"Vuoto",pt:"Vazio",nl:"Leeg"})[lang]||"Empty";return `<div class="tool empty"><div class="empty-slot"><span>${i+1}</span>${spoolStateDot(i)}<small>${emptyLabel}</small></div></div>`;}
+      const actionProcess=spoolActionProcess?.tool===i?spoolActionProcess:null;
+      if(spoolData[i].empty&&!actionProcess){const emptyLabel=({es:"Libre",en:"Empty",fr:"Vide",de:"Leer",it:"Vuoto",pt:"Vazio",nl:"Leeg"})[lang]||"Empty";return `<div class="tool empty"><div class="empty-slot"><span>${i+1}</span>${spoolStateDot(i)}<small>${emptyLabel}</small></div></div>`;}
       const color=spoolData[i].color;
       const normalizedColor=String(color).trim();
       const safeColor=/^#?[0-9a-fA-F]{6}$/.test(normalizedColor)?(normalizedColor.startsWith("#")?normalizedColor:"#"+normalizedColor):"#808080";
@@ -1059,7 +1107,7 @@ class SnapmakerU1Card extends HTMLElement {
       const selected=!offline && active===i && (printing||paused);
       const feeding=printing && selected;
       const planned=plannedTools[i] || selected;
-      return `<div data-spool-tool="${i}" role="button" tabindex="0" title="${snapmakerText("Ver propiedades de la bobina",lang,"View spool properties")}" class="tool ${selected?"selected":""} ${feeding?"feeding":""} ${planned?"planned":""}" style="--filament:${safeColor}"><strong class="tool-name"><span>${i+1}</span>${spoolStateDot(i)}</strong><div class="spool-side"><div class="spool-rim"></div><div class="spool-winding"></div><div class="spool-rim rear"></div></div><small>${material}</small><span>${grams}</span>${feeding?`<em class="tool-active-label">${this.esc(snapmakerV020Text("inUse",lang))}</em>`:planned?`<em class="tool-planned">${this.esc(cardTranslate("En este trabajo",lang))}</em>`:""}</div>`;
+      return `<div data-spool-tool="${i}"${actionProcess?` data-spool-action-process="${actionProcess.action}"`:""} role="button" tabindex="0" title="${snapmakerText("Ver propiedades de la bobina",lang,"View spool properties")}" class="tool ${selected?"selected":""} ${feeding?"feeding":""} ${planned?"planned":""} ${actionProcess?`tool-action-process tool-action-${actionProcess.action}`:""}" style="--filament:${safeColor}"><strong class="tool-name"><span>${i+1}</span>${spoolStateDot(i)}</strong><div class="spool-side"><div class="spool-rim"></div><div class="spool-winding"></div><div class="spool-rim rear"></div></div><small>${material}</small><span>${grams}</span>${actionProcess?this.spoolActionPillHtml(i,lang,"classic-action-pill"):feeding?`<em class="tool-active-label">${this.esc(snapmakerV020Text("inUse",lang))}</em>`:planned?`<em class="tool-planned">${this.esc(cardTranslate("En este trabajo",lang))}</em>`:""}</div>`;
     };
     const leftTools=spool(0)+spool(1),rightTools=spool(2)+spool(3);
     const heads=headColors.map((color,i)=>{
@@ -1646,6 +1694,26 @@ ${heads}
       .photo-bed-temp{position:absolute;left:50%;top:86.7%;transform:translate(-50%,-50%);padding:2px 8px;border-radius:999px;background:#10161cd9;border:1px solid #ffffff38;color:#fff;font-size:12px;font-weight:800;line-height:1.35;white-space:nowrap;pointer-events:auto;cursor:pointer;font-family:inherit;box-shadow:0 2px 7px #0008}
       .photo-hotend-temp{position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%);padding:2px 7px;border-radius:999px;background:#10161cd9;border:1px solid color-mix(in srgb,var(--filament,#f59e0b) 65%,#fff);color:#fff;font-size:11px;font-weight:800;line-height:1.35;white-space:nowrap;pointer-events:auto;cursor:pointer;font-family:inherit;box-shadow:0 2px 7px #0008,0 0 7px color-mix(in srgb,var(--filament,#f59e0b) 55%,transparent)}
       @media(prefers-reduced-motion:reduce){.photo-active .photo-winding,.photo-active::after,.photo-carriage.moving,.photo-carriage.moving .photo-nozzle,.photo-tube-active,.photo-tube-flowline{animation:none}.photo-tube-flowline{opacity:.45}.photo-piece-reveal{transition:none}.photo-active .photo-winding{filter:brightness(1.3) drop-shadow(0 0 14px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 5px color-mix(in srgb,var(--filament) 30%,#fff)) drop-shadow(0 0 1px #000c)}.photo-active::after{opacity:.9}}
+      /* v0.3.3-beta.20: load/unload in progress beside the spool
+         itself (user, while testing loading): pill with spinner
+         towards the printer body so it never clips the outer
+         material/number labels on mobile, plus ring/pulse on the
+         winding. Same pill in the classic diagram under the spool. */
+      .spool-action-pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;box-sizing:border-box;padding:3px 7px;border-radius:999px;background:#10161ce8;border:1px solid color-mix(in srgb,var(--filament,#58c7f4) 55%,#fff);color:#fff;font-size:10px;font-weight:800;line-height:1.25;white-space:nowrap;box-shadow:0 2px 8px #0009,0 0 8px color-mix(in srgb,var(--filament,#58c7f4) 45%,transparent);pointer-events:none}
+      .spool-action-spinner{width:10px;height:10px;flex:none;border-radius:50%;border:2px solid #ffffff45;border-top-color:#fff;animation:spool-action-spin .8s linear infinite}
+      @keyframes spool-action-spin{to{transform:rotate(360deg)}}
+      .photo-action-pill{position:absolute;top:50%;transform:translateY(-50%);z-index:4}
+      .photo-left .photo-action-pill{left:calc(100% + 9px)}
+      .photo-right .photo-action-pill{right:calc(100% + 9px)}
+      .photo-action-process .photo-winding{animation:photo-spool-blink 1.2s ease-in-out infinite;outline:2px solid color-mix(in srgb,var(--filament) 30%,#fff);outline-offset:2px}
+      .photo-action-process::after{content:"";position:absolute;inset:-7px;border-radius:42%/6%;border:2px solid color-mix(in srgb,var(--filament) 30%,#fff);box-shadow:0 0 0 1px #0009,0 0 10px color-mix(in srgb,var(--filament) 30%,#fff);animation:photo-spool-pulse 1.6s ease-out infinite;pointer-events:none}
+      .classic-action-pill{max-width:100%;white-space:normal;text-align:center;overflow-wrap:anywhere}
+      .tool-action-process .spool-winding{animation:filament-flow 1.2s linear infinite}
+      .tool-action-process .spool-side{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--filament) 35%,#fff)) drop-shadow(0 0 1px #000c)}
+      .tool-action-process .spool-side::before{content:"";position:absolute;inset:-5px;border-radius:14px;border:2px solid color-mix(in srgb,var(--filament) 35%,#fff);box-shadow:0 0 8px color-mix(in srgb,var(--filament) 40%,transparent);animation:spool-action-ring 1.6s ease-out infinite;pointer-events:none}
+      @keyframes spool-action-ring{0%{opacity:.95;transform:scale(.96)}70%{opacity:0;transform:scale(1.12)}100%{opacity:0;transform:scale(1.12)}}
+      @media(max-width:380px){.photo-action-pill{font-size:9px;padding:2px 5px;gap:4px}.spool-action-spinner{width:8px;height:8px;border-width:1.5px}.photo-left .photo-action-pill{left:calc(100% + 6px)}.photo-right .photo-action-pill{right:calc(100% + 6px)}}
+      @media(prefers-reduced-motion:reduce){.spool-action-spinner,.photo-action-process .photo-winding,.photo-action-process::after,.tool-action-process .spool-winding,.tool-action-process .spool-side::before{animation:none}.photo-action-process::after,.tool-action-process .spool-side::before{opacity:.9}}
 
 </style><ha-card class="${c.display_mode==="compact"?"compact":""} ${powerState==="off"?"power-off":""} ${editorPreview?"editor-preview":""}"><div class="top">${this.powerButtonVisible(powerEntity)?`<button class="power-toggle ${powerState==="on"?"on":""}" type="button" title="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" aria-label="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" ${!powerReady?"disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M5.6 5.6a9 9 0 1 0 12.8 0"/></svg></button>`:""}<div class="title-wrap">${c.title===undefined?`<div class="title">SNAPMAKER U1</div>`:String(c.title).trim()?`<div class="title">${this.esc(c.title)}</div>`:""}${firmwareHtml}</div>${updateAvailable?`<div class="update-notice" title="${snapmakerText("Actualización disponible",lang,"Update available")}">⬆ ${snapmakerText("Actualización disponible",lang,"Update available")}</div>`:""}<div class="status">${displayStatus}</div></div>${printerImageStyle==="classic"?classicHtml:photoHtml}${plateHtml}<div class="progress-top" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="bar"><div style="width:${progress}%"></div></div><div class="foot"><span>${(normalizedState==="standby"?"En espera":normalizedState==="ready"?"Disponible":statusMissing(state)?({es:"Conectando…",en:"Connecting…",fr:"Connexion…",de:"Verbindung wird hergestellt…",it:"Connessione in corso…",pt:"A ligar…",nl:"Verbinden…"}[lang]||"Connecting…"):this.esc(state))}</span><span>${progressValid?progress.toFixed(0)+"%":"—"}</span></div></div><div class="metrics" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="metric"><label>Capa</label><b>${layer} / ${total}</b></div><div class="metric"><label>Tiempo restante</label><b>${remaining}</b></div><div class="metric"><label>${snapmakerV020Text("adaptiveEta",lang)}</label><b>${adaptiveEtaText}</b></div><div class="metric"><label>Interior</label><b>${chamber}</b></div></div>${powerState==="off"?"":jobHtml+filamentHtml+warningsHtml+electricityHtml+chartsHtml+controlsHtml+previewHtml+cameraHtml+bedHtml}${guiHtml}${powerState!=="off"&&ledEntity?`<div class="led-control ${ledOn?"on":""}"><div class="led-header"><button class="led-toggle" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText(ledOn?"Apagar luz LED":"Encender luz LED",lang)}" title="${snapmakerText(ledOn?"Apagar":"Encender",lang)}">💡</button></div><input class="led-brightness" type="range" min="0" max="100" value="${ledBrightness}" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText("Brillo LED",lang,"LED brightness")}"></div>`:""}${inventoryHtml}</ha-card><dialog class="u1-media-dialog" aria-label="${snapmakerText("Ampliación de imagen",lang,"Image enlargement")}"><div class="u1-media-header"><strong class="u1-media-title"></strong><button class="u1-media-close" type="button" aria-label="${snapmakerText("Cerrar",lang,"Close")}">✕</button></div><div class="u1-media-content"></div></dialog>`;
     // Move existing card nodes (never clone them) into clearly identified,
@@ -2093,6 +2161,8 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
     const slotPresent=[0,1,2,3].map(i=>{const v=this.read(c["tool"+i+"_present"]);return v==="on"?true:v==="off"?false:null;});
     const plannedTools=[0,1,2,3].map(i=>{const raw=this.read(c["tool"+i+"_job_estimated"]);return (printing||paused)&&Number.isFinite(Number(raw))&&Number(raw)>0;});
     const emptyLabel=({es:"Libre",en:"Empty",fr:"Vide",de:"Leer",it:"Vuoto",pt:"Vazio",nl:"Leeg"})[lang]||"Empty";
+    this.clearSpoolActionIfDone(this._spoolActionPending?.tool);
+    const spoolActionProcess=this.spoolActionProcess();
     const miniSpoolInfo=[];
     const spools=[0,1,2,3].map(i=>{
       const color=this.read(c["tool"+i+"_color"]),weight=this.read(c["tool"+i+"_weight"]),material=this.read(c["tool"+i+"_material"]);
@@ -2113,11 +2183,12 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
       }
       const rawWeight=data.weight,grams=Number(rawWeight);
       const hasGrams=rawWeight!==""&&valid(rawWeight)&&Number.isFinite(grams);
-      const isEmpty=data.empty||(!hasGrams&&!valid(data.material));
+      const actionProcess=spoolActionProcess?.tool===i?spoolActionProcess:null;
+      const isEmpty=!actionProcess&&(data.empty||(!hasGrams&&!valid(data.material)));
       const safeColor=/^#?[0-9a-fA-F]{6}$/.test(String(data.color).trim())?(String(data.color).trim().startsWith("#")?String(data.color).trim():"#"+String(data.color).trim()):"#808080";
       const isActive=!isEmpty&&printing&&active===i;
       const isPlanned=!isEmpty&&(printing||paused)&&(plannedTools[i]||active===i);
-      miniSpoolInfo[i]={color:safeColor,empty:isEmpty,active:isActive,planned:isPlanned};
+      miniSpoolInfo[i]={color:safeColor,empty:isEmpty,active:isActive,planned:isPlanned,actionProcess};
       const materialText=isEmpty?emptyLabel:(valid(data.material)?String(data.material).trim().split(/\s+/)[0]:"—");
       const gramsText=isEmpty?"":(hasGrams?Math.round(grams)+" g":"—");
       const headPresent=snapmakerHeadPresent(this._hass,c,i);const pendingRemove=!isEmpty&&slotPresent[i]===true&&headPresent===false;
@@ -2125,7 +2196,7 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
       const miniStateLabel=miniStateKey==="loaded"?snapmakerText("Cargado y listo",lang,"Loaded and ready"):pendingRemove?snapmakerText("Filamento colocado, no cargado",lang,"Filament fitted, not loaded"):isEmpty?snapmakerText("Hueco vacío",lang,"Empty slot"):snapmakerText("Sin dato de sensor",lang,"No sensor data");
       miniSpoolInfo[i].stateKey=miniStateKey;miniSpoolInfo[i].stateLabel=miniStateLabel;
       const miniDot=(miniStateKey==="pending-remove"||miniStateKey==="free")?`<span class="spool-state-dot state-${miniStateKey}" data-spool-state="${miniStateKey}" data-spool-state-tool="${i}" role="img" aria-label="${this.esc(miniStateLabel)}" title="${this.esc(miniStateLabel)}"></span>`:`<span class="spool-state-dot state-none" data-spool-state="${miniStateKey}" data-spool-state-tool="${i}" aria-hidden="true"></span>`;
-      return `<div class="mini-spool${isActive?" mini-active":""}${isPlanned&&!isActive?" mini-planned":""}${isEmpty?" mini-empty":""}${pendingRemove?" mini-pending-remove":""}" data-mini-spool="${i}" data-mini-spool-state="${isEmpty?"empty":pendingRemove?"pending-remove":isActive?"active":isPlanned?"planned":"loaded"}" title="${this.esc(miniStateLabel)}"><span class="mini-dot" style="--filament:${safeColor}"></span><b class="mini-number"><span>${i+1}</span>${miniDot}</b><span class="mini-material">${this.esc(materialText)}</span><small>${this.esc(gramsText)}</small></div>`;
+      return `<div class="mini-spool${isActive?" mini-active":""}${isPlanned&&!isActive?" mini-planned":""}${isEmpty?" mini-empty":""}${pendingRemove?" mini-pending-remove":""}${actionProcess?` mini-action-process mini-action-${actionProcess.action}`:""}" data-mini-spool="${i}" data-mini-spool-state="${isEmpty?"empty":pendingRemove?"pending-remove":isActive?"active":isPlanned?"planned":"loaded"}"${actionProcess?` data-mini-spool-action-process="${actionProcess.action}"`:""} title="${this.esc(miniStateLabel)}" style="--filament:${safeColor}"><span class="mini-dot"></span><b class="mini-number"><span>${i+1}</span>${miniDot}</b><span class="mini-material">${this.esc(materialText)}</span><small>${this.esc(gramsText)}</small>${actionProcess?this.spoolActionPillHtml(i,lang,"mini-action-pill"):""}</div>`;
     }).join("");
     if(!offline){try{localStorage.setItem(spoolCacheKey,JSON.stringify(saved));}catch(e){}}
     const pauseAction=paused?{key:"resume",label:"Reanudar",icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',entity:c.resume_button,enabled:true}:{key:"pause",label:"Pausar",icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',entity:c.pause_button,enabled:printing};
@@ -2144,7 +2215,7 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
     const miniPhotoSpools=miniSpoolBoxes.map((box,i)=>{
       const info=miniSpoolInfo[i]||{empty:true};
       if(info.empty)return "";
-      return `<span class="mini-photo-spool${i<2?" mini-photo-left":" mini-photo-right"}${info.active?" mini-photo-active":info.planned?" mini-photo-planned":""}" data-mini-photo-spool="${i}" data-mini-photo-color="${info.color}" style="left:${box.left}%;top:${box.top}%;width:${box.width}%;height:${box.height}%;--filament:${info.color};--flow:${snapmakerFlowColor(info.color)}"><span class="mini-photo-winding"></span></span>`;
+      return `<span class="mini-photo-spool${i<2?" mini-photo-left":" mini-photo-right"}${info.active?" mini-photo-active":info.planned?" mini-photo-planned":""}${info.actionProcess?` mini-photo-action-process mini-photo-action-${info.actionProcess.action}`:""}" data-mini-photo-spool="${i}" data-mini-photo-color="${info.color}"${info.actionProcess?` data-mini-photo-action-process="${info.actionProcess.action}"`:""} style="left:${box.left}%;top:${box.top}%;width:${box.width}%;height:${box.height}%;--filament:${info.color};--flow:${snapmakerFlowColor(info.color)}"><span class="mini-photo-winding"></span></span>`;
     }).join("");
     // Remaining and layer are separate nowrap pieces with a plain
     // gap, like the temperatures: a "·" separator used to wrap to
@@ -2207,6 +2278,18 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
       .mini-spool.mini-planned{border-color:var(--primary-color,#03a9f4)}.mini-spool.mini-planned .mini-dot{box-shadow:0 0 0 2px color-mix(in srgb,var(--filament) 30%,#fff)}.mini-spool.mini-active .mini-dot{box-shadow:0 0 0 2px color-mix(in srgb,var(--filament) 30%,#fff),0 0 7px color-mix(in srgb,var(--filament) 30%,#fff)}
       .mini-spool.mini-empty{opacity:.65}.mini-spool.mini-pending-remove{border-color:#e0a23c}.mini-pending-label{grid-column:1/-1;font-style:normal;font-size:10px;line-height:1.25;color:#e0a23c;font-weight:650}
       .mini-number{display:inline-flex;flex-direction:column;align-items:center;gap:2px;line-height:1}
+      /* v0.3.3-beta.20: same load/unload pill in the mini chip,
+         full chip width so it reads at mobile size, plus ring on
+         the reduced-photo spool. */
+      .spool-action-pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;box-sizing:border-box;padding:3px 6px;border-radius:999px;background:#10161ce8;border:1px solid color-mix(in srgb,var(--filament,#58c7f4) 55%,#fff);color:#fff;font-size:10px;font-weight:800;line-height:1.25;white-space:nowrap;box-shadow:0 2px 8px #0009;pointer-events:none}
+      .spool-action-spinner{width:10px;height:10px;flex:none;border-radius:50%;border:2px solid #ffffff45;border-top-color:#fff;animation:spool-action-spin .8s linear infinite}
+      @keyframes spool-action-spin{to{transform:rotate(360deg)}}
+      .mini-action-pill{grid-column:1/-1;width:100%;margin-top:2px}
+      .mini-spool.mini-action-process{border-color:color-mix(in srgb,var(--filament,#58c7f4) 65%,#fff);box-shadow:0 0 0 1px color-mix(in srgb,var(--filament,#58c7f4) 55%,transparent),0 0 8px color-mix(in srgb,var(--filament,#58c7f4) 35%,transparent)}
+      .mini-photo-action-process .mini-photo-winding{animation:mini-photo-blink 1.2s ease-in-out infinite;outline:2px solid color-mix(in srgb,var(--filament) 30%,#fff);outline-offset:1px}
+      .mini-photo-action-process::after{content:"";position:absolute;inset:-4px;border-radius:42%/6%;border:2px solid color-mix(in srgb,var(--filament) 30%,#fff);box-shadow:0 0 6px color-mix(in srgb,var(--filament) 35%,#fff);animation:mini-photo-action-pulse 1.6s ease-out infinite;pointer-events:none}
+      @keyframes mini-photo-action-pulse{0%{opacity:.95;transform:scale(.96)}70%{opacity:0;transform:scale(1.14)}100%{opacity:0;transform:scale(1.14)}}
+      @media (prefers-reduced-motion:reduce){.spool-action-spinner,.mini-photo-action-process .mini-photo-winding,.mini-photo-action-process::after{animation:none}.mini-photo-action-process::after{opacity:.9}}
       .spool-state-dot{display:inline-block;width:8px;height:8px;flex:none;border-radius:50%;box-sizing:border-box}
       .spool-state-dot.state-pending-remove{background:#f5821f;border:1px solid #b85c0d}
       .spool-state-dot.state-free{background:#fff;border:1px solid rgba(90,90,90,.85)}

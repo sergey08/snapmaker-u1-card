@@ -418,7 +418,7 @@ console.log('v0.2.0-beta.8 HA-theme background and carriage animation verified.'
 // have the spools erased; winding+flange+hub are drawn only when a
 // spool is loaded, and a slot with no spool data counts as empty.
 for (const marker of [
-  'const isEmpty=data.empty||(!hasGrams&&!valid(data.material))',
+  'const isEmpty=!actionProcess&&(data.empty||(!hasGrams&&!valid(data.material)))',
   'data-photo-empty="${isEmpty}"',
   '${isEmpty?"":`<span class="photo-winding"></span>`}',
   '.photo-winding::before{content:""',
@@ -2418,6 +2418,110 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
   }
 }
 console.log('v0.3.3-beta.17 Ingress parked, camera only verified.');
+
+
+// v0.3.3-beta.20: load/unload must be visible beside the spool
+// itself (user, while testing loading), not only in the tap
+// options: pill with spinner + ring/pulse in the dynamic photo,
+// classic diagram and mini chip/photo. Derived from real
+// machine_state auto_load/auto_unload + active toolhead, so it
+// survives reload and shows for processes started outside the
+// card; local pending still covers the first moments. It
+// disappears when the machine returns to idle.
+{
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  const config = {printer_state:'sensor.printer_state', print_state:'sensor.print_state',
+    progress:'sensor.progress', active_tool:'sensor.active_tool_lava', language:'es',
+    power_switch_entity:'switch.power'};
+  const states = {
+    'sensor.printer_state':{state:'ready'}, 'sensor.print_state':{state:'standby'},
+    'sensor.progress':{state:'0'}, 'sensor.active_tool_lava':{state:'2'},
+    'sensor.machine_state_lava':{state:'auto_load'},
+    'switch.power':{state:'on'}};
+  const spools = [['#ffffff','570','PLA+'],['#ffffff','790','PETG'],
+    ['#000000','310','PETG'],['#ffffff','711','PLA+']];
+  spools.forEach(([color, weight, material], i) => {
+    config['tool' + i + '_color'] = 'sensor.t' + i + '_color';
+    config['tool' + i + '_weight'] = 'sensor.t' + i + '_weight';
+    config['tool' + i + '_material'] = 'sensor.t' + i + '_material';
+    config['tool' + i + '_present'] = 'binary_sensor.t' + i + '_present';
+    states['sensor.t' + i + '_color'] = {state: color};
+    states['sensor.t' + i + '_weight'] = {state: weight};
+    states['sensor.t' + i + '_material'] = {state: material};
+    states['binary_sensor.t' + i + '_present'] = {state: 'on'};
+    states['binary_sensor.e' + i + '_filament_snapmaker_u1_despacho'] = {state: i === 2 ? 'off' : 'on'};
+  });
+  const renderMain = (style, overrides = {}, setup = null, language = 'es') => {
+    const el = new CardClass();
+    el.shadowRoot = {innerHTML:'', querySelector:() => null, querySelectorAll:() => []};
+    el.config = {...config, printer_image_style: style, language};
+    el._hass = {states:{...states, ...overrides}, language, themes:{}};
+    if (setup) setup(el);
+    el.render();
+    return el.shadowRoot.innerHTML;
+  };
+  const renderMini = (overrides = {}, setup = null, language = 'es') => {
+    const el = new MiniCard();
+    el.shadowRoot = {innerHTML:'', querySelector:() => null, querySelectorAll:() => []};
+    el.config = {...config, language};
+    el._hass = {states:{...states, ...overrides}, language, themes:{}};
+    if (setup) setup(el);
+    el.render();
+    return el.shadowRoot.innerHTML;
+  };
+  // External/reloaded process: no local pending at all.
+  const photo = renderMain('photo');
+  assert(photo.includes('data-photo-action-process="load"') &&
+    photo.includes('photo-action-process photo-action-load'),
+    'Beta.20 photo spool must carry the loading process class');
+  assert(photo.includes('class="spool-action-pill spool-action-load photo-action-pill"') &&
+    photo.includes('data-spool-action-process="load" data-spool-action-tool="2" data-spool-action-source="machine"') &&
+    photo.includes('spool-action-spinner') && photo.includes('>Cargando…</span>'),
+    'Beta.20 photo pill with spinner beside spool 3 missing');
+  assert.equal((photo.match(/data-spool-action-process=/g) || []).length, 1,
+    'Beta.20 exactly one photo pill');
+  const classic = renderMain('classic');
+  assert(classic.includes('tool-action-process tool-action-load') &&
+    classic.includes('classic-action-pill') && classic.includes('>Cargando…</span>'),
+    'Beta.20 classic diagram pill beside spool missing');
+  const mini = renderMini();
+  assert(mini.includes('mini-action-process mini-action-load') &&
+    mini.includes('data-mini-spool-action-process="load"') &&
+    mini.includes('mini-action-pill') && mini.includes('>Cargando…</span>'),
+    'Beta.20 mini chip pill missing');
+  assert(mini.includes('mini-photo-action-process mini-photo-action-load') &&
+    mini.includes('data-mini-photo-action-process="load"'),
+    'Beta.20 mini photo spool ring missing');
+  // Local pending before machine_state flips: unloading spool 2.
+  const local = renderMain('photo',
+    {'sensor.machine_state_lava':{state:'idle'}, 'sensor.active_tool_lava':{state:'1'}},
+    el => { el._spoolActionPending = {tool:1, action:'unload', startedAt:Date.now(), settled:false}; });
+  assert(local.includes('data-spool-action-process="unload" data-spool-action-tool="1" data-spool-action-source="local"') &&
+    local.includes('>Descargando…</span>'),
+    'Beta.20 local pending unload pill missing');
+  // Finished: machine idle and no local pending, no pill anywhere.
+  const done = renderMain('photo', {'sensor.machine_state_lava':{state:'idle'}});
+  assert(!done.includes('data-spool-action-process=') && !done.includes('data-photo-action-process='),
+    'Beta.20 pill must disappear when the process finishes');
+  assert(!renderMini({'sensor.machine_state_lava':{state:'idle'}}).includes('data-mini-spool-action-process='),
+    'Beta.20 mini pill must disappear when the process finishes');
+  // Busy machine but spool unidentifiable: never invent a bobina.
+  const unknown = renderMain('photo', {'sensor.active_tool_lava':{state:'unavailable'}});
+  assert(!unknown.includes('data-spool-action-process='),
+    'Beta.20 must not mark a spool when the active tool is unknown');
+  // Languages reuse the beta.18 strings in all seven locales.
+  context.NodeFilter = {SHOW_TEXT: 4};
+  context.document.createTreeWalker = () => ({nextNode: () => null});
+  assert(renderMain('photo', {}, null, 'de').includes('>Laden…</span>'),
+    'Beta.20 German loading pill missing');
+  assert(renderMain('photo', {}, null, 'fr').includes('>Chargement…</span>'),
+    'Beta.20 French loading pill missing');
+  assert(source.includes('@media(prefers-reduced-motion:reduce){.spool-action-spinner,.photo-action-process .photo-winding'),
+    'Beta.20 reduced-motion must stop spinner/ring animation');
+  assert(source.includes('@media(max-width:380px){.photo-action-pill{font-size:9px'),
+    'Beta.20 pill must shrink on mobile');
+  console.log('v0.3.3-beta.20 spool load/unload process pill verified.');
+}
 
 // v0.3.3-beta.18: unloading spool 3 in real use (25/12/2026)
 // showed "No se pudo descargar" about a minute in while the
