@@ -1756,7 +1756,7 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
 {
   assert(source.includes('TOOL_UNLOAD LANE=E{lane}'), 'Unload must use TOOL_UNLOAD macro per lane');
   assert(source.includes('AUTO_FEEDING EXTRUDER={lane} LOAD=1'), 'Load must use AUTO_FEEDING LOAD=1 per lane');
-  assert(source.includes('callService("snapmaker_u1","send_gcode",{script})'), 'Spool actions must use snapmaker_u1.send_gcode');
+  assert(source.includes('callService("snapmaker_u1","send_gcode",{script},undefined,false)'), 'Spool actions must use snapmaker_u1.send_gcode without HA error toast');
   assert(source.includes('callService("moonraker","send_gcode"'), 'Spool actions must support Moonraker device fallback');
   assert(!source.includes('class="spool-actions"'), 'Visible unload row must be gone');
   assert(!source.includes('spool-unload-button'), 'Visible per-spool unload buttons must be gone');
@@ -2445,11 +2445,12 @@ console.log('v0.3.3-beta.17 Ingress parked, camera only verified.');
     'binary_sensor.e2_filament_snapmaker_u1_despacho': {state: 'on'},
     'sensor.active_tool_lava': {state: '2'},
     'number.extruder2_target_snapmaker_u1_despacho': {state: '270'}
-  }, callService: () => sleep(40).then(() => { throw new Error('service timeout'); })};
+  }, callService: (...args) => { el._callArgs = args; return sleep(40).then(() => { throw new Error('service timeout'); }); }};
   const accepted = await el.runSpoolAction(2, 'unload', 'es', 10);
   assert.equal(accepted, true, 'Beta.18 long macro must be accepted after grace');
   await sleep(90);
   assert.equal(alerts.length, 0, 'Beta.18 timeout with macro running must not alert: ' + alerts);
+  assert.equal(el._callArgs[4], false, 'Beta.19 notifyOnError must be false so HA shows no timeout toast');
   assert(el._spoolActionPending && el._spoolActionPending.action === 'unload',
     'Beta.18 pending unload state must remain while macro runs');
   const pendingHtml = el.spoolOptionsHtml(2, 'loaded', 'Cargado y listo', false, 'es');

@@ -675,6 +675,10 @@ class SnapmakerU1Card extends HTMLElement {
   // rejection with no sign of the macro running is a failure.
   // Otherwise the spool shows Cargando…/Descargando… and the
   // head sensor / machine state decide when it is done.
+  // notifyOnError=false: Home Assistant would otherwise toast
+  // "No se pudo realizar la acción snapmaker_u1/send_gcode.
+  // Timeout talking to ..." itself; the card reports real
+  // failures on its own instead.
   spoolActionBusy(i){
     const states=this._hass?.states||{};
     for(const [id,st] of Object.entries(states)){
@@ -710,8 +714,8 @@ class SnapmakerU1Card extends HTMLElement {
     const template=action==="load"?(c.load_command||"AUTO_FEEDING EXTRUDER={lane} LOAD=1"):(c.unload_command||"TOOL_UNLOAD LANE=E{lane}");
     const script=String(template).replaceAll("{lane}",String(i)).replaceAll("{tool}",String(i));
     const call=(async()=>{
-      if(c.unload_device_id)await this._hass.callService("moonraker","send_gcode",{device_id:c.unload_device_id,gcode:script});
-      else await this._hass.callService("snapmaker_u1","send_gcode",{script});
+      if(c.unload_device_id)await this._hass.callService("moonraker","send_gcode",{device_id:c.unload_device_id,gcode:script},undefined,false);
+      else await this._hass.callService("snapmaker_u1","send_gcode",{script},undefined,false);
     })();
     const fail=(error)=>{
       console.error("Snapmaker U1 spool "+action+" failed",error);
