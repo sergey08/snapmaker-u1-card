@@ -1536,7 +1536,7 @@ console.log('v0.3.2-beta.5 camera buttons removed, legacy keys ignored.');
   assert.equal(urlFor('//evil.example/screen/'), '', 'Protocol-relative URL rejected');
   assert.equal(urlFor(''), '', 'Empty touch URL hides the block');
   touch.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/',
-    printer_screen_source:'touch'};
+    printer_screen_source:'touch', show_ingress_touch_screen:true};
   const onHtml = touch.touchScreenHtml('es','on','https://example.local/gui.png');
   assert(onHtml.includes('data-touch-src="/api/ingress/snapmaker_u1/screen/"') &&
     onHtml.includes('aspect-ratio:100/60') &&
@@ -1550,13 +1550,14 @@ console.log('v0.3.2-beta.5 camera buttons removed, legacy keys ignored.');
   // Beta.6: an unset source prefers the configured/detected
   // Ingress touch screen; explicit camera still wins, and the
   // visible switch offers both sources when both exist.
-  touch.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/'};
+  touch.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/',
+    show_ingress_touch_screen:true};
   const touchDefaultHtml = touch.touchScreenHtml('es','on','https://example.local/gui.png');
   assert(touchDefaultHtml.includes('data-touch-src=') &&
     touchDefaultHtml.includes('data-screen-source="camera"'),
     'Unset source must prefer the Ingress touch screen');
   touch.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/',
-    printer_screen_source:'camera'};
+    printer_screen_source:'camera', show_ingress_touch_screen:true};
   const cameraHtml = touch.touchScreenHtml('es','on','https://example.local/gui.png');
   assert(cameraHtml.includes('<img') && cameraHtml.includes('data-screen-source="touch"') &&
     cameraHtml.includes('Pantalla táctil Ingress'),
@@ -1590,12 +1591,12 @@ console.log('v0.3.2-beta.5 embedded touch screen verified.');
     'Detected Ingress screen path');
   const MiniCard = registered.get('snapmaker-u1-mini-card');
   const el = new MiniCard();
-  el.config = {};
+  el.config = {show_ingress_touch_screen:true};
   el._hass = {panels:{snapmaker_u1:{url_path:'snapmaker_u1',title:'Snapmaker U1',component_name:'ingress'}}};
   assert.equal(el.touchScreenUrl(), '/api/ingress/snapmaker_u1/screen/',
     'Single detected Ingress panel works without manual configuration');
   assert.equal(el.printerScreenSource(), 'touch',
-    'Detected Ingress touch screen is the default source');
+    'Detected Ingress touch screen is the default source when enabled');
   el.config = {printer_screen_source:'camera'};
   assert.equal(el.printerScreenSource(), 'camera',
     'Explicit camera choice beats detection');
@@ -2380,3 +2381,40 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
     'Beta.15 planned white spool fixed, no movement');
   console.log('v0.3.3-beta.15 flow contrast white/black verified.');
 }
+
+// v0.3.3-beta.17: Ingress touch screen parked by default
+// (Ivan's choice 25/12/2026): printer screen is camera-only,
+// no selector, no iframe, even with a saved touch config;
+// show_ingress_touch_screen:true reactivates everything and
+// the saved config is preserved untouched.
+{
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  const el = new MiniCard();
+  el.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/',
+    printer_screen_source:'touch'};
+  assert.equal(el.ingressTouchEnabled(), false, 'Ingress parked by default');
+  assert.equal(el.printerScreenSource(), 'camera',
+    'Parked Ingress forces camera source despite saved touch config');
+  const parkedHtml = el.touchScreenHtml('es','on','https://example.local/gui.png');
+  assert(parkedHtml.includes('<img') && !parkedHtml.includes('data-touch-src') &&
+    !parkedHtml.includes('data-screen-source'),
+    'Parked Ingress shows camera only, no switch, no iframe');
+  assert.equal(el.touchScreenHtml('es','off',''), '',
+    'Parked Ingress shows nothing powered off without camera');
+  el.config = {...el.config, show_ingress_touch_screen:true};
+  assert.equal(el.printerScreenSource(), 'touch',
+    'Explicit opt-in reactivates the saved touch config');
+  assert(el.touchScreenHtml('es','on','https://example.local/gui.png')
+    .includes('data-touch-src='), 'Reactivated Ingress iframe returns');
+  assert(source.includes('show_ingress_touch_screen') &&
+    source.includes('if(ingressEnabled)screenEditor.append(sourceLabel,sourceSelect)'),
+    'Editor Ingress options hidden unless explicitly enabled');
+  for (const key of ['Mostrar pantalla táctil Ingress (aparcada)']) {
+    const entry = JSON.parse(vm.runInContext(
+      'JSON.stringify(SNAPMAKER_V033_I18N[' + JSON.stringify(key) + '])', context));
+    for (const locale of ['en','fr','de','it','pt','nl'])
+      assert(entry[locale] && entry[locale].trim(),
+        'Missing parked-Ingress translation: ' + locale + '/' + key);
+  }
+}
+console.log('v0.3.3-beta.17 Ingress parked, camera only verified.');
