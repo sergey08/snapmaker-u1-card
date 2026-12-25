@@ -1836,11 +1836,12 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
 {
   assert(source.includes('const bedStopped=!offline&&!printing&&!paused&&powerState!=="off";'),
     'Beta.6 bed indicator must require stopped printer');
-  assert(source.includes('const bedHtml=bedStopped&&c.show_bed_detection!==false&&bedCheckScript'),
+  assert(source.includes('const bedHtml=bedStopped&&bedEnabled&&bedCheckScript'),
     'Beta.6 bed html must be gated on stopped state');
   assert(source.includes('bedCheckButton.disabled||printing||paused||offline'),
     'Beta.6 bed check click must refuse while in use');
   const config = {printer_state:'sensor.printer_state', print_state:'sensor.print_state',
+    show_bed_detection:true, bed_inspection_camera:'camera.extra_superior',
     bed_detection_entity:'input_text.u1_bed_object_resultado',
     bed_check_script:'script.comprobar_bandeja_u1', language:'es'};
   const renderMain = (printState, printerState = 'ready', result = 'OCUPADA') => {
@@ -1849,10 +1850,11 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
     el.config = config;
     el._hass = {states:{
       'sensor.printer_state':{state:printerState},
-      'sensor.print_state':{state:printState},
-      'input_text.u1_bed_object_resultado':{state:result},
+      'sensor.print_state':{state:printState,last_changed:new Date(Date.now()-3600000).toISOString()},
+      'camera.extra_superior':{state:'idle'},
+      'input_text.u1_bed_object_resultado':{state:result,last_changed:new Date().toISOString()},
       'input_text.u1_bed_object_detalle':{state:'Confianza 95% · pieza'},
-      'input_text.u1_bed_object_comprobada':{state:'24/12/2026 16:39:00'},
+      'input_text.u1_bed_object_comprobada':{state:new Date().toISOString()},
       'script.comprobar_bandeja_u1':{state:'off'}},
       language:'es', themes:{}};
     el.render();
@@ -1899,6 +1901,77 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
     !offline.includes('Placa en uso') && !offline.includes('Placa libre'),
     'Beta.6 bed check and plate status must hide when offline');
   console.log('v0.3.3-beta.6 bed check only when stopped verified.');
+}
+
+// v0.3.3-beta.16: bed check parked by default (user decision
+// 25/12/2026). A stale VACÍA from the night before claimed
+// "Placa libre" with the scan disc on the plate, and the
+// standard camera cannot see the whole plate once the platform
+// lowers. Parked: no indicator, no button unless explicitly
+// enabled; even then free needs an extra top inspection camera,
+// a fresh (<=5 min) result and no print-state change after it.
+{
+  const base = {printer_state:'sensor.printer_state', print_state:'sensor.print_state',
+    bed_detection_entity:'input_text.u1_bed_object_resultado',
+    bed_check_script:'script.comprobar_bandeja_u1', language:'es'};
+  const render = (config, result, checkedAt, printChangedAt) => {
+    const el = new CardClass();
+    el.shadowRoot = {innerHTML:'', querySelector:() => null, querySelectorAll:() => []};
+    el.config = config;
+    el._hass = {states:{
+      'sensor.printer_state':{state:'ready'},
+      'sensor.print_state':{state:'standby',last_changed:printChangedAt},
+      'camera.extra_superior':{state:'idle'},
+      'input_text.u1_bed_object_resultado':{state:result,last_changed:checkedAt},
+      'input_text.u1_bed_object_detalle':{state:'Confianza 95% · disco'},
+      'input_text.u1_bed_object_comprobada':{state:checkedAt},
+      'script.comprobar_bandeja_u1':{state:'off'}},
+      language:'es', themes:{}};
+    el.render();
+    return el.shadowRoot.innerHTML;
+  };
+  const nowIso = new Date().toISOString();
+  const hourAgo = new Date(Date.now()-3600000).toISOString();
+  const nightBefore = new Date(Date.now()-13*3600000).toISOString();
+  // Parked by default: nothing, even fresh VACÍA with camera.
+  const parked = render({...base, bed_inspection_camera:'camera.extra_superior'}, 'VACÍA', nowIso, hourAgo);
+  assert(!parked.includes('Placa libre') && !parked.includes('Placa en uso') &&
+    !parked.includes('data-bed-check-script='),
+    'Beta.16 parked by default must hide indicator and button');
+  // Enabled but standard camera only: never free.
+  const standard = render({...base, show_bed_detection:true}, 'VACÍA', nowIso, hourAgo);
+  assert(!standard.includes('Placa libre') && !standard.includes('Bandeja vacía'),
+    'Beta.16 standard camera must never claim plate free');
+  assert(standard.includes('data-bed-check-script='),
+    'Beta.16 enabled check button must show when stopped');
+  // Enabled, extra camera, fresh: free allowed.
+  const free = render({...base, show_bed_detection:true,
+    bed_inspection_camera:'camera.extra_superior'}, 'VACÍA', nowIso, hourAgo);
+  assert(free.includes('Placa libre'),
+    'Beta.16 fresh empty with top camera may claim plate free');
+  // Stale result (night before, the real disc case): nothing.
+  const stale = render({...base, show_bed_detection:true,
+    bed_inspection_camera:'camera.extra_superior'}, 'VACÍA', nightBefore, hourAgo);
+  assert(!stale.includes('Placa libre') && !stale.includes('Bandeja vacía'),
+    'Beta.16 stale empty result must show nothing');
+  const staleOccupied = render({...base, show_bed_detection:true}, 'OCUPADA', nightBefore, hourAgo);
+  assert(!staleOccupied.includes('Placa en uso'),
+    'Beta.16 stale occupied result must show nothing');
+  // Print-state change after the check invalidates it.
+  const invalidated = render({...base, show_bed_detection:true,
+    bed_inspection_camera:'camera.extra_superior'}, 'VACÍA',
+    new Date(Date.now()-120000).toISOString(), nowIso);
+  assert(!invalidated.includes('Placa libre'),
+    'Beta.16 print-state change after check must invalidate result');
+  // Fresh occupied with standard camera still detects object.
+  const occupied = render({...base, show_bed_detection:true}, 'OCUPADA', nowIso, hourAgo);
+  assert(occupied.includes('Placa en uso'),
+    'Beta.16 fresh occupied must show plate in use');
+  assert(source.includes('bed_inspection_camera'),
+    'Beta.16 inspection camera option missing');
+  assert(source.includes('variables:{bed_inspection_camera:'),
+    'Beta.16 card must pass inspection camera to the script');
+  console.log('v0.3.3-beta.16 bed check parked, stale/standard-camera free blocked verified.');
 }
 
 // v0.3.3-beta.7: plate status centred under the printer image
