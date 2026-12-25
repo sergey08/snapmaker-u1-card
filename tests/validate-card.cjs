@@ -2602,3 +2602,58 @@ console.log('v0.3.3-beta.17 Ingress parked, camera only verified.');
   }
   console.log('v0.3.3-beta.18 spool action timeout / pending state verified.');
 })().catch((error) => { console.error(error); process.exitCode = 1; });
+
+// v0.3.3-beta.22: advanced Spoolman spool properties. Real HA
+// check: sensor.spoolman_spool_<id> attributes carry the rich
+// record; Lava tag card_uid bytes identify the exact spool.
+// Similar white/transparent spools must never cross, and a
+// stale configured ID must not override a known UID.
+{
+  const el = new CardClass();
+  el.config = {language:'es', spoolman_spool_ids:[1,2,4,3],
+    tool0_weight:'sensor.u1_t0_peso_spoolman',
+    tool0_material:'sensor.t0_filamento_display',
+    tool0_color:'sensor.u1_t0_color_spoolman'};
+  const spool = (id, attrs) => ({state:String(attrs.remaining_weight), attributes:{id, archived:false, ...attrs}});
+  el._hass = {language:'es', states:{
+    'sensor.slot_0_tag_manufactured_lava':{state:'unknown',attributes:{card_uid:[4,74,53,44,207,42,129]}},
+    'sensor.spoolman_spool_1':spool(1,{filament_name:'PLA viejo',filament_material:'PLA',remaining_weight:10,initial_weight:500,extra_card_uids:'F01F9845'}),
+    'sensor.spoolman_spool_16':spool(16,{filament_name:'PLA+ blanco',filament_vendor_name:'Sunlu',filament_material:'PLA+',filament_color_hex:'FFFFFF',remaining_weight:569.586,initial_weight:1000,used_weight:430.414,remaining_length:190973,used_length:144311,filament_diameter:1.75,filament_density:1.24,filament_settings_extruder_temp:210,filament_settings_bed_temp:60,filament_price:12,last_used:'2026-12-17T21:07:15Z',extra_card_uids:'044A352CCF2A81'}),
+    'sensor.spoolman_spool_16_location':{state:'Estantería A'},
+    'sensor.u1_t0_peso_spoolman':{state:'569.586'},
+    'sensor.t0_filamento_display':{state:'PLA+'},
+    'sensor.u1_t0_color_spoolman':{state:'#FFFFFF'}
+  }};
+  const resolved = el.resolveSpoolmanSpool(0);
+  assert.equal(resolved.id, 16, 'Beta.22 exact tag UID must beat stale configured ID 1');
+  assert.equal(resolved.source, 'uid', 'Beta.22 identification source must be UID');
+  const html = el.spoolPropertiesHtml(0, 'es');
+  for (const marker of ['data-spool-properties="0"','data-spoolman-id="16"','PLA+ blanco','Sunlu','570 g','57 %','Estantería A','210 °C','60 °C','UID de etiqueta exacto','044A352CCF2A81','Abrir entidad en Home Assistant','role="dialog"','aria-modal="true"','role="progressbar"'])
+    assert(html.includes(marker), 'Beta.22 properties panel missing: ' + marker);
+  assert(!html.includes('PLA viejo'), 'Beta.22 stale configured spool must not render');
+  // Known UID with no Spoolman match: no stale-ID fallback.
+  el._hass.states['sensor.slot_0_tag_manufactured_lava'].attributes.card_uid=[1,2,3,4];
+  assert.equal(el.resolveSpoolmanSpool(0), null,
+    'Beta.22 unknown UID must not fall back to configured ID');
+  assert.equal(el.spoolPropertiesHtml(0,'es'), '',
+    'Beta.22 unknown UID must fall back to plain entity');
+  // No UID: configured ID remains the honest fallback.
+  delete el._hass.states['sensor.slot_0_tag_manufactured_lava'];
+  assert.equal(el.resolveSpoolmanSpool(0).id, 1,
+    'Beta.22 configured ID fallback without UID');
+  // Mini and main share the panel; tap without actions opens it.
+  assert(source.includes('this.openSpoolProperties(i,lang)'),
+    'Beta.22 spool tap must open advanced properties');
+  assert((source.match(/spoolPropertiesHtml\(this\._spoolPropertiesTool,lang\)/g)||[]).length===2,
+    'Beta.22 panel must render in main and mini cards');
+  assert(source.includes('@media(max-width:430px){.spool-props-backdrop'),
+    'Beta.22 panel must fit mobile');
+  assert(source.includes('event.key==="Escape"'),
+    'Beta.22 panel must close with Escape');
+  for (const key of Object.keys(JSON.parse(vm.runInContext('JSON.stringify(SNAPMAKER_SPOOL_I18N)',context)))) {
+    const entry = JSON.parse(vm.runInContext('JSON.stringify(SNAPMAKER_SPOOL_I18N['+JSON.stringify(key)+'])',context));
+    for (const locale of ['es','en','fr','de','it','pt','nl'])
+      assert(entry[locale] && entry[locale].trim(), 'Beta.22 missing translation '+locale+'/'+key);
+  }
+  console.log('v0.3.3-beta.22 advanced Spoolman properties verified.');
+}
