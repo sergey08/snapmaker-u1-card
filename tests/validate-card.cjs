@@ -1745,9 +1745,10 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
   })().catch((error) => { console.error(error); process.exitCode = 1; });
 }
 
-// v0.3.3-beta.3: three spool states exactly as the user defined
-// them (loaded and ready = no dot; empty slot = white dot like
-// the printer; filament fitted but not loaded = orange dot) and
+// v0.3.3-beta.3, refined in beta.21: three spool states
+// (loaded and ready = no dot; empty/free slot = no dot, only
+// number and Empty/Free label; filament fitted but not loaded
+// = orange dot, the only remaining dot) and
 // load/unload options only on tapping a fitted spool. An empty
 // slot shows no spool and offers nothing on tap. Load uses the
 // printer AUTO_FEEDING macro (LOAD=1, verified read-only in the
@@ -1771,10 +1772,13 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
   assert(source.includes('Cargado y listo'), 'Loaded-and-ready state label missing');
   assert(source.includes('Filamento colocado, no cargado'), 'Fitted-not-loaded state label missing');
   assert(source.includes('Hueco vacío'), 'Empty-slot state label missing');
-  assert(source.includes('.spool-state-dot.state-free{background:#fff'), 'Empty dot must be white like the printer');
+  assert(!source.includes('.spool-state-dot.state-free'), 'Empty/free slot must have no white dot (beta.21)');
+  assert(source.includes('st.key==="loaded"||st.key==="free"||st.key==="unknown"'), 'Photo/classic free slot must render the invisible no-dot placeholder');
+  assert(source.includes('const miniDot=(miniStateKey==="pending-remove")?'), 'Mini free slot must render no dot; only pending-remove is dotted');
+  assert(source.includes('.mini-spool.mini-empty .mini-dot{visibility:hidden}'), 'Mini empty colour circle must not show as a white dot');
   assert(source.includes('.spool-state-dot.state-pending-remove{background:#f5821f'), 'Fitted-not-loaded dot must be orange');
   assert(!source.includes('state-loaded{background:#e53935'), 'Red loaded dot must be gone');
-  assert(!source.includes('state-free{background:#37c976'), 'Green free dot must be gone');
+  assert(!source.includes('state-free{background:'), 'No coloured free-slot dot may remain');
   assert(!source.includes('Punto rojo: cargado en cabezal'), 'Long dot legend must be gone');
   assert(source.includes('state-none{visibility:hidden'), 'Loaded/unknown must show no dot');
   assert(source.includes('bed_detection_entity'), 'Bed detection entity optional');
@@ -2062,8 +2066,8 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
     'Beta.9 halo must keep a dark edge for white filament');
   // Loaded-and-ready stays dotless: state dot logic untouched.
   assert(source.includes('state-none') && source.includes('state-pending-remove') &&
-    source.includes('state-free'),
-    'Beta.9 three spool states must remain');
+    !source.includes('.spool-state-dot.state-free'),
+    'Beta.21 spool states: only the orange fitted-not-loaded dot remains');
   // Reduced motion: static halo, no blink, still visible.
   assert(source.includes('.photo-active .photo-winding{filter:brightness(1.3) drop-shadow(0 0 14px ' + halo),
     'Beta.9 reduced-motion active halo must use lightened colour');

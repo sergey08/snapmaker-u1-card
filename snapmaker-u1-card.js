@@ -927,11 +927,12 @@ class SnapmakerU1Card extends HTMLElement {
       const value=spoolData[i].color;
       const v=String(value).trim();return /^#?[0-9a-fA-F]{6}$/.test(v)?(v.startsWith("#")?v:"#"+v):"#808080";
     });
-    // Spool state per bobina, three states as the user defined
-    // them (v0.3.3-beta.3): loaded and ready = no dot; empty slot
-    // = white dot, like the printer; filament fitted but not
-    // loaded = orange dot. No sensor data / powered off shows no
-    // dot either: nothing is asserted without a sensor. The
+    // Spool state per bobina (v0.3.3-beta.21): loaded and ready
+    // = no dot; empty/free slot = no dot either, only its number
+    // and Empty/Free label; filament fitted but not loaded =
+    // orange dot, the only remaining dot. No sensor data /
+    // powered off shows no
+    // dot: nothing is asserted without a sensor. The
     // in-use spool while printing keeps its existing glow/blink,
     // so no fourth dot colour is needed.
     const spoolStates=[0,1,2,3].map(i=>{
@@ -944,12 +945,13 @@ class SnapmakerU1Card extends HTMLElement {
     });
     const spoolStateDot=(i,extra="")=>{
       const st=spoolStates[i];
-      if(st.key==="loaded"||st.key==="unknown")return `<span class="spool-state-dot state-none ${extra}" data-spool-state="${st.key}" data-spool-state-tool="${i}" aria-hidden="true"></span>`;
+      if(st.key==="loaded"||st.key==="free"||st.key==="unknown")return `<span class="spool-state-dot state-none ${extra}" data-spool-state="${st.key}" data-spool-state-tool="${i}" aria-hidden="true"></span>`;
       return `<span class="spool-state-dot state-${st.key} ${extra}" data-spool-state="${st.key}" data-spool-state-tool="${i}" role="img" aria-label="${this.esc(st.label)}" title="${this.esc(st.label)}"></span>`;
     };
     // Load/unload options appear only on tapping a fitted spool
     // (beta.3); no visible button row. An empty slot shows no
-    // spool, only number and white dot, and tapping does nothing.
+    // spool, only number and Empty/Free label, no dot, and
+    // tapping does nothing.
     const spoolActionsOn=this.spoolActionsEnabled(c);
     this.clearSpoolActionIfDone(this._spoolActionPending?.tool);
     const spoolActionProcess=this.spoolActionProcess();
@@ -1506,7 +1508,7 @@ ${heads}
       .camera-zoom-toolbar button{background:#203c53;color:#fff;border:1px solid #64809a;border-radius:8px;padding:8px 12px;cursor:pointer}
       .top{display:flex;align-items:center;justify-content:space-between;gap:12px}.title-wrap{min-width:0}.title{font-size:18px;font-weight:750;letter-spacing:.08em}.firmware-version{font-size:11px;color:var(--u1-muted,#8aa0b4);letter-spacing:.02em;margin-top:1px;white-space:nowrap}.status{font-size:12px;color:#a5b9c8}
       .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}.metric{background:#142536;border:1px solid #304658;border-radius:10px;padding:6px 9px;min-height:0}.metric label{display:block;color:#9fb4c4;font-size:11px}.metric b{display:block;font-size:14px;margin-top:2px}
-      .hot-active{border-color:#73b9e5;background:#1b3245}.spool-options{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%;margin-top:10px;box-sizing:border-box;padding:8px 10px;border:1px solid var(--u1-line,#47637a);border-radius:12px;background:var(--u1-tile,#1a3449)}.spool-options-title{font-size:12px;font-weight:650;color:var(--u1-text,#e9f6ff)}.spool-options-buttons{display:inline-flex;flex-wrap:wrap;gap:6px;margin-left:auto}.spool-option-button{padding:7px 12px;border:1px solid var(--u1-line,#47637a);border-radius:10px;background:var(--u1-surface,#122636);color:var(--u1-text,#e9f6ff);font:600 12px system-ui;cursor:pointer}.spool-option-button:not(:disabled):hover{border-color:var(--u1-accent,#58c7f4)}.spool-option-button:disabled{opacity:.45;cursor:not-allowed}.spool-state-dot{display:inline-block;width:9px;height:9px;flex:none;border-radius:50%;box-sizing:border-box}.spool-state-dot.state-pending-remove{background:#f5821f;border:1px solid #b85c0d}.spool-state-dot.state-free{background:#fff;border:1px solid rgba(90,90,90,.85);box-shadow:0 0 0 1px rgba(255,255,255,.35)}.spool-state-dot.state-none{visibility:hidden;border:1px solid transparent;background:transparent}.plate-status{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;box-sizing:border-box;gap:7px;margin-top:8px;font-size:12px;font-weight:650;color:var(--u1-text,#e9f6ff)}.plate-status .bed-dot{width:10px;height:10px;border-radius:50%;flex:none}.plate-in-use .bed-dot{background:#e0a23c}.plate-free .bed-dot{background:#37c976}.bed-detection{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:10px;padding:9px 11px;border:1px solid var(--u1-line);border-radius:10px;background:var(--u1-tile);font-size:12px}.bed-detection small{flex-basis:100%;color:var(--u1-muted)}.bed-dot{width:10px;height:10px;border-radius:50%;background:#9aa7b1;flex:none}.bed-object .bed-dot{background:#e0a23c}.bed-empty .bed-dot{background:#37c976}.bed-check-button{margin-left:auto;padding:6px 12px;border:1px solid var(--u1-line,#47637a);border-radius:9px;background:var(--u1-surface,#122636);color:var(--u1-text,#e9f6ff);font:600 12px system-ui;cursor:pointer}.bed-check-button:disabled{opacity:.5;cursor:wait}.printer-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:10px}.printer-action{border:1px solid #47637a;border-radius:10px;background:#1a3449;color:#e9f6ff;padding:10px 3px;font:600 11px system-ui;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}.printer-action span{font-size:19px;line-height:0}.printer-action svg{width:19px;height:19px;fill:currentColor;display:block}.printer-action.cancel{border-color:#a37d51}.printer-action.emergency{background:#69262b;border-color:#d66a6a;color:white}.printer-action:disabled{opacity:.35;cursor:not-allowed}.bar{height:7px;border-radius:8px;background:#304456;margin-top:18px;overflow:hidden}.bar>div{height:100%;background:#49b8fa;transition:width .4s}.foot{margin-top:8px;color:#b8c9d7;font-size:12px;display:flex;justify-content:space-between}
+      .hot-active{border-color:#73b9e5;background:#1b3245}.spool-options{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%;margin-top:10px;box-sizing:border-box;padding:8px 10px;border:1px solid var(--u1-line,#47637a);border-radius:12px;background:var(--u1-tile,#1a3449)}.spool-options-title{font-size:12px;font-weight:650;color:var(--u1-text,#e9f6ff)}.spool-options-buttons{display:inline-flex;flex-wrap:wrap;gap:6px;margin-left:auto}.spool-option-button{padding:7px 12px;border:1px solid var(--u1-line,#47637a);border-radius:10px;background:var(--u1-surface,#122636);color:var(--u1-text,#e9f6ff);font:600 12px system-ui;cursor:pointer}.spool-option-button:not(:disabled):hover{border-color:var(--u1-accent,#58c7f4)}.spool-option-button:disabled{opacity:.45;cursor:not-allowed}.spool-state-dot{display:inline-block;width:9px;height:9px;flex:none;border-radius:50%;box-sizing:border-box}.spool-state-dot.state-pending-remove{background:#f5821f;border:1px solid #b85c0d}.spool-state-dot.state-none{visibility:hidden;border:1px solid transparent;background:transparent}.plate-status{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;box-sizing:border-box;gap:7px;margin-top:8px;font-size:12px;font-weight:650;color:var(--u1-text,#e9f6ff)}.plate-status .bed-dot{width:10px;height:10px;border-radius:50%;flex:none}.plate-in-use .bed-dot{background:#e0a23c}.plate-free .bed-dot{background:#37c976}.bed-detection{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:10px;padding:9px 11px;border:1px solid var(--u1-line);border-radius:10px;background:var(--u1-tile);font-size:12px}.bed-detection small{flex-basis:100%;color:var(--u1-muted)}.bed-dot{width:10px;height:10px;border-radius:50%;background:#9aa7b1;flex:none}.bed-object .bed-dot{background:#e0a23c}.bed-empty .bed-dot{background:#37c976}.bed-check-button{margin-left:auto;padding:6px 12px;border:1px solid var(--u1-line,#47637a);border-radius:9px;background:var(--u1-surface,#122636);color:var(--u1-text,#e9f6ff);font:600 12px system-ui;cursor:pointer}.bed-check-button:disabled{opacity:.5;cursor:wait}.printer-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:10px}.printer-action{border:1px solid #47637a;border-radius:10px;background:#1a3449;color:#e9f6ff;padding:10px 3px;font:600 11px system-ui;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}.printer-action span{font-size:19px;line-height:0}.printer-action svg{width:19px;height:19px;fill:currentColor;display:block}.printer-action.cancel{border-color:#a37d51}.printer-action.emergency{background:#69262b;border-color:#d66a6a;color:white}.printer-action:disabled{opacity:.35;cursor:not-allowed}.bar{height:7px;border-radius:8px;background:#304456;margin-top:18px;overflow:hidden}.bar>div{height:100%;background:#49b8fa;transition:width .4s}.foot{margin-top:8px;color:#b8c9d7;font-size:12px;display:flex;justify-content:space-between}
       
       @media(max-width:480px){ha-card{padding:12px}}
     
@@ -2195,7 +2197,7 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
       const miniStateKey=headPresent===true?"loaded":pendingRemove?"pending-remove":isEmpty?"free":"unknown";
       const miniStateLabel=miniStateKey==="loaded"?snapmakerText("Cargado y listo",lang,"Loaded and ready"):pendingRemove?snapmakerText("Filamento colocado, no cargado",lang,"Filament fitted, not loaded"):isEmpty?snapmakerText("Hueco vacío",lang,"Empty slot"):snapmakerText("Sin dato de sensor",lang,"No sensor data");
       miniSpoolInfo[i].stateKey=miniStateKey;miniSpoolInfo[i].stateLabel=miniStateLabel;
-      const miniDot=(miniStateKey==="pending-remove"||miniStateKey==="free")?`<span class="spool-state-dot state-${miniStateKey}" data-spool-state="${miniStateKey}" data-spool-state-tool="${i}" role="img" aria-label="${this.esc(miniStateLabel)}" title="${this.esc(miniStateLabel)}"></span>`:`<span class="spool-state-dot state-none" data-spool-state="${miniStateKey}" data-spool-state-tool="${i}" aria-hidden="true"></span>`;
+      const miniDot=(miniStateKey==="pending-remove")?`<span class="spool-state-dot state-${miniStateKey}" data-spool-state="${miniStateKey}" data-spool-state-tool="${i}" role="img" aria-label="${this.esc(miniStateLabel)}" title="${this.esc(miniStateLabel)}"></span>`:`<span class="spool-state-dot state-none" data-spool-state="${miniStateKey}" data-spool-state-tool="${i}" aria-hidden="true"></span>`;
       return `<div class="mini-spool${isActive?" mini-active":""}${isPlanned&&!isActive?" mini-planned":""}${isEmpty?" mini-empty":""}${pendingRemove?" mini-pending-remove":""}${actionProcess?` mini-action-process mini-action-${actionProcess.action}`:""}" data-mini-spool="${i}" data-mini-spool-state="${isEmpty?"empty":pendingRemove?"pending-remove":isActive?"active":isPlanned?"planned":"loaded"}"${actionProcess?` data-mini-spool-action-process="${actionProcess.action}"`:""} title="${this.esc(miniStateLabel)}" style="--filament:${safeColor}"><span class="mini-dot"></span><b class="mini-number"><span>${i+1}</span>${miniDot}</b><span class="mini-material">${this.esc(materialText)}</span><small>${this.esc(gramsText)}</small>${actionProcess?this.spoolActionPillHtml(i,lang,"mini-action-pill"):""}</div>`;
     }).join("");
     if(!offline){try{localStorage.setItem(spoolCacheKey,JSON.stringify(saved));}catch(e){}}
@@ -2276,7 +2278,7 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
       .mini-spool small{grid-column:1/-1;color:var(--secondary-text-color,#727272);font-size:11.5px;min-height:14px;white-space:nowrap}
       .mini-spool.mini-active{border-color:var(--primary-color,#03a9f4);box-shadow:0 0 0 1px var(--primary-color,#03a9f4)}
       .mini-spool.mini-planned{border-color:var(--primary-color,#03a9f4)}.mini-spool.mini-planned .mini-dot{box-shadow:0 0 0 2px color-mix(in srgb,var(--filament) 30%,#fff)}.mini-spool.mini-active .mini-dot{box-shadow:0 0 0 2px color-mix(in srgb,var(--filament) 30%,#fff),0 0 7px color-mix(in srgb,var(--filament) 30%,#fff)}
-      .mini-spool.mini-empty{opacity:.65}.mini-spool.mini-pending-remove{border-color:#e0a23c}.mini-pending-label{grid-column:1/-1;font-style:normal;font-size:10px;line-height:1.25;color:#e0a23c;font-weight:650}
+      .mini-spool.mini-empty{opacity:.65}.mini-spool.mini-empty .mini-dot{visibility:hidden}.mini-spool.mini-pending-remove{border-color:#e0a23c}.mini-pending-label{grid-column:1/-1;font-style:normal;font-size:10px;line-height:1.25;color:#e0a23c;font-weight:650}
       .mini-number{display:inline-flex;flex-direction:column;align-items:center;gap:2px;line-height:1}
       /* v0.3.3-beta.20: same load/unload pill in the mini chip,
          full chip width so it reads at mobile size, plus ring on
@@ -2292,7 +2294,7 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
       @media (prefers-reduced-motion:reduce){.spool-action-spinner,.mini-photo-action-process .mini-photo-winding,.mini-photo-action-process::after{animation:none}.mini-photo-action-process::after{opacity:.9}}
       .spool-state-dot{display:inline-block;width:8px;height:8px;flex:none;border-radius:50%;box-sizing:border-box}
       .spool-state-dot.state-pending-remove{background:#f5821f;border:1px solid #b85c0d}
-      .spool-state-dot.state-free{background:#fff;border:1px solid rgba(90,90,90,.85)}
+      
       .spool-state-dot.state-none{visibility:hidden;border:1px solid transparent;background:transparent}
       .spool-options{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;padding:8px 10px;border:1px solid var(--divider-color,rgba(127,127,127,.35));border-radius:12px}
       .spool-options-title{font-size:12px;font-weight:650}
