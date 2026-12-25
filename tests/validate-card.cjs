@@ -2418,3 +2418,78 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
   }
 }
 console.log('v0.3.3-beta.17 Ingress parked, camera only verified.');
+
+// v0.3.3-beta.18: unloading spool 3 in real use (25/12/2026)
+// showed "No se pudo descargar" about a minute in while the
+// macro kept running (machine_state auto_unload, head 2 active
+// heating to 270 C) and finished. The send_gcode service waits
+// for the long macro and rejects on timeout; that must not be
+// declared a failure. Only an immediate rejection with no sign
+// of the macro running alerts. Pending spool shows
+// Descargando…/Cargando… until sensor/machine state settles.
+(async () => {
+  context.setTimeout = setTimeout;
+  context.clearTimeout = clearTimeout;
+  let alerts = [];
+  context.window.confirm = () => true;
+  context.window.alert = (msg) => { alerts.push(msg); };
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+  // Timeout rejection while macro running: no false failure.
+  const el = new MiniCard();
+  el.config = {};
+  el.render = () => {};
+  el._hass = {states: {
+    'sensor.machine_state_lava': {state: 'auto_unload'},
+    'binary_sensor.e2_filament_snapmaker_u1_despacho': {state: 'on'},
+    'sensor.active_tool_lava': {state: '2'},
+    'number.extruder2_target_snapmaker_u1_despacho': {state: '270'}
+  }, callService: () => sleep(40).then(() => { throw new Error('service timeout'); })};
+  const accepted = await el.runSpoolAction(2, 'unload', 'es', 10);
+  assert.equal(accepted, true, 'Beta.18 long macro must be accepted after grace');
+  await sleep(90);
+  assert.equal(alerts.length, 0, 'Beta.18 timeout with macro running must not alert: ' + alerts);
+  assert(el._spoolActionPending && el._spoolActionPending.action === 'unload',
+    'Beta.18 pending unload state must remain while macro runs');
+  const pendingHtml = el.spoolOptionsHtml(2, 'loaded', 'Cargado y listo', false, 'es');
+  assert(pendingHtml.includes('Descargando…') && pendingHtml.includes('data-spool-action-pending="unload"'),
+    'Beta.18 spool options must show Descargando…');
+  assert(!pendingHtml.includes('data-spool-action="unload"'),
+    'Beta.18 pending spool must not offer unload again');
+
+  // Immediate rejection, no macro evidence: real failure alerts.
+  const el2 = new MiniCard();
+  el2.config = {};
+  el2.render = () => {};
+  el2._hass = {states: {
+    'sensor.machine_state_lava': {state: 'idle'},
+    'binary_sensor.e2_filament_snapmaker_u1_despacho': {state: 'on'}
+  }, callService: () => Promise.reject(new Error('printer offline'))};
+  const rejected = await el2.runSpoolAction(2, 'unload', 'es', 1000);
+  assert.equal(rejected, false, 'Beta.18 immediate rejection must fail');
+  assert.equal(alerts.length, 1, 'Beta.18 immediate rejection must alert once');
+  assert.equal(el2._spoolActionPending, null, 'Beta.18 failed action clears pending');
+
+  // Load accepted after grace shows Cargando….
+  const el3 = new MiniCard();
+  el3.config = {};
+  el3.render = () => {};
+  el3._hass = {states: {
+    'sensor.machine_state_lava': {state: 'idle'},
+    'binary_sensor.e1_filament_snapmaker_u1_despacho': {state: 'off'}
+  }, callService: () => sleep(30)};
+  assert.equal(await el3.runSpoolAction(1, 'load', 'es', 10), true,
+    'Beta.18 long load macro must be accepted after grace');
+  assert(el3.spoolOptionsHtml(1, 'pending-remove', 'Filamento colocado, no cargado', false, 'es')
+    .includes('Cargando…'), 'Beta.18 spool options must show Cargando…');
+
+  for (const key of ['Descargando…', 'Cargando…']) {
+    const entry = JSON.parse(vm.runInContext(
+      'JSON.stringify(SNAPMAKER_V033_I18N[' + JSON.stringify(key) + '])', context));
+    for (const locale of ['en','fr','de','it','pt','nl'])
+      assert(entry[locale] && entry[locale].trim(),
+        'Missing pending-action translation: ' + locale + '/' + key);
+  }
+  console.log('v0.3.3-beta.18 spool action timeout / pending state verified.');
+})().catch((error) => { console.error(error); process.exitCode = 1; });
