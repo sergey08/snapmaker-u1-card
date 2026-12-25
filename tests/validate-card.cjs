@@ -2785,3 +2785,120 @@ console.log('v0.3.3-beta.17 Ingress parked, camera only verified.');
   }
   console.log('v0.3.3-beta.23 entity-only without Spoolman verified.');
 }
+
+// v0.3.4-beta.1: print speed presets 50/75/100%.
+// Optional number speed-factor entity, visible only printing or
+// paused, current preset highlighted, two-tap guard so an
+// accidental touch never changes the real speed.
+{
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  assert(source.includes('speed_factor_entity:["number",["speed_factor"]]'),
+    'Editor auto-detection must look for the speed factor number');
+  assert(source.includes('["speed_factor_entity","Factor de velocidad (opcional)"]'),
+    'Editor must offer the speed factor entity');
+  assert(source.includes('["show_speed_controls","Mostrar controles de velocidad"]'),
+    'Editor must offer the speed controls toggle');
+  for (const key of ['Velocidad','Mostrar controles de velocidad',
+      'Factor de velocidad (opcional)','Confirmar']) {
+    const label = JSON.parse(vm.runInContext(
+      'JSON.stringify(SNAPMAKER_V033_I18N[' + JSON.stringify(key) + '])', context));
+    for (const locale of ['en','fr','de','it','pt','nl'])
+      assert(label[locale] && label[locale].trim(),
+        'Missing speed label ' + key + ': ' + locale);
+  }
+  const makeEl = (Klass, cfg, states) => {
+    const el = new Klass();
+    el.config = cfg;
+    el._hass = {language:'es', states};
+    return el;
+  };
+  const baseCfg = {language:'es',
+    printer_state:'sensor.printer_state_snapmaker_u1_despacho',
+    print_state:'sensor.current_print_state_snapmaker_u1_despacho'};
+  const speedState = {'number.speed_factor_snapmaker_u1_despacho':
+    {state:'75.0', attributes:{min:0,max:200,step:1,unit_of_measurement:'%'}}};
+
+  // Auto-detected from Ivan's exact entity, 75% highlighted.
+  {
+    const el = makeEl(CardClass, baseCfg, speedState);
+    assert.equal(el.resolveSpeedFactorEntity(),
+      'number.speed_factor_snapmaker_u1_despacho');
+    const html = el.speedControlsHtml('es', true, false, false);
+    assert(html.includes('data-speed-current="75"'), 'Speed current missing');
+    assert(html.includes('data-speed-value="75" aria-pressed="true"'),
+      'Current 75% preset must be highlighted');
+    for (const v of [50,75,100])
+      assert(html.includes('data-speed-value="' + v + '"'), 'Preset missing ' + v);
+    assert(html.includes('Velocidad'), 'Spanish speed label missing');
+    assert.equal(el.speedControlsHtml('es', false, false, false), '',
+      'Speed controls must hide while standby');
+    assert(el.speedControlsHtml('es', false, true, false).includes('speed-controls'),
+      'Speed controls must show while paused');
+    const hidden = makeEl(CardClass, {...baseCfg, show_speed_controls:false}, speedState);
+    assert.equal(hidden.speedControlsHtml('es', true, false, false), '',
+      'show_speed_controls:false must hide the row');
+    const german = el.speedControlsHtml('de', true, false, false);
+    assert(german.includes('Geschwindigkeit'), 'German speed label missing');
+  }
+  // Configured wins; ambiguous auto-detection guesses nothing;
+  // a non-preset current value is shown, none highlighted.
+  {
+    const configured = makeEl(CardClass,
+      {...baseCfg, speed_factor_entity:'number.mi_velocidad'},
+      {'number.mi_velocidad':{state:'90'}, ...speedState});
+    assert.equal(configured.resolveSpeedFactorEntity(), 'number.mi_velocidad');
+    const html = configured.speedControlsHtml('es', true, false, false);
+    assert(html.includes('Velocidad · 90%'), 'Non-preset current must show');
+    assert(!html.includes('aria-pressed="true"'),
+      'Non-preset current must highlight nothing');
+    const ambiguous = makeEl(CardClass, baseCfg, {...speedState,
+      'number.speed_factor_snapmaker_u1_taller':{state:'100'}});
+    assert.equal(ambiguous.resolveSpeedFactorEntity(), '',
+      'Ambiguous speed factors must not be guessed');
+    assert.equal(ambiguous.speedControlsHtml('es', true, false, false), '');
+    const unavailable = makeEl(CardClass, baseCfg,
+      {'number.speed_factor_snapmaker_u1_despacho':{state:'unavailable'}});
+    assert.equal(unavailable.speedControlsHtml('es', true, false, false), '',
+      'Unavailable speed factor must hide controls, not invent a value');
+  }
+  {
+    const mini = makeEl(MiniCard, baseCfg, speedState);
+    const html = mini.speedControlsHtml('es', true, false, true);
+    assert(html.includes('mini-speed-controls') &&
+      html.includes('data-speed-value="75" aria-pressed="true"'),
+      'Mini speed row must show with current preset highlighted');
+  }
+  // Two-tap guard: first tap only arms, second applies exactly
+  // number.set_value with the preset. No real printer involved.
+  {
+    const el = makeEl(CardClass, baseCfg, speedState);
+    const calls = [];
+    el._hass.callService = async (domain, service, data) => {
+      calls.push([domain, service, data]);
+    };
+    let renders = 0;
+    el.render = () => { renders++; };
+    el.isConnected = true;
+    const button = {disabled:false, dataset:{speedValue:'50'},
+      addEventListener:(type, fn) => { button.click = fn; }};
+    el.shadowRoot = {querySelectorAll: () => [button]};
+    el.bindSpeedControls('es');
+    return (async () => {
+      await button.click();
+      assert.equal(calls.length, 0, 'First tap must only arm, never apply');
+      assert.equal(el._speedArm.value, 50);
+      assert(el.speedControlsHtml('es', true, false, false)
+        .includes('Confirmar 50%'), 'Armed preset must ask to confirm');
+      await button.click();
+      assert.equal(calls.length, 1);
+      assert.equal(calls[0][0], 'number');
+      assert.equal(calls[0][1], 'set_value');
+      assert.equal(calls[0][2].entity_id,
+        'number.speed_factor_snapmaker_u1_despacho');
+      assert.equal(calls[0][2].value, 50,
+        'Second tap must apply the preset via number.set_value');
+      assert.equal(el._speedArm, null);
+      console.log('v0.3.4-beta.1 speed presets verified.');
+    })();
+  }
+}
