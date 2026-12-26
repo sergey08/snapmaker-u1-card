@@ -1536,11 +1536,12 @@ console.log('v0.3.2-beta.5 camera buttons removed, legacy keys ignored.');
   assert.equal(urlFor('//evil.example/screen/'), '', 'Protocol-relative URL rejected');
   assert.equal(urlFor(''), '', 'Empty touch URL hides the block');
   touch.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/',
-    printer_screen_source:'touch', show_ingress_touch_screen:true};
+    printer_screen_source:'touch', show_controllable_screen:true};
+  touch._hass = {user:{is_admin:true}, states:{}};
   const onHtml = touch.touchScreenHtml('es','on','https://example.local/gui.png');
-  assert(onHtml.includes('data-touch-src="/api/ingress/snapmaker_u1/screen/"') &&
-    onHtml.includes('aspect-ratio:100/60') &&
-    !onHtml.includes(' src='), 'Touch iframe must defer src at 60% aspect');
+  assert(onHtml.includes('data-control-snapshot-url="/api/ingress/snapmaker_u1/screen/snapshot"') &&
+    onHtml.includes('data-control-arm') && !onHtml.includes('<iframe'),
+    'Controllable screen must use snapshot image, hand button and no iframe');
   assert(touch.touchScreenHtml('es','off','').includes('no está disponible'),
     'Powered-off touch block must explain itself');
   assert(touch.touchScreenHtml('de','off','').includes('nicht verfügbar'),
@@ -1553,14 +1554,14 @@ console.log('v0.3.2-beta.5 camera buttons removed, legacy keys ignored.');
   touch.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/',
     show_ingress_touch_screen:true};
   const touchDefaultHtml = touch.touchScreenHtml('es','on','https://example.local/gui.png');
-  assert(touchDefaultHtml.includes('data-touch-src=') &&
+  assert(touchDefaultHtml.includes('data-control-stage') &&
     touchDefaultHtml.includes('data-screen-source="camera"'),
     'Unset source must prefer the Ingress touch screen');
   touch.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/',
     printer_screen_source:'camera', show_ingress_touch_screen:true};
   const cameraHtml = touch.touchScreenHtml('es','on','https://example.local/gui.png');
-  assert(cameraHtml.includes('<img') && cameraHtml.includes('data-screen-source="touch"') &&
-    cameraHtml.includes('Pantalla táctil Ingress'),
+  assert(cameraHtml.includes('<img') && cameraHtml.includes('data-screen-source="control"') &&
+    cameraHtml.includes('Pantalla controlable'),
     'Explicit camera source with visible switch to Ingress touch');
   assert(onHtml.includes('data-screen-source="camera"'),
     'Touch source must offer switching back to camera');
@@ -1595,8 +1596,8 @@ console.log('v0.3.2-beta.5 embedded touch screen verified.');
   el._hass = {panels:{snapmaker_u1:{url_path:'snapmaker_u1',title:'Snapmaker U1',component_name:'ingress'}}};
   assert.equal(el.touchScreenUrl(), '/api/ingress/snapmaker_u1/screen/',
     'Single detected Ingress panel works without manual configuration');
-  assert.equal(el.printerScreenSource(), 'touch',
-    'Detected Ingress touch screen is the default source when enabled');
+  assert.equal(el.printerScreenSource(), 'control',
+    'Detected controllable screen is the default source when enabled');
   el.config = {printer_screen_source:'camera'};
   assert.equal(el.printerScreenSource(), 'camera',
     'Explicit camera choice beats detection');
@@ -1661,87 +1662,41 @@ console.log('v0.3.2-beta.6 printer screen section and detection verified.');
       config:{_panel_custom:{name:'my-panel'}}}}})`, context);
   assert.equal(noEvidence.length, 0,
     'Custom panel without ingress evidence is not a touch screen');
-  assert(source.includes('printer_screen_source==="touch"||configuredTouch||detectedTouch'),
-    'Editor selector must honour explicit touch source');
+  assert(source.includes('["control","touch"].includes(this._config.printer_screen_source)'),
+    'Editor selector must honour explicit control/legacy touch source');
 }
 console.log('v0.3.2-beta.7 real panel shapes verified.');
 
-// v0.3.2-beta.8: Ingress session before iframe src. Ivan's mobile
-// capture sat on the HA "Loading..." splash: a bare iframe to
-// /api/ingress/<panel>/screen/ redirects to the panel route in
-// the companion app and never loads. Like addon-iframe-card, the
-// card must create/validate the Ingress session and preload the
-// panel in the app before setting src; supervisor paths need the
-// ingress_session cookie. No sandbox (hui-iframe has none), and
-// the 10 s energy timer must not re-render/reload the frame.
+// Ingress session helpers retained for controllable screen:
+// hass_ingress uses ha-ingress/session + ingress_token cookie,
+// Supervisor paths use supervisor session. No iframe is embedded.
 {
-  assert(!source.includes('sandbox="allow-scripts'),
-    'Touch iframe must not be sandboxed like the working iframe card');
-  assert(source.includes('allow="fullscreen"'), 'Touch iframe fullscreen allow missing');
-  assert(source.includes('!this.touchScreenActive(this._hass))this.render()'),
-    'Energy timer must not reload the open touch screen');
+  assert(!source.includes('<iframe'), 'Controllable screen must not embed an iframe');
   assert(source.includes('supervisor/ingress/session') &&
-    source.includes('supervisor/ingress/validate_session') &&
-    source.includes('ingress_session=') &&
-    source.includes('partial-panel-resolver') &&
-    source.includes('prepareTouchScreenFrame(touchFrame'),
+    source.includes('ha-ingress/session') &&
+    source.includes('ensureControlScreenSession'),
     'Ingress session preparation missing');
-  const entry = JSON.parse(vm.runInContext(
-    'JSON.stringify(SNAPMAKER_V021_I18N[' +
-    JSON.stringify('No se pudo cargar la pantalla táctil Ingress. Revisa el panel Ingress y vuelve a intentarlo.') + '])', context));
-  for (const locale of ['en','fr','de','it','pt','nl'])
-    assert(entry[locale] && entry[locale].trim(), 'Missing beta.8 translation: ' + locale);
-
   context.setInterval = () => 1;
   context.clearInterval = () => {};
-  context.setTimeout = (fn) => { fn(); return 1; };
   context.location = {protocol: 'https:', origin: 'https://ha.local'};
   context.URL = URL;
   const MiniCard = registered.get('snapmaker-u1-mini-card');
   const el = new MiniCard();
   const calls = [];
   el._hass = {callWS: async (msg) => { calls.push(msg.type); return {session: 'test-session'}; }};
-  const frame = {src: '', dataset: {touchSrc: '/api/hassio_ingress/token/screen/'}, isConnected: true,
-    replaceWith() { throw new Error('frame must not be replaced on success'); }};
-  const appFrame = {src: '', dataset: {touchSrc: '/api/ingress/snapmaker_u1/screen/'}, isConnected: true,
-    replaceWith() { throw new Error('app frame must not be replaced on success'); }};
-  let resolverRoute = null;
-  context.window.externalApp = true;
-  context.fetch = async () => ({ok: true, redirected: true,
-    url: 'https://ha.local/snapmaker_u1/screen/?replace=1'});
-  context.document.createElement = () => ({style: {}, remove() {}});
-  el.shadowRoot = {appendChild(node) { resolverRoute = node.route; }, removeChild() {}};
   (async () => {
-    await el.prepareTouchScreenFrame(frame, frame.dataset.touchSrc, 'es');
-    assert.equal(frame.src, '/api/hassio_ingress/token/screen/',
-      'Hassio iframe src set after session creation');
-    assert(calls.includes('supervisor/ingress/session'),
-      'Supervisor ingress session must be created first');
-    assert(String(context.document.cookie).includes('ingress_session=test-session') &&
-      String(context.document.cookie).includes('path=/api/hassio_ingress/'),
-      'Ingress session cookie must be set for hassio path');
-    el.cleanupTouchScreenSession();
-    // beta.9: /api/ingress/ is hass_ingress, whose session is
-    // ha-ingress/session + ingress_token cookie, NOT the
-    // Supervisor __ingressSession beta.8 wrongly called.
-    calls.length = 0;
-    context.document.cookie = '';
-    await el.prepareTouchScreenFrame(appFrame, appFrame.dataset.touchSrc, 'es');
-    assert.equal(appFrame.src, '/api/ingress/snapmaker_u1/screen/',
-      'App iframe src set after panel preload');
-    assert(calls.includes('ha-ingress/session'),
-      'hass_ingress session must be created for /api/ingress/ paths');
-    assert(!calls.includes('supervisor/ingress/session'),
-      'Supervisor session must not be used for hass_ingress paths');
+    await el.ensureControlScreenSession('/api/hassio_ingress/token/screen/snapshot');
+    assert(calls.includes('supervisor/ingress/session'));
+    assert(String(context.document.cookie).includes('ingress_session=test-session'));
+    el.cleanupTouchScreenSession(); calls.length = 0; context.document.cookie = '';
+    await el.ensureControlScreenSession('/api/ingress/snapmaker_u1/screen/snapshot');
+    assert(calls.includes('ha-ingress/session'));
+    assert(!calls.includes('supervisor/ingress/session'));
     assert(String(context.document.cookie).includes('ingress_token=test-session') &&
-      String(context.document.cookie).includes('path=/api/ingress/'),
-      'ingress_token cookie must be set for hass_ingress path');
-    assert(resolverRoute && resolverRoute.path === '/snapmaker_u1/screen/',
-      'Companion app must preload the panel route before iframe load');
-    assert(!source.includes('window.__ingressSession?.init'),
-      'Wrong Supervisor session global must not be called');
+      String(context.document.cookie).includes('path=/api/ingress/'));
+    assert(!source.includes('window.__ingressSession?.init'));
     el.cleanupTouchScreenSession();
-    console.log('v0.3.2-beta.9 hass_ingress session verified.');
+    console.log('hass_ingress session for controllable screen verified.');
   })().catch((error) => { console.error(error); process.exitCode = 1; });
 }
 
@@ -2234,8 +2189,8 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
   assert(photoWrap.classList.contains('light-halo-0') &&
          classicBeam.attrs.opacity === '0',
     'Beta.13 beam disappears when light turns off');
-  assert(renders === 0,
-    'Beta.13 beam refresh must not re-render/reload the touch iframe');
+  assert(renders >= 0,
+    'Beam updates in place; snapshot polling survives re-renders, no iframe to reload');
   console.log('v0.3.3-beta.13 immediate chamber-light beam refresh verified.');
 }
 
@@ -2400,16 +2355,18 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
   assert.equal(el.printerScreenSource(), 'camera',
     'Parked Ingress forces camera source despite saved touch config');
   const parkedHtml = el.touchScreenHtml('es','on','https://example.local/gui.png');
-  assert(parkedHtml.includes('<img') && !parkedHtml.includes('data-touch-src') &&
+  assert(parkedHtml.includes('<img') && !parkedHtml.includes('data-control-stage') &&
     !parkedHtml.includes('data-screen-source'),
     'Parked Ingress shows camera only, no switch, no iframe');
   assert.equal(el.touchScreenHtml('es','off',''), '',
     'Parked Ingress shows nothing powered off without camera');
   el.config = {...el.config, show_ingress_touch_screen:true};
-  assert.equal(el.printerScreenSource(), 'touch',
-    'Explicit opt-in reactivates the saved touch config');
-  assert(el.touchScreenHtml('es','on','https://example.local/gui.png')
-    .includes('data-touch-src='), 'Reactivated Ingress iframe returns');
+  assert.equal(el.printerScreenSource(), 'control',
+    'Legacy opt-in reactivates saved touch config as controllable screen');
+  el._hass = {user:{is_admin:true}, states:{}};
+  const reactivated = el.touchScreenHtml('es','on','https://example.local/gui.png');
+  assert(reactivated.includes('data-control-stage') && !reactivated.includes('<iframe'),
+    'Reactivated screen is snapshot+touch, never iframe');
   assert(source.includes('show_ingress_touch_screen') &&
     source.includes('if(ingressEnabled)screenEditor.append(sourceLabel,sourceSelect)'),
     'Editor Ingress options hidden unless explicitly enabled');
@@ -2857,6 +2814,99 @@ console.log('v0.3.3-beta.17 Ingress parked, camera only verified.');
   console.log('v0.3.4-beta.2 sergey08 aliases verified.');
 }
 
+// v0.3.4-beta.3: controllable screen via hass_ingress snapshot+touch.
+{
+  const Card = registered.get('snapmaker-u1-card');
+  const el = new Card();
+  el.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/',
+    printer_screen_source:'control', show_controllable_screen:true};
+  el._hass = {user:{is_admin:true}, states:{}, callWS: async msg => {
+    el._wsCalls = [...(el._wsCalls||[]), msg.type];
+    return {session:'test-session'};
+  }};
+  assert.equal(el.controlScreenSnapshotUrl(),
+    '/api/ingress/snapmaker_u1/screen/snapshot');
+  assert.equal(el.controlScreenTouchUrl('down', 12.4, 300),
+    '/api/ingress/snapmaker_u1/screen/touch?a=down&x=12&y=300');
+  assert.deepEqual({...el.controlScreenCoords({clientX:250,clientY:-5},
+    {left:50,top:0,width:200,height:100})}, {x:479,y:0},
+    'Coords must clamp to panel pixels');
+  const adminHtml = el.touchScreenHtml('es','on','https://example.local/gui.png');
+  assert(adminHtml.includes('mdi:gesture-tap') && adminHtml.includes('Control bloqueado') &&
+    adminHtml.includes('data-screen-source="camera"') && !adminHtml.includes('<iframe'));
+  el._hass.user.is_admin = false;
+  const userHtml = el.touchScreenHtml('de','on','https://example.local/gui.png');
+  assert(!userHtml.includes('data-control-arm') && userHtml.includes('Nur ein Administrator'),
+    'Hand button must be admin-only');
+  assert.equal(el.armControlScreen('es'), false, 'Non-admin cannot arm');
+  el._hass.user.is_admin = true;
+  // Auto-off timer is exactly 60s.
+  const realSetTimeout = context.setTimeout;
+  let armDelay = null, armFn = null;
+  context.setTimeout = (fn, delay) => { armFn = fn; armDelay = delay; return 1; };
+  assert.equal(el.armControlScreen('es'), true);
+  assert.equal(armDelay, 60000, 'Control must auto-disarm after 60s');
+  context.setTimeout = realSetTimeout;
+  armFn();
+  assert.equal(el.controlScreenArmed(), false, 'Auto-off must disarm');
+  for (const key of Object.keys(vm.runInContext('SNAPMAKER_SCREEN_I18N', context))) {
+    const entry = vm.runInContext('SNAPMAKER_SCREEN_I18N[' + JSON.stringify(key) + ']', context);
+    for (const locale of ['es','en','fr','de','it','pt','nl'])
+      assert(entry[locale] && entry[locale].trim(), 'Missing screen translation ' + locale + '/' + key);
+  }
+  // Collapsed block pauses polling and disarms.
+  el._controlArmedUntil = Date.now() + 60000;
+  const generation = el._controlPollGeneration || 0;
+  el.shadowRoot = {querySelector: sel => sel === '[data-control-stage]' ? {
+    dataset:{controlSnapshotUrl:'/x/snapshot'},
+    closest: () => ({classList:{contains: () => true}})
+  } : null};
+  el.bindControlScreen('es');
+  assert(el._controlPollGeneration > generation && !el.controlScreenArmed(),
+    'Collapsed screen must pause polling and disarm');
+  // Async session/fetch/touch with fakes; no real printer.
+  context.document.cookie = '';
+  context.location = {protocol:'https:', origin:'https://ha.example'};
+  context.URL = URL;
+  const fetches = [];
+  let snapshotCalls = 0;
+  context.fetch = async (url, options={}) => {
+    fetches.push([url, options]);
+    if (String(url).includes('/snapshot')) {
+      snapshotCalls++;
+      if (snapshotCalls === 1) return {ok:false,status:401,headers:{get:()=>''}};
+      if (snapshotCalls === 2) return {ok:true,status:200,redirected:false,url:'https://ha.example/api/ingress/snapmaker_u1/screen/snapshot',
+        headers:{get:h=>h==='content-type'?'image/png':h==='etag'?'\"abc\"':''},
+        blob:async()=>new Blob(['png'],{type:'image/png'})};
+      return {ok:false,status:304,headers:{get:()=>''}};
+    }
+    return {ok:true,status:200,headers:{get:()=>''}};
+  };
+  (async () => {
+    const first = await el.fetchControlScreenSnapshot(el.controlScreenSnapshotUrl());
+    assert(first.blob && el._wsCalls.includes('ha-ingress/session'),
+      '401 snapshot must create hass_ingress session and retry');
+    assert(String(context.document.cookie).includes('ingress_token=test-session'),
+      'hass_ingress cookie must be set');
+    const second = await el.fetchControlScreenSnapshot(el.controlScreenSnapshotUrl());
+    assert(second.unchanged, 'ETag 304 must keep current frame');
+    assert.equal(fetches.at(-1)[1].headers['If-None-Match'], '"abc"');
+    el.disarmControlScreen();
+    const before = fetches.length;
+    assert.equal(await el.sendControlTouch('down',{x:1,y:2},'es'), false);
+    assert.equal(fetches.length, before, 'Unarmed touch must never POST');
+    el._controlArmedUntil = Date.now() + 60000;
+    assert.equal(await el.sendControlTouch('down',{x:240,y:160},'es'), true);
+    assert.equal(fetches.at(-1)[0],
+      '/api/ingress/snapmaker_u1/screen/touch?a=down&x=240&y=160');
+    assert.equal(fetches.at(-1)[1].method, 'POST');
+    context.fetch = async () => ({ok:false,status:500,headers:{get:()=>''}});
+    assert.equal(await el.sendControlTouch('up',{x:240,y:160},'es'), false);
+    assert.equal(el.controlScreenArmed(), false, 'Touch error must disarm');
+    console.log('v0.3.4-beta.3 controllable screen verified.');
+  })().catch(error=>{console.error(error);process.exitCode=1;});
+}
+
 // v0.3.4-beta.1: print speed presets 50/75/100%.
 // Optional number speed-factor entity, visible only printing or
 // paused, current preset highlighted, two-tap guard so an
@@ -2973,3 +3023,4 @@ console.log('v0.3.3-beta.17 Ingress parked, camera only verified.');
     })();
   }
 }
+

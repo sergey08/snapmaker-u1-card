@@ -49,6 +49,28 @@ const SNAPMAKER_SPOOL_I18N={
  spoolmanHelp:{es:"La bobina se identifica primero por el UID exacto de su etiqueta contra Spoolman. El ID configurado solo es respaldo cuando no hay UID; si no utilizas Spoolman, déjalo vacío.",en:"The spool is identified first by its exact tag UID against Spoolman. The configured ID is only a fallback when there is no UID; leave it empty if you do not use Spoolman.",fr:"La bobine est identifiée d’abord par l’UID exact de son étiquette dans Spoolman. L’ID configuré ne sert que sans UID ; laissez vide sans Spoolman.",de:"Die Spule wird zuerst über ihre exakte Tag-UID in Spoolman identifiziert. Die konfigurierte ID ist nur Ersatz ohne UID; ohne Spoolman leer lassen.",it:"La bobina viene identificata prima con l’UID esatto dell’etichetta in Spoolman. L’ID configurato è solo riserva senza UID; lascia vuoto senza Spoolman.",pt:"A bobina é identificada primeiro pelo UID exato da etiqueta no Spoolman. O ID configurado é apenas reserva sem UID; deixe vazio sem Spoolman.",nl:"De spoel wordt eerst geïdentificeerd via de exacte tag-UID in Spoolman. Het geconfigureerde ID is alleen reserve zonder UID; laat leeg zonder Spoolman."}
 };
 function snapmakerSpoolText(key,lang){const e=SNAPMAKER_SPOOL_I18N[key]||{};return e[lang]||e.en||e.es||key;}
+
+// v0.3.4-beta.3: controllable printer screen via hass_ingress.
+// Snapshot + touch are separate small operations (learned from
+// Ironoxx's mechanism, implemented here from scratch); no iframe
+// and no printer web page is embedded.
+const SNAPMAKER_SCREEN_I18N={
+ camera:{es:"Cámara (imagen)",en:"Camera (image)",fr:"Caméra (image)",de:"Kamera (Bild)",it:"Fotocamera (immagine)",pt:"Câmara (imagem)",nl:"Camera (afbeelding)"},
+ control:{es:"Pantalla controlable",en:"Controllable screen",fr:"Écran contrôlable",de:"Steuerbarer Bildschirm",it:"Schermo controllabile",pt:"Ecrã controlável",nl:"Bestuurbaar scherm"},
+ toggle:{es:"Mostrar pantalla controlable vía Ingress (experimental)",en:"Show controllable screen via Ingress (experimental)",fr:"Afficher l’écran contrôlable via Ingress (expérimental)",de:"Steuerbaren Bildschirm über Ingress anzeigen (experimentell)",it:"Mostra schermo controllabile via Ingress (sperimentale)",pt:"Mostrar ecrã controlável via Ingress (experimental)",nl:"Bestuurbaar scherm via Ingress tonen (experimenteel)"},
+ arm:{es:"Controlar pantalla",en:"Control screen",fr:"Contrôler l’écran",de:"Bildschirm steuern",it:"Controlla schermo",pt:"Controlar ecrã",nl:"Scherm bedienen"},
+ locked:{es:"Control bloqueado",en:"Control locked",fr:"Contrôle verrouillé",de:"Steuerung gesperrt",it:"Controllo bloccato",pt:"Controlo bloqueado",nl:"Bediening vergrendeld"},
+ active:{es:"Control activo",en:"Control active",fr:"Contrôle actif",de:"Steuerung aktiv",it:"Controllo attivo",pt:"Controlo ativo",nl:"Bediening actief"},
+ adminOnly:{es:"Solo un administrador puede controlar la pantalla.",en:"Only an administrator can control the screen.",fr:"Seul un administrateur peut contrôler l’écran.",de:"Nur ein Administrator kann den Bildschirm steuern.",it:"Solo un amministratore può controllare lo schermo.",pt:"Só um administrador pode controlar o ecrã.",nl:"Alleen een beheerder kan het scherm bedienen."},
+ error:{es:"No se pudo cargar la pantalla controlable. Revisa el panel Ingress, que el firmware paxx12 tenga Remote Screen activado y vuelve a intentarlo.",en:"The controllable screen could not load. Check the Ingress panel, that paxx12 firmware has Remote Screen enabled, and try again.",fr:"Impossible de charger l’écran contrôlable. Vérifie le panneau Ingress, que le firmware paxx12 a Remote Screen activé, puis réessaie.",de:"Der steuerbare Bildschirm konnte nicht geladen werden. Prüfe das Ingress-Panel, ob Remote Screen in der paxx12-Firmware aktiviert ist, und versuche es erneut.",it:"Impossibile caricare lo schermo controllabile. Controlla il pannello Ingress, che il firmware paxx12 abbia Remote Screen attivo, e riprova.",pt:"Não foi possível carregar o ecrã controlável. Verifica o painel Ingress, se o firmware paxx12 tem Remote Screen ativado, e tenta novamente.",nl:"Het bestuurbaar scherm kon niet laden. Controleer het Ingress-paneel, of Remote Screen in de paxx12-firmware aanstaat, en probeer opnieuw."},
+ touchError:{es:"No se pudo enviar el toque a la pantalla.",en:"The touch could not be sent to the screen.",fr:"Impossible d’envoyer le toucher à l’écran.",de:"Die Berührung konnte nicht an den Bildschirm gesendet werden.",it:"Impossibile inviare il tocco allo schermo.",pt:"Não foi possível enviar o toque para o ecrã.",nl:"De aanraking kon niet naar het scherm worden gestuurd."},
+ fallback:{es:"Usar cámara GUI",en:"Use GUI camera",fr:"Utiliser la caméra GUI",de:"GUI-Kamera verwenden",it:"Usa fotocamera GUI",pt:"Usar câmara GUI",nl:"GUI-camera gebruiken"},
+ off:{es:"La pantalla controlable no está disponible con la impresora apagada",en:"The controllable screen is not available while the printer is powered off",fr:"L’écran contrôlable n’est pas disponible imprimante éteinte",de:"Der steuerbare Bildschirm ist bei ausgeschaltetem Drucker nicht verfügbar",it:"Lo schermo controllabile non è disponibile a stampante spenta",pt:"O ecrã controlável não está disponível com a impressora desligada",nl:"Het bestuurbaar scherm is niet beschikbaar als de printer uit staat"},
+ help:{es:"Elige la cámara GUI o la pantalla controlable detectada. Requiere firmware paxx12 con Remote Screen y un panel hass_ingress con require_admin: true; sin eso, ocultar el botón no es seguridad.",en:"Choose the GUI camera or the detected controllable screen. Requires paxx12 firmware with Remote Screen and a hass_ingress panel with require_admin: true; without that, hiding the button is not security.",fr:"Choisis la caméra GUI ou l’écran contrôlable détecté. Nécessite le firmware paxx12 avec Remote Screen et un panneau hass_ingress avec require_admin: true ; sans cela, masquer le bouton n’est pas une sécurité.",de:"Wähle die GUI-Kamera oder den erkannten steuerbaren Bildschirm. Erfordert paxx12-Firmware mit Remote Screen und ein hass_ingress-Panel mit require_admin: true; ohne das ist ein versteckter Button keine Sicherheit.",it:"Scegli la fotocamera GUI o lo schermo controllabile rilevato. Richiede firmware paxx12 con Remote Screen e un pannello hass_ingress con require_admin: true; senza, nascondere il pulsante non è sicurezza.",pt:"Escolhe a câmara GUI ou o ecrã controlável detetado. Requer firmware paxx12 com Remote Screen e um painel hass_ingress com require_admin: true; sem isso, esconder o botão não é segurança.",nl:"Kies de GUI-camera of het gedetecteerde bestuurbaar scherm. Vereist paxx12-firmware met Remote Screen en een hass_ingress-paneel met require_admin: true; zonder dat is een verborgen knop geen beveiliging."},
+ parkedHelp:{es:"Pantalla de la impresora como cámara. La pantalla controlable es experimental y está desactivada; actívala en Mostrar pantalla controlable vía Ingress (experimental).",en:"Printer screen as camera. The controllable screen is experimental and off; enable it under Show controllable screen via Ingress (experimental).",fr:"Écran de l’imprimante en caméra. L’écran contrôlable est expérimental et désactivé ; active-le dans Afficher l’écran contrôlable via Ingress (expérimental).",de:"Druckerbildschirm als Kamera. Der steuerbare Bildschirm ist experimentell und aus; aktiviere ihn unter Steuerbaren Bildschirm über Ingress anzeigen (experimentell).",it:"Schermo stampante come fotocamera. Lo schermo controllabile è sperimentale e disattivato; attivalo in Mostra schermo controllabile via Ingress (sperimentale).",pt:"Ecrã da impressora como câmara. O ecrã controlável é experimental e está desligado; ativa-o em Mostrar ecrã controlável via Ingress (experimental).",nl:"Printerscherm als camera. Het bestuurbaar scherm is experimenteel en uit; zet het aan bij Bestuurbaar scherm via Ingress tonen (experimenteel)."},
+ path:{es:"Pantalla controlable (ruta Ingress, opcional)",en:"Controllable screen (Ingress path, optional)",fr:"Écran contrôlable (chemin Ingress, facultatif)",de:"Steuerbarer Bildschirm (Ingress-Pfad, optional)",it:"Schermo controllabile (percorso Ingress, facoltativo)",pt:"Ecrã controlável (caminho Ingress, opcional)",nl:"Bestuurbaar scherm (Ingress-pad, optioneel)"}
+};
+function snapmakerScreenText(key,lang){const e=SNAPMAKER_SCREEN_I18N[key]||{};return e[lang]||e.en||e.es||key;}
 function snapmakerUidTokens(value){
   if(Array.isArray(value)&&value.length&&value.every(v=>Number.isInteger(Number(v))&&Number(v)>=0&&Number(v)<=255))
     return [value.map(v=>Number(v).toString(16).padStart(2,"0")).join("").toUpperCase()];
@@ -273,6 +295,13 @@ class SnapmakerU1Card extends HTMLElement {
     if(changed&&!this.touchScreenActive(hass))this.render();
   }
   connectedCallback() {
+    if(!this._controlVisibilityHandler){
+      this._controlVisibilityHandler=()=>{
+        if(document.hidden){this.stopControlScreenPolling?.();this.disarmControlScreen?.();}
+        else if(this.config&&this._hass)this.render();
+      };
+      document.addEventListener("visibilitychange",this._controlVisibilityHandler);
+    }
     if(!this._energyRefreshTimer)this._energyRefreshTimer=setInterval(()=>{if(this.config&&this._hass&&!this.touchScreenActive(this._hass))this.render();},10000);
     if(!this._cameraRefreshTimer)this._cameraRefreshTimer=setInterval(()=>{
       const img=this.shadowRoot?.querySelector(".camera-panel img.camera-image");
@@ -287,6 +316,9 @@ class SnapmakerU1Card extends HTMLElement {
     },2500);
   }
   disconnectedCallback() {
+    this.stopControlScreenPolling?.();this.disarmControlScreen?.();
+    if(this._controlBlobUrl){URL.revokeObjectURL(this._controlBlobUrl);this._controlBlobUrl="";}
+    if(this._controlVisibilityHandler){document.removeEventListener("visibilitychange",this._controlVisibilityHandler);this._controlVisibilityHandler=null;}
     this.cleanupTouchScreenSession();
     if(this._fullscreenRenderListener){document.removeEventListener("fullscreenchange",this._fullscreenRenderListener);this._fullscreenRenderListener=null;}
     if(this._cameraRefreshTimer){clearInterval(this._cameraRefreshTimer);this._cameraRefreshTimer=null;}
@@ -501,25 +533,42 @@ class SnapmakerU1Card extends HTMLElement {
     const value=Number(this.config?.touch_screen_aspect_ratio);
     return Number.isFinite(value)&&value>=20&&value<=200?value:60;
   }
-  // Ingress touch screen parked (v0.3.3-beta.17, Ivan's choice):
-  // the hass_ingress session never loaded reliably in his app, so
-  // the printer screen is camera-only by default. Nothing is
-  // deleted: show_ingress_touch_screen:true reactivates the
-  // selector, editor options and iframe exactly as before, and
-  // existing printer_screen_source/touch_screen_url config is
-  // kept untouched for that future.
+  // Controllable screen (v0.3.4-beta.3 prototype, Ivan's choice):
+  // snapshot + touch through the existing hass_ingress panel,
+  // no iframe. Opt-in only; the legacy parked-iframe opt-in also
+  // enables this source so saved touch config keeps working, and
+  // printer_screen_source:"touch" is read as "control".
   ingressTouchEnabled(){
-    return this.config?.show_ingress_touch_screen===true;
+    return this.config?.show_controllable_screen===true||this.config?.show_ingress_touch_screen===true;
   }
+  controllableScreenEnabled(){return this.ingressTouchEnabled();}
   printerScreenSource(){
     if(!this.ingressTouchEnabled())return "camera";
-    if(this._screenSource==="camera"||this._screenSource==="touch")return this._screenSource;
+    if(this._screenSource==="camera"||this._screenSource==="control")return this._screenSource;
     if(this.config?.printer_screen_source==="camera")return "camera";
-    if(this.config?.printer_screen_source==="touch")return this.touchScreenUrl()?"touch":"camera";
-    // Unset: a detected/configured Ingress touch screen is the
-    // usable screen, so it wins; the block switch and the editor
-    // still offer the screen camera whenever both exist.
-    return this.touchScreenUrl()?"touch":"camera";
+    if(["control","touch"].includes(this.config?.printer_screen_source))return this.touchScreenUrl()?"control":"camera";
+    return this.touchScreenUrl()?"control":"camera";
+  }
+  controlScreenBaseUrl(){
+    const url=this.touchScreenUrl();
+    if(!url)return "";
+    return url.replace(/\/(?:snapshot|touch)\/?$/,"/").replace(/\/?$/,"/");
+  }
+  controlScreenSnapshotUrl(){const b=this.controlScreenBaseUrl();return b?b+"snapshot":"";}
+  controlScreenTouchUrl(action,x,y){
+    const b=this.controlScreenBaseUrl();if(!b)return "";
+    return b+"touch?a="+encodeURIComponent(action)+"&x="+Math.round(x)+"&y="+Math.round(y);
+  }
+  controlScreenIsAdmin(){return this._hass?.user?.is_admin===true;}
+  controlScreenArmed(){return this.controlScreenIsAdmin()&&Number(this._controlArmedUntil||0)>Date.now();}
+  controlScreenCoords(event,rect){
+    const width=Number(this._controlNaturalWidth)||480;
+    const height=Number(this._controlNaturalHeight)||320;
+    const clamp=(v,max)=>Math.max(0,Math.min(max-1,Math.round(v)));
+    return {
+      x:clamp((Number(event.clientX)-rect.left)/Math.max(1,rect.width)*width,width),
+      y:clamp((Number(event.clientY)-rect.top)/Math.max(1,rect.height)*height,height)
+    };
   }
   // Ingress session handling (beta.9, corrected after reading the
   // real addon-iframe-card and hass_ingress sources line by line):
@@ -643,82 +692,202 @@ class SnapmakerU1Card extends HTMLElement {
     this._ingressSessionHeld=false;
     this._touchScreenPreparedUrl="";
   }
-  async prepareTouchScreenFrame(frame,url,lang){
-    if(!frame||!url||frame.src)return;
-    if(this._touchScreenPreparingUrl===url)return;
-    this._touchScreenPreparingUrl=url;
-    try{
-      const kind=this.ingressKind(url);
-      if(kind==="hassio")await this.createHassioIngressSession();
-      else if(kind==="ingress")await this.prepareIngressPanel(url);
-      if(this._touchScreenPreparingUrl!==url||!frame.isConnected&&frame.dataset?.touchSrc!==url)return;
-      frame.src=url;
-      this._touchScreenPreparedUrl=url;
-      if(kind){
-        if(this._ingressKeepAliveTimer)clearInterval(this._ingressKeepAliveTimer);
-        this._ingressKeepAliveTimer=setInterval(async()=>{
-          try{
-            if(kind==="hassio")await this.validateHassioIngressSession();
-            else await this.validateHaIngressSession();
-          }catch(error){}
-        },60000);
-        const connection=this._hass?.connection;
-        if(connection?.addEventListener&&connection!==this._ingressConnection){
-          this._ingressConnection=connection;
-          this._ingressReconnectHandler=async()=>{
-            try{
-              if(kind==="hassio")await this.validateHassioIngressSession();
-              else await this.prepareIngressPanel(url);
-            }catch(error){}
-            const current=this.shadowRoot?.querySelector("iframe[data-touch-src]");
-            if(current?.src)current.src=current.src;
-          };
-          connection.addEventListener("ready",this._ingressReconnectHandler);
-        }
-      }
-    }catch(error){
-      console.error("Snapmaker U1 Ingress touch screen failed to load",error?.code||error?.message||error);
-      const message=snapmakerText("No se pudo cargar la pantalla táctil Ingress. Revisa el panel Ingress y vuelve a intentarlo.",lang,"The Ingress touch screen could not load. Check the Ingress panel and try again.");
-      const note=document.createElement("p");
-      note.className="touch-screen-error";note.textContent=message;
-      frame.replaceWith(note);
-    }finally{
-      if(this._touchScreenPreparingUrl===url)this._touchScreenPreparingUrl="";
+  stopControlScreenPolling(){
+    this._controlPollGeneration=(this._controlPollGeneration||0)+1;
+    if(this._controlPollTimer){clearTimeout(this._controlPollTimer);this._controlPollTimer=null;}
+    this._controlPollingUrl="";
+  }
+  disarmControlScreen(){
+    this._controlArmedUntil=0;
+    if(this._controlArmTimer){clearTimeout(this._controlArmTimer);this._controlArmTimer=null;}
+    this.syncControlScreenUi();
+  }
+  syncControlScreenUi(){
+    const root=this.shadowRoot;if(!root?.querySelector)return;
+    const armed=this.controlScreenArmed();
+    const button=root.querySelector("[data-control-arm]");
+    if(button){button.classList?.toggle?.("active",armed);button.setAttribute?.("aria-pressed",String(armed));}
+    const status=root.querySelector("[data-control-status]");
+    if(status&&this._controlLang)status.textContent=snapmakerScreenText(armed?"active":"locked",this._controlLang);
+    const stage=root.querySelector("[data-control-stage]");
+    stage?.classList?.toggle?.("armed",armed);
+  }
+  armControlScreen(lang){
+    if(!this.controlScreenIsAdmin())return false;
+    if(this.controlScreenArmed()){this.disarmControlScreen();return false;}
+    this._controlLang=lang;
+    this._controlArmedUntil=Date.now()+60000;
+    if(this._controlArmTimer)clearTimeout(this._controlArmTimer);
+    this._controlArmTimer=setTimeout(()=>this.disarmControlScreen(),60000);
+    this.syncControlScreenUi();
+    return true;
+  }
+  async ensureControlScreenSession(url){
+    const kind=this.ingressKind(url);
+    if(kind==="hassio")await this.createHassioIngressSession();
+    else if(kind==="ingress")await this.createHaIngressSession();
+    if(kind&&!this._ingressKeepAliveTimer){
+      this._ingressKeepAliveTimer=setInterval(async()=>{
+        try{
+          if(kind==="hassio")await this.validateHassioIngressSession();
+          else await this.validateHaIngressSession();
+        }catch(error){}
+      },60000);
     }
+  }
+  async fetchControlScreenSnapshot(url,retried=false){
+    const headers={};
+    if(this._controlEtag)headers["If-None-Match"]=this._controlEtag;
+    const response=await fetch(url,{credentials:"same-origin",cache:"no-store",headers});
+    const type=String(response.headers?.get?.("content-type")||"");
+    const redirectedToPanel=response.redirected&&!/\/screen\/snapshot(?:\?|$)/.test(new URL(response.url).pathname);
+    if((response.status===401||response.status===403||redirectedToPanel||type.includes("text/html"))&&!retried){
+      await this.ensureControlScreenSession(url);
+      return this.fetchControlScreenSnapshot(url,true);
+    }
+    if(response.status===304)return {unchanged:true};
+    if(!response.ok)throw new Error("snapshot HTTP "+response.status);
+    if(type&&!type.startsWith("image/"))throw new Error("snapshot not image: "+type);
+    const blob=await response.blob();
+    if(!blob?.size)throw new Error("snapshot empty");
+    this._controlEtag=response.headers?.get?.("etag")||"";
+    return {blob};
+  }
+  async pollControlScreen(url,lang,generation){
+    if(generation!==this._controlPollGeneration)return;
+    const started=Date.now();
+    try{
+      if(!this._controlSessionReadyUrl||this._controlSessionReadyUrl!==url){
+        await this.ensureControlScreenSession(url);
+        this._controlSessionReadyUrl=url;
+      }
+      const result=await this.fetchControlScreenSnapshot(url);
+      if(generation!==this._controlPollGeneration)return;
+      if(result.blob){
+        const nextUrl=URL.createObjectURL(result.blob);
+        const previous=this._controlBlobUrl;
+        this._controlBlobUrl=nextUrl;
+        const img=this.shadowRoot?.querySelector?.("[data-control-screen-img]");
+        if(img){img.src=nextUrl;img.hidden=false;}
+        const error=this.shadowRoot?.querySelector?.("[data-control-error]");
+        if(error)error.hidden=true;
+        if(previous&&previous!==nextUrl)setTimeout(()=>URL.revokeObjectURL(previous),1000);
+      }
+      this._controlError="";
+    }catch(error){
+      if(generation!==this._controlPollGeneration)return;
+      this._controlSessionReadyUrl="";
+      this._controlError=String(error?.message||error);
+      const box=this.shadowRoot?.querySelector?.("[data-control-error]");
+      if(box){box.hidden=false;const text=box.querySelector("[data-control-error-text]");if(text)text.textContent=snapmakerScreenText("error",lang);}
+      console.error("Snapmaker U1 controllable screen snapshot failed",this._controlError);
+    }
+    if(generation!==this._controlPollGeneration)return;
+    const fast=Number(this._controlFastUntil||0)>Date.now();
+    const delay=Math.max(50,(fast?200:700)-(Date.now()-started));
+    this._controlPollTimer=setTimeout(()=>this.pollControlScreen(url,lang,generation),delay);
+  }
+  startControlScreenPolling(url,lang){
+    if(!url)return;
+    this._controlLang=lang;
+    if(this._controlPollingUrl===url&&this._controlPollTimer)return;
+    this.stopControlScreenPolling();
+    this._controlPollingUrl=url;
+    const generation=this._controlPollGeneration;
+    this.pollControlScreen(url,lang,generation);
+  }
+  async sendControlTouch(action,coords,lang){
+    if(!this.controlScreenArmed())return false;
+    const url=this.controlScreenTouchUrl(action,coords.x,coords.y);
+    if(!url)return false;
+    const run=async()=>{
+      let response=await fetch(url,{method:"POST",credentials:"same-origin",cache:"no-store",keepalive:true});
+      if(response.status===401||response.status===403){
+        await this.ensureControlScreenSession(url);
+        response=await fetch(url,{method:"POST",credentials:"same-origin",cache:"no-store",keepalive:true});
+      }
+      if(!response.ok)throw new Error("touch HTTP "+response.status);
+      this._controlFastUntil=Date.now()+4000;
+      return true;
+    };
+    this._controlTouchQueue=(this._controlTouchQueue||Promise.resolve()).then(run,run);
+    try{return await this._controlTouchQueue;}
+    catch(error){
+      console.error("Snapmaker U1 controllable screen touch failed",error?.message||error);
+      this.disarmControlScreen();
+      const box=this.shadowRoot?.querySelector?.("[data-control-error]");
+      if(box){box.hidden=false;const text=box.querySelector("[data-control-error-text]");if(text)text.textContent=snapmakerScreenText("touchError",lang);}
+      return false;
+    }
+  }
+  bindControlScreen(lang){
+    const root=this.shadowRoot;if(!root?.querySelector)return;
+    const stage=root.querySelector("[data-control-stage]");
+    if(!stage){this.stopControlScreenPolling();this.disarmControlScreen();return;}
+    const section=stage.closest?.(".u1-block");
+    const visible=!this.preview&&!section?.classList?.contains("collapsed")&&!(typeof document!=="undefined"&&document.hidden);
+    if(!visible){this.stopControlScreenPolling();this.disarmControlScreen();return;}
+    this._controlLang=lang;
+    this.startControlScreenPolling(stage.dataset.controlSnapshotUrl,lang);
+    const arm=root.querySelector("[data-control-arm]");
+    arm?.addEventListener("click",()=>this.armControlScreen(lang));
+    const img=root.querySelector("[data-control-screen-img]");
+    if(img){
+      if(this._controlBlobUrl&&!img.src)img.src=this._controlBlobUrl;
+      img.addEventListener("load",()=>{
+        if(img.naturalWidth)this._controlNaturalWidth=img.naturalWidth;
+        if(img.naturalHeight)this._controlNaturalHeight=img.naturalHeight;
+      });
+    }
+    let pointerId=null,lastMove=0;
+    const coordsFor=event=>this.controlScreenCoords(event,stage.getBoundingClientRect());
+    stage.addEventListener("pointerdown",event=>{
+      if(!this.controlScreenArmed()||pointerId!==null)return;
+      event.preventDefault();pointerId=event.pointerId;
+      stage.setPointerCapture?.(pointerId);
+      this.sendControlTouch("down",coordsFor(event),lang);
+    });
+    stage.addEventListener("pointermove",event=>{
+      if(!this.controlScreenArmed()||pointerId!==event.pointerId)return;
+      const now=Date.now();if(now-lastMove<50)return;lastMove=now;
+      event.preventDefault();
+      this.sendControlTouch("move",coordsFor(event),lang);
+    });
+    const finish=event=>{
+      if(pointerId!==event.pointerId)return;
+      pointerId=null;
+      if(this.controlScreenArmed())this.sendControlTouch("up",coordsFor(event),lang);
+    };
+    stage.addEventListener("pointerup",finish);
+    stage.addEventListener("pointercancel",finish);
+    this.syncControlScreenUi();
   }
   touchScreenHtml(lang,powerState,guiCameraUrl){
     const url=this.ingressTouchEnabled()?this.touchScreenUrl():"";
     const source=this.printerScreenSource();
-    const showTouch=source==="touch"&&url;
+    const showControl=source==="control"&&url;
     if(!url&&!guiCameraUrl)return "";
-    if(powerState==="off"&&showTouch){
-      const message=snapmakerText("La pantalla táctil no está disponible con la impresora apagada",lang,"The touch screen is not available while the printer is powered off");
-      return `<div class="gui-screen touch-screen touch-screen-off">${this.screenSourceSwitchHtml(lang,source,url,guiCameraUrl)}<p>${this.esc(message)}</p></div>`;
+    if(powerState==="off"&&showControl){
+      return `<div class="gui-screen touch-screen touch-screen-off">${this.screenSourceSwitchHtml(lang,source,url,guiCameraUrl)}<p>${this.esc(snapmakerScreenText("off",lang))}</p></div>`;
     }
-    if(showTouch){
-      const label=snapmakerText("Pantalla táctil",lang,"Touch screen");
-      // data-touch-src, not src: the iframe only loads once its
-      // block is expanded (lazy), wired after blocks assemble.
-      return `<div class="gui-screen touch-screen">${this.screenSourceSwitchHtml(lang,source,url,guiCameraUrl)}<iframe data-touch-src="${this.esc(url)}" title="${this.esc(label)}" allow="fullscreen" style="aspect-ratio:100/${this.touchScreenAspectRatio()}"></iframe></div>`;
+    if(showControl){
+      const admin=this.controlScreenIsAdmin();
+      const armed=this.controlScreenArmed();
+      const label=snapmakerScreenText("control",lang);
+      const snapshot=this.controlScreenSnapshotUrl();
+      return `<div class="gui-screen touch-screen control-screen">${this.screenSourceSwitchHtml(lang,source,url,guiCameraUrl)}<div class="control-toolbar">${admin?`<button type="button" data-control-arm class="${armed?"active":""}" aria-pressed="${armed}" title="${this.esc(snapmakerScreenText("arm",lang))}"><ha-icon icon="mdi:gesture-tap"></ha-icon><span>${this.esc(snapmakerScreenText("arm",lang))}</span></button>`:""}<span data-control-status role="status">${this.esc(snapmakerScreenText(armed?"active":"locked",lang))}</span></div>${admin?"":`<p class="control-note">${this.esc(snapmakerScreenText("adminOnly",lang))}</p>`}<div class="control-stage ${armed?"armed":""}" data-control-stage data-control-snapshot-url="${this.esc(snapshot)}"><img data-control-screen-img alt="${this.esc(label)}" draggable="false" ${this._controlBlobUrl?`src="${this.esc(this._controlBlobUrl)}"`:"hidden"}></div><div class="control-error" data-control-error ${this._controlError?"":"hidden"}><p data-control-error-text>${this.esc(snapmakerScreenText("error",lang))}</p>${guiCameraUrl?`<button type="button" data-screen-source="camera">${this.esc(snapmakerScreenText("fallback",lang))}</button>`:""}</div></div>`;
     }
     if(!guiCameraUrl)return "";
     return `<div class="gui-screen">${this.screenSourceSwitchHtml(lang,source,url,guiCameraUrl)}<img src="${this.esc(guiCameraUrl)}" alt="Snapmaker U1 GUI" loading="lazy" style="display:block;width:100%;height:auto;max-height:400px;object-fit:contain;margin-top:10px;border-radius:8px"></div>`;
   }
   screenSourceSwitchHtml(lang,source,url,guiCameraUrl){
     if(!url||!guiCameraUrl)return "";
-    const cameraLabel=snapmakerText("Cámara (imagen)",lang,"Camera (image)");
-    const touchLabel=snapmakerText("Pantalla táctil Ingress",lang,"Ingress touch screen");
-    return `<div class="screen-source-switch" role="group"><button type="button" data-screen-source="camera" class="${source==="camera"?"active":""}" aria-pressed="${source==="camera"}">${this.esc(cameraLabel)}</button><button type="button" data-screen-source="touch" class="${source==="touch"?"active":""}" aria-pressed="${source==="touch"}">${this.esc(touchLabel)}</button></div>`;
+    return `<div class="screen-source-switch" role="group"><button type="button" data-screen-source="camera" class="${source==="camera"?"active":""}" aria-pressed="${source==="camera"}">${this.esc(snapmakerScreenText("camera",lang))}</button><button type="button" data-screen-source="control" class="${source==="control"?"active":""}" aria-pressed="${source==="control"}">${this.esc(snapmakerScreenText("control",lang))}</button></div>`;
   }
   touchScreenActive(hass){
-    // While the embedded screen is open, re-rendering would reload
-    // the iframe and lose the user's place, so state-driven
-    // re-renders pause until the block is collapsed or the printer
-    // power state changes.
-    if(!this._touchScreenOpen)return false;
-    const powerEntity=this.resolvePowerSwitchEntity();
-    const powerState=powerEntity?hass?.states?.[powerEntity]?.state:"";
-    return powerState===this._touchScreenPowerState;
+    // Snapshot polling survives re-renders (blob URL and timers
+    // live on the element), so state renders no longer pause.
+    return false;
   }
   resolvePowerSwitchEntity(){
     const c=this.config||{};
@@ -1780,7 +1949,7 @@ ${heads}
       .electricity{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:11px}.electricity-usage,.electricity-costs{display:flex;flex-wrap:wrap;gap:8px;width:100%}.electricity-costs span{flex:1 1 80px;min-width:0}@media(max-width:550px){.electricity-costs{flex-wrap:nowrap;gap:5px}.electricity-costs span{font-size:10px;padding:7px 5px;white-space:nowrap;text-align:center}}.electricity span{background:#162c3e;border:1px solid #33495c;border-radius:8px;padding:8px}.chart-toggle-row{margin-top:9px}.chart-visibility-toggle{padding:7px 11px;background:var(--u1-tile,#172a3a);border:1px solid var(--u1-line,#33495c);color:var(--u1-text,#edf5ff);border-radius:8px;font:inherit;font-size:11px;cursor:pointer}.chart-visibility-toggle:focus-visible{outline:2px solid var(--u1-accent,#65c9ff);outline-offset:2px}.filament-check{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:11px}.filament-check span{padding:6px 8px;border-radius:7px;background:#193b30}.filament-check .low{background:#603223;color:#ffe3bf}.compact{padding:11px!important}.compact .top{margin-bottom:2px}.compact .title{font-size:14px;letter-spacing:.055em}.compact .status{font-size:11px}.compact .metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:3px}.compact .metric{padding:5px 4px;border-radius:7px}.compact .metric label{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.compact .metric b{font-size:11px;white-space:nowrap}.compact .electricity{gap:4px;margin-top:5px;font-size:10px}.compact .electricity span{padding:5px}.compact .printer-controls{gap:4px;margin-top:6px}.compact .printer-action{padding:6px 2px;font-size:10px;gap:2px;border-radius:7px}.compact .printer-action span{font-size:16px}.compact .preview-panel,.compact .camera-panel,.compact .inventory{margin-top:5px;padding:7px;border-radius:8px}.compact .filament-check{margin-top:4px;gap:4px}.compact .bar{margin-top:7px}.compact .foot{font-size:10px}.compact .inventory[open]{padding:8px}@media(max-width:350px){.compact .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
       .preview-panel{margin-top:10px;border:1px solid #344b5e;border-radius:10px;padding:10px;background:#102131}.preview-panel summary{cursor:pointer;font-size:12px;font-weight:650}.preview-body{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px;color:#b5c7d8;font-size:12px}.preview-body img{width:100%;max-height:260px;object-fit:contain;border-radius:8px;background:#06121b}.preview-body strong{max-width:100%;overflow-wrap:anywhere}.preview-body small{color:#a7bece}.printer-warnings{margin-top:10px;padding:10px;border:1px solid #d48b50;border-radius:10px;background:#4b2b20;color:#ffe1c1;font-size:12px}.job-summary{display:flex;align-items:center;gap:10px;margin-top:10px;padding:9px;border:1px solid #304658;border-radius:10px;background:#132536;min-width:0}.job-summary img{width:70px;height:70px;object-fit:contain;border-radius:7px;background:#081522}.job-summary>div{display:flex;flex-direction:column;gap:4px;min-width:0}.job-summary small,.job-summary span{font-size:11px;color:#a7bece}.job-summary strong{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.camera-panel{margin-top:10px;border:1px solid #344b5e;border-radius:10px;padding:10px;background:#102131}.camera-panel summary{cursor:pointer;font-size:12px;font-weight:650}.energy-charts{margin:10px 0;padding:12px;border:1px solid var(--divider-color,#344b5e);border-radius:12px;background:var(--secondary-background-color,#1d2935);color:var(--primary-text-color,#edf5ff)}.energy-charts summary{cursor:pointer;font-weight:650;color:var(--primary-text-color,#edf5ff)}.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}.chart-grid>div{min-width:0}.chart-grid small{display:block;color:var(--primary-text-color,#b5cbd9)}.chart-with-axis{display:flex;align-items:stretch;gap:4px;margin-top:4px}.chart-y-axis{display:flex;flex-direction:column;justify-content:space-between;flex:0 0 auto;font-size:9px;line-height:1.1;color:var(--secondary-text-color,#93a8b8);text-align:right;min-width:24px}.chart-grid svg{width:100%;min-width:0;flex:1;height:75px;display:block;background:var(--card-background-color,#071723);border-radius:6px}.chart-note{color:var(--secondary-text-color,#93a8b8);display:block;margin-top:8px}
       .camera-image{width:100%;height:auto;max-height:300px;object-fit:contain;margin-top:10px;border-radius:8px;background:#06121b;cursor:zoom-in}
-      .screen-source-switch{display:flex;gap:6px;margin-bottom:10px}.screen-source-switch button{flex:1;padding:7px 10px;border:1px solid #47637a;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}.screen-source-switch button.active{background:var(--u1-accent,#65c9ff);color:#06121b;font-weight:700}.touch-screen{margin-top:10px;border:1px solid #344b5e;border-radius:10px;padding:10px;background:#102131}.touch-screen iframe{display:block;width:100%;border:0;border-radius:8px;background:#1a1a1a}.touch-screen-off p{margin:0;color:#a7bece;font-size:12px}.camera-zoom[hidden]{display:none!important}.job-thumbnail-zoom{cursor:zoom-in}.job-thumbnail-zoom:focus-visible,.camera-enlarge-trigger:focus-visible{outline:3px solid var(--u1-accent,#65c9ff);outline-offset:2px}
+      .screen-source-switch{display:flex;gap:6px;margin-bottom:10px}.screen-source-switch button{flex:1;padding:7px 10px;border:1px solid #47637a;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}.screen-source-switch button.active{background:var(--u1-accent,#65c9ff);color:#06121b;font-weight:700}.touch-screen{margin-top:10px;border:1px solid #344b5e;border-radius:10px;padding:10px;background:#102131}.control-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:8px}.control-toolbar button{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid #47637a;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}.control-toolbar button.active{background:#ffb020;color:#1a1200;border-color:#ffb020;font-weight:700}.control-toolbar [data-control-status]{font-size:12px;color:#a7bece}.control-note{margin:0 0 8px;color:#a7bece;font-size:12px}.control-stage{position:relative;border-radius:8px;background:#1a1a1a;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}.control-stage.armed{outline:3px solid #ffb020;outline-offset:-3px}.control-stage img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;pointer-events:none}.control-error{margin-top:8px;color:#ffd7a8;font-size:12px}.control-error button{padding:7px 12px;border:1px solid #47637a;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer}.touch-screen-off p{margin:0;color:#a7bece;font-size:12px}.camera-zoom[hidden]{display:none!important}.job-thumbnail-zoom{cursor:zoom-in}.job-thumbnail-zoom:focus-visible,.camera-enlarge-trigger:focus-visible{outline:3px solid var(--u1-accent,#65c9ff);outline-offset:2px}
       .native-camera-host{position:relative;min-height:70px}
       .native-camera-host .camera-enlarge-trigger{position:absolute;inset:0;width:100%;height:100%;z-index:3;border:0;background:transparent;cursor:zoom-in}
       .camera-grid{display:grid;gap:8px}.camera-grid.multi{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.camera-tile{margin:0;min-width:0}.camera-tile figcaption{text-align:center;font-size:11px;color:var(--u1-muted,#8aa);padding:4px 2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.camera-unavailable-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:90px;border:1px dashed var(--u1-line,#33495c);border-radius:8px;color:var(--u1-muted,#8aa);font-size:12px;text-align:center;padding:8px}
@@ -2085,19 +2254,11 @@ ${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"
       }
       cardSurface.replaceChildren(...blockElements);
       // The editing preview is for layout only, never for printer actions.
-      if(editorPreview)cardSurface.querySelectorAll(".power-toggle,.printer-action,.spool-option-button,.led-toggle,.led-brightness,.bed-check-button").forEach(control=>{control.disabled=true;});
-      const touchFrame=cardSurface.querySelector("iframe[data-touch-src]");
-      const touchSection=touchFrame?.closest(".u1-block");
-      this._touchScreenOpen=Boolean(touchFrame&&!editorPreview&&!touchSection?.classList.contains("collapsed"));
-      if(this._touchScreenOpen){
-        const powerEntity=this.resolvePowerSwitchEntity();
-        this._touchScreenPowerState=powerEntity?this._hass?.states?.[powerEntity]?.state:"";
-        this.prepareTouchScreenFrame(touchFrame,touchFrame.dataset.touchSrc,lang);
-      }else if(this._touchScreenPreparedUrl||this._ingressKeepAliveTimer){
-        this.cleanupTouchScreenSession();
-      }
+      if(editorPreview)cardSurface.querySelectorAll(".power-toggle,.printer-action,.spool-option-button,.led-toggle,.led-brightness,.bed-check-button,[data-control-arm]").forEach(control=>{control.disabled=true;});
+      this._touchScreenOpen=Boolean(cardSurface.querySelector("[data-control-stage]")&&!editorPreview);
+      this.bindControlScreen(lang);
       cardSurface.querySelectorAll("[data-screen-source]").forEach(button=>{
-        button.addEventListener("click",()=>{this._screenSource=button.dataset.screenSource;this._touchScreenOpen=false;this.cleanupTouchScreenSession();this.render();});
+        button.addEventListener("click",()=>{this._screenSource=button.dataset.screenSource;this._touchScreenOpen=false;this.stopControlScreenPolling();this.disarmControlScreen();this.render();});
       });
     }
     if(lang!=="es"){
@@ -2889,12 +3050,12 @@ class SnapmakerU1CardEditor extends HTMLElement {
     const syncPriceFields=()=>{extra.querySelector("[data-sensor-row]").hidden=mode.value!=="sensor";extra.querySelector("[data-fixed-row]").hidden=mode.value!=="fixed";};
     mode.addEventListener("change",()=>{this.change("electricity_price_mode",mode.value);syncPriceFields();});syncPriceFields();
     const rateInput=extra.querySelector("[data-rate]");rateInput.value=this._config.electricity_price??"";rateInput.addEventListener("change",()=>this.change("electricity_price",rateInput.value===""?null:Number(rateInput.value)));
-    for(const [key,label] of [["show_unload_buttons","Acciones de bobina al tocarla (cargar/descargar)"],["show_bed_detection","Mostrar detección de bandeja"],["show_ingress_touch_screen","Mostrar pantalla táctil Ingress (aparcada)"],["led_full_on_power_on","Luz al 100% al encender la impresora"],["show_light_halo","Halo de luz en la imagen de la impresora"],["show_power_button","Mostrar botón de encendido/apagado"],["show_speed_controls","Mostrar controles de velocidad"],["show_firmware","Mostrar versión de firmware"],["camera_open_default","Cámara abierta por defecto"],["gui_open_default","Mostrar pantalla al iniciar"],["show_energy","Mostrar potencia, energía y costes"],["show_print_charts","Mostrar gráficos de impresión"],["charts_open_default","Gráficos abiertos por defecto"],["chart_power","Gráfico: potencia (W)"],["chart_energy","Gráfico: energía (kWh)"],["chart_cost","Gráfico: coste eléctrico (€)"]]){
+    for(const [key,label] of [["show_unload_buttons","Acciones de bobina al tocarla (cargar/descargar)"],["show_bed_detection","Mostrar detección de bandeja"],["show_controllable_screen","Mostrar pantalla controlable vía Ingress (experimental)"],["led_full_on_power_on","Luz al 100% al encender la impresora"],["show_light_halo","Halo de luz en la imagen de la impresora"],["show_power_button","Mostrar botón de encendido/apagado"],["show_speed_controls","Mostrar controles de velocidad"],["show_firmware","Mostrar versión de firmware"],["camera_open_default","Cámara abierta por defecto"],["gui_open_default","Mostrar pantalla al iniciar"],["show_energy","Mostrar potencia, energía y costes"],["show_print_charts","Mostrar gráficos de impresión"],["charts_open_default","Gráficos abiertos por defecto"],["chart_power","Gráfico: potencia (W)"],["chart_energy","Gráfico: energía (kWh)"],["chart_cost","Gráfico: coste eléctrico (€)"]]){
       const row=document.createElement("label");
       row.style.cssText="display:flex;align-items:center;gap:10px;margin:10px 0;padding:12px;border:1px solid var(--divider-color);border-radius:10px";
       const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.style.width="auto";checkbox.checked=["show_unload_buttons","show_power_button","show_speed_controls","show_firmware","led_full_on_power_on","show_light_halo","show_energy","show_print_charts","charts_open_default","chart_power","chart_energy","chart_cost"].includes(key)?this._config[key]!==false:this._config[key]===true;
       checkbox.addEventListener("change",()=>this.change(key,checkbox.checked));
-      row.append(checkbox,document.createTextNode(snapmakerText(label,lang)));this.shadowRoot.appendChild(row);
+      row.append(checkbox,document.createTextNode(key==="show_controllable_screen"?snapmakerScreenText("toggle",lang):snapmakerText(label,lang)));this.shadowRoot.appendChild(row);
     }
     const chartEditor=document.createElement("details");
     chartEditor.className="group";
@@ -2999,9 +3160,9 @@ class SnapmakerU1CardEditor extends HTMLElement {
       screenEditor.open=this._openGroups?.has("printer-screen")??false;
       screenEditor.addEventListener("toggle",()=>{if(!this._openGroups)this._openGroups=new Set();if(screenEditor.open)this._openGroups.add("printer-screen");else this._openGroups.delete("printer-screen");});
       screenEditor.innerHTML='<summary>'+snapmakerText("Pantalla de la impresora",camLang,"Printer screen")+'</summary>';
-      const ingressEnabled=this._config.show_ingress_touch_screen===true;
+      const ingressEnabled=this._config.show_controllable_screen===true||this._config.show_ingress_touch_screen===true;
       const help=document.createElement("p");
-      help.textContent=ingressEnabled?snapmakerText("Elige la cámara de pantalla o la pantalla táctil Ingress detectada.",camLang,"Choose the screen camera or the detected Ingress touch screen."):snapmakerText("Pantalla de la impresora como cámara. La pantalla táctil Ingress está aparcada; actívala en Mostrar pantalla táctil Ingress (aparcada).",camLang,"Printer screen as camera. The Ingress touch screen is parked; enable it under Show Ingress touch screen (parked).");
+      help.textContent=snapmakerScreenText(ingressEnabled?"help":"parkedHelp",camLang);
       screenEditor.appendChild(help);
       const ingressCandidates=snapmakerIngressTouchCandidates(this._hass);
       const guiCandidates=snapmakerGuiCameraCandidates(this._hass);
@@ -3013,7 +3174,7 @@ class SnapmakerU1CardEditor extends HTMLElement {
       status.textContent=snapmakerText("Opciones detectadas",camLang,"Detected options")+": "+
         snapmakerText("Cámara (imagen)",camLang,"Camera (image)")+" "+
         (cameraState?cameraState+" · "+snapmakerText("detectada",camLang,"detected"):snapmakerText("no detectada",camLang,"not detected"))+
-        (ingressEnabled?" | "+snapmakerText("Pantalla táctil Ingress",camLang,"Ingress touch screen")+" "+
+        (ingressEnabled?" | "+snapmakerScreenText("control",camLang)+" "+
         ((configuredTouch||detectedTouch)?(configuredTouch||detectedTouch)+" · "+snapmakerText("detectada",camLang,"detected"):snapmakerText("no detectada",camLang,"not detected")):"");
       screenEditor.appendChild(status);
       const chip=(text,fn)=>{
@@ -3027,7 +3188,7 @@ class SnapmakerU1CardEditor extends HTMLElement {
       for(const candidate of ingressEnabled?ingressCandidates:[]){
         if(candidate.url===configuredTouch)continue;
         chip(candidate.title+" · "+candidate.url,()=>{
-          const config={...this._config,touch_screen_url:candidate.url,printer_screen_source:"touch"};
+          const config={...this._config,touch_screen_url:candidate.url,printer_screen_source:"control",show_controllable_screen:true};
           this._config=config;
           this.dispatchEvent(new CustomEvent("config-changed",{detail:{config},bubbles:true,composed:true}));
           this.render();
@@ -3046,12 +3207,12 @@ class SnapmakerU1CardEditor extends HTMLElement {
       sourceLabel.textContent=snapmakerText("Fuente de la pantalla de la impresora",camLang,"Printer screen source");
       const sourceSelect=document.createElement("select");
       sourceSelect.dataset.printerScreenSource="";
-      for(const [value,key,fallback] of [["camera","Cámara (imagen)","Camera (image)"],["touch","Pantalla táctil Ingress","Ingress touch screen"]]){
+      for(const value of ["camera","control"]){
         const option=document.createElement("option");
-        option.value=value;option.textContent=snapmakerText(key,camLang,fallback);
+        option.value=value;option.textContent=snapmakerScreenText(value,camLang);
         sourceSelect.appendChild(option);
       }
-      sourceSelect.value=this._config.printer_screen_source==="camera"?"camera":(this._config.printer_screen_source==="touch"||configuredTouch||detectedTouch?"touch":"camera");
+      sourceSelect.value=this._config.printer_screen_source==="camera"?"camera":(["control","touch"].includes(this._config.printer_screen_source)||configuredTouch||detectedTouch?"control":"camera");
       sourceSelect.addEventListener("change",()=>this.change("printer_screen_source",sourceSelect.value));
       if(ingressEnabled)screenEditor.append(sourceLabel,sourceSelect);
       const guiLabel=document.createElement("label");
@@ -3062,7 +3223,7 @@ class SnapmakerU1CardEditor extends HTMLElement {
       guiPicker.allowCustomEntity=true;
       screenEditor.append(guiLabel,guiPicker);
       const touchLabel=document.createElement("label");
-      touchLabel.textContent=snapmakerText("Pantalla táctil incrustada (ruta Ingress, opcional)",camLang,"Embedded touch screen (Ingress path, optional)");
+      touchLabel.textContent=snapmakerScreenText("path",camLang);
       const touchInput=document.createElement("input");
       touchInput.dataset.touchScreenUrl="";touchInput.type="text";
       touchInput.placeholder=detectedTouch||"/api/ingress/<panel>/screen/";
@@ -3076,7 +3237,7 @@ class SnapmakerU1CardEditor extends HTMLElement {
       ratioInput.min="20";ratioInput.max="200";ratioInput.step="1";
       ratioInput.value=this._config.touch_screen_aspect_ratio||60;
       ratioInput.addEventListener("change",()=>this.change("touch_screen_aspect_ratio",Number(ratioInput.value)||""));
-      if(ingressEnabled)screenEditor.append(ratioLabel,ratioInput);
+      
       this.shadowRoot.appendChild(screenEditor);
     }
     const saveCameras=list=>{
