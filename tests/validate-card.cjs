@@ -2832,7 +2832,7 @@ console.log('v0.3.3-beta.17 Ingress parked, camera only verified.');
   const el = new Card();
   el.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/',
     printer_screen_source:'control', show_controllable_screen:true};
-  el._hass = {user:{is_admin:true}, states:{}, panels:{snapmaker_u1:{url_path:'snapmaker_u1',title:'Snapmaker U1',component_name:'custom',config:{token:{value:'panel-token-test'},index:'screen/',_panel_custom:{name:'ha-panel-ingress'}}}}, callWS: async msg => {
+  el._hass = {user:{is_admin:true}, states:{}, panels:{snapmaker_u1:{url_path:'snapmaker_u1',title:'Snapmaker U1',component_name:'custom',config:{token:{value:'panel-token-test='},index:'screen/',_panel_custom:{name:'ha-panel-ingress'}}}}, callWS: async msg => {
     el._wsCalls = [...(el._wsCalls||[]), msg.type];
     return {session:'test-session'};
   }};
@@ -2846,10 +2846,10 @@ console.log('v0.3.3-beta.17 Ingress parked, camera only verified.');
   const adminHtml = el.touchScreenHtml('es','on','https://example.local/gui.png');
   assert(adminHtml.includes('mdi:gesture-tap') && adminHtml.includes('Control bloqueado') &&
     adminHtml.includes('data-screen-source="camera"') && !adminHtml.includes('<iframe'));
-  assert(!adminHtml.includes('panel-token-test'),
+  assert(!adminHtml.includes('panel-token-test='),
     'Panel token must never render into DOM/config');
   assert.equal(el.haIngressFetchUrl(el.controlScreenSnapshotUrl()),
-    '/api/ingress/panel-token-test/screen/snapshot',
+    '/api/ingress/panel-token-test=/screen/snapshot',
     'Snapshot fetch must bootstrap through panel-token path like hass_ingress panel');
   el._hass.user.is_admin = false;
   const userHtml = el.touchScreenHtml('de','on','https://example.local/gui.png');
@@ -2881,6 +2881,19 @@ console.log('v0.3.3-beta.17 Ingress parked, camera only verified.');
   el.bindControlScreen('es');
   assert(el._controlPollGeneration > generation && !el.controlScreenArmed(),
     'Collapsed screen must pause polling and disarm');
+  // Beta.6: beta.4 poisoned ingress_token on broad /api/ingress/;
+  // it must be expired without touching panel-path cookie, and
+  // token lookup must handle Map/nested panel_custom shapes.
+  context.document.cookie = '';
+  el.clearLegacyHaIngressTokenCookie();
+  assert(String(context.document.cookie).includes('ingress_token=;path=/api/ingress/;Max-Age=0'),
+    'Legacy broad ingress_token cookie must be expired');
+  const savedPanels = el._hass.panels;
+  el._hass.panels = new Map([['snapmaker_u1',{url_path:'snapmaker_u1',config:{_panel_custom:{config:{token:{value:'nested-token=='}}}}}]]);
+  assert.equal(el.haIngressFetchUrl(el.controlScreenSnapshotUrl()),
+    '/api/ingress/nested-token==/screen/snapshot',
+    'Map/nested hass_ingress token must resolve unencoded like panel element');
+  el._hass.panels = savedPanels;
   // Async session/fetch/touch with fakes; no real printer.
   context.document.cookie = '';
   context.location = {protocol:'https:', origin:'https://ha.example'};
@@ -2915,13 +2928,13 @@ console.log('v0.3.3-beta.17 Ingress parked, camera only verified.');
     el._controlArmedUntil = Date.now() + 60000;
     assert.equal(await el.sendControlTouch('down',{x:240,y:160},'es'), true);
     assert.equal(fetches.at(-1)[0],
-      '/api/ingress/panel-token-test/screen/touch?a=down&x=240&y=160',
+      '/api/ingress/panel-token-test=/screen/touch?a=down&x=240&y=160',
       'Touch POST must use internal panel-token path, never named path alone');
     assert.equal(fetches.at(-1)[1].method, 'POST');
     context.fetch = async () => ({ok:false,status:500,headers:{get:()=>''}});
     assert.equal(await el.sendControlTouch('up',{x:240,y:160},'es'), false);
     assert.equal(el.controlScreenArmed(), false, 'Touch error must disarm');
-    console.log('v0.3.4-beta.5 controllable screen session/panel-token verified.');
+    console.log('v0.3.4-beta.6 controllable screen legacy-cookie/panel-token verified.');
   })().catch(error=>{console.error(error);process.exitCode=1;});
 }
 

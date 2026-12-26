@@ -50,7 +50,7 @@ const SNAPMAKER_SPOOL_I18N={
 };
 function snapmakerSpoolText(key,lang){const e=SNAPMAKER_SPOOL_I18N[key]||{};return e[lang]||e.en||e.es||key;}
 
-// v0.3.4-beta.5: controllable printer screen via hass_ingress.
+// v0.3.4-beta.6: controllable printer screen via hass_ingress.
 // Snapshot + touch are separate small operations (learned from
 // Ironoxx's mechanism, implemented here from scratch); no iframe
 // and no printer web page is embedded.
@@ -618,24 +618,41 @@ class SnapmakerU1Card extends HTMLElement {
     const match=String(url||"").match(/^\/api\/ingress\/([A-Za-z0-9_-]+)\/(.*)$/);
     if(!match)return "";
     const slug=match[1];
-    const panels=Array.isArray(this._hass?.panels)
-      ?this._hass.panels.map(panel=>[panel?.url_path,panel])
-      :Object.entries(this._hass?.panels||{});
+    const rawPanels=this._hass?.panels;
+    const panels=Array.isArray(rawPanels)
+      ?rawPanels.map(panel=>[panel?.url_path,panel])
+      :rawPanels&&typeof rawPanels.entries==="function"&&typeof rawPanels.get==="function"?[...rawPanels.entries()]
+      :Object.entries(rawPanels||{});
     const tokenOf=config=>{
       const token=config?.token;
       const value=typeof token==="string"?token:token?.value;
-      return typeof value==="string"&&/^[A-Za-z0-9._~!$&'()*+,;=:@%-]+$/.test(value)?value:"";
+      // hass_ingress dynamic tokens are base64url and normally end
+      // in "=" padding. Keep the segment exactly as the panel
+      // element sends it; percent-encoding the padding is not
+      // part of that mechanism.
+      return typeof value==="string"&&/^[A-Za-z0-9_-]+={0,2}$/.test(value)?value:"";
+    };
+    const findToken=(value,depth=0)=>{
+      if(!value||typeof value!=="object"||depth>6)return "";
+      const direct=tokenOf(value);
+      if(direct)return direct;
+      for(const child of Object.values(value)){
+        const token=findToken(child,depth+1);
+        if(token)return token;
+      }
+      return "";
     };
     const visit=(key,panel,depth=0)=>{
       if(!panel||typeof panel!=="object"||depth>3)return "";
       const urlPath=String(panel.url_path||key||"").trim().replace(/^\/+|\/+$/g,"");
       const config=(panel.config&&typeof panel.config==="object")?panel.config:{};
       if(urlPath.split("/")[0]===slug||String(key||"")===slug){
-        const token=tokenOf(config)||tokenOf(config._panel_custom)||tokenOf(config._panel_custom?.config);
+        const token=findToken(config);
         if(token)return token;
       }
       const children=config.children||panel.children||{};
-      const entries=Array.isArray(children)?children.map(child=>[child?.url_path,child]):Object.entries(children);
+      const entries=Array.isArray(children)?children.map(child=>[child?.url_path,child])
+        :children&&typeof children.entries==="function"&&typeof children.get==="function"?[...children.entries()]:Object.entries(children);
       for(const [childKey,child] of entries){
         const token=visit(childKey,child,depth+1);
         if(token)return token;
@@ -648,6 +665,18 @@ class SnapmakerU1Card extends HTMLElement {
     }
     return "";
   }
+  clearLegacyHaIngressTokenCookie(){
+    if(this._legacyIngressCookieCleared)return;
+    this._legacyIngressCookieCleared=true;
+    // Beta.4 wrote the user session into ingress_token on the
+    // broad /api/ingress/ path. The real panel cookie uses the
+    // same name on /api/ingress/<panel>/; browsers send both and
+    // the server cookie parser keeps the last (broad, wrong) one,
+    // so beta.5 still redirected to the panel instead of PNG.
+    // Expire only the broad legacy cookie; the panel cookie on
+    // its longer path is a different cookie and stays intact.
+    document.cookie="ingress_token=;path=/api/ingress/;Max-Age=0;SameSite=Strict"+(location.protocol==="https:"?";Secure":"");
+  }
   // Internal fetch URL only: never render, store or log the panel
   // token. Resolved fresh from hass.panels so hourly rotation is
   // picked up. Named-path fallback keeps working when the panel
@@ -656,7 +685,7 @@ class SnapmakerU1Card extends HTMLElement {
     const match=String(url||"").match(/^\/api\/ingress\/([A-Za-z0-9_-]+)\/(.*)$/);
     if(!match)return url;
     const token=this.haIngressPanelToken(url);
-    return token?"/api/ingress/"+encodeURIComponent(token)+"/"+match[2]:url;
+    return token?"/api/ingress/"+token+"/"+match[2]:url;
   }
   setHassioIngressCookie(session){
     document.cookie="ingress_session="+session+";path=/api/hassio_ingress/;SameSite=Strict"+(location.protocol==="https:"?";Secure":"");
@@ -788,6 +817,7 @@ class SnapmakerU1Card extends HTMLElement {
   }
   async ensureControlScreenSession(url){
     const kind=this.ingressKind(url);
+    if(kind==="ingress")this.clearLegacyHaIngressTokenCookie();
     if(kind==="hassio")await this.createHassioIngressSession();
     else if(kind==="ingress")await this.createHaIngressSession();
     if(kind&&!this._ingressKeepAliveTimer){
@@ -800,6 +830,7 @@ class SnapmakerU1Card extends HTMLElement {
     }
   }
   async fetchControlScreenSnapshot(url,retried=false){
+    if(this.ingressKind(url)==="ingress")this.clearLegacyHaIngressTokenCookie();
     const headers={};
     if(this._controlEtag)headers["If-None-Match"]=this._controlEtag;
     const response=await fetch(this.haIngressFetchUrl(url),{credentials:"same-origin",cache:"no-store",headers});
@@ -865,6 +896,7 @@ class SnapmakerU1Card extends HTMLElement {
     const url=this.controlScreenTouchUrl(action,coords.x,coords.y);
     if(!url)return false;
     const run=async()=>{
+      if(this.ingressKind(url)==="ingress")this.clearLegacyHaIngressTokenCookie();
       let response=await fetch(this.haIngressFetchUrl(url),{method:"POST",credentials:"same-origin",cache:"no-store",keepalive:true});
       if(response.status===401||response.status===403){
         await this.ensureControlScreenSession(url);
