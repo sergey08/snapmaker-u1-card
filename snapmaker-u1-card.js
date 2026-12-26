@@ -50,7 +50,7 @@ const SNAPMAKER_SPOOL_I18N={
 };
 function snapmakerSpoolText(key,lang){const e=SNAPMAKER_SPOOL_I18N[key]||{};return e[lang]||e.en||e.es||key;}
 
-// v0.3.4-beta.4: controllable printer screen via hass_ingress.
+// v0.3.4-beta.5: controllable printer screen via hass_ingress.
 // Snapshot + touch are separate small operations (learned from
 // Ironoxx's mechanism, implemented here from scratch); no iframe
 // and no printer web page is embedded.
@@ -589,8 +589,14 @@ class SnapmakerU1Card extends HTMLElement {
   // beta.8 called window.__ingressSession for /api/ingress/ paths,
   // but that global is the Supervisor (hassio) session manager.
   // hass_ingress has its own: window.__haIngressSession, websocket
-  // ha-ingress/session + ha-ingress/validate_session, cookie
-  // ingress_token on path /api/ingress/. Without that cookie the
+  // ha-ingress/session + ha-ingress/validate_session, user cookie
+  // ha_ingress_session on path /api/ingress/. The panel token is
+  // separate: the panel element requests /api/ingress/<token>/...
+  // and the backend redirects to the named panel path while
+  // setting its ingress_token cookie. Beta.4 fetched the named
+  // path directly and wrote the user session into ingress_token,
+  // so Android got the panel redirect HTML instead of the PNG.
+  // Without the user cookie the
   // backend redirects the iframe to the panel route and the frame
   // sits on the HA "Loading..." splash (Ivan, mobile, beta.8).
   // addon-iframe-card itself does NOT create a session for
@@ -607,6 +613,50 @@ class SnapmakerU1Card extends HTMLElement {
     if(/^\/api\/hassio_ingress\//.test(url||""))return "hassio";
     if(/^\/api\/ingress\//.test(url||""))return "ingress";
     return "";
+  }
+  haIngressPanelToken(url){
+    const match=String(url||"").match(/^\/api\/ingress\/([A-Za-z0-9_-]+)\/(.*)$/);
+    if(!match)return "";
+    const slug=match[1];
+    const panels=Array.isArray(this._hass?.panels)
+      ?this._hass.panels.map(panel=>[panel?.url_path,panel])
+      :Object.entries(this._hass?.panels||{});
+    const tokenOf=config=>{
+      const token=config?.token;
+      const value=typeof token==="string"?token:token?.value;
+      return typeof value==="string"&&/^[A-Za-z0-9._~!$&'()*+,;=:@%-]+$/.test(value)?value:"";
+    };
+    const visit=(key,panel,depth=0)=>{
+      if(!panel||typeof panel!=="object"||depth>3)return "";
+      const urlPath=String(panel.url_path||key||"").trim().replace(/^\/+|\/+$/g,"");
+      const config=(panel.config&&typeof panel.config==="object")?panel.config:{};
+      if(urlPath.split("/")[0]===slug||String(key||"")===slug){
+        const token=tokenOf(config)||tokenOf(config._panel_custom)||tokenOf(config._panel_custom?.config);
+        if(token)return token;
+      }
+      const children=config.children||panel.children||{};
+      const entries=Array.isArray(children)?children.map(child=>[child?.url_path,child]):Object.entries(children);
+      for(const [childKey,child] of entries){
+        const token=visit(childKey,child,depth+1);
+        if(token)return token;
+      }
+      return "";
+    };
+    for(const [key,panel] of panels){
+      const token=visit(key,panel);
+      if(token)return token;
+    }
+    return "";
+  }
+  // Internal fetch URL only: never render, store or log the panel
+  // token. Resolved fresh from hass.panels so hourly rotation is
+  // picked up. Named-path fallback keeps working when the panel
+  // cookie already exists from opening the sidebar panel.
+  haIngressFetchUrl(url){
+    const match=String(url||"").match(/^\/api\/ingress\/([A-Za-z0-9_-]+)\/(.*)$/);
+    if(!match)return url;
+    const token=this.haIngressPanelToken(url);
+    return token?"/api/ingress/"+encodeURIComponent(token)+"/"+match[2]:url;
   }
   setHassioIngressCookie(session){
     document.cookie="ingress_session="+session+";path=/api/hassio_ingress/;SameSite=Strict"+(location.protocol==="https:"?";Secure":"");
@@ -643,7 +693,7 @@ class SnapmakerU1Card extends HTMLElement {
     return session;
   }
   setHaIngressCookie(session){
-    document.cookie="ingress_token="+session+";path=/api/ingress/;SameSite=Strict"+(location.protocol==="https:"?";Secure":"");
+    document.cookie="ha_ingress_session="+session+";path=/api/ingress/;SameSite=Strict"+(location.protocol==="https:"?";Secure":"");
   }
   async createHaIngressSession(){
     // Prefer hass_ingress' own helper when its entrypoint has
@@ -752,7 +802,7 @@ class SnapmakerU1Card extends HTMLElement {
   async fetchControlScreenSnapshot(url,retried=false){
     const headers={};
     if(this._controlEtag)headers["If-None-Match"]=this._controlEtag;
-    const response=await fetch(url,{credentials:"same-origin",cache:"no-store",headers});
+    const response=await fetch(this.haIngressFetchUrl(url),{credentials:"same-origin",cache:"no-store",headers});
     const type=String(response.headers?.get?.("content-type")||"");
     const redirectedToPanel=response.redirected&&!/\/screen\/snapshot(?:\?|$)/.test(new URL(response.url).pathname);
     if((response.status===401||response.status===403||redirectedToPanel||type.includes("text/html"))&&!retried){
@@ -815,10 +865,10 @@ class SnapmakerU1Card extends HTMLElement {
     const url=this.controlScreenTouchUrl(action,coords.x,coords.y);
     if(!url)return false;
     const run=async()=>{
-      let response=await fetch(url,{method:"POST",credentials:"same-origin",cache:"no-store",keepalive:true});
+      let response=await fetch(this.haIngressFetchUrl(url),{method:"POST",credentials:"same-origin",cache:"no-store",keepalive:true});
       if(response.status===401||response.status===403){
         await this.ensureControlScreenSession(url);
-        response=await fetch(url,{method:"POST",credentials:"same-origin",cache:"no-store",keepalive:true});
+        response=await fetch(this.haIngressFetchUrl(url),{method:"POST",credentials:"same-origin",cache:"no-store",keepalive:true});
       }
       if(!response.ok)throw new Error("touch HTTP "+response.status);
       this._controlFastUntil=Date.now()+4000;
@@ -1963,7 +2013,7 @@ ${heads}
       .electricity{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:11px}.electricity-usage,.electricity-costs{display:flex;flex-wrap:wrap;gap:8px;width:100%}.electricity-costs span{flex:1 1 80px;min-width:0}@media(max-width:550px){.electricity-costs{flex-wrap:nowrap;gap:5px}.electricity-costs span{font-size:10px;padding:7px 5px;white-space:nowrap;text-align:center}}.electricity span{background:#162c3e;border:1px solid #33495c;border-radius:8px;padding:8px}.chart-toggle-row{margin-top:9px}.chart-visibility-toggle{padding:7px 11px;background:var(--u1-tile,#172a3a);border:1px solid var(--u1-line,#33495c);color:var(--u1-text,#edf5ff);border-radius:8px;font:inherit;font-size:11px;cursor:pointer}.chart-visibility-toggle:focus-visible{outline:2px solid var(--u1-accent,#65c9ff);outline-offset:2px}.filament-check{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:11px}.filament-check span{padding:6px 8px;border-radius:7px;background:#193b30}.filament-check .low{background:#603223;color:#ffe3bf}.compact{padding:11px!important}.compact .top{margin-bottom:2px}.compact .title{font-size:14px;letter-spacing:.055em}.compact .status{font-size:11px}.compact .metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:3px}.compact .metric{padding:5px 4px;border-radius:7px}.compact .metric label{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.compact .metric b{font-size:11px;white-space:nowrap}.compact .electricity{gap:4px;margin-top:5px;font-size:10px}.compact .electricity span{padding:5px}.compact .printer-controls{gap:4px;margin-top:6px}.compact .printer-action{padding:6px 2px;font-size:10px;gap:2px;border-radius:7px}.compact .printer-action span{font-size:16px}.compact .preview-panel,.compact .camera-panel,.compact .inventory{margin-top:5px;padding:7px;border-radius:8px}.compact .filament-check{margin-top:4px;gap:4px}.compact .bar{margin-top:7px}.compact .foot{font-size:10px}.compact .inventory[open]{padding:8px}@media(max-width:350px){.compact .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
       .preview-panel{margin-top:10px;border:1px solid #344b5e;border-radius:10px;padding:10px;background:#102131}.preview-panel summary{cursor:pointer;font-size:12px;font-weight:650}.preview-body{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px;color:#b5c7d8;font-size:12px}.preview-body img{width:100%;max-height:260px;object-fit:contain;border-radius:8px;background:#06121b}.preview-body strong{max-width:100%;overflow-wrap:anywhere}.preview-body small{color:#a7bece}.printer-warnings{margin-top:10px;padding:10px;border:1px solid #d48b50;border-radius:10px;background:#4b2b20;color:#ffe1c1;font-size:12px}.job-summary{display:flex;align-items:center;gap:10px;margin-top:10px;padding:9px;border:1px solid #304658;border-radius:10px;background:#132536;min-width:0}.job-summary img{width:70px;height:70px;object-fit:contain;border-radius:7px;background:#081522}.job-summary>div{display:flex;flex-direction:column;gap:4px;min-width:0}.job-summary small,.job-summary span{font-size:11px;color:#a7bece}.job-summary strong{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.camera-panel{margin-top:10px;border:1px solid #344b5e;border-radius:10px;padding:10px;background:#102131}.camera-panel summary{cursor:pointer;font-size:12px;font-weight:650}.energy-charts{margin:10px 0;padding:12px;border:1px solid var(--divider-color,#344b5e);border-radius:12px;background:var(--secondary-background-color,#1d2935);color:var(--primary-text-color,#edf5ff)}.energy-charts summary{cursor:pointer;font-weight:650;color:var(--primary-text-color,#edf5ff)}.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}.chart-grid>div{min-width:0}.chart-grid small{display:block;color:var(--primary-text-color,#b5cbd9)}.chart-with-axis{display:flex;align-items:stretch;gap:4px;margin-top:4px}.chart-y-axis{display:flex;flex-direction:column;justify-content:space-between;flex:0 0 auto;font-size:9px;line-height:1.1;color:var(--secondary-text-color,#93a8b8);text-align:right;min-width:24px}.chart-grid svg{width:100%;min-width:0;flex:1;height:75px;display:block;background:var(--card-background-color,#071723);border-radius:6px}.chart-note{color:var(--secondary-text-color,#93a8b8);display:block;margin-top:8px}
       .camera-image{width:100%;height:auto;max-height:300px;object-fit:contain;margin-top:10px;border-radius:8px;background:#06121b;cursor:zoom-in}
-      .screen-source-switch{display:flex;gap:6px;margin-bottom:10px}.screen-source-switch button{flex:1;padding:7px 10px;border:1px solid #47637a;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}.screen-source-switch button.active{background:var(--u1-accent,#65c9ff);color:#06121b;font-weight:700}.touch-screen{margin-top:10px;border:1px solid #344b5e;border-radius:10px;padding:10px;background:#102131}.control-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:8px}.control-toolbar button{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid #47637a;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}.control-toolbar button.active{background:#ffb020;color:#1a1200;border-color:#ffb020;font-weight:700}.control-toolbar [data-control-status]{font-size:12px;color:#a7bece}.control-note{margin:0 0 8px;color:#a7bece;font-size:12px}.control-stage{position:relative;border-radius:8px;background:#1a1a1a;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}.control-stage.armed{outline:3px solid #ffb020;outline-offset:-3px}.control-stage img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;pointer-events:none}.control-error{margin-top:8px;color:#ffd7a8;font-size:12px}.control-error button{padding:7px 12px;border:1px solid #47637a;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer}.touch-screen-off p{margin:0;color:#a7bece;font-size:12px}.camera-zoom[hidden]{display:none!important}.job-thumbnail-zoom{cursor:zoom-in}.job-thumbnail-zoom:focus-visible,.camera-enlarge-trigger:focus-visible{outline:3px solid var(--u1-accent,#65c9ff);outline-offset:2px}
+      .screen-source-switch{display:flex;gap:6px;margin-bottom:10px}.screen-source-switch button{flex:1;padding:7px 10px;border:1px solid #47637a;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}.screen-source-switch button.active{background:var(--u1-accent,#65c9ff);color:#06121b;font-weight:700}.touch-screen{margin-top:10px;border:1px solid #344b5e;border-radius:10px;padding:10px;background:#102131}.control-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:8px}.control-toolbar button{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid #47637a;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}.control-toolbar button.active{background:#ffb020;color:#1a1200;border-color:#ffb020;font-weight:700}.control-toolbar [data-control-status]{font-size:12px;color:#a7bece}.control-note{margin:0 0 8px;color:#a7bece;font-size:12px}.control-stage{position:relative;border-radius:8px;background:#1a1a1a;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}.control-stage.armed{outline:3px solid #ffb020;outline-offset:-3px}.control-stage img[hidden],.control-error[hidden]{display:none!important}.control-stage img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;pointer-events:none}.control-error{margin-top:8px;color:#ffd7a8;font-size:12px}.control-error button{padding:7px 12px;border:1px solid #47637a;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer}.touch-screen-off p{margin:0;color:#a7bece;font-size:12px}.camera-zoom[hidden]{display:none!important}.job-thumbnail-zoom{cursor:zoom-in}.job-thumbnail-zoom:focus-visible,.camera-enlarge-trigger:focus-visible{outline:3px solid var(--u1-accent,#65c9ff);outline-offset:2px}
       .native-camera-host{position:relative;min-height:70px}
       .native-camera-host .camera-enlarge-trigger{position:absolute;inset:0;width:100%;height:100%;z-index:3;border:0;background:transparent;cursor:zoom-in}
       .camera-grid{display:grid;gap:8px}.camera-grid.multi{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.camera-tile{margin:0;min-width:0}.camera-tile figcaption{text-align:center;font-size:11px;color:var(--u1-muted,#8aa);padding:4px 2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.camera-unavailable-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:90px;border:1px dashed var(--u1-line,#33495c);border-radius:8px;color:var(--u1-muted,#8aa);font-size:12px;text-align:center;padding:8px}

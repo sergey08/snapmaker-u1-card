@@ -1668,7 +1668,7 @@ console.log('v0.3.2-beta.6 printer screen section and detection verified.');
 console.log('v0.3.2-beta.7 real panel shapes verified.');
 
 // Ingress session helpers retained for controllable screen:
-// hass_ingress uses ha-ingress/session + ingress_token cookie,
+// hass_ingress uses ha-ingress/session + ha_ingress_session user cookie,
 // Supervisor paths use supervisor session. No iframe is embedded.
 {
   assert(!source.includes('<iframe'), 'Controllable screen must not embed an iframe');
@@ -1692,7 +1692,7 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
     await el.ensureControlScreenSession('/api/ingress/snapmaker_u1/screen/snapshot');
     assert(calls.includes('ha-ingress/session'));
     assert(!calls.includes('supervisor/ingress/session'));
-    assert(String(context.document.cookie).includes('ingress_token=test-session') &&
+    assert(String(context.document.cookie).includes('ha_ingress_session=test-session') &&
       String(context.document.cookie).includes('path=/api/ingress/'));
     assert(!source.includes('window.__ingressSession?.init'));
     el.cleanupTouchScreenSession();
@@ -2832,7 +2832,7 @@ console.log('v0.3.3-beta.17 Ingress parked, camera only verified.');
   const el = new Card();
   el.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/',
     printer_screen_source:'control', show_controllable_screen:true};
-  el._hass = {user:{is_admin:true}, states:{}, callWS: async msg => {
+  el._hass = {user:{is_admin:true}, states:{}, panels:{snapmaker_u1:{url_path:'snapmaker_u1',title:'Snapmaker U1',component_name:'custom',config:{token:{value:'panel-token-test'},index:'screen/',_panel_custom:{name:'ha-panel-ingress'}}}}, callWS: async msg => {
     el._wsCalls = [...(el._wsCalls||[]), msg.type];
     return {session:'test-session'};
   }};
@@ -2846,6 +2846,11 @@ console.log('v0.3.3-beta.17 Ingress parked, camera only verified.');
   const adminHtml = el.touchScreenHtml('es','on','https://example.local/gui.png');
   assert(adminHtml.includes('mdi:gesture-tap') && adminHtml.includes('Control bloqueado') &&
     adminHtml.includes('data-screen-source="camera"') && !adminHtml.includes('<iframe'));
+  assert(!adminHtml.includes('panel-token-test'),
+    'Panel token must never render into DOM/config');
+  assert.equal(el.haIngressFetchUrl(el.controlScreenSnapshotUrl()),
+    '/api/ingress/panel-token-test/screen/snapshot',
+    'Snapshot fetch must bootstrap through panel-token path like hass_ingress panel');
   el._hass.user.is_admin = false;
   const userHtml = el.touchScreenHtml('de','on','https://example.local/gui.png');
   assert(!userHtml.includes('data-control-arm') && userHtml.includes('Nur ein Administrator'),
@@ -2898,7 +2903,7 @@ console.log('v0.3.3-beta.17 Ingress parked, camera only verified.');
     const first = await el.fetchControlScreenSnapshot(el.controlScreenSnapshotUrl());
     assert(first.blob && el._wsCalls.includes('ha-ingress/session'),
       '401 snapshot must create hass_ingress session and retry');
-    assert(String(context.document.cookie).includes('ingress_token=test-session'),
+    assert(String(context.document.cookie).includes('ha_ingress_session=test-session'),
       'hass_ingress cookie must be set');
     const second = await el.fetchControlScreenSnapshot(el.controlScreenSnapshotUrl());
     assert(second.unchanged, 'ETag 304 must keep current frame');
@@ -2910,12 +2915,13 @@ console.log('v0.3.3-beta.17 Ingress parked, camera only verified.');
     el._controlArmedUntil = Date.now() + 60000;
     assert.equal(await el.sendControlTouch('down',{x:240,y:160},'es'), true);
     assert.equal(fetches.at(-1)[0],
-      '/api/ingress/snapmaker_u1/screen/touch?a=down&x=240&y=160');
+      '/api/ingress/panel-token-test/screen/touch?a=down&x=240&y=160',
+      'Touch POST must use internal panel-token path, never named path alone');
     assert.equal(fetches.at(-1)[1].method, 'POST');
     context.fetch = async () => ({ok:false,status:500,headers:{get:()=>''}});
     assert.equal(await el.sendControlTouch('up',{x:240,y:160},'es'), false);
     assert.equal(el.controlScreenArmed(), false, 'Touch error must disarm');
-    console.log('v0.3.4-beta.3 controllable screen verified.');
+    console.log('v0.3.4-beta.5 controllable screen session/panel-token verified.');
   })().catch(error=>{console.error(error);process.exitCode=1;});
 }
 
