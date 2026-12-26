@@ -2341,25 +2341,37 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
   console.log('v0.3.3-beta.15 flow contrast white/black verified.');
 }
 
-// v0.3.3-beta.17: Ingress touch screen parked by default
-// (Ivan's choice 25/12/2026): printer screen is camera-only,
-// no selector, no iframe, even with a saved touch config;
-// show_ingress_touch_screen:true reactivates everything and
-// the saved config is preserved untouched.
+// v0.3.3-beta.17 parked Ingress by default; v0.3.4-beta.4
+// migration: Ivan's saved pre-opt-in touch source + route is
+// already an explicit choice, so the controllable screen and
+// its switch appear without a second hidden opt-in. Explicit
+// false still parks it.
 {
   const MiniCard = registered.get('snapmaker-u1-mini-card');
   const el = new MiniCard();
   el.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/',
     printer_screen_source:'touch'};
-  assert.equal(el.ingressTouchEnabled(), false, 'Ingress parked by default');
-  assert.equal(el.printerScreenSource(), 'camera',
-    'Parked Ingress forces camera source despite saved touch config');
+  assert.equal(el.ingressTouchEnabled(), true, 'Legacy saved touch config migrates to controllable screen');
+  assert.equal(el.printerScreenSource(), 'control',
+    'Legacy saved touch config selects controllable screen');
+  el._hass = {user:{is_admin:true}, states:{}};
+  const migratedHtml = el.touchScreenHtml('es','on','https://example.local/gui.png');
+  assert(migratedHtml.includes('data-control-stage') &&
+    migratedHtml.includes('data-screen-source="camera"') &&
+    migratedHtml.includes('Pantalla controlable') &&
+    migratedHtml.includes('data-control-arm') && !migratedHtml.includes('<iframe'),
+    'Migrated legacy config shows switch, hand button and snapshot, no iframe');
+  el.config = {...el.config, show_controllable_screen:false};
+  assert.equal(el.ingressTouchEnabled(), false, 'Explicit false parks controllable screen');
+  assert.equal(el.printerScreenSource(), 'camera', 'Explicit false forces camera');
   const parkedHtml = el.touchScreenHtml('es','on','https://example.local/gui.png');
   assert(parkedHtml.includes('<img') && !parkedHtml.includes('data-control-stage') &&
     !parkedHtml.includes('data-screen-source'),
-    'Parked Ingress shows camera only, no switch, no iframe');
+    'Explicitly parked screen shows camera only, no switch');
   assert.equal(el.touchScreenHtml('es','off',''), '',
-    'Parked Ingress shows nothing powered off without camera');
+    'Parked screen shows nothing powered off without camera');
+  el.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/',
+    printer_screen_source:'touch'};
   el.config = {...el.config, show_ingress_touch_screen:true};
   assert.equal(el.printerScreenSource(), 'control',
     'Legacy opt-in reactivates saved touch config as controllable screen');
@@ -2369,7 +2381,7 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
     'Reactivated screen is snapshot+touch, never iframe');
   assert(source.includes('show_ingress_touch_screen') &&
     source.includes('if(ingressEnabled)screenEditor.append(sourceLabel,sourceSelect)'),
-    'Editor Ingress options hidden unless explicitly enabled');
+    'Editor Ingress options follow migrated/explicit enablement');
   for (const key of ['Mostrar pantalla táctil Ingress (aparcada)']) {
     const entry = JSON.parse(vm.runInContext(
       'JSON.stringify(SNAPMAKER_V033_I18N[' + JSON.stringify(key) + '])', context));

@@ -50,7 +50,7 @@ const SNAPMAKER_SPOOL_I18N={
 };
 function snapmakerSpoolText(key,lang){const e=SNAPMAKER_SPOOL_I18N[key]||{};return e[lang]||e.en||e.es||key;}
 
-// v0.3.4-beta.3: controllable printer screen via hass_ingress.
+// v0.3.4-beta.4: controllable printer screen via hass_ingress.
 // Snapshot + touch are separate small operations (learned from
 // Ironoxx's mechanism, implemented here from scratch); no iframe
 // and no printer web page is embedded.
@@ -232,6 +232,20 @@ function snapmakerIngressTouchCandidates(hass){
     seen.add(url);out.push({panel:slug,title:title||slug,url});
   }
   return out;
+}
+function snapmakerControllableScreenEnabled(config,hass){
+  const c=config||{};
+  if(c.show_controllable_screen===false||c.show_ingress_touch_screen===false)return false;
+  if(c.show_controllable_screen===true||c.show_ingress_touch_screen===true)return true;
+  // Beta.4 migration: a saved pre-opt-in touch/control source with
+  // its Ingress route (or one detected panel) was already the
+  // user's explicit choice, so do not hide the new controllable
+  // screen behind a second switch they never had. Explicit false
+  // above still parks it.
+  if(!["control","touch"].includes(c.printer_screen_source))return false;
+  const raw=String(c.touch_screen_url||"").trim();
+  if(/^\/[A-Za-z0-9._~!$&'()*+,;=:@%/-]*$/.test(raw)&&!raw.startsWith("//"))return true;
+  return snapmakerIngressTouchCandidates(hass).length===1;
 }
 function snapmakerGuiCameraCandidates(hass){
   return Object.entries(hass?.states||{})
@@ -539,7 +553,7 @@ class SnapmakerU1Card extends HTMLElement {
   // enables this source so saved touch config keeps working, and
   // printer_screen_source:"touch" is read as "control".
   ingressTouchEnabled(){
-    return this.config?.show_controllable_screen===true||this.config?.show_ingress_touch_screen===true;
+    return snapmakerControllableScreenEnabled(this.config,this._hass);
   }
   controllableScreenEnabled(){return this.ingressTouchEnabled();}
   printerScreenSource(){
@@ -3053,7 +3067,7 @@ class SnapmakerU1CardEditor extends HTMLElement {
     for(const [key,label] of [["show_unload_buttons","Acciones de bobina al tocarla (cargar/descargar)"],["show_bed_detection","Mostrar detección de bandeja"],["show_controllable_screen","Mostrar pantalla controlable vía Ingress (experimental)"],["led_full_on_power_on","Luz al 100% al encender la impresora"],["show_light_halo","Halo de luz en la imagen de la impresora"],["show_power_button","Mostrar botón de encendido/apagado"],["show_speed_controls","Mostrar controles de velocidad"],["show_firmware","Mostrar versión de firmware"],["camera_open_default","Cámara abierta por defecto"],["gui_open_default","Mostrar pantalla al iniciar"],["show_energy","Mostrar potencia, energía y costes"],["show_print_charts","Mostrar gráficos de impresión"],["charts_open_default","Gráficos abiertos por defecto"],["chart_power","Gráfico: potencia (W)"],["chart_energy","Gráfico: energía (kWh)"],["chart_cost","Gráfico: coste eléctrico (€)"]]){
       const row=document.createElement("label");
       row.style.cssText="display:flex;align-items:center;gap:10px;margin:10px 0;padding:12px;border:1px solid var(--divider-color);border-radius:10px";
-      const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.style.width="auto";checkbox.checked=["show_unload_buttons","show_power_button","show_speed_controls","show_firmware","led_full_on_power_on","show_light_halo","show_energy","show_print_charts","charts_open_default","chart_power","chart_energy","chart_cost"].includes(key)?this._config[key]!==false:this._config[key]===true;
+      const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.style.width="auto";checkbox.checked=key==="show_controllable_screen"?snapmakerControllableScreenEnabled(this._config,this._hass):["show_unload_buttons","show_power_button","show_speed_controls","show_firmware","led_full_on_power_on","show_light_halo","show_energy","show_print_charts","charts_open_default","chart_power","chart_energy","chart_cost"].includes(key)?this._config[key]!==false:this._config[key]===true;
       checkbox.addEventListener("change",()=>this.change(key,checkbox.checked));
       row.append(checkbox,document.createTextNode(key==="show_controllable_screen"?snapmakerScreenText("toggle",lang):snapmakerText(label,lang)));this.shadowRoot.appendChild(row);
     }
@@ -3160,7 +3174,7 @@ class SnapmakerU1CardEditor extends HTMLElement {
       screenEditor.open=this._openGroups?.has("printer-screen")??false;
       screenEditor.addEventListener("toggle",()=>{if(!this._openGroups)this._openGroups=new Set();if(screenEditor.open)this._openGroups.add("printer-screen");else this._openGroups.delete("printer-screen");});
       screenEditor.innerHTML='<summary>'+snapmakerText("Pantalla de la impresora",camLang,"Printer screen")+'</summary>';
-      const ingressEnabled=this._config.show_controllable_screen===true||this._config.show_ingress_touch_screen===true;
+      const ingressEnabled=snapmakerControllableScreenEnabled(this._config,this._hass);
       const help=document.createElement("p");
       help.textContent=snapmakerScreenText(ingressEnabled?"help":"parkedHelp",camLang);
       screenEditor.appendChild(help);
