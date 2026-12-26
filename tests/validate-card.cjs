@@ -2786,6 +2786,77 @@ console.log('v0.3.3-beta.17 Ingress parked, camera only verified.');
   console.log('v0.3.3-beta.23 entity-only without Spoolman verified.');
 }
 
+// v0.3.4-beta.2: unique sergey08 aliases so this card can coexist
+// with another Snapmaker U1 card that registers the legacy names
+// first. Legacy names stay for existing dashboards; aliases are
+// distinct subclasses (a class registers once) with the same editor
+// and behaviour, and get no picker entries of their own.
+{
+  for (const tag of ['snapmaker-u1-card', 'snapmaker-u1-mini-card',
+      'snapmaker-u1-card-sergey08', 'snapmaker-u1-mini-card-sergey08'])
+    assert(registered.has(tag), 'Missing registration: ' + tag);
+  const AliasCard = registered.get('snapmaker-u1-card-sergey08');
+  const AliasMini = registered.get('snapmaker-u1-mini-card-sergey08');
+  assert.notEqual(AliasCard, CardClass, 'Alias must be its own class');
+  assert.notEqual(AliasMini, registered.get('snapmaker-u1-mini-card'),
+    'Mini alias must be its own class');
+  assert(new AliasCard() instanceof CardClass,
+    'Alias card must inherit the main card behaviour');
+  assert(new AliasMini() instanceof registered.get('snapmaker-u1-mini-card'),
+    'Alias mini must inherit the Mini Card behaviour');
+  assert.deepEqual(Object.keys(AliasCard.getStubConfig()), [],
+    'Alias stub config must stay empty');
+  assert.equal(context.window.customCards
+    .filter(c => c.type.includes('sergey08')).length, 0,
+    'Aliases must not duplicate picker entries');
+  assert.equal(context.window.customCards
+    .filter(c => c.type === 'snapmaker-u1-card').length, 1,
+    'Legacy picker entry must stay single');
+  assert.equal(context.window.customCards
+    .filter(c => c.type === 'snapmaker-u1-mini-card').length, 1,
+    'Legacy mini picker entry must stay single');
+
+  // Collision order: another card registers the legacy names first.
+  // Our bundle must still register both aliases and must not claim
+  // or overwrite the other card's legacy picker entries.
+  const collisionRegistered = new Map();
+  class OtherCard extends HTMLElementMock {}
+  class OtherMini extends HTMLElementMock {}
+  collisionRegistered.set('snapmaker-u1-card', OtherCard);
+  collisionRegistered.set('snapmaker-u1-mini-card', OtherMini);
+  const collisionCards = [
+    {type:'snapmaker-u1-card', name:'Other Snapmaker U1 Card'},
+    {type:'snapmaker-u1-mini-card', name:'Other Snapmaker U1 Mini Card'}
+  ];
+  vm.runInNewContext(source, {
+    HTMLElement: HTMLElementMock,
+    customElements: {
+      get: name => collisionRegistered.get(name),
+      define: (name, klass) => {
+        assert(!collisionRegistered.has(name),
+          'Duplicate custom element: ' + name);
+        collisionRegistered.set(name, klass);
+      }
+    },
+    window: { customCards: collisionCards },
+    document: {querySelector: () => ({hass: {language: 'es-ES'}}),
+      documentElement: {lang: 'es-ES'}},
+    navigator: { language: 'es-ES' },
+    console
+  }, { filename: 'snapmaker-u1-card.js', timeout: 3000 });
+  assert(collisionRegistered.has('snapmaker-u1-card-sergey08'),
+    'Alias must register even when legacy name is taken');
+  assert(collisionRegistered.has('snapmaker-u1-mini-card-sergey08'),
+    'Mini alias must register even when legacy name is taken');
+  assert.equal(collisionRegistered.get('snapmaker-u1-card'), OtherCard,
+    'Legacy registration of the other card must be left alone');
+  assert.equal(collisionCards.length, 2,
+    'No picker entries may be added on collision');
+  assert.equal(collisionCards[0].name, 'Other Snapmaker U1 Card',
+    'Other card picker entry must not be overwritten');
+  console.log('v0.3.4-beta.2 sergey08 aliases verified.');
+}
+
 // v0.3.4-beta.1: print speed presets 50/75/100%.
 // Optional number speed-factor entity, visible only printing or
 // paused, current preset highlighted, two-tap guard so an

@@ -3230,6 +3230,15 @@ if(!customElements.get("snapmaker-u1-card-editor"))customElements.define("snapma
 
 if (!customElements.get("snapmaker-u1-card")) customElements.define("snapmaker-u1-card",SnapmakerU1Card);
 if (!customElements.get("snapmaker-u1-mini-card")) customElements.define("snapmaker-u1-mini-card",SnapmakerU1MiniCard);
+// Unique aliases for dashboards that also load another Snapmaker U1
+// card registering the legacy names above. A custom element class can
+// only be registered once, so each alias is a distinct subclass with
+// exactly the same behaviour, editor and configuration. The legacy
+// names stay registered for existing dashboards.
+class SnapmakerU1CardSergey08 extends SnapmakerU1Card {}
+class SnapmakerU1MiniCardSergey08 extends SnapmakerU1MiniCard {}
+if (!customElements.get("snapmaker-u1-card-sergey08")) customElements.define("snapmaker-u1-card-sergey08",SnapmakerU1CardSergey08);
+if (!customElements.get("snapmaker-u1-mini-card-sergey08")) customElements.define("snapmaker-u1-mini-card-sergey08",SnapmakerU1MiniCardSergey08);
 // Home Assistant card picker metadata. Use HA's UI language and default to English.
 const SNAPMAKER_PICKER_DESCRIPTIONS = {
   en: "Snapmaker U1 dashboard: four toolheads, print progress, temperatures, filament, camera and controls.",
@@ -3256,6 +3265,12 @@ function snapmakerPickerLanguage() {
   return Object.hasOwn(SNAPMAKER_PICKER_DESCRIPTIONS, code) ? code : "en";
 }
 window.customCards = window.customCards || [];
+// Only claim a legacy picker entry when this bundle actually won that
+// element name. If another card registered it first, its picker entry
+// is left alone and this card is added by its sergey08 alias in YAML;
+// aliases deliberately get no picker entries, to avoid duplicates.
+const snapmakerOwnsLegacyCard = customElements.get("snapmaker-u1-card") === SnapmakerU1Card;
+const snapmakerOwnsLegacyMiniCard = customElements.get("snapmaker-u1-mini-card") === SnapmakerU1MiniCard;
 const snapmakerPickerInfo = {
   type: "snapmaker-u1-card",
   name: "Snapmaker U1 Card",
@@ -3264,8 +3279,10 @@ const snapmakerPickerInfo = {
   documentationURL: "https://github.com/sergey08/snapmaker-u1-card"
 };
 const snapmakerPickerIndex = window.customCards.findIndex(card => card.type === snapmakerPickerInfo.type);
-if (snapmakerPickerIndex === -1) window.customCards.push(snapmakerPickerInfo);
-else Object.assign(window.customCards[snapmakerPickerIndex], snapmakerPickerInfo);
+if (snapmakerOwnsLegacyCard) {
+  if (snapmakerPickerIndex === -1) window.customCards.push(snapmakerPickerInfo);
+  else Object.assign(window.customCards[snapmakerPickerIndex], snapmakerPickerInfo);
+}
 const snapmakerMiniPickerInfo = {
   type: "snapmaker-u1-mini-card",
   name: "Snapmaker U1 Mini Card",
@@ -3274,5 +3291,7 @@ const snapmakerMiniPickerInfo = {
   documentationURL: "https://github.com/sergey08/snapmaker-u1-card"
 };
 const snapmakerMiniPickerIndex = window.customCards.findIndex(card => card.type === snapmakerMiniPickerInfo.type);
-if (snapmakerMiniPickerIndex === -1) window.customCards.push(snapmakerMiniPickerInfo);
-else Object.assign(window.customCards[snapmakerMiniPickerIndex], snapmakerMiniPickerInfo);
+if (snapmakerOwnsLegacyMiniCard) {
+  if (snapmakerMiniPickerIndex === -1) window.customCards.push(snapmakerMiniPickerInfo);
+  else Object.assign(window.customCards[snapmakerMiniPickerIndex], snapmakerMiniPickerInfo);
+}
