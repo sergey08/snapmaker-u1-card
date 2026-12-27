@@ -3525,6 +3525,27 @@ console.log('v0.3.4-beta.7 no-Spoolman Lava fallback verified.');
     for (const locale of ['es','en','fr','de','it','pt','nl'])
       assert(entry[locale] && entry[locale].trim(),'Missing timelapse text '+key+': '+locale);
   console.log('v0.3.4-beta.15 timelapses verified.');
+  // v0.3.4-beta.16: smooth playback. Real Dragon MP4 is 12.7 s,
+  // 302 frames, 23.8 fps, 17.7 Mbps; Moonraker ranges are 206.
+  // Jumps came from DOM rebuilds recreating <video> plus
+  // preload=metadata. Renders defer while popup open, preload
+  // is auto, playback waits for buffer, blob only on real error.
+  assert(detail.includes('preload="auto"'),'Video preloads fully');
+  assert(!detail.includes('autoplay'),'No instant autoplay before buffering');
+  assert(detail.includes('data-timelapse-buffering')&&detail.includes('Cargando vídeo'),
+    'Buffering note shown while loading');
+  assert(source.includes('if(this._timelapseSelected&&this.shadowRoot.querySelector("[data-timelapse-video]"))return;'),
+    'Renders defer while timelapse popup open, video never recreated');
+  assert(source.includes('if(!video.error||this._timelapseBlobUrl'),
+    'Blob fallback only on a real media error');
+  const fakeVideo=(readyState,duration,currentTime,ranges)=>({readyState,duration,currentTime,
+    buffered:{length:ranges.length,start:i=>ranges[i][0],end:i=>ranges[i][1]}});
+  assert.equal(el.timelapseBufferReady(fakeVideo(4,12.7,0,[])),true,'canplaythrough ready');
+  assert.equal(el.timelapseBufferReady(fakeVideo(3,12.7,0,[[0,4.2]])),true,'4 s buffered ready');
+  assert.equal(el.timelapseBufferReady(fakeVideo(3,12.7,0,[[0,1.5]])),false,'Thin buffer waits');
+  assert.equal(el.timelapseBufferReady(fakeVideo(3,12.7,8,[[0,4],[8,12.7]])),true,'Seek range buffered');
+  assert.equal(el.timelapseBufferReady(fakeVideo(3,NaN,0,[[0,9]])),false,'Unknown duration waits');
+  console.log('v0.3.4-beta.16 timelapse smooth playback verified.');
 }
 
 // v0.3.4-beta.1: print speed presets 50/75/100%.
