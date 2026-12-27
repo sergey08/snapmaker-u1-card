@@ -2933,6 +2933,89 @@ console.log('v0.3.3-beta.17 Ingress parked, camera only verified.');
 }
 console.log('v0.3.4-beta.7 no-Spoolman Lava fallback verified.');
 
+// v0.3.5-beta.1 (issue #28): native e0-e3 filament entities
+// without Lava or Spoolman. RGBA colour, type/vendor/sub_type/
+// official attributes and separate presence prefix; unknown
+// grams omitted, removal marks empty, ambiguity never guessed.
+{
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  const native = (i, color, type, present = 'on', extra = {}) => ({
+    ['sensor.basement_snapmaker_u1_e' + i + '_filament_info']:
+      {state: color, attributes:{vendor:'Generic', type,
+        sub_type: extra.sub || 'Basic', official: extra.official ?? false,
+        sku:0, edit:true, soft:false}},
+    ['binary_sensor.snapmaker_u1_e' + i + '_filament']:{state:present}
+  });
+  const states = {
+    'sensor.printer_state_snapmaker_u1':{state:'ready'},
+    'sensor.current_print_state_snapmaker_u1':{state:'standby'},
+    ...native(0,'#1A1A1AFF','ABS'),
+    ...native(1,'#FF0000FF','PLA'),
+    ...native(2,'#00AA55FF','PLA'),
+    ...native(3,'#FFFFFFFF','PLA','off')};
+  const cfg = {language:'en',
+    printer_state:'sensor.printer_state_snapmaker_u1',
+    print_state:'sensor.current_print_state_snapmaker_u1'};
+  const make = (Klass, config, hassStates) => {
+    const el = new Klass();
+    el.shadowRoot = {innerHTML:'', querySelector:() => null,
+      querySelectorAll:() => []};
+    el.config = config;
+    el._hass = {language:config.language || 'en', states:hassStates, themes:{}};
+    return el;
+  };
+  const el = make(CardClass, cfg, states);
+  const data = el.spoolDisplayData(0,false,{});
+  assert.equal(data.material,'ABS','Beta.1 native material missing');
+  assert.equal(data.vendor,'Generic','Beta.1 native vendor missing');
+  assert.equal(data.color,'#1A1A1A','Beta.1 RGBA must normalise to RGB');
+  assert.equal(data.weight,'','Beta.1 must not invent grams');
+  assert.equal(data.empty,false,'Beta.1 loaded native spool is not empty');
+  assert.equal(el.spoolDisplayData(3,false,{}).empty,true,
+    'Beta.1 removed filament must mark slot empty');
+  el.render();
+  assert(el.shadowRoot.innerHTML.includes('ABS') &&
+    el.shadowRoot.innerHTML.includes('#1A1A1A'),
+    'Beta.1 photo must show native ABS and colour');
+  const classic = make(CardClass,{...cfg,printer_image_style:'classic'},states);
+  classic.render();
+  assert(classic.shadowRoot.innerHTML.includes('ABS'),
+    'Beta.1 classic must show native material');
+  const mini = make(MiniCard,cfg,states); mini.render();
+  assert(mini.shadowRoot.innerHTML.includes('ABS'),
+    'Beta.1 mini must show native material');
+  const props = el.spoolPropertiesHtml(0,'en');
+  assert(props.includes('data-printer-spool-properties="0"') &&
+    props.includes('Subtype') && props.includes('Basic') &&
+    props.includes('Generic') && !props.includes('Official spool'),
+    'Beta.1 properties must show native subtype/vendor, hide non-official');
+  // Configured filament_info as material/colour still reads attrs.
+  const configured = make(CardClass,{language:'en',
+    tool0_material:'sensor.basement_snapmaker_u1_e0_filament_info',
+    tool0_color:'sensor.basement_snapmaker_u1_e0_filament_info'},states);
+  assert.equal(configured.spoolDisplayData(0,false,{}).material,'ABS',
+    'Beta.1 configured info entity must not show RGBA as material');
+  // Two native printers: no guessing until one is configured.
+  const ambiguousStates = {...states,
+    'sensor.taller_snapmaker_u1_e0_filament_info':
+      {state:'#0000FFFF',attributes:{vendor:'Other',type:'PETG',sub_type:'Basic',official:false}},
+    'binary_sensor.taller_snapmaker_u1_e0_filament':{state:'on'}};
+  const ambiguous = make(CardClass,{language:'en'},ambiguousStates);
+  assert.equal(ambiguous.spoolDisplayData(0,false,{}).material,'',
+    'Beta.1 must not guess between native printers');
+  const chosen = make(CardClass,{language:'en',
+    tool0_color:'sensor.taller_snapmaker_u1_e0_filament_info'},ambiguousStates);
+  assert.equal(chosen.spoolDisplayData(0,false,{}).material,'PETG',
+    'Beta.1 configured native entity must identify its printer');
+  for (const locale of ['es','en','fr','de','it','pt','nl']) {
+    const label = JSON.parse(vm.runInContext(
+      'JSON.stringify(SNAPMAKER_SPOOL_I18N.subtype)', context));
+    assert(label[locale] && label[locale].trim(),
+      'Missing beta.1 subtype label: ' + locale);
+  }
+}
+console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
+
 // v0.3.4-beta.2: unique sergey08 aliases so this card can coexist
 // with another Snapmaker U1 card that registers the legacy names
 // first. Legacy names stay for existing dashboards; aliases are

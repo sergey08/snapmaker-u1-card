@@ -20,6 +20,7 @@ const SNAPMAKER_SPOOL_I18N={
  filament:{es:"Filamento",en:"Filament",fr:"Filament",de:"Filament",it:"Filamento",pt:"Filamento",nl:"Filament"},
  vendor:{es:"Marca",en:"Brand",fr:"Marque",de:"Marke",it:"Marca",pt:"Marca",nl:"Merk"},
  material:{es:"Material",en:"Material",fr:"Matériau",de:"Material",it:"Materiale",pt:"Material",nl:"Materiaal"},
+ subtype:{es:"Subtipo",en:"Subtype",fr:"Sous-type",de:"Untertyp",it:"Sottotipo",pt:"Subtipo",nl:"Subtype"},
  color:{es:"Color",en:"Colour",fr:"Couleur",de:"Farbe",it:"Colore",pt:"Cor",nl:"Kleur"},
  remaining:{es:"Restante",en:"Remaining",fr:"Restant",de:"Verbleibend",it:"Rimanente",pt:"Restante",nl:"Resterend"},
  initial:{es:"Inicial",en:"Initial",fr:"Initial",de:"Anfänglich",it:"Iniziale",pt:"Inicial",nl:"Initieel"},
@@ -428,7 +429,30 @@ function snapmakerValidSpoolValue(value){
 }
 function snapmakerSpoolColour(value){
   const text=String(value||"").trim();
-  return /^#?[0-9a-fA-F]{6}$/.test(text)?(text.startsWith("#")?text:"#"+text):"";
+  const match=/^#?([0-9a-fA-F]{6})(?:[0-9a-fA-F]{2})?$/.exec(text);
+  return match?"#"+match[1]:"";
+}
+// v0.3.5-beta.1 (issue #28): native filament entities exposed
+// without Lava/Spoolman, e.g.
+// sensor.basement_snapmaker_u1_e0_filament_info (RGBA state,
+// vendor/type/sub_type/official attributes) plus
+// binary_sensor.snapmaker_u1_e0_filament for presence. The two
+// prefixes need not match, so each is accepted only when it is
+// the single candidate for that head or explicitly configured.
+function snapmakerNativeFilamentInfoPattern(i){
+  return new RegExp("^sensor\\.[a-z0-9_]*_e"+i+"_filament_info$","i");
+}
+function snapmakerNativeFilamentPresentPattern(i){
+  return new RegExp("^binary_sensor\\.[a-z0-9_]*_e"+i+"_filament$","i");
+}
+function snapmakerUniqueNativeEntity(hass,config,i,pattern,keys){
+  const states=hass?.states||{};
+  for(const key of keys){
+    const configured=String(config?.["tool"+i+"_"+key]||"");
+    if(pattern.test(configured))return configured;
+  }
+  const matches=Object.keys(states).filter(id=>pattern.test(id));
+  return matches.length===1?matches[0]:"";
 }
 const SNAPMAKER_LAVA_SPOOL_FIELDS=[
   ["present","binary_sensor","filament_present"],
@@ -465,7 +489,32 @@ function snapmakerPrinterSpoolInfo(hass,config,i){
     entities[field]=entity;
     values[field]=entity?states[entity]?.state:undefined;
   }
-  const present=values.present==="on"?true:values.present==="off"?false:null;
+  const nativeInfo=snapmakerUniqueNativeEntity(hass,c,i,
+    snapmakerNativeFilamentInfoPattern(i),["color","material","vendor","official"]);
+  const nativePresent=snapmakerUniqueNativeEntity(hass,c,i,
+    snapmakerNativeFilamentPresentPattern(i),["present"]);
+  const nativeState=nativeInfo?states[nativeInfo]:null;
+  const nativeAttrs=nativeState?.attributes||{};
+  if(nativeInfo){
+    entities.info=nativeInfo;
+    if(!entities.material||!states[entities.material])entities.material=nativeInfo;
+    if(!entities.color||!states[entities.color])entities.color=nativeInfo;
+    if(!entities.vendor||!states[entities.vendor])entities.vendor=nativeInfo;
+  }
+  if(nativePresent&&(!entities.present||!states[entities.present]))
+    entities.present=nativePresent;
+  // A configured filament_info entity carries colour in its
+  // state and material/vendor in attributes: never read that
+  // state as material or brand.
+  for(const field of ["material","vendor"])
+    if(snapmakerNativeFilamentInfoPattern(i).test(entities[field]||""))
+      values[field]=undefined;
+  if(!snapmakerValidSpoolValue(values.material))values.material=nativeAttrs.type;
+  if(!snapmakerValidSpoolValue(values.vendor))values.vendor=nativeAttrs.vendor;
+  if(!snapmakerSpoolColour(values.color))values.color=nativeState?.state;
+  const presentValue=values.present==="on"||values.present==="off"?values.present:
+    nativePresent?states[nativePresent]?.state:values.present;
+  const present=presentValue==="on"?true:presentValue==="off"?false:null;
   const tagState=entities.tag?states[entities.tag]:null;
   let uid="";
   for(const value of [tagState?.attributes?.card_uid,tagState?.attributes?.card_uids,tagState?.attributes?.uid,values.tag]){
@@ -480,7 +529,10 @@ function snapmakerPrinterSpoolInfo(hass,config,i){
     color:snapmakerSpoolColour(values.color),
     nozzleTemp:number(values.nozzleTemp),
     dryingTemp:number(values.dryingTemp),
-    official:values.official==="on"?true:values.official==="off"?false:null,
+    subtype:snapmakerValidSpoolValue(nativeAttrs.sub_type??nativeAttrs.subtype)?
+      String(nativeAttrs.sub_type??nativeAttrs.subtype).trim():"",
+    official:values.official==="on"||nativeAttrs.official===true?true:
+      values.official==="off"||nativeAttrs.official===false?false:null,
     uid,entities
   };
 }
@@ -686,7 +738,7 @@ class SnapmakerU1Card extends HTMLElement {
     if(c.show_spoolman_inventory===true)for(const id of Object.keys(hass.states))if(/^sensor\.spoolman_spool_\d+(?:_color_hex|_filament_name|_vendor)?$/.test(id))ids.add(id);
     // Beta.22: tag UID / Spoolman identity and the open spool
     // properties panel must refresh with real HA data.
-    for(const id of Object.keys(hass.states))if(/^sensor\.spoolman_spool_\d+(?:_(?:extra_card_uids|filament_name|vendor|material|color_hex|location|lot_nr|comment|price))?$/.test(id)||/^(?:sensor|binary_sensor)\.slot_[0-3]_(?:filament_present|official_spool|filament|vendor|color|recommended_nozzle_temperature|drying_temperature|tag_manufactured)_lava(?:_|$)/.test(id))ids.add(id);
+    for(const id of Object.keys(hass.states))if(/^sensor\.spoolman_spool_\d+(?:_(?:extra_card_uids|filament_name|vendor|material|color_hex|location|lot_nr|comment|price))?$/.test(id)||/^(?:sensor|binary_sensor)\.slot_[0-3]_(?:filament_present|official_spool|filament|vendor|color|recommended_nozzle_temperature|drying_temperature|tag_manufactured)_lava(?:_|$)/.test(id)||/^sensor\.[a-z0-9_]*_e[0-3]_filament_info$/i.test(id)||/^binary_sensor\.[a-z0-9_]*_e[0-3]_filament$/i.test(id))ids.add(id);
     const language=cardLanguage(c,hass);
     const themeSignature=JSON.stringify([hass.themes?.darkMode,hass.themes?.theme,hass.themes?.themes?.[hass.themes?.theme]]);
     const changed=!this._lastHass||this._lastLanguage!==language||this._lastThemeSignature!==themeSignature||[...ids].some(id=>this._lastHass.states?.[id]!==hass.states?.[id]);
@@ -2590,7 +2642,8 @@ class SnapmakerU1Card extends HTMLElement {
       delete saved[i];
       return {color:"#FFFFFF",weight:"",material:"",vendor:"",empty:true,printer};
     }
-    const configuredMaterial=this.read(c["tool"+i+"_material"]);
+    const configuredMaterial=snapmakerNativeFilamentInfoPattern(i).test(c["tool"+i+"_material"]||"")?
+      "":this.read(c["tool"+i+"_material"]);
     const configuredColor=snapmakerSpoolColour(this.read(c["tool"+i+"_color"]));
     const configuredWeight=this.read(c["tool"+i+"_weight"]);
     const spoolId=Number(Array.isArray(c.spoolman_spool_ids)?c.spoolman_spool_ids[i]:0);
@@ -2621,7 +2674,8 @@ class SnapmakerU1Card extends HTMLElement {
     if(info.present===false)return "";
     const temp=value=>value===null?null:Math.round(value)+" °C";
     const fields=[
-      ["material",info.material||null],["vendor",info.vendor||null],
+      ["material",info.material||null],["subtype",info.subtype||null],
+      ["vendor",info.vendor||null],
       ["color",info.color||null],["extruderTemp",temp(info.nozzleTemp)],
       ["dryingTemp",temp(info.dryingTemp)],
       ["officialSpool",info.official===true?snapmakerSpoolText("yes",lang):null]
@@ -2630,7 +2684,7 @@ class SnapmakerU1Card extends HTMLElement {
     if(fields.length<2)return "";
     const title=[info.material,info.vendor].filter(Boolean).join(" · ")||(snapmakerSpoolText("spool",lang)+" "+(i+1));
     const subtitle=[snapmakerSpoolText("spool",lang)+" "+(i+1),snapmakerSpoolText("printer",lang)].join(" · ");
-    const entity=[info.entities.material,info.entities.color,info.entities.vendor,info.entities.present,info.entities.tag]
+    const entity=[info.entities.info,info.entities.material,info.entities.color,info.entities.vendor,info.entities.present,info.entities.tag]
       .find(candidate=>candidate&&this._hass?.states?.[candidate]);
     const fieldHtml=fields.map(([key,value])=>`<div class="spool-props-field"><small>${this.esc(snapmakerSpoolText(key,lang))}</small><b>${this.esc(value)}</b></div>`).join("");
     return `<div class="spool-props-backdrop" data-spool-props-backdrop="${i}"><section class="spool-props-dialog" data-spool-properties="${i}" data-printer-spool-properties="${i}" role="dialog" aria-modal="true" aria-label="${this.esc(snapmakerSpoolText("properties",lang))} ${i+1}" style="--filament:${info.color||"#808080"}">
@@ -2725,7 +2779,7 @@ class SnapmakerU1Card extends HTMLElement {
     const printer=snapmakerPrinterSpoolInfo(this._hass,c,i);
     const entity=[...["weight","material","color","vendor","present","head_present","tag","nozzle_temp","drying_temp","official"]
       .map(suffix=>c["tool"+i+"_"+suffix]),
-      printer.entities.material,printer.entities.color,printer.entities.vendor,printer.entities.present,printer.entities.tag]
+      printer.entities.info,printer.entities.material,printer.entities.color,printer.entities.vendor,printer.entities.present,printer.entities.tag]
       .find(candidate=>candidate&&this._hass?.states?.[candidate]);
     this._spoolPropertiesTool=null;this._spoolOptionsTool=null;this.render();
     if(entity)
@@ -4598,7 +4652,7 @@ class SnapmakerU1CardEditor extends HTMLElement {
     const specs={printer_state:["sensor",["printer_state","printer_status"]],print_state:["sensor",["current_print_state","print_state"]],progress:["sensor",["progress"]],active_tool:["sensor",["active_tool"]],current_layer:["sensor",["current_layer"]],total_layers:["sensor",["total_layer"]],time_left:["sensor",["print_time_left","time_left"]],bed_temperature:["sensor",["bed_temperature"]],chamber_temperature:["sensor",["cavity_temp","chamber_temperature"]],filename:["sensor",["filename"]],print_eta:["sensor",["print_eta"]],thumbnail_camera:["camera",["thumbnail"]],live_camera:["camera",["case","live"]],exception_sensor:["binary_sensor",["exception"]],led_light_entity:["light",["led_cavity_led","snapmaker"]],update_available_sensor:["binary_sensor",["update_available_lava","update_available"]],firmware_entity:["sensor",["firmware_version","firmware"]],power_switch_entity:["switch",["impresora3d","impresora_3d","printer_power","snapmaker_u1_power","u1_power"]],pause_button:["button",["pause_print"]],resume_button:["button",["resume_print"]],cancel_button:["button",["cancel_print"]],emergency_button:["button",["emergency_stop"]],speed_factor_entity:["number",["speed_factor"]],power_sensor:["sensor",["energy_power","printer_power"]],daily_energy_sensor:["sensor",["energy_today","daily_energy"]],energy_sensor:["sensor",["energy_total"]],electricity_price_sensor:["sensor",["precio_kwh","electricity_price"]]};
     for(let i=0;i<4;i++){
       specs["extruder"+(i+1)+"_temperature"]=["sensor",["head_"+i+"_nozzle_temperature",i===0?"extruder_temperature":"extruder"+i+"_temperature"]];
-      for(const [k,terms,domain] of [["present",["slot_"+i+"_filament_present_lava"],"binary_sensor"],["job_estimated",["slot_"+i+"_job_filament_estimated"],"sensor"],["color",["u1_t"+i+"_color_spoolman","slot_"+i+"_color_lava"],"sensor"],["weight",["u1_t"+i+"_peso","u1_t"+i+"_weight"],"sensor"],["material",["t"+i+"_filamento_display","slot_"+i+"_filament_lava"],"sensor"],["vendor",["slot_"+i+"_vendor_lava"],"sensor"],["nozzle_temp",["slot_"+i+"_recommended_nozzle_temperature_lava"],"sensor"],["drying_temp",["slot_"+i+"_drying_temperature_lava"],"sensor"],["official",["slot_"+i+"_official_spool_lava"],"binary_sensor"],["tag",["slot_"+i+"_tag_manufactured_lava"],"sensor"]])specs["tool"+i+"_"+k]=[domain,terms];
+      for(const [k,terms,domain] of [["present",["slot_"+i+"_filament_present_lava","e"+i+"_filament"],"binary_sensor"],["job_estimated",["slot_"+i+"_job_filament_estimated"],"sensor"],["color",["u1_t"+i+"_color_spoolman","slot_"+i+"_color_lava","e"+i+"_filament_info"],"sensor"],["weight",["u1_t"+i+"_peso","u1_t"+i+"_weight"],"sensor"],["material",["t"+i+"_filamento_display","slot_"+i+"_filament_lava","e"+i+"_filament_info"],"sensor"],["vendor",["slot_"+i+"_vendor_lava","e"+i+"_filament_info"],"sensor"],["nozzle_temp",["slot_"+i+"_recommended_nozzle_temperature_lava"],"sensor"],["drying_temp",["slot_"+i+"_drying_temperature_lava"],"sensor"],["official",["slot_"+i+"_official_spool_lava"],"binary_sensor"],["tag",["slot_"+i+"_tag_manufactured_lava"],"sensor"]])specs["tool"+i+"_"+k]=[domain,terms];
     }
     const printerIds=all.filter(id=>/snapmaker|lava/i.test(id));
     const prefixGroups=new Map();
