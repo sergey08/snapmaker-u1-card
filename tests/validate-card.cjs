@@ -171,14 +171,14 @@ console.log('Live camera and current-job thumbnail lightbox regression checks pa
 
 // Movable blocks must be stable, unique and backwards-compatible.
 const blockIds=vm.runInContext('SNAPMAKER_BLOCK_DEFINITIONS.map(b=>b.id)',context);
-assert.equal(blockIds.length,13,'Expected thirteen individually movable card blocks');
-assert.equal(new Set(blockIds).size,13,'Duplicate block identifiers');
+assert.equal(blockIds.length,14,'Expected fourteen individually movable card blocks');
+assert.equal(new Set(blockIds).size,14,'Duplicate block identifiers');
 assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(undefined)',context)], [...blockIds], 'Existing cards must keep current default order');
 const customOrder=vm.runInContext('snapmakerBlockOrder(["camera","progress","camera","unknown"])',context);
 assert.equal(customOrder[0],"camera",'Configured first block must be honored');
 assert.equal(customOrder[1],"progress",'Configured second block must be honored');
-assert.equal([...customOrder].length,13,'Missing blocks must be appended');
-assert.equal([...new Set(customOrder)].length,13,'Invalid and duplicate IDs must be removed');
+assert.equal([...customOrder].length,14,'Missing blocks must be appended');
+assert.equal([...new Set(customOrder)].length,14,'Invalid and duplicate IDs must be removed');
 assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(["summary","history","camera"])',context)].slice(0,2),['history','camera'],'Summary ignored; history is a real block in beta.9');
 assert(source.includes('cardSurface.replaceChildren(...blockElements)'), 'Visual blocks must reorder actual live DOM nodes');
 assert(source.includes('this.change("block_order",current)'), 'Editor must persist order in Lovelace configuration');
@@ -788,7 +788,7 @@ assert(source.includes('<select data-image-style>') &&
   'Beta.21 choice must be a visual editor menu, no YAML editing');
 assert(!blockIds.includes('printer'),
   'Beta.21 classic is a style of the image block, not a separate block');
-assert.equal(blockIds.length, 13, 'Beta.9 adds History as thirteenth block');
+assert.equal(blockIds.length, 14, 'Beta.13 adds plate map as fourteenth block');
 for (const marker of ['class="scene-layout','filamentGuides','filamentPaths',
   'tool-active-label','head-printing','print-carriage moving',
   'querySelectorAll("[data-photo-tool],[data-spool-tool]")',
@@ -830,7 +830,7 @@ for (const [key, entry] of Object.entries(v020Dict))
 assert(!('imageStyle' in v020Dict) && !source.includes('"Completo":"Full","Compacto":"Compact",'),
   'Dead i18n keys must stay removed');
 const blockDefs = JSON.parse(vm.runInContext('JSON.stringify(SNAPMAKER_BLOCK_DEFINITIONS)', context));
-assert.equal(blockDefs.length, 13, 'Beta.9 adds History as thirteenth block');
+assert.equal(blockDefs.length, 14, 'Beta.13 adds plate map as fourteenth block');
 for (const block of blockDefs)
   for (const locale of ['es', ...i18nLocales])
     assert(block[locale], 'Missing block name: ' + locale + '/' + block.id);
@@ -3337,6 +3337,51 @@ console.log('v0.3.4-beta.7 no-Spoolman Lava fallback verified.');
   })().catch(error=>{console.error(error);process.exitCode=1;});
 }
 
+// v0.3.4-beta.13: build-plate map from exclude_object.
+{
+  const Card = registered.get('snapmaker-u1-card');
+  const el = new Card();
+  el.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/'};
+  const raw = {status:{
+    exclude_object:{
+      objects:[
+        {name:'PART_A',center:[60,80],polygon:[[40,60],[80,60],[80,100],[40,100]]},
+        {name:'PART_B',center:[180,220],polygon:[[null,null],[null,null]]},
+        {name:'PART_C',center:[220,70],polygon:[[205,55],[235,55],[235,85],[205,85]]}
+      ],
+      excluded_objects:['PART_C'],current_object:'PART_A',in_excluded_region:false},
+    toolhead:{axis_minimum:[0,0,-6,0],axis_maximum:[271,335,275,0],position:[62,82,14.27,0]},
+    print_stats:{state:'printing',filename:'job.gcode',info:{current_layer:69,total_layer:315}}
+  }};
+  el._plateMapData = el.normalizePlateMap(raw);
+  const html = el.plateMapHtml('es',{printing:true});
+  assert(html.includes('data-plate-map'),'Plate map panel renders');
+  assert(html.includes('viewBox="0 0 271 335"'),'Plate uses real axis limits');
+  assert(html.includes('class="plate-object current"'),'Current object highlighted');
+  assert(html.includes('class="plate-object excluded"'),'Excluded object marked');
+  assert(html.includes('<polygon'),'Polygon objects drawn as polygons');
+  assert(html.includes('<rect x="171.0"'),'Centre-only object falls back to a marker');
+  assert(html.includes('plate-nozzle'),'Nozzle position drawn');
+  assert(html.includes('Capa 69 / 315'),'Layer facts shown');
+  assert(html.includes('Z 14.27 mm'),'Z height shown');
+  assert(html.includes('PART A'),'Current object name shown');
+  assert(!html.includes('data-plate-cancel'),'No object cancelling in beta.13');
+  el._plateMapData = el.normalizePlateMap({status:{exclude_object:{objects:[],excluded_objects:[],current_object:null},
+    toolhead:{axis_minimum:[0,0],axis_maximum:[271,335],position:[5,5,0]},
+    print_stats:{state:'standby',info:{}}}});
+  assert(el.plateMapHtml('en',{}).includes('No labelled objects'),
+    'Empty state is honest in English');
+  assert(source.includes('["show_plate_map","Mostrar mapa de placa"]'),
+    'Editor offers the plate-map toggle');
+  assert(source.includes('printer/objects/query?exclude_object&toolhead&print_stats'),
+    'Plate map reads exclude_object via Ingress');
+  const plateI18n = JSON.parse(vm.runInContext('JSON.stringify(SNAPMAKER_PLATE_I18N)',context));
+  for (const [key,entry] of Object.entries(plateI18n))
+    for (const locale of ['es','en','fr','de','it','pt','nl'])
+      assert(entry[locale] && entry[locale].trim(),'Missing plate-map text '+key+': '+locale);
+  console.log('v0.3.4-beta.13 build-plate map verified.');
+}
+
 // v0.3.4-beta.1: print speed presets 50/75/100%.
 // Optional number speed-factor entity, visible only printing or
 // paused, current preset highlighted, two-tap guard so an
@@ -3453,5 +3498,6 @@ console.log('v0.3.4-beta.7 no-Spoolman Lava fallback verified.');
     })();
   }
 }
+
 
 

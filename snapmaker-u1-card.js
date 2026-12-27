@@ -74,6 +74,11 @@ const SNAPMAKER_SCREEN_I18N={
  path:{es:"Pantalla controlable (ruta Ingress, opcional)",en:"Controllable screen (Ingress path, optional)",fr:"Écran contrôlable (chemin Ingress, facultatif)",de:"Steuerbarer Bildschirm (Ingress-Pfad, optional)",it:"Schermo controllabile (percorso Ingress, facoltativo)",pt:"Ecrã controlável (caminho Ingress, opcional)",nl:"Bestuurbaar scherm (Ingress-pad, optioneel)"}
 };
 function snapmakerScreenText(key,lang){const e=SNAPMAKER_SCREEN_I18N[key]||{};return e[lang]||e.en||e.es||key;}
+// v0.3.4-beta.13: build-plate map (exclude_object objects,
+// current/excluded, nozzle position, layer/Z) via the same
+// hass_ingress panel. Visual only in this beta: no cancelling
+// objects. Sidebar panel and companion integration are future
+// phases decided by Ivan; History was validated by him in real.
 // v0.3.4-beta.12: history auto-load keeps showing "loading"
 // while it retries a transient Ingress session race (Ivan saw
 // the error first and the list appear by itself seconds later).
@@ -115,6 +120,27 @@ const SNAPMAKER_HISTORY_I18N={
  close:{es:"Cerrar",en:"Close",fr:"Fermer",de:"Schließen",it:"Chiudi",pt:"Fechar",nl:"Sluiten"}
 };
 function snapmakerHistoryText(key,lang){const e=SNAPMAKER_HISTORY_I18N[key]||{};return e[lang]||e.en||e.es||key;}
+const SNAPMAKER_PLATE_I18N={
+ toggle:{es:"Mostrar mapa de placa",en:"Show build-plate map",fr:"Afficher la carte du plateau",de:"Druckbett-Karte anzeigen",it:"Mostra mappa del piano",pt:"Mostrar mapa da mesa",nl:"Bouwplaatkaart tonen"},
+ loading:{es:"Cargando mapa de placa…",en:"Loading build-plate map…",fr:"Chargement de la carte du plateau…",de:"Druckbett-Karte wird geladen…",it:"Caricamento mappa del piano…",pt:"A carregar mapa da mesa…",nl:"Bouwplaatkaart laden…"},
+ error:{es:"No se pudo cargar el mapa de placa. Revisa el panel Ingress.",en:"The build-plate map could not load. Check the Ingress panel.",fr:"Impossible de charger la carte du plateau. Vérifie le panneau Ingress.",de:"Druckbett-Karte konnte nicht laden. Prüfe das Ingress-Panel.",it:"Impossibile caricare la mappa del piano. Controlla il pannello Ingress.",pt:"Não foi possível carregar o mapa da mesa. Verifica o painel Ingress.",nl:"Bouwplaatkaart kon niet laden. Controleer het Ingress-paneel."},
+ unavailable:{es:"Mapa de placa no disponible sin panel Ingress de la impresora.",en:"Build-plate map is unavailable without a printer Ingress panel.",fr:"Carte du plateau indisponible sans panneau Ingress de l’imprimante.",de:"Druckbett-Karte ohne Ingress-Panel des Druckers nicht verfügbar.",it:"Mappa del piano non disponibile senza pannello Ingress della stampante.",pt:"Mapa da mesa indisponível sem painel Ingress da impressora.",nl:"Bouwplaatkaart niet beschikbaar zonder Ingress-paneel van de printer."},
+ empty:{es:"Sin objetos etiquetados en el trabajo actual. El mapa aparece cuando el G-code lleva objetos.",en:"No labelled objects in the current job. The map appears when the G-code carries objects.",fr:"Aucun objet étiqueté dans le travail actuel. La carte apparaît quand le G-code contient des objets.",de:"Keine beschrifteten Objekte im aktuellen Auftrag. Die Karte erscheint, wenn der G-Code Objekte enthält.",it:"Nessun oggetto etichettato nel lavoro attuale. La mappa appare quando il G-code contiene oggetti.",pt:"Sem objetos etiquetados no trabalho atual. O mapa aparece quando o G-code tem objetos.",nl:"Geen gelabelde objecten in de huidige opdracht. De kaart verschijnt als de G-code objecten bevat."},
+ current:{es:"Imprimiendo ahora",en:"Printing now",fr:"Impression en cours",de:"Wird gedruckt",it:"Stampa in corso",pt:"A imprimir agora",nl:"Nu aan het printen"},
+ other:{es:"Otras piezas",en:"Other parts",fr:"Autres pièces",de:"Andere Teile",it:"Altre parti",pt:"Outras peças",nl:"Andere delen"},
+ excluded:{es:"Excluida",en:"Excluded",fr:"Exclue",de:"Ausgeschlossen",it:"Esclusa",pt:"Excluída",nl:"Uitgesloten"},
+ nozzle:{es:"Boquilla",en:"Nozzle",fr:"Buse",de:"Düse",it:"Ugello",pt:"Bico",nl:"Nozzle"},
+ front:{es:"Frente",en:"Front",fr:"Avant",de:"Vorne",it:"Fronte",pt:"Frente",nl:"Voorkant"},
+ layer:{es:"Capa",en:"Layer",fr:"Couche",de:"Schicht",it:"Strato",pt:"Camada",nl:"Laag"},
+ objects:{es:"objetos",en:"objects",fr:"objets",de:"Objekte",it:"oggetti",pt:"objetos",nl:"objecten"},
+ printing:{es:"Imprimiendo",en:"Printing",fr:"Impression",de:"Druckt",it:"Stampa",pt:"A imprimir",nl:"Printen"},
+ paused:{es:"En pausa",en:"Paused",fr:"En pause",de:"Pausiert",it:"In pausa",pt:"Em pausa",nl:"Gepauzeerd"},
+ standby:{es:"En espera",en:"Standby",fr:"En attente",de:"Bereit",it:"In attesa",pt:"Em espera",nl:"Stand-by"},
+ complete:{es:"Completado",en:"Completed",fr:"Terminé",de:"Abgeschlossen",it:"Completato",pt:"Concluído",nl:"Voltooid"},
+ cancelled:{es:"Cancelado",en:"Cancelled",fr:"Annulé",de:"Abgebrochen",it:"Annullato",pt:"Cancelado",nl:"Geannuleerd"}
+};
+function snapmakerPlateText(key,lang){const e=SNAPMAKER_PLATE_I18N[key]||{};return e[lang]||e.en||e.es||key;}
+
 
 function snapmakerUidTokens(value){
   if(Array.isArray(value)&&value.length&&value.every(v=>Number.isInteger(Number(v))&&Number(v)>=0&&Number(v)<=255))
@@ -1382,6 +1408,145 @@ class SnapmakerU1Card extends HTMLElement {
       return false;
     }
   }
+
+  // Build-plate map (beta.13). Klipper exclude_object carries
+  // each labelled object's centre and polygon, the current and
+  // excluded objects; toolhead carries position and axis limits.
+  // Read-only here: cancelling an object is a later decision.
+  plateMapEnabled(){
+    return this.config?.show_plate_map!==false&&this.ingressTouchEnabled()&&Boolean(this.touchScreenUrl());
+  }
+  normalizePlateMap(raw){
+    const status=raw?.status||raw||{};
+    const exclude=status.exclude_object||{};
+    const toolhead=status.toolhead||{};
+    const stats=status.print_stats||{};
+    const point=value=>{
+      const x=Number(value?.[0]),y=Number(value?.[1]);
+      return Number.isFinite(x)&&Number.isFinite(y)?[x,y]:null;
+    };
+    const objects=(Array.isArray(exclude.objects)?exclude.objects:[]).map(item=>({
+      name:String(item?.name||""),
+      center:point(item?.center),
+      polygon:(Array.isArray(item?.polygon)?item.polygon:[]).map(point).filter(Boolean)
+    })).filter(item=>item.name&&(item.center||item.polygon.length>=3));
+    const min=point(toolhead.axis_minimum)||[0,0];
+    const max=point(toolhead.axis_maximum)||[271,335];
+    const position=Array.isArray(toolhead.position)?toolhead.position.map(Number):[];
+    return {
+      objects,
+      excluded:new Set(Array.isArray(exclude.excluded_objects)?exclude.excluded_objects.map(String):[]),
+      current:exclude.current_object?String(exclude.current_object):"",
+      min,max,
+      nozzle:point(position),
+      z:Number.isFinite(position[2])?position[2]:null,
+      state:String(stats.state||"").toLowerCase(),
+      filename:String(stats.filename||""),
+      layer:Number(stats.info?.current_layer)||null,
+      totalLayers:Number(stats.info?.total_layer)||null
+    };
+  }
+  async loadPlateMapData(){
+    if(this._plateMapLoading)return this._plateMapLoading;
+    this._plateMapLoading=(async()=>{
+      const path="printer/objects/query?exclude_object&toolhead&print_stats";
+      try{
+        return this.normalizePlateMap(await this.fetchIngressJson(path));
+      }catch(error){
+        await this.ensureControlScreenSession(this.historyUrl(path),true);
+        return this.normalizePlateMap(await this.fetchIngressJson(path));
+      }
+    })();
+    try{
+      const data=await this._plateMapLoading;
+      this._plateMapData=data;this._plateMapError="";this._plateMapLoadedAt=Date.now();
+      return data;
+    }catch(error){
+      this._plateMapError=String(error?.message||error);throw error;
+    }finally{this._plateMapLoading=null;}
+  }
+  plateMapStateText(state,lang){
+    return ["printing","paused","standby","complete","cancelled"].includes(state)
+      ?snapmakerPlateText(state,lang):state;
+  }
+  plateMapBodyHtml(lang){
+    if(!this._plateMapData&&this._plateMapLoading)
+      return `<p class="history-note">${this.esc(snapmakerPlateText("loading",lang))}</p>`;
+    if(this._plateMapError&&!this._plateMapData)
+      return `<p class="history-note">${this.esc(snapmakerPlateText("error",lang))}</p>`;
+    if(!this._plateMapData)
+      return `<p class="history-note">${this.esc(snapmakerPlateText("loading",lang))}</p>`;
+    const data=this._plateMapData;
+    const [minX,minY]=data.min,[maxX,maxY]=data.max;
+    const width=Math.max(1,maxX-minX),height=Math.max(1,maxY-minY);
+    const X=x=>Math.min(maxX,Math.max(minX,x));
+    const Y=y=>maxY-Math.min(maxY,Math.max(minY,y))+minY;
+    let grid="";
+    for(let x=Math.ceil(minX/25)*25;x<maxX;x+=25)
+      grid+=`<line x1="${x}" y1="${minY}" x2="${x}" y2="${maxY}"/>`;
+    for(let y=Math.ceil(minY/25)*25;y<maxY;y+=25)
+      grid+=`<line x1="${minX}" y1="${y}" x2="${maxX}" y2="${y}"/>`;
+    const shapes=data.objects.map(item=>{
+      const current=item.name===data.current;
+      const excluded=data.excluded.has(item.name);
+      const label=item.name.replace(/_/g," ");
+      const cls="plate-object"+(current?" current":"")+(excluded?" excluded":"");
+      const title=`<title>${this.esc(label)}${excluded?" · "+this.esc(snapmakerPlateText("excluded",lang)):""}</title>`;
+      if(item.polygon.length>=3){
+        const points=item.polygon.map(([x,y])=>X(x).toFixed(1)+","+Y(y).toFixed(1)).join(" ");
+        return `<polygon class="${cls}" points="${points}">${title}</polygon>`;
+      }
+      const [cx,cy]=item.center;
+      return `<g class="${cls}"><rect x="${(X(cx)-9).toFixed(1)}" y="${(Y(cy)-9).toFixed(1)}" width="18" height="18" rx="4">${title}</rect><circle cx="${X(cx).toFixed(1)}" cy="${Y(cy).toFixed(1)}" r="2.6"/></g>`;
+    }).join("");
+    const nozzle=data.nozzle?`<g class="plate-nozzle"><circle cx="${X(data.nozzle[0]).toFixed(1)}" cy="${Y(data.nozzle[1]).toFixed(1)}" r="5"/><line x1="${(X(data.nozzle[0])-9).toFixed(1)}" y1="${Y(data.nozzle[1]).toFixed(1)}" x2="${(X(data.nozzle[0])+9).toFixed(1)}" y2="${Y(data.nozzle[1]).toFixed(1)}"/><line x1="${X(data.nozzle[0]).toFixed(1)}" y1="${(Y(data.nozzle[1])-9).toFixed(1)}" x2="${X(data.nozzle[0]).toFixed(1)}" y2="${(Y(data.nozzle[1])+9).toFixed(1)}"/><title>${this.esc(snapmakerPlateText("nozzle",lang))}</title></g>`:"";
+    const facts=[
+      this.plateMapStateText(data.state,lang),
+      data.layer&&data.totalLayers?snapmakerPlateText("layer",lang)+" "+data.layer+" / "+data.totalLayers:"",
+      data.z!==null?"Z "+data.z.toFixed(2)+" mm":"",
+      data.objects.length?data.objects.length+" "+snapmakerPlateText("objects",lang):""
+    ].filter(Boolean).join(" · ");
+    const currentName=data.current?data.current.replace(/_/g," "):"";
+    return `<div class="plate-map-head"><span>${this.esc(facts)}</span>${currentName?`<b>${this.esc(currentName)}</b>`:""}</div>
+      <svg class="plate-map-svg" viewBox="${minX} ${minY} ${width} ${height}" role="img" aria-label="${this.esc(snapmakerPlateText("toggle",lang).replace(/^Mostrar |^Show /,""))}">
+        <rect class="plate-map-bed" x="${minX}" y="${minY}" width="${width}" height="${height}" rx="8"/>
+        <g class="plate-map-grid">${grid}</g>${shapes}${nozzle}
+      </svg>
+      <div class="plate-map-legend">
+        <span><i class="plate-key current"></i>${this.esc(snapmakerPlateText("current",lang))}</span>
+        <span><i class="plate-key other"></i>${this.esc(snapmakerPlateText("other",lang))}</span>
+        <span><i class="plate-key excluded"></i>${this.esc(snapmakerPlateText("excluded",lang))}</span>
+        <span><i class="plate-key nozzle"></i>${this.esc(snapmakerPlateText("nozzle",lang))}</span>
+        <span class="plate-map-front">${this.esc(snapmakerPlateText("front",lang))} ↓</span>
+      </div>
+      ${data.objects.length?"":`<p class="history-note">${this.esc(snapmakerPlateText("empty",lang))}</p>`}`;
+  }
+  plateMapHtml(lang,context){
+    this._plateMapContext=context;
+    if(!this.plateMapEnabled()){
+      return this.config?.show_plate_map===false?"":`<div class="plate-map-panel"><p class="history-note">${this.esc(snapmakerPlateText("unavailable",lang))}</p></div>`;
+    }
+    return `<div class="plate-map-panel" data-plate-map>${this.plateMapBodyHtml(lang)}</div>`;
+  }
+  bindPlateMap(lang){
+    const root=this.shadowRoot;if(!root?.querySelector)return;
+    const panel=root.querySelector("[data-plate-map]");
+    if(!panel||!this.plateMapEnabled()||this.preview)return;
+    const section=panel.closest?.(".u1-block");
+    if(section?.classList?.contains("collapsed"))return;
+    const now=Date.now();
+    const active=Boolean(this._plateMapContext?.printing||this._plateMapContext?.paused);
+    const stale=!this._plateMapLoadedAt||now-this._plateMapLoadedAt>(active?1800:60000);
+    if(this._plateMapLoading||!stale)return;
+    if(now-(this._plateMapLastAttempt||0)<1500)return;
+    this._plateMapLastAttempt=now;
+    const refresh=()=>{
+      const current=root.querySelector("[data-plate-map]");
+      if(current)current.innerHTML=this.plateMapBodyHtml(lang);
+    };
+    refresh();
+    this.loadPlateMapData().then(refresh).catch(refresh);
+  }
   async loadHistoryThumbs(root){
     if(!this._historyThumbCache)this._historyThumbCache=new Map();
     for(const img of root.querySelectorAll("[data-history-thumb]")){
@@ -2583,6 +2748,7 @@ ${heads}
     const cameraHtml=c.show_camera!==false&&liveCameras.some(cam=>cam.available)?`<div class="camera-panel"><div class="camera-grid${liveCameras.length>1?" multi":""}">${liveCameras.map(cam=>cam.available?`<figure class="camera-tile"><div class="native-camera-host" data-camera-entity="${this.esc(cam.entity)}" data-camera-name="${this.esc(cam.name)}"></div>${liveCameras.length>1?`<figcaption>${this.esc(cam.name)}</figcaption>`:""}</figure>`:`<figure class="camera-tile camera-unavailable"><div class="camera-unavailable-box"><span>${this.esc(cam.name)}</span><small>${this.esc(snapmakerV020Text("cameraUnavailable",lang))}</small></div></figure>`).join("")}</div></div>`:"";
     const guiHtml=powerState==="on"||(this.ingressTouchEnabled()&&this.touchScreenUrl())?this.touchScreenHtml(lang,powerState,powerState==="on"?guiCameraUrl:""):"";
     const historyHtml=this.historyHtml(lang,{printing,paused,offline,powerState,spoolData});
+    const plateMapHtml=this.plateMapHtml(lang,{printing,paused,offline,powerState});
     const inventoryHtml=showInventory&&inventory.length?`<div class="inventory"><div class="inventory-count"><span>${inventory.length} bobinas</span></div><div class="inventory-grid">${inventory.map(item=>`<div class="inventory-item"><span class="inventory-reel" style="--filament:${item.color}"></span><div class="inventory-info"><b>${this.esc(item.name)}</b><small>${this.esc(item.vendor)}</small><strong>${Math.round(item.grams)} g</strong></div></div>`).join("")}</div></div>`:"";
     this.shadowRoot.innerHTML=`<style>
       :host{display:block;color:#edf5ff;font-family:system-ui,sans-serif}
@@ -2590,7 +2756,7 @@ ${heads}
       /* Powered-off minimalist view: keep only the power control, printer image and Spoolman inventory. */
       ha-card.power-off:not(.editor-preview) .top>:not(.power-toggle){display:none!important}
       ha-card.power-off:not(.editor-preview) .top{justify-content:flex-start}
-      ha-card.power-off:not(.editor-preview) .progress-top,ha-card.power-off:not(.editor-preview) .metrics,ha-card.power-off:not(.editor-preview) .job,ha-card.power-off:not(.editor-preview) .filament,ha-card.power-off:not(.editor-preview) .warnings,ha-card.power-off:not(.editor-preview) .electricity,ha-card.power-off:not(.editor-preview) .controls,ha-card.power-off:not(.editor-preview) .preview,ha-card.power-off:not(.editor-preview) .gui-screen,ha-card.power-off:not(.editor-preview) .led-control,ha-card.power-off:not(.editor-preview) .history-panel{display:none!important}
+      ha-card.power-off:not(.editor-preview) .progress-top,ha-card.power-off:not(.editor-preview) .metrics,ha-card.power-off:not(.editor-preview) .job,ha-card.power-off:not(.editor-preview) .filament,ha-card.power-off:not(.editor-preview) .warnings,ha-card.power-off:not(.editor-preview) .electricity,ha-card.power-off:not(.editor-preview) .controls,ha-card.power-off:not(.editor-preview) .preview,ha-card.power-off:not(.editor-preview) .gui-screen,ha-card.power-off:not(.editor-preview) .led-control,ha-card.power-off:not(.editor-preview) .history-panel,ha-card.power-off:not(.editor-preview) .plate-map-panel{display:none!important}
 
       .history-panel{margin-top:14px}.history-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
       .history-tabs{display:flex;gap:4px}.history-tabs button,.history-toolbar>button{border:1px solid #334a5b;background:#122636;color:#d7e8f3;border-radius:999px;padding:7px 12px;cursor:pointer;font:inherit}
@@ -2619,6 +2785,24 @@ ${heads}
       .history-reprint{display:inline-flex;gap:8px;align-items:center;border:0;border-radius:999px;padding:9px 14px;background:#00a6d6;color:#04131d;font:inherit;font-weight:700;cursor:pointer}
       .history-reprint:disabled{opacity:.45;cursor:not-allowed}
       @media(max-width:550px){.history-list{grid-template-columns:1fr}.history-toolbar input{flex-basis:100%;order:3}}
+
+      .plate-map-panel{margin-top:14px}.plate-map-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#9cb2c2;font-size:12px;margin-bottom:8px}.plate-map-head b{color:#edf5ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .plate-map-svg{display:block;width:100%;max-height:430px;background:#08131e;border-radius:12px}
+      .plate-map-bed{fill:#0c1a27;stroke:#47637a;stroke-width:1.4}
+      .plate-map-grid line{stroke:#ffffff14;stroke-width:.7}
+      .plate-object{fill:#00a6d655;stroke:#65c9ff;stroke-width:1.6}
+      .plate-object.current{fill:#ffb02088;stroke:#ffb020;stroke-width:2.4}
+      .plate-object.excluded{fill:#80808033;stroke:#9aa7b1;stroke-dasharray:5 4}
+      g.plate-object rect{fill:#00a6d655;stroke:#65c9ff;stroke-width:1.6}
+      g.plate-object.current rect{fill:#ffb02088;stroke:#ffb020;stroke-width:2.4}
+      g.plate-object.excluded rect{fill:#80808033;stroke:#9aa7b1;stroke-dasharray:5 4}
+      g.plate-object circle{fill:#edf5ff}
+      .plate-nozzle circle{fill:none;stroke:#fff;stroke-width:1.8}.plate-nozzle line{stroke:#fff;stroke-width:1.4}
+      .plate-map-legend{display:flex;gap:12px;flex-wrap:wrap;color:#9cb2c2;font-size:11px;margin-top:8px}
+      .plate-map-legend span{display:inline-flex;align-items:center;gap:5px}.plate-map-front{margin-left:auto}
+      .plate-key{width:11px;height:11px;border-radius:3px;display:inline-block;border:1px solid #65c9ff;background:#00a6d655}
+      .plate-key.current{border-color:#ffb020;background:#ffb02088}.plate-key.excluded{border-color:#9aa7b1;background:#80808033}
+      .plate-key.nozzle{border-radius:50%;border-color:#fff;background:transparent}
       .inventory{margin-top:16px;border:1px solid #334a5b;border-radius:12px;padding:10px 12px;background:#0c1a27}.inventory-count{display:flex;justify-content:flex-end;margin-bottom:6px}.inventory-count span{color:#91afc1;font-size:11px}.inventory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px;margin-top:12px}.inventory-item{display:flex;align-items:center;gap:10px;padding:9px;background:#172a3a;border-radius:10px;min-width:0}.inventory-reel{width:34px;height:34px;flex:none;border-radius:50%;background:radial-gradient(circle at center,#152535 0 20%,#7c8790 22% 29%,var(--filament) 31% 70%,#647584 72% 78%,#1b2b38 80%);box-shadow:0 2px 8px #0007}.inventory-info{display:flex;flex-direction:column;min-width:0;gap:2px}.inventory-info b{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inventory-info small{font-size:10px;color:#9cb2c2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inventory-info strong{font-size:11px;color:#d7e8f3}
       .electricity{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:11px}.electricity-usage,.electricity-costs{display:flex;flex-wrap:wrap;gap:8px;width:100%}.electricity-costs span{flex:1 1 80px;min-width:0}@media(max-width:550px){.electricity-costs{flex-wrap:nowrap;gap:5px}.electricity-costs span{font-size:10px;padding:7px 5px;white-space:nowrap;text-align:center}}.electricity span{background:#162c3e;border:1px solid #33495c;border-radius:8px;padding:8px}.chart-toggle-row{margin-top:9px}.chart-visibility-toggle{padding:7px 11px;background:var(--u1-tile,#172a3a);border:1px solid var(--u1-line,#33495c);color:var(--u1-text,#edf5ff);border-radius:8px;font:inherit;font-size:11px;cursor:pointer}.chart-visibility-toggle:focus-visible{outline:2px solid var(--u1-accent,#65c9ff);outline-offset:2px}.filament-check{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:11px}.filament-check span{padding:6px 8px;border-radius:7px;background:#193b30}.filament-check .low{background:#603223;color:#ffe3bf}.compact{padding:11px!important}.compact .top{margin-bottom:2px}.compact .title{font-size:14px;letter-spacing:.055em}.compact .status{font-size:11px}.compact .metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:3px}.compact .metric{padding:5px 4px;border-radius:7px}.compact .metric label{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.compact .metric b{font-size:11px;white-space:nowrap}.compact .electricity{gap:4px;margin-top:5px;font-size:10px}.compact .electricity span{padding:5px}.compact .printer-controls{gap:4px;margin-top:6px}.compact .printer-action{padding:6px 2px;font-size:10px;gap:2px;border-radius:7px}.compact .printer-action span{font-size:16px}.compact .preview-panel,.compact .camera-panel,.compact .inventory{margin-top:5px;padding:7px;border-radius:8px}.compact .filament-check{margin-top:4px;gap:4px}.compact .bar{margin-top:7px}.compact .foot{font-size:10px}.compact .inventory[open]{padding:8px}@media(max-width:350px){.compact .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
       .preview-panel{margin-top:10px;border:1px solid #344b5e;border-radius:10px;padding:10px;background:#102131}.preview-panel summary{cursor:pointer;font-size:12px;font-weight:650}.preview-body{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px;color:#b5c7d8;font-size:12px}.preview-body img{width:100%;max-height:260px;object-fit:contain;border-radius:8px;background:#06121b}.preview-body strong{max-width:100%;overflow-wrap:anywhere}.preview-body small{color:#a7bece}.printer-warnings{margin-top:10px;padding:10px;border:1px solid #d48b50;border-radius:10px;background:#4b2b20;color:#ffe1c1;font-size:12px}.job-summary{display:flex;align-items:center;gap:10px;margin-top:10px;padding:9px;border:1px solid #304658;border-radius:10px;background:#132536;min-width:0}.job-summary img{width:70px;height:70px;object-fit:contain;border-radius:7px;background:#081522}.job-summary>div{display:flex;flex-direction:column;gap:4px;min-width:0}.job-summary small,.job-summary span{font-size:11px;color:#a7bece}.job-summary strong{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.camera-panel{margin-top:10px;border:1px solid #344b5e;border-radius:10px;padding:10px;background:#102131}.camera-panel summary{cursor:pointer;font-size:12px;font-weight:650}.energy-charts{margin:10px 0;padding:12px;border:1px solid var(--divider-color,#344b5e);border-radius:12px;background:var(--secondary-background-color,#1d2935);color:var(--primary-text-color,#edf5ff)}.energy-charts summary{cursor:pointer;font-weight:650;color:var(--primary-text-color,#edf5ff)}.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}.chart-grid>div{min-width:0}.chart-grid small{display:block;color:var(--primary-text-color,#b5cbd9)}.chart-with-axis{display:flex;align-items:stretch;gap:4px;margin-top:4px}.chart-y-axis{display:flex;flex-direction:column;justify-content:space-between;flex:0 0 auto;font-size:9px;line-height:1.1;color:var(--secondary-text-color,#93a8b8);text-align:right;min-width:24px}.chart-grid svg{width:100%;min-width:0;flex:1;height:75px;display:block;background:var(--card-background-color,#071723);border-radius:6px}.chart-note{color:var(--secondary-text-color,#93a8b8);display:block;margin-top:8px}
@@ -2867,7 +3051,7 @@ ${heads}
       @media(max-width:380px){.photo-action-pill{font-size:9px;padding:2px 5px;gap:4px}.spool-action-spinner{width:8px;height:8px;border-width:1.5px}.photo-left .photo-action-pill{left:calc(100% + 6px)}.photo-right .photo-action-pill{right:calc(100% + 6px)}}
       @media(prefers-reduced-motion:reduce){.spool-action-spinner,.photo-action-process .photo-winding,.photo-action-process::after,.tool-action-process .spool-winding,.tool-action-process .spool-side::before{animation:none}.photo-action-process::after,.tool-action-process .spool-side::before{opacity:.9}}
 
-${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"?"compact":""} ${powerState==="off"?"power-off":""} ${editorPreview?"editor-preview":""}"><div class="top">${this.powerButtonVisible(powerEntity)?`<button class="power-toggle ${powerState==="on"?"on":""}" type="button" title="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" aria-label="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" ${!powerReady?"disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M5.6 5.6a9 9 0 1 0 12.8 0"/></svg></button>`:""}<div class="title-wrap">${c.title===undefined?`<div class="title">SNAPMAKER U1</div>`:String(c.title).trim()?`<div class="title">${this.esc(c.title)}</div>`:""}${firmwareHtml}</div>${updateAvailable?`<div class="update-notice" title="${snapmakerText("Actualización disponible",lang,"Update available")}">⬆ ${snapmakerText("Actualización disponible",lang,"Update available")}</div>`:""}<div class="status">${displayStatus}</div></div>${printerImageStyle==="classic"?classicHtml:photoHtml}${plateHtml}<div class="progress-top" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="bar"><div style="width:${progress}%"></div></div><div class="foot"><span>${(normalizedState==="standby"?"En espera":normalizedState==="ready"?"Disponible":statusMissing(state)?({es:"Conectando…",en:"Connecting…",fr:"Connexion…",de:"Verbindung wird hergestellt…",it:"Connessione in corso…",pt:"A ligar…",nl:"Verbinden…"}[lang]||"Connecting…"):this.esc(state))}</span><span>${progressValid?progress.toFixed(0)+"%":"—"}</span></div></div><div class="metrics" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="metric"><label>Capa</label><b>${layer} / ${total}</b></div><div class="metric"><label>Tiempo restante</label><b>${remaining}</b></div><div class="metric"><label>${snapmakerV020Text("adaptiveEta",lang)}</label><b>${adaptiveEtaText}</b></div><div class="metric"><label>Interior</label><b>${chamber}</b></div></div>${powerState==="off"?"":jobHtml+filamentHtml+warningsHtml+electricityHtml+chartsHtml+controlsHtml+previewHtml+cameraHtml+bedHtml}${guiHtml}${powerState!=="off"&&ledEntity?`<div class="led-control ${ledOn?"on":""}"><div class="led-header"><button class="led-toggle" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText(ledOn?"Apagar luz LED":"Encender luz LED",lang)}" title="${snapmakerText(ledOn?"Apagar":"Encender",lang)}">💡</button></div><input class="led-brightness" type="range" min="0" max="100" value="${ledBrightness}" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText("Brillo LED",lang,"LED brightness")}"></div>`:""}${historyHtml}${inventoryHtml}</ha-card><dialog class="u1-media-dialog" aria-label="${snapmakerText("Ampliación de imagen",lang,"Image enlargement")}"><div class="u1-media-header"><strong class="u1-media-title"></strong><button class="u1-media-close" type="button" aria-label="${snapmakerText("Cerrar",lang,"Close")}">✕</button></div><div class="u1-media-content"></div></dialog>${Number.isInteger(this._spoolPropertiesTool)?this.spoolPropertiesHtml(this._spoolPropertiesTool,lang):""}`;
+${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"?"compact":""} ${powerState==="off"?"power-off":""} ${editorPreview?"editor-preview":""}"><div class="top">${this.powerButtonVisible(powerEntity)?`<button class="power-toggle ${powerState==="on"?"on":""}" type="button" title="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" aria-label="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" ${!powerReady?"disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M5.6 5.6a9 9 0 1 0 12.8 0"/></svg></button>`:""}<div class="title-wrap">${c.title===undefined?`<div class="title">SNAPMAKER U1</div>`:String(c.title).trim()?`<div class="title">${this.esc(c.title)}</div>`:""}${firmwareHtml}</div>${updateAvailable?`<div class="update-notice" title="${snapmakerText("Actualización disponible",lang,"Update available")}">⬆ ${snapmakerText("Actualización disponible",lang,"Update available")}</div>`:""}<div class="status">${displayStatus}</div></div>${printerImageStyle==="classic"?classicHtml:photoHtml}${plateHtml}<div class="progress-top" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="bar"><div style="width:${progress}%"></div></div><div class="foot"><span>${(normalizedState==="standby"?"En espera":normalizedState==="ready"?"Disponible":statusMissing(state)?({es:"Conectando…",en:"Connecting…",fr:"Connexion…",de:"Verbindung wird hergestellt…",it:"Connessione in corso…",pt:"A ligar…",nl:"Verbinden…"}[lang]||"Connecting…"):this.esc(state))}</span><span>${progressValid?progress.toFixed(0)+"%":"—"}</span></div></div><div class="metrics" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="metric"><label>Capa</label><b>${layer} / ${total}</b></div><div class="metric"><label>Tiempo restante</label><b>${remaining}</b></div><div class="metric"><label>${snapmakerV020Text("adaptiveEta",lang)}</label><b>${adaptiveEtaText}</b></div><div class="metric"><label>Interior</label><b>${chamber}</b></div></div>${powerState==="off"?"":jobHtml+filamentHtml+warningsHtml+electricityHtml+chartsHtml+controlsHtml+previewHtml+cameraHtml+bedHtml}${guiHtml}${powerState!=="off"&&ledEntity?`<div class="led-control ${ledOn?"on":""}"><div class="led-header"><button class="led-toggle" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText(ledOn?"Apagar luz LED":"Encender luz LED",lang)}" title="${snapmakerText(ledOn?"Apagar":"Encender",lang)}">💡</button></div><input class="led-brightness" type="range" min="0" max="100" value="${ledBrightness}" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText("Brillo LED",lang,"LED brightness")}"></div>`:""}${plateMapHtml}${historyHtml}${inventoryHtml}</ha-card><dialog class="u1-media-dialog" aria-label="${snapmakerText("Ampliación de imagen",lang,"Image enlargement")}"><div class="u1-media-header"><strong class="u1-media-title"></strong><button class="u1-media-close" type="button" aria-label="${snapmakerText("Cerrar",lang,"Close")}">✕</button></div><div class="u1-media-content"></div></dialog>${Number.isInteger(this._spoolPropertiesTool)?this.spoolPropertiesHtml(this._spoolPropertiesTool,lang):""}`;
     // Move existing card nodes (never clone them) into clearly identified,
     // individually reorderable visual blocks before attaching their listeners.
     const cardSurface=this.shadowRoot.querySelector("ha-card");
@@ -2898,6 +3082,14 @@ ${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"
             localStorage.setItem(collapsedKey,JSON.stringify([...this._collapsedBlocks]));
           }
         }catch(e){if(c.history_open_default!==true)this._collapsedBlocks.add("history");}
+        try{
+          const plateDefaultKey=collapsedKey+":plate-map-default-v1";
+          if(c.plate_map_open_default!==true&&!localStorage.getItem(plateDefaultKey)){
+            this._collapsedBlocks.add("plate_map");
+            localStorage.setItem(plateDefaultKey,"1");
+            localStorage.setItem(collapsedKey,JSON.stringify([...this._collapsedBlocks]));
+          }
+        }catch(e){if(c.plate_map_open_default!==true)this._collapsedBlocks.add("plate_map");}
       }
       for(const id of snapmakerBlockOrder(c.block_order)){
         const children=nodes.get(id);
@@ -2943,6 +3135,7 @@ ${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"
       this._touchScreenOpen=Boolean(cardSurface.querySelector("[data-control-stage]")&&!editorPreview);
       this.bindControlScreen(lang);
       this.bindHistory(lang);
+      this.bindPlateMap(lang);
       cardSurface.querySelectorAll("[data-screen-source]").forEach(button=>{
         button.addEventListener("click",()=>{this._screenSource=button.dataset.screenSource;this._touchScreenOpen=false;this.stopControlScreenPolling();this.disarmControlScreen();this.render();});
       });
@@ -3490,6 +3683,7 @@ const SNAPMAKER_BLOCK_DEFINITIONS=[
   {id:"camera",es:"Cámara en directo",en:"Live camera",fr:"Caméra en direct",de:"Live-Kamera",it:"Telecamera live",pt:"Câmara ao vivo",nl:"Live camera",selectors:[".camera-panel",".bed-detection"]},
   {id:"gui",es:"Pantalla de la impresora",en:"Printer screen",fr:"Écran de l'imprimante",de:"Druckerbildschirm",it:"Schermo stampante",pt:"Ecrã da impressora",nl:"Printerscherm",selectors:[".gui-screen"]},
   {id:"led",es:"Iluminación",en:"Lighting",fr:"Éclairage",de:"Beleuchtung",it:"Illuminazione",pt:"Iluminação",nl:"Verlichting",selectors:[".led-control"]},
+  {id:"plate_map",es:"Mapa de placa",en:"Build-plate map",fr:"Carte du plateau",de:"Druckbett-Karte",it:"Mappa del piano",pt:"Mapa da mesa",nl:"Bouwplaatkaart",selectors:[".plate-map-panel"]},
   {id:"history",es:"Historial",en:"History",fr:"Historique",de:"Verlauf",it:"Cronologia",pt:"Histórico",nl:"Historie",selectors:[".history-panel"]},
   {id:"inventory",es:"Inventario Spoolman",en:"Spoolman inventory",fr:"Inventaire Spoolman",de:"Spoolman-Bestand",it:"Inventario Spoolman",pt:"Inventário Spoolman",nl:"Spoolman-voorraad",selectors:[".inventory"]}
 ];
@@ -3726,12 +3920,12 @@ class SnapmakerU1CardEditor extends HTMLElement {
     const syncPriceFields=()=>{extra.querySelector("[data-sensor-row]").hidden=mode.value!=="sensor";extra.querySelector("[data-fixed-row]").hidden=mode.value!=="fixed";};
     mode.addEventListener("change",()=>{this.change("electricity_price_mode",mode.value);syncPriceFields();});syncPriceFields();
     const rateInput=extra.querySelector("[data-rate]");rateInput.value=this._config.electricity_price??"";rateInput.addEventListener("change",()=>this.change("electricity_price",rateInput.value===""?null:Number(rateInput.value)));
-    for(const [key,label] of [["show_unload_buttons","Acciones de bobina al tocarla (cargar/descargar)"],["show_bed_detection","Mostrar detección de bandeja"],["show_controllable_screen","Mostrar pantalla controlable vía Ingress (experimental)"],["led_full_on_power_on","Luz al 100% al encender la impresora"],["show_light_halo","Halo de luz en la imagen de la impresora"],["show_power_button","Mostrar botón de encendido/apagado"],["show_speed_controls","Mostrar controles de velocidad"],["show_history","Mostrar historial y archivos"],["show_firmware","Mostrar versión de firmware"],["camera_open_default","Cámara abierta por defecto"],["gui_open_default","Mostrar pantalla al iniciar"],["show_energy","Mostrar potencia, energía y costes"],["show_print_charts","Mostrar gráficos de impresión"],["charts_open_default","Gráficos abiertos por defecto"],["chart_power","Gráfico: potencia (W)"],["chart_energy","Gráfico: energía (kWh)"],["chart_cost","Gráfico: coste eléctrico (€)"]]){
+    for(const [key,label] of [["show_unload_buttons","Acciones de bobina al tocarla (cargar/descargar)"],["show_bed_detection","Mostrar detección de bandeja"],["show_controllable_screen","Mostrar pantalla controlable vía Ingress (experimental)"],["led_full_on_power_on","Luz al 100% al encender la impresora"],["show_light_halo","Halo de luz en la imagen de la impresora"],["show_power_button","Mostrar botón de encendido/apagado"],["show_speed_controls","Mostrar controles de velocidad"],["show_plate_map","Mostrar mapa de placa"],["show_history","Mostrar historial y archivos"],["show_firmware","Mostrar versión de firmware"],["camera_open_default","Cámara abierta por defecto"],["gui_open_default","Mostrar pantalla al iniciar"],["show_energy","Mostrar potencia, energía y costes"],["show_print_charts","Mostrar gráficos de impresión"],["charts_open_default","Gráficos abiertos por defecto"],["chart_power","Gráfico: potencia (W)"],["chart_energy","Gráfico: energía (kWh)"],["chart_cost","Gráfico: coste eléctrico (€)"]]){
       const row=document.createElement("label");
       row.style.cssText="display:flex;align-items:center;gap:10px;margin:10px 0;padding:12px;border:1px solid var(--divider-color);border-radius:10px";
-      const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.style.width="auto";checkbox.checked=key==="show_controllable_screen"?snapmakerControllableScreenEnabled(this._config,this._hass):["show_unload_buttons","show_power_button","show_speed_controls","show_history","show_firmware","led_full_on_power_on","show_light_halo","show_energy","show_print_charts","charts_open_default","chart_power","chart_energy","chart_cost"].includes(key)?this._config[key]!==false:this._config[key]===true;
+      const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.style.width="auto";checkbox.checked=key==="show_controllable_screen"?snapmakerControllableScreenEnabled(this._config,this._hass):["show_unload_buttons","show_power_button","show_speed_controls","show_plate_map","show_history","show_firmware","led_full_on_power_on","show_light_halo","show_energy","show_print_charts","charts_open_default","chart_power","chart_energy","chart_cost"].includes(key)?this._config[key]!==false:this._config[key]===true;
       checkbox.addEventListener("change",()=>this.change(key,checkbox.checked));
-      row.append(checkbox,document.createTextNode(key==="show_controllable_screen"?snapmakerScreenText("toggle",lang):key==="show_history"?snapmakerHistoryText("toggle",lang):snapmakerText(label,lang)));this.shadowRoot.appendChild(row);
+      row.append(checkbox,document.createTextNode(key==="show_controllable_screen"?snapmakerScreenText("toggle",lang):key==="show_plate_map"?snapmakerPlateText("toggle",lang):key==="show_history"?snapmakerHistoryText("toggle",lang):snapmakerText(label,lang)));this.shadowRoot.appendChild(row);
     }
     const chartEditor=document.createElement("details");
     chartEditor.className="group";
