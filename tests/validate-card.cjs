@@ -3511,8 +3511,11 @@ console.log('v0.3.4-beta.7 no-Spoolman Lava fallback verified.');
   assert(detail.includes('controls')&&detail.includes('playsinline'),'Native controls, inline play');
   assert(!detail.includes('/server/files/timelapse/Print_0_20260917174140.mp4'),
     'Beta.17 does not stream the MP4 through Ingress: '+detail.slice(0,400));
-  assert(detail.includes('data-timelapse-progress-bar')&&detail.includes('Descargando vídeo… 0%'),
-    'Download progress shown before playback');
+  assert(detail.includes('data-timelapse-buffering')&&detail.includes('Cargando vídeo…'),
+    'Brief buffering note shown before playback');
+  assert(!detail.includes('data-timelapse-progress')&&!detail.includes('<progress')
+    &&!detail.includes('Descargando vídeo')&&!/%/.test(detail.split('data-timelapse-buffering')[1].split('data-timelapse-error')[0]),
+    'Beta.19 hides download percentage, bar and download text');
   assert(detail.includes('data-timelapse-download disabled'),'Download waits for the local blob');
   assert(detail.includes('data-timelapse-download')&&detail.includes('Descargar'),'Download offered');
   assert(!detail.includes('data-timelapse-delete'),'No delete in beta.15');
@@ -3535,8 +3538,10 @@ console.log('v0.3.4-beta.7 no-Spoolman Lava fallback verified.');
   // is auto, playback waits for buffer, blob only on real error.
   assert(detail.includes('preload="metadata"'),'No Ingress streaming preload in beta.17');
   assert(!detail.includes('autoplay'),'No instant autoplay before download');
-  assert(detail.includes('data-timelapse-buffering')&&detail.includes('Descargando vídeo'),
-    'Download note shown while loading');
+  assert(detail.includes('data-timelapse-buffering')&&detail.includes('Cargando vídeo…'),
+    'Buffering note shown while loading');
+  assert(!source.includes('Descargando vídeo')&&!source.includes('Downloading video'),
+    'No download-progress text in any language');
   assert(source.includes('if(this._timelapseSelected&&this.shadowRoot.querySelector("[data-timelapse-video]"))return;'),
     'Renders defer while timelapse popup open, video never recreated');
   assert(source.includes('streamTimelapse(item,lang,video,overlay,downloadButton)'),
@@ -3563,7 +3568,7 @@ console.log('v0.3.4-beta.7 no-Spoolman Lava fallback verified.');
   // back to the complete blob on any MSE/codec/parse failure.
   assert(source.includes('streamTimelapse(item,lang,video,overlay,downloadButton)'),
     'Progressive timelapse streaming exists');
-  assert(source.includes('timelapse-progress-discreet'),'Progress discreet once playing');
+  assert(!source.includes('timelapse-progress'),'No timelapse progress UI remains');
   const startReady=(buffered,duration,rate,bitrate,complete)=>
     vm.runInContext('snapmakerTimelapseStartReady('+[buffered,duration,rate,bitrate,complete].join(',')+')',context);
   assert.equal(startReady(2,12.7,3000000,2200000,false),true,'Fast download starts at 2 s buffer');
@@ -3624,7 +3629,7 @@ console.log('v0.3.4-beta.7 no-Spoolman Lava fallback verified.');
   const moofSize=new DataView(fragment.buffer,fragment.byteOffset).getUint32(0);
   assert.equal(fragment.length,moofSize+8+sampleSize,'Fragment size exact');
   // Fake MSE + download: playback must start before the last
-  // chunk arrives, progress discreet, download enabled at end.
+  // chunk arrives, buffering note hidden, download enabled at end.
   context.Blob=Blob;context.AbortController=AbortController;
   let objectUrlCount=0;
   context.URL={createObjectURL:()=>'blob:fake-'+(++objectUrlCount),revokeObjectURL(){}};
@@ -3662,10 +3667,8 @@ console.log('v0.3.4-beta.7 no-Spoolman Lava fallback verified.');
           return {done:false,value};
         }})}};
     };
-    const notes={textContent:''},bars={value:0,setAttribute(){}};
-    const progressBox={hidden:false,classList:{added:[],add(name){this.added.push(name);}}};
-    const overlay={querySelector:sel=>sel.includes('progress-bar')?bars
-      :sel.includes('buffering')?notes:progressBox};
+    const bufferingNote={hidden:false};
+    const overlay={querySelector:sel=>sel.includes('buffering')?bufferingNote:null};
     let playAtRead=-1,srcHistory=[];
     const video={dataset:{},currentTime:0,paused:true,
       set src(value){srcHistory.push(value);this._src=value;
@@ -3674,21 +3677,19 @@ console.log('v0.3.4-beta.7 no-Spoolman Lava fallback verified.');
       addEventListener(){},play(){playAtRead=reads;this.paused=false;return Promise.resolve();}};
     const downloadButton={disabled:true};
     const blob=await el.streamTimelapse(item,'es',video,overlay,downloadButton);
-    return {blob,reads,playAtRead,rangeHeader,progressBox,downloadButton,srcHistory,video};
+    return {blob,reads,playAtRead,rangeHeader,bufferingNote,downloadButton,srcHistory,video};
   };
   (async()=>{
     const mse=await runStream(true);
     assert(mse.rangeHeader.startsWith('bytes='),'Tail range fetched for moov');
     assert(mse.playAtRead>=0&&mse.playAtRead<mse.reads,
       'Playback starts before download completes: playAtRead='+mse.playAtRead+' reads='+mse.reads);
-    assert(mse.progressBox.classList.added.includes('timelapse-progress-discreet'),
-      'Progress discreet once playing');
-    assert.equal(mse.progressBox.hidden,true,'Progress hidden at complete');
+    assert.equal(mse.bufferingNote.hidden,true,'Buffering note hidden once playing/complete');
     assert.equal(mse.downloadButton.disabled,false,'Download enabled at complete');
     assert.equal(mse.blob.size,mp4.length,'Complete blob kept for download');
     assert(appended.length>2,'Init plus fragments appended to SourceBuffer');
-    assert.equal(el._timelapseDownloadPercent,100,'Progress reaches 100%');
     console.log('v0.3.4-beta.18 progressive MSE timelapse verified.');
+    console.log('v0.3.4-beta.19 hidden timelapse download progress verified.');
     const fallback=await runStream(false);
     assert.equal(fallback.video.src,el._timelapseBlobUrl,'MSE unsupported falls back to complete blob');
     assert.equal(fallback.blob.size,mp4.length,'Fallback blob complete');

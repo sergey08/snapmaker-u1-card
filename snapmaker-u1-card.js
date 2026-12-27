@@ -194,8 +194,7 @@ const SNAPMAKER_TIMELAPSE_I18N={
  download:{es:"Descargar",en:"Download",fr:"Télécharger",de:"Herunterladen",it:"Scarica",pt:"Transferir",nl:"Downloaden"},
  play:{es:"Ver timelapse",en:"Watch timelapse",fr:"Voir le timelapse",de:"Zeitraffer ansehen",it:"Guarda timelapse",pt:"Ver timelapse",nl:"Timelapse bekijken"},
  videoError:{es:"No se pudo reproducir el vídeo. Revisa el panel Ingress.",en:"The video could not play. Check the Ingress panel.",fr:"Impossible de lire la vidéo. Vérifie le panneau Ingress.",de:"Video konnte nicht abgespielt werden. Prüfe das Ingress-Panel.",it:"Impossibile riprodurre il video. Controlla il pannello Ingress.",pt:"Não foi possível reproduzir o vídeo. Verifica o painel Ingress.",nl:"Video kon niet afspelen. Controleer het Ingress-paneel."},
- buffering:{es:"Cargando vídeo…",en:"Buffering video…",fr:"Chargement de la vidéo…",de:"Video wird gepuffert…",it:"Caricamento video…",pt:"A carregar o vídeo…",nl:"Video bufferen…"},
- downloading:{es:"Descargando vídeo… {percent}%",en:"Downloading video… {percent}%",fr:"Téléchargement de la vidéo… {percent} %",de:"Video wird heruntergeladen… {percent} %",it:"Download video… {percent}%",pt:"A transferir o vídeo… {percent}%",nl:"Video downloaden… {percent}%"}
+ buffering:{es:"Cargando vídeo…",en:"Buffering video…",fr:"Chargement de la vidéo…",de:"Video wird gepuffert…",it:"Caricamento video…",pt:"A carregar o vídeo…",nl:"Video bufferen…"}
 };
 function snapmakerTimelapseText(key,lang){const e=SNAPMAKER_TIMELAPSE_I18N[key]||{};return e[lang]||e.en||e.es||key;}
 // v0.3.4-beta.18: progressive timelapse playback. Ivan said
@@ -1761,10 +1760,7 @@ class SnapmakerU1Card extends HTMLElement {
       <div class="history-detail-head"><div><b>${this.esc(item.title)}</b><small>${this.esc(meta)}</small></div>
       <button type="button" data-timelapse-close aria-label="${this.esc(snapmakerHistoryText("close",lang))}">✕</button></div>
       <video class="timelapse-video" data-timelapse-video data-timelapse-path="${this.esc(item.path)}" controls playsinline preload="metadata"${poster?` poster="${this.esc(poster)}"`:""}></video>
-      <div class="timelapse-progress" data-timelapse-progress>
-        <p class="history-note" data-timelapse-buffering>${this.esc(snapmakerTimelapseText("downloading",lang).replace("{percent}",0))}</p>
-        <progress data-timelapse-progress-bar max="100" value="0" aria-label="${this.esc(snapmakerTimelapseText("downloading",lang).replace("{percent}",0))}"></progress>
-      </div>
+      <p class="history-note timelapse-buffering" data-timelapse-buffering role="status"><span class="timelapse-spinner" aria-hidden="true"></span><span>${this.esc(snapmakerTimelapseText("buffering",lang))}</span></p>
       <p class="history-note" data-timelapse-error hidden>${this.esc(snapmakerTimelapseText("videoError",lang))}</p>
       <button type="button" class="timelapse-download" data-timelapse-download disabled>
         <ha-icon icon="mdi:download"></ha-icon><span>${this.esc(snapmakerTimelapseText("download",lang))}</span></button>
@@ -1856,28 +1852,22 @@ class SnapmakerU1Card extends HTMLElement {
   // start once the buffer cannot underrun at the measured
   // rate. All chunks are kept: MSE/codec/parse failure falls
   // back to the beta.17 complete local blob, which also serves
-  // Download. Progress stays discreet once playback starts.
+  // Download. Beta.19 hides download progress entirely: only a
+  // brief buffering note shows until playback starts.
   async streamTimelapse(item,lang,video,overlay,downloadButton){
     const url=this.timelapseFileUrl(item.path);
     await this.ensureControlScreenSession(url);
     const controller=typeof AbortController!=="undefined"?new AbortController():null;
     this._timelapseDownloadAbort=controller;
     const signal=controller?{signal:controller.signal}:{};
-    const note=overlay?.querySelector?.("[data-timelapse-buffering]");
-    const bar=overlay?.querySelector?.("[data-timelapse-progress-bar]");
-    const progressBox=overlay?.querySelector?.("[data-timelapse-progress]");
+    const bufferingNote=overlay?.querySelector?.("[data-timelapse-buffering]");
     const state={
       chunks:[],received:0,total:Number(item.size)||0,startedAt:Date.now(),
       meta:null,mediaSource:null,sourceBuffer:null,mseUrl:"",appendQueue:[],appending:false,
       nextSample:0,decodeTime:0,sequence:1,appendedSeconds:0,playing:false,failed:false,complete:false
     };
     this._timelapsePlayback=state;
-    const setProgress=()=>{
-      const percent=state.total>0?Math.min(100,Math.floor(state.received/state.total*100)):0;
-      if(bar){bar.value=percent;bar.setAttribute?.("aria-label",snapmakerTimelapseText("downloading",lang).replace("{percent}",percent));}
-      if(note)note.textContent=snapmakerTimelapseText("downloading",lang).replace("{percent}",percent);
-      this._timelapseDownloadPercent=percent;
-    };
+    const hideBuffering=()=>{if(bufferingNote)bufferingNote.hidden=true;};
     const extract=(offset,size)=>{
       const out=new Uint8Array(size);let written=0,position=0;
       for(const chunk of state.chunks){
@@ -1917,7 +1907,7 @@ class SnapmakerU1Card extends HTMLElement {
       const mediaBitrate=state.total>0&&state.meta.duration>0?state.total/state.meta.duration:0;
       if(snapmakerTimelapseStartReady(state.appendedSeconds,state.meta.duration,rate,mediaBitrate,state.complete)){
         state.playing=true;
-        progressBox?.classList?.add?.("timelapse-progress-discreet");
+        hideBuffering();
         video.play?.().catch(()=>{});
       }
     };
@@ -1987,23 +1977,22 @@ class SnapmakerU1Card extends HTMLElement {
       if(!response.ok)throw new Error("timelapse HTTP "+response.status);
     }
     state.total=Number(response.headers?.get?.("content-length"))||state.total;
-    setProgress();
     if(response.body?.getReader){
       const reader=response.body.getReader();
       for(;;){
         const {done,value}=await reader.read();
         if(done)break;
-        if(value){state.chunks.push(value);state.received+=value.byteLength||value.length||0;setProgress();feedSamples();}
+        if(value){state.chunks.push(value);state.received+=value.byteLength||value.length||0;feedSamples();}
         if(this._timelapseSelected!==item.path)throw new Error("timelapse download cancelled");
       }
     }else{
       const blob=await response.blob();
       state.chunks=[new Uint8Array(await blob.arrayBuffer())];
-      state.received=blob.size;setProgress();feedSamples();
+      state.received=blob.size;feedSamples();
     }
     if(this._timelapseSelected!==item.path)throw new Error("timelapse download cancelled");
     if(!state.received)throw new Error("timelapse empty");
-    state.complete=true;setProgress();
+    state.complete=true;
     const blob=new Blob(state.chunks,{type:response.headers?.get?.("content-type")||"video/mp4"});
     if(this._timelapseBlobUrl)URL.revokeObjectURL(this._timelapseBlobUrl);
     this._timelapseBlob=blob;
@@ -2014,7 +2003,7 @@ class SnapmakerU1Card extends HTMLElement {
     feedSamples();pumpQueue();
     if(state.meta&&!state.failed&&state.sourceBuffer&&state.nextSample>=state.meta.samples.length){
       maybeStart();
-      if(progressBox)progressBox.hidden=true;
+      hideBuffering();
       return blob;
     }
     // Fallback: complete local blob, preserving position.
@@ -2023,7 +2012,7 @@ class SnapmakerU1Card extends HTMLElement {
     if(state.mseUrl){URL.revokeObjectURL(state.mseUrl);if(this._timelapseMseUrl===state.mseUrl)this._timelapseMseUrl="";}
     video.src=this._timelapseBlobUrl;
     if(resumeAt>0)video.addEventListener?.("loadedmetadata",()=>{try{video.currentTime=resumeAt;}catch(error){}},{once:true});
-    if(progressBox)progressBox.hidden=true;
+    hideBuffering();
     if(wasPlaying||!state.playing)video.play?.().catch(()=>{});
     return blob;
   }
@@ -2035,7 +2024,6 @@ class SnapmakerU1Card extends HTMLElement {
       this._timelapseSelected="";
       this._timelapseDownloadAbort?.abort?.();
       this._timelapseDownloadAbort=null;
-      this._timelapseDownloadPercent=0;
       this._timelapsePlayback=null;
       if(video){video.pause?.();video.removeAttribute("src");video.load?.();}
       if(this._timelapseBlobUrl){URL.revokeObjectURL(this._timelapseBlobUrl);this._timelapseBlobUrl="";}
@@ -2065,8 +2053,8 @@ class SnapmakerU1Card extends HTMLElement {
         await this.streamTimelapse(item,lang,video,overlay,downloadButton);
       }catch(error){
         if(this._timelapseSelected!==item.path||error?.name==="AbortError")return;
-        const progress=overlay?.querySelector?.("[data-timelapse-progress]");
-        if(progress)progress.hidden=true;
+        const buffering=overlay?.querySelector?.("[data-timelapse-buffering]");
+        if(buffering)buffering.hidden=true;
         const note=overlay?.querySelector?.("[data-timelapse-error]");
         if(note)note.hidden=false;
       }finally{
@@ -3574,7 +3562,7 @@ ${heads}
       .timelapse-panel{margin-top:14px}.timelapse-thumb{width:84px}.timelapse-thumb img{object-fit:cover}
       .timelapse-play{position:relative;z-index:1;width:26px;height:26px;border-radius:50%;background:#000a;color:#fff;display:grid;place-items:center;font-size:11px;padding-left:2px;box-sizing:border-box}
       .timelapse-detail{width:min(860px,100%)}.timelapse-video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;margin-top:12px}
-      .timelapse-progress{margin-top:10px}.timelapse-progress-discreet{opacity:.75}.timelapse-progress-discreet progress{height:4px}.timelapse-progress-discreet .history-note{font-size:11px}.timelapse-progress progress{display:block;width:100%;height:10px;accent-color:#38bdf8}.timelapse-download{margin-top:12px;display:inline-flex;gap:7px;align-items:center;border:1px solid #334a5b;background:#122636;color:#d7e8f3;border-radius:999px;padding:8px 16px;cursor:pointer;font:inherit;font-weight:700}
+      .timelapse-buffering{display:flex;align-items:center;gap:8px;margin:10px 0 0}.timelapse-buffering[hidden]{display:none}.timelapse-spinner{width:12px;height:12px;flex:none;border-radius:50%;border:2px solid #9cb2c255;border-top-color:#38bdf8;animation:timelapse-spin .8s linear infinite}@keyframes timelapse-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.timelapse-spinner{animation:none}}.timelapse-download{margin-top:12px;display:inline-flex;gap:7px;align-items:center;border:1px solid #334a5b;background:#122636;color:#d7e8f3;border-radius:999px;padding:8px 16px;cursor:pointer;font:inherit;font-weight:700}
       .timelapse-download:disabled{opacity:.55;cursor:default}
       @media(max-width:650px){.history-detail-overlay{padding:10px}.history-detail{width:100%;max-height:88dvh;border-radius:16px;padding:16px}}
       .history-detail-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.history-detail-head div{display:flex;flex-direction:column;min-width:0}
