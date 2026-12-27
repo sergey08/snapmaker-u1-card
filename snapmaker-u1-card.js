@@ -74,11 +74,17 @@ const SNAPMAKER_SCREEN_I18N={
  path:{es:"Pantalla controlable (ruta Ingress, opcional)",en:"Controllable screen (Ingress path, optional)",fr:"Écran contrôlable (chemin Ingress, facultatif)",de:"Steuerbarer Bildschirm (Ingress-Pfad, optional)",it:"Schermo controllabile (percorso Ingress, facoltativo)",pt:"Ecrã controlável (caminho Ingress, opcional)",nl:"Bestuurbaar scherm (Ingress-pad, optioneel)"}
 };
 function snapmakerScreenText(key,lang){const e=SNAPMAKER_SCREEN_I18N[key]||{};return e[lang]||e.en||e.es||key;}
+// v0.3.4-beta.14: cancel one object from the build-plate map.
+// Tapping an object while printing opens a centred popup; the
+// cancel button is admin-only, blocked for the current, only or
+// already-excluded object, asks an irreversible confirmation
+// naming the object, sends EXCLUDE_OBJECT via Moonraker over
+// the same hass_ingress panel and re-reads exclude_object to
+// verify. Sidebar panel and companion integration stay future
+// phases decided by Ivan; History was validated by him in real.
 // v0.3.4-beta.13: build-plate map (exclude_object objects,
 // current/excluded, nozzle position, layer/Z) via the same
-// hass_ingress panel. Visual only in this beta: no cancelling
-// objects. Sidebar panel and companion integration are future
-// phases decided by Ivan; History was validated by him in real.
+// hass_ingress panel.
 // v0.3.4-beta.12: history auto-load keeps showing "loading"
 // while it retries a transient Ingress session race (Ivan saw
 // the error first and the list appear by itself seconds later).
@@ -137,7 +143,20 @@ const SNAPMAKER_PLATE_I18N={
  paused:{es:"En pausa",en:"Paused",fr:"En pause",de:"Pausiert",it:"In pausa",pt:"Em pausa",nl:"Gepauzeerd"},
  standby:{es:"En espera",en:"Standby",fr:"En attente",de:"Bereit",it:"In attesa",pt:"Em espera",nl:"Stand-by"},
  complete:{es:"Completado",en:"Completed",fr:"Terminé",de:"Abgeschlossen",it:"Completato",pt:"Concluído",nl:"Voltooid"},
- cancelled:{es:"Cancelado",en:"Cancelled",fr:"Annulé",de:"Abgebrochen",it:"Annullato",pt:"Cancelado",nl:"Geannuleerd"}
+ cancelled:{es:"Cancelado",en:"Cancelled",fr:"Annulé",de:"Abgebrochen",it:"Annullato",pt:"Cancelado",nl:"Geannuleerd"},
+ tapObject:{es:"Toca una pieza para verla o cancelarla.",en:"Tap a part to view or cancel it.",fr:"Touche une pièce pour la voir ou l’annuler.",de:"Tippe auf ein Teil, um es anzusehen oder abzubrechen.",it:"Tocca una parte per vederla o annullarla.",pt:"Toca numa peça para a ver ou cancelar.",nl:"Tik op een deel om het te bekijken of te annuleren."},
+ cancelObject:{es:"Cancelar objeto",en:"Cancel object",fr:"Annuler l’objet",de:"Objekt abbrechen",it:"Annulla oggetto",pt:"Cancelar objeto",nl:"Object annuleren"},
+ close:{es:"Cerrar",en:"Close",fr:"Fermer",de:"Schließen",it:"Chiudi",pt:"Fechar",nl:"Sluiten"},
+ adminOnly:{es:"Solo un administrador puede cancelar un objeto.",en:"Only an administrator can cancel an object.",fr:"Seul un administrateur peut annuler un objet.",de:"Nur ein Administrator kann ein Objekt abbrechen.",it:"Solo un amministratore può annullare un oggetto.",pt:"Só um administrador pode cancelar um objeto.",nl:"Alleen een beheerder kan een object annuleren."},
+ onlyPrinting:{es:"Solo se puede cancelar un objeto mientras se imprime.",en:"An object can only be cancelled while printing.",fr:"Un objet ne peut être annulé que pendant l’impression.",de:"Ein Objekt kann nur während des Drucks abgebrochen werden.",it:"Un oggetto si può annullare solo durante la stampa.",pt:"Um objeto só pode ser cancelado durante a impressão.",nl:"Een object kan alleen tijdens het printen worden geannuleerd."},
+ currentObject:{es:"Es la pieza que se está imprimiendo ahora; no se puede cancelar.",en:"This is the part printing now; it cannot be cancelled.",fr:"C’est la pièce en cours d’impression ; elle ne peut pas être annulée.",de:"Dieses Teil wird gerade gedruckt; es kann nicht abgebrochen werden.",it:"È la parte in stampa ora; non si può annullare.",pt:"É a peça que está a imprimir agora; não pode ser cancelada.",nl:"Dit deel wordt nu geprint; het kan niet worden geannuleerd."},
+ onlyObject:{es:"Es la única pieza que queda; cancela la impresión completa si quieres pararla.",en:"It is the only part left; cancel the whole print if you want to stop it.",fr:"C’est la seule pièce restante ; annule toute l’impression pour l’arrêter.",de:"Es ist das einzige verbleibende Teil; brich den ganzen Druck ab, um ihn zu stoppen.",it:"È l’unica parte rimasta; annulla tutta la stampa per fermarla.",pt:"É a única peça que resta; cancela a impressão completa para a parar.",nl:"Het is het enige resterende deel; annuleer de hele print om te stoppen."},
+ alreadyExcluded:{es:"Esta pieza ya está cancelada.",en:"This part is already cancelled.",fr:"Cette pièce est déjà annulée.",de:"Dieses Teil ist bereits abgebrochen.",it:"Questa parte è già annullata.",pt:"Esta peça já está cancelada.",nl:"Dit deel is al geannuleerd."},
+ unknownObject:{es:"Ese objeto ya no está en el trabajo actual.",en:"That object is no longer in the current job.",fr:"Cet objet n’est plus dans le travail actuel.",de:"Dieses Objekt ist nicht mehr im aktuellen Auftrag.",it:"Quell’oggetto non è più nel lavoro attuale.",pt:"Esse objeto já não está no trabalho atual.",nl:"Dat object zit niet meer in de huidige opdracht."},
+ unsafeName:{es:"El nombre de este objeto no se puede enviar de forma segura.",en:"This object name cannot be sent safely.",fr:"Le nom de cet objet ne peut pas être envoyé en sécurité.",de:"Dieser Objektname kann nicht sicher gesendet werden.",it:"Il nome di questo oggetto non si può inviare in sicurezza.",pt:"O nome deste objeto não pode ser enviado em segurança.",nl:"Deze objectnaam kan niet veilig worden verzonden."},
+ confirmCancel:{es:"¿Cancelar «{name}»? Dejará de imprimirse en esta impresión y no se puede deshacer.",en:"Cancel “{name}”? It will stop printing in this job and it cannot be undone.",fr:"Annuler « {name} » ? Elle ne sera plus imprimée dans ce travail et c’est irréversible.",de:"„{name}“ abbrechen? Es wird in diesem Auftrag nicht mehr gedruckt und lässt sich nicht rückgängig machen.",it:"Annullare «{name}»? Non verrà più stampata in questo lavoro e non si può annullare l’operazione.",pt:"Cancelar «{name}»? Deixará de ser impressa neste trabalho e não pode ser anulado.",nl:"“{name}” annuleren? Het wordt in deze opdracht niet meer geprint en dit kan niet ongedaan worden gemaakt."},
+ cancelDone:{es:"Objeto cancelado: «{name}» ya no se imprimirá.",en:"Object cancelled: “{name}” will no longer print.",fr:"Objet annulé : « {name} » ne sera plus imprimé.",de:"Objekt abgebrochen: „{name}“ wird nicht mehr gedruckt.",it:"Oggetto annullato: «{name}» non verrà più stampato.",pt:"Objeto cancelado: «{name}» já não será impresso.",nl:"Object geannuleerd: “{name}” wordt niet meer geprint."},
+ cancelError:{es:"No se pudo cancelar el objeto. Revisa la impresora y el panel Ingress.",en:"The object could not be cancelled. Check the printer and Ingress panel.",fr:"Impossible d’annuler l’objet. Vérifie l’imprimante et le panneau Ingress.",de:"Objekt konnte nicht abgebrochen werden. Prüfe Drucker und Ingress-Panel.",it:"Impossibile annullare l’oggetto. Controlla stampante e pannello Ingress.",pt:"Não foi possível cancelar o objeto. Verifica a impressora e o painel Ingress.",nl:"Object kon niet worden geannuleerd. Controleer printer en Ingress-paneel."}
 };
 function snapmakerPlateText(key,lang){const e=SNAPMAKER_PLATE_I18N[key]||{};return e[lang]||e.en||e.es||key;}
 
@@ -1409,10 +1428,14 @@ class SnapmakerU1Card extends HTMLElement {
     }
   }
 
-  // Build-plate map (beta.13). Klipper exclude_object carries
-  // each labelled object's centre and polygon, the current and
-  // excluded objects; toolhead carries position and axis limits.
-  // Read-only here: cancelling an object is a later decision.
+  // Build-plate map (beta.13, cancel object beta.14). Klipper
+  // exclude_object carries each labelled object's centre and
+  // polygon, the current and excluded objects; toolhead carries
+  // position and axis limits. Cancelling sends EXCLUDE_OBJECT
+  // through Moonraker over the same hass_ingress panel, guarded:
+  // admin only, only while printing, never the current, only or
+  // already-excluded object, irreversible confirmation naming
+  // it, fresh re-check before sending and re-read afterwards.
   plateMapEnabled(){
     return this.config?.show_plate_map!==false&&this.ingressTouchEnabled()&&Boolean(this.touchScreenUrl());
   }
@@ -1486,18 +1509,19 @@ class SnapmakerU1Card extends HTMLElement {
       grid+=`<line x1="${x}" y1="${minY}" x2="${x}" y2="${maxY}"/>`;
     for(let y=Math.ceil(minY/25)*25;y<maxY;y+=25)
       grid+=`<line x1="${minX}" y1="${y}" x2="${maxX}" y2="${y}"/>`;
-    const shapes=data.objects.map(item=>{
+    const shapes=data.objects.map((item,index)=>{
       const current=item.name===data.current;
       const excluded=data.excluded.has(item.name);
       const label=item.name.replace(/_/g," ");
-      const cls="plate-object"+(current?" current":"")+(excluded?" excluded":"");
+      const cls="plate-object"+(current?" current":"")+(excluded?" excluded":"")+(this._plateSelected===item.name?" selected":"");
       const title=`<title>${this.esc(label)}${excluded?" · "+this.esc(snapmakerPlateText("excluded",lang)):""}</title>`;
+      const attrs=`data-plate-object="${index}" role="button" tabindex="0" aria-label="${this.esc(label)}"`;
       if(item.polygon.length>=3){
         const points=item.polygon.map(([x,y])=>X(x).toFixed(1)+","+Y(y).toFixed(1)).join(" ");
-        return `<polygon class="${cls}" points="${points}">${title}</polygon>`;
+        return `<polygon class="${cls}" ${attrs} points="${points}">${title}</polygon>`;
       }
       const [cx,cy]=item.center;
-      return `<g class="${cls}"><rect x="${(X(cx)-9).toFixed(1)}" y="${(Y(cy)-9).toFixed(1)}" width="18" height="18" rx="4">${title}</rect><circle cx="${X(cx).toFixed(1)}" cy="${Y(cy).toFixed(1)}" r="2.6"/></g>`;
+      return `<g class="${cls}" ${attrs}><rect x="${(X(cx)-9).toFixed(1)}" y="${(Y(cy)-9).toFixed(1)}" width="18" height="18" rx="4">${title}</rect><circle cx="${X(cx).toFixed(1)}" cy="${Y(cy).toFixed(1)}" r="2.6"/></g>`;
     }).join("");
     const nozzle=data.nozzle?`<g class="plate-nozzle"><circle cx="${X(data.nozzle[0]).toFixed(1)}" cy="${Y(data.nozzle[1]).toFixed(1)}" r="5"/><line x1="${(X(data.nozzle[0])-9).toFixed(1)}" y1="${Y(data.nozzle[1]).toFixed(1)}" x2="${(X(data.nozzle[0])+9).toFixed(1)}" y2="${Y(data.nozzle[1]).toFixed(1)}"/><line x1="${X(data.nozzle[0]).toFixed(1)}" y1="${(Y(data.nozzle[1])-9).toFixed(1)}" x2="${X(data.nozzle[0]).toFixed(1)}" y2="${(Y(data.nozzle[1])+9).toFixed(1)}"/><title>${this.esc(snapmakerPlateText("nozzle",lang))}</title></g>`:"";
     const facts=[
@@ -1519,21 +1543,112 @@ class SnapmakerU1Card extends HTMLElement {
         <span><i class="plate-key nozzle"></i>${this.esc(snapmakerPlateText("nozzle",lang))}</span>
         <span class="plate-map-front">${this.esc(snapmakerPlateText("front",lang))} ↓</span>
       </div>
+      ${data.objects.length&&data.state==="printing"?`<p class="history-note">${this.esc(snapmakerPlateText("tapObject",lang))}</p>`:""}
       ${data.objects.length?"":`<p class="history-note">${this.esc(snapmakerPlateText("empty",lang))}</p>`}`;
+  }
+  plateObjectCancelGuard(name,lang,data=this._plateMapData){
+    const fail=key=>({ok:false,reason:snapmakerPlateText(key,lang)});
+    if(!data||!data.objects.some(item=>item.name===name))return fail("unknownObject");
+    if(!this.controlScreenIsAdmin())return fail("adminOnly");
+    if(data.state!=="printing")return fail("onlyPrinting");
+    if(data.excluded.has(name))return fail("alreadyExcluded");
+    if(name===data.current)return fail("currentObject");
+    const remaining=data.objects.filter(item=>!data.excluded.has(item.name));
+    if(remaining.length<=1)return fail("onlyObject");
+    if(!this.plateExcludeScript(name))return fail("unsafeName");
+    return {ok:true,reason:""};
+  }
+  plateExcludeScript(name){
+    const text=String(name||"");
+    // Never let an object name break out of the one G-code line:
+    // control characters, quotes, backslash and comment markers
+    // are refused; a plain token goes as-is and anything else is
+    // one quoted parameter. The whole script is URL-encoded.
+    if(!text||/[\u0000-\u001f\u007f"'\\;#]/.test(text))return "";
+    const param=/^[A-Za-z0-9_.+\-]+$/.test(text)?text:'"'+text+'"';
+    return "EXCLUDE_OBJECT NAME="+param;
+  }
+  plateObjectDetailHtml(name,lang){
+    const data=this._plateMapData;
+    const item=data?.objects.find(entry=>entry.name===name);
+    if(!item)return "";
+    const label=item.name.replace(/_/g," ");
+    const guard=this.plateObjectCancelGuard(name,lang,data);
+    const state=data.excluded.has(name)?snapmakerPlateText("excluded",lang)
+      :name===data.current?snapmakerPlateText("current",lang):snapmakerPlateText("other",lang);
+    return `<div class="history-detail plate-object-detail" role="dialog" aria-modal="true" aria-label="${this.esc(label)}">
+      <div class="history-detail-head"><div><b>${this.esc(label)}</b><small>${this.esc(state)}</small></div>
+      <button type="button" data-plate-close aria-label="${this.esc(snapmakerPlateText("close",lang))}">✕</button></div>
+      ${guard.reason?`<p class="history-note">${this.esc(guard.reason)}</p>`:""}
+      <button type="button" class="plate-cancel-object" data-plate-cancel ${guard.ok?"":"disabled"}>
+        <ha-icon icon="mdi:cancel"></ha-icon><span>${this.esc(snapmakerPlateText("cancelObject",lang))}</span></button>
+    </div>`;
+  }
+  async cancelPlateObject(name,lang){
+    const guard=this.plateObjectCancelGuard(name,lang);
+    if(!guard.ok){window.alert(guard.reason);return false;}
+    const label=String(name).replace(/_/g," ");
+    if(!window.confirm(snapmakerPlateText("confirmCancel",lang).replace("{name}",label)))return false;
+    try{
+      // Fresh state after the confirmation: the object may have
+      // become current, excluded or the last one meanwhile.
+      const fresh=await this.loadPlateMapData();
+      const freshGuard=this.plateObjectCancelGuard(name,lang,fresh);
+      if(!freshGuard.ok){window.alert(freshGuard.reason);return false;}
+      const script=this.plateExcludeScript(name);
+      const url=this.historyUrl("printer/gcode/script?script="+encodeURIComponent(script));
+      await this.ensureControlScreenSession(url);
+      const response=await this.fetchIngress(url,{method:"POST"});
+      if(!response.ok)throw new Error("exclude object HTTP "+response.status);
+      let verified=await this.loadPlateMapData();
+      if(!verified.excluded.has(name)){
+        await new Promise(resolve=>setTimeout(resolve,700));
+        verified=await this.loadPlateMapData();
+      }
+      if(!verified.excluded.has(name))throw new Error("exclude object not verified");
+      window.alert(snapmakerPlateText("cancelDone",lang).replace("{name}",label));
+      return true;
+    }catch(error){
+      console.error("Snapmaker U1 cancel object failed",error?.message||error);
+      window.alert(snapmakerPlateText("cancelError",lang));
+      return false;
+    }
   }
   plateMapHtml(lang,context){
     this._plateMapContext=context;
     if(!this.plateMapEnabled()){
       return this.config?.show_plate_map===false?"":`<div class="plate-map-panel"><p class="history-note">${this.esc(snapmakerPlateText("unavailable",lang))}</p></div>`;
     }
-    return `<div class="plate-map-panel" data-plate-map>${this.plateMapBodyHtml(lang)}</div>`;
+    const selected=this._plateSelected||"";
+    return `<div class="plate-map-panel" data-plate-map><div data-plate-map-body>${this.plateMapBodyHtml(lang)}</div><div class="history-detail-overlay" data-plate-detail ${selected?"":"hidden"}>${this.plateObjectDetailHtml(selected,lang)}</div></div>`;
   }
   bindPlateMap(lang){
     const root=this.shadowRoot;if(!root?.querySelector)return;
     const panel=root.querySelector("[data-plate-map]");
     if(!panel||!this.plateMapEnabled()||this.preview)return;
+    this._plateLang=lang;
     const section=panel.closest?.(".u1-block");
     if(section?.classList?.contains("collapsed"))return;
+    const bindShapes=()=>{
+      root.querySelectorAll("[data-plate-object]").forEach(shape=>{
+        const open=()=>{
+          const item=this._plateMapData?.objects[Number(shape.dataset.plateObject)];
+          if(!item)return;
+          this._plateSelected=item.name;
+          const detail=root.querySelector("[data-plate-detail]");
+          if(detail){detail.innerHTML=this.plateObjectDetailHtml(item.name,lang);detail.hidden=false;}
+          root.querySelectorAll("[data-plate-object]").forEach(el=>
+            el.classList?.toggle("selected",el===shape));
+          this.bindPlateDetail(lang,item.name);
+        };
+        shape.addEventListener("click",open);
+        shape.addEventListener("keydown",event=>{
+          if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}
+        });
+      });
+    };
+    bindShapes();
+    if(this._plateSelected)this.bindPlateDetail(lang,this._plateSelected);
     const now=Date.now();
     const active=Boolean(this._plateMapContext?.printing||this._plateMapContext?.paused);
     const stale=!this._plateMapLoadedAt||now-this._plateMapLoadedAt>(active?1800:60000);
@@ -1541,11 +1656,38 @@ class SnapmakerU1Card extends HTMLElement {
     if(now-(this._plateMapLastAttempt||0)<1500)return;
     this._plateMapLastAttempt=now;
     const refresh=()=>{
-      const current=root.querySelector("[data-plate-map]");
-      if(current)current.innerHTML=this.plateMapBodyHtml(lang);
+      // Body only: an open object popup must survive map refreshes.
+      const body=root.querySelector("[data-plate-map-body]");
+      if(body){body.innerHTML=this.plateMapBodyHtml(lang);bindShapes();}
     };
     refresh();
     this.loadPlateMapData().then(refresh).catch(refresh);
+  }
+  bindPlateDetail(lang,name){
+    const root=this.shadowRoot;if(!root?.querySelector)return;
+    const closeDetail=()=>{
+      this._plateSelected="";
+      const detail=root.querySelector("[data-plate-detail]");
+      if(detail){detail.innerHTML="";detail.hidden=true;}
+      root.querySelectorAll("[data-plate-object].selected").forEach(el=>el.classList.remove("selected"));
+    };
+    root.querySelector("[data-plate-close]")?.addEventListener("click",closeDetail);
+    const overlay=root.querySelector("[data-plate-detail]");
+    overlay?.addEventListener("click",event=>{if(event.target===overlay)closeDetail();});
+    overlay?.addEventListener("keydown",event=>{if(event.key==="Escape")closeDetail();});
+    root.querySelector("[data-plate-close]")?.focus?.();
+    root.querySelector("[data-plate-cancel]")?.addEventListener("click",async event=>{
+      if(event.currentTarget.disabled||this._plateCancelPending)return;
+      this._plateCancelPending=true;event.currentTarget.disabled=true;
+      try{
+        if(await this.cancelPlateObject(name,lang)){
+          closeDetail();
+          const body=root.querySelector("[data-plate-map-body]");
+          if(body)body.innerHTML=this.plateMapBodyHtml(lang);
+          this.bindPlateMap(lang);
+        }
+      }finally{this._plateCancelPending=false;}
+    });
   }
   async loadHistoryThumbs(root){
     if(!this._historyThumbCache)this._historyThumbCache=new Map();
@@ -2790,7 +2932,12 @@ ${heads}
       .plate-map-svg{display:block;width:100%;max-height:430px;background:#08131e;border-radius:12px}
       .plate-map-bed{fill:#0c1a27;stroke:#47637a;stroke-width:1.4}
       .plate-map-grid line{stroke:#ffffff14;stroke-width:.7}
-      .plate-object{fill:#00a6d655;stroke:#65c9ff;stroke-width:1.6}
+      .plate-object{fill:#00a6d655;stroke:#65c9ff;stroke-width:1.6;cursor:pointer}
+      .plate-object:focus{outline:none;stroke:#fff;stroke-width:2.6}
+      .plate-object.selected{stroke:#fff;stroke-width:2.8}
+      g.plate-object.selected rect{stroke:#fff;stroke-width:2.8}
+      .plate-cancel-object{display:inline-flex;gap:8px;align-items:center;border:0;border-radius:999px;padding:9px 14px;background:#e5484d;color:#fff;font:inherit;font-weight:700;cursor:pointer;margin-top:10px}
+      .plate-cancel-object:disabled{opacity:.45;cursor:not-allowed}
       .plate-object.current{fill:#ffb02088;stroke:#ffb020;stroke-width:2.4}
       .plate-object.excluded{fill:#80808033;stroke:#9aa7b1;stroke-dasharray:5 4}
       g.plate-object rect{fill:#00a6d655;stroke:#65c9ff;stroke-width:1.6}
@@ -3131,7 +3278,7 @@ ${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"
       }
       cardSurface.replaceChildren(...blockElements);
       // The editing preview is for layout only, never for printer actions.
-      if(editorPreview)cardSurface.querySelectorAll(".power-toggle,.printer-action,.spool-option-button,.led-toggle,.led-brightness,.bed-check-button,[data-control-arm],[data-history-reprint]").forEach(control=>{control.disabled=true;});
+      if(editorPreview)cardSurface.querySelectorAll(".power-toggle,.printer-action,.spool-option-button,.led-toggle,.led-brightness,.bed-check-button,[data-control-arm],[data-history-reprint],[data-plate-cancel]").forEach(control=>{control.disabled=true;});
       this._touchScreenOpen=Boolean(cardSurface.querySelector("[data-control-stage]")&&!editorPreview);
       this.bindControlScreen(lang);
       this.bindHistory(lang);

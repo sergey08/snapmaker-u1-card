@@ -3382,6 +3382,93 @@ console.log('v0.3.4-beta.7 no-Spoolman Lava fallback verified.');
   console.log('v0.3.4-beta.13 build-plate map verified.');
 }
 
+// v0.3.4-beta.14: cancel one object from the plate map. Admin
+// only, only while printing, never current/only/excluded, an
+// irreversible confirmation naming it, EXCLUDE_OBJECT via
+// Moonraker Ingress with a safely escaped name, then re-read to
+// verify. No real printer: fetch is mocked end to end.
+{
+  const Card = registered.get('snapmaker-u1-card');
+  const el = new Card();
+  el.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/'};
+  el._hass = {user:{is_admin:true}, states:{},
+    panels:{snapmaker_u1:{url_path:'snapmaker_u1',config:{token:{value:'panel-token-test='}}}},
+    callWS: async () => ({session:'test-session'})};
+  const rawFor = (state, excluded, current='PART_A', names=['PART_A','PART_B','PART_C']) => ({status:{
+    exclude_object:{
+      objects:names.map((name,i)=>({name,center:[50+i*70,80],
+        polygon:[[40+i*70,60],[80+i*70,60],[80+i*70,100],[40+i*70,100]]})),
+      excluded_objects:excluded,current_object:current},
+    toolhead:{axis_minimum:[0,0],axis_maximum:[271,335],position:[55,82,10]},
+    print_stats:{state,info:{current_layer:5,total_layer:50}}}});
+  el._plateMapData = el.normalizePlateMap(rawFor('printing',['PART_C']));
+  const html = el.plateMapHtml('es',{printing:true});
+  assert(html.includes('data-plate-object="1"'),'Objects must be tappable');
+  assert(html.includes('Toca una pieza'),'Tap hint while printing');
+  el._plateSelected='PART_B';
+  const detail = el.plateObjectDetailHtml('PART_B','es');
+  assert(detail.includes('role="dialog"')&&detail.includes('Cancelar objeto')&&
+    detail.includes('data-plate-cancel')&&!detail.includes('data-plate-cancel disabled'),
+    'Popup offers cancel for a cancellable object');
+  const currentDetail = el.plateObjectDetailHtml('PART_A','es');
+  assert(currentDetail.includes('data-plate-cancel disabled')&&
+    currentDetail.includes('se está imprimiendo ahora'),
+    'Current object popup blocks with reason');
+  // Guard matrix.
+  assert.equal(el.plateObjectCancelGuard('PART_B','es').ok,true);
+  assert.equal(el.plateObjectCancelGuard('PART_A','es').ok,false,'Current blocked');
+  assert.equal(el.plateObjectCancelGuard('PART_C','es').ok,false,'Excluded blocked');
+  assert.equal(el.plateObjectCancelGuard('NOPE','es').ok,false,'Unknown blocked');
+  el._hass.user.is_admin=false;
+  assert.equal(el.plateObjectCancelGuard('PART_B','es').ok,false,'Non-admin blocked');
+  el._hass.user.is_admin=true;
+  el._plateMapData = el.normalizePlateMap(rawFor('paused',[]));
+  assert.equal(el.plateObjectCancelGuard('PART_B','es').ok,false,'Paused blocked');
+  el._plateMapData = el.normalizePlateMap(rawFor('printing',['PART_C'],'PART_A',['PART_A','PART_C']));
+  assert.equal(el.plateObjectCancelGuard('PART_A','es').ok,false,'Only remaining blocked');
+  // Name escaping: token as-is, spaces quoted, injection refused.
+  assert.equal(el.plateExcludeScript('PART_B'),'EXCLUDE_OBJECT NAME=PART_B');
+  assert.equal(el.plateExcludeScript('Part B'),'EXCLUDE_OBJECT NAME="Part B"');
+  assert.equal(el.plateExcludeScript('A;M112'),'','Semicolon injection refused');
+  assert.equal(el.plateExcludeScript('A"B'),'','Quote injection refused');
+  assert.equal(el.plateExcludeScript('A\nM112'),'','Newline injection refused');
+  (async()=>{
+    // Let earlier async screen/history tests finish before
+    // replacing fetch, or their session assertions race ours.
+    await new Promise(resolve=>setTimeout(resolve,1500));
+    const calls=[]; const savedFetch=context.fetch;
+    const savedConfirm=context.window.confirm, savedAlert=context.window.alert;
+    let excluded=['PART_C'];
+    context.window.alert=()=>{};
+    context.fetch=async(url,options={})=>{calls.push([String(url),options]);
+      if(String(url).includes('/printer/gcode/script'))excluded=['PART_C','PART_B'];
+      return {ok:true,status:200,headers:{get:()=>'application/json'},
+        json:async()=>({result:rawFor('printing',excluded)})};};
+    // No confirmation: nothing is fetched or sent.
+    el._plateMapData = el.normalizePlateMap(rawFor('printing',['PART_C']));
+    context.window.confirm=()=>false;
+    assert.equal(await el.cancelPlateObject('PART_B','es'),false);
+    assert.equal(calls.length,0,'Unconfirmed cancel must not fetch or send');
+    // Non-admin: guard stops before confirmation and network.
+    el._hass.user.is_admin=false; context.window.confirm=()=>true;
+    assert.equal(await el.cancelPlateObject('PART_B','es'),false);
+    assert.equal(calls.length,0,'Non-admin cancel must not fetch or send');
+    el._hass.user.is_admin=true;
+    // Confirmed: fresh re-check, one POST with encoded script,
+    // then re-read verifies the object is excluded.
+    assert.equal(await el.cancelPlateObject('PART_B','es'),true);
+    const posts=calls.filter(([,o])=>o.method==='POST');
+    assert.equal(posts.length,1,'Exactly one EXCLUDE_OBJECT POST');
+    assert(posts[0][0].includes('/printer/gcode/script?script='+
+      encodeURIComponent('EXCLUDE_OBJECT NAME=PART_B')),
+      'Script must be URL-encoded: '+posts[0][0]);
+    assert(el._plateMapData.excluded.has('PART_B'),'Verified excluded after send');
+    context.window.confirm=savedConfirm; context.window.alert=savedAlert;
+    context.fetch=savedFetch;
+    console.log('v0.3.4-beta.14 cancel object verified.');
+  })().catch(error=>{console.error(error);process.exitCode=1;});
+}
+
 // v0.3.4-beta.1: print speed presets 50/75/100%.
 // Optional number speed-factor entity, visible only printing or
 // paused, current preset highlighted, two-tap guard so an
