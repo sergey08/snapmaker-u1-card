@@ -3281,6 +3281,62 @@ console.log('v0.3.4-beta.7 no-Spoolman Lava fallback verified.');
   })().catch(error=>{console.error(error);process.exitCode=1;});
 }
 
+// v0.3.4-beta.12: transient Ingress session race on history
+// auto-load retries with a fresh session while showing
+// "loading", never the error first (Ivan: error, then the list
+// appeared by itself seconds later).
+{
+  const Card = registered.get('snapmaker-u1-card');
+  const el = new Card();
+  el.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/',
+    printer_state:'sensor.printer', print_state:'sensor.print'};
+  let sessions = 0;
+  el._hass = {user:{is_admin:true}, states:{
+    'sensor.printer':{state:'ready'}, 'sensor.print':{state:'standby'}},
+    panels:{snapmaker_u1:{url_path:'snapmaker_u1',config:{token:{value:'panel-token-test='}}}},
+    callWS: async () => { sessions++; return {session:'test-session-'+sessions}; }};
+  el.read = id => el._hass.states[id]?.state || '';
+  el._historyRetryDelays = [0,0,0];
+  (async () => {
+    await new Promise(resolve=>setTimeout(resolve,700));
+    const savedFetch = context.fetch;
+    let round = 0;
+    context.fetch = async url => {
+      const path = String(url);
+      if (round === 0) {
+        // First attempt: panel redirect HTML, like the race.
+        if (path.includes('server/files/list')) round = 1;
+        return {ok:false,status:403,redirected:true,url:'http://ha.local/snapmaker_u1',
+          headers:{get:()=>'text/html'},json:async()=>({})};
+      }
+      const payload = path.includes('server/history/list')
+        ? {result:{jobs:[{filename:'job-0.gcode',exists:true,status:'completed',
+            end_time:1700000000,print_duration:60,metadata:{}}]}}
+        : {result:[{path:'job-0.gcode',modified:1700000000,size:10}]};
+      return {ok:true,status:200,redirected:false,url:'http://ha.local'+path,
+        headers:{get:()=>'application/json'},json:async()=>payload};
+    };
+    try {
+      const pending = el.loadHistoryData();
+      assert(el.historyListHtml('es').includes('Cargando historial'),
+        'Loading shown while retrying, not the error');
+      assert(!el.historyListHtml('es').includes('No se pudo cargar'),
+        'Transient failure must not surface the error');
+      const data = await pending;
+      assert.equal(data.recent.length,1,'Retry recovers the history list');
+      assert.equal(el._historyError,'','No error left after a recovered retry');
+      assert(sessions>=2,'Retry forces a fresh Ingress session');
+      // Parallel session requests collapse into one creation.
+      const before = sessions;
+      el._ingressSessionReadyAt = 0;
+      await Promise.all([el.ensureControlScreenSession(el.historyUrl('server/history/list'),true),
+        el.ensureControlScreenSession(el.historyUrl('server/files/list'),true)]);
+      assert.equal(sessions-before,1,'Parallel ensures create one session, not two racing cookies');
+    } finally { context.fetch = savedFetch; }
+    console.log('v0.3.4-beta.12 history loading/retry verified.');
+  })().catch(error=>{console.error(error);process.exitCode=1;});
+}
+
 // v0.3.4-beta.1: print speed presets 50/75/100%.
 // Optional number speed-factor entity, visible only printing or
 // paused, current preset highlighted, two-tap guard so an

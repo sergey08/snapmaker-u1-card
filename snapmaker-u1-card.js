@@ -74,6 +74,9 @@ const SNAPMAKER_SCREEN_I18N={
  path:{es:"Pantalla controlable (ruta Ingress, opcional)",en:"Controllable screen (Ingress path, optional)",fr:"Écran contrôlable (chemin Ingress, facultatif)",de:"Steuerbarer Bildschirm (Ingress-Pfad, optional)",it:"Schermo controllabile (percorso Ingress, facoltativo)",pt:"Ecrã controlável (caminho Ingress, opcional)",nl:"Bestuurbaar scherm (Ingress-pad, optioneel)"}
 };
 function snapmakerScreenText(key,lang){const e=SNAPMAKER_SCREEN_I18N[key]||{};return e[lang]||e.en||e.es||key;}
+// v0.3.4-beta.12: history auto-load keeps showing "loading"
+// while it retries a transient Ingress session race (Ivan saw
+// the error first and the list appear by itself seconds later).
 // v0.3.4-beta.11: history auto-loads on expand (no refresh
 // button) and the reprint detail is a centred popup.
 // v0.3.4-beta.10: history pagination and reprint popup.
@@ -834,10 +837,13 @@ class SnapmakerU1Card extends HTMLElement {
   setHaIngressCookie(session){
     document.cookie="ha_ingress_session="+session+";path=/api/ingress/;SameSite=Strict"+(location.protocol==="https:"?";Secure":"");
   }
-  async createHaIngressSession(){
+  async createHaIngressSession(force=false){
     // Prefer hass_ingress' own helper when its entrypoint has
     // loaded; it sets the same cookie and keeps it validated.
-    if(window.__haIngressSession?.init){
+    // A forced refresh (history retry after a transient failure)
+    // asks the backend for a brand-new session instead, so a
+    // stale cookie cannot be handed back by the helper.
+    if(!force&&window.__haIngressSession?.init){
       const ok=await window.__haIngressSession.init(this._hass);
       if(ok)return window.__haIngressSession.session||"";
     }
@@ -925,16 +931,39 @@ class SnapmakerU1Card extends HTMLElement {
     this.syncControlScreenUi();
     return true;
   }
-  async ensureControlScreenSession(url){
+  async ensureControlScreenSession(url,force=false){
     const kind=this.ingressKind(url);
+    if(!kind)return;
     if(kind==="ingress")this.clearLegacyHaIngressTokenCookie();
-    if(kind==="hassio")await this.createHassioIngressSession();
-    else if(kind==="ingress")await this.createHaIngressSession();
-    if(kind&&!this._ingressKeepAliveTimer){
+    // Beta.12: one session creation at a time, reused for a
+    // minute. History fires its two requests in parallel and
+    // each used to create its own session; the second cookie
+    // overwrote the first mid-flight and one request failed
+    // with the panel redirect, so Ivan saw the error first and
+    // the list appear by itself on a later retry.
+    if(this._ingressSessionPromise&&this._ingressSessionKind===kind){
+      // A creation already in flight is fresh by definition;
+      // joining it is the whole point, forced or not.
+      await this._ingressSessionPromise;
+      return;
+    }else if(!force&&this._ingressSessionKind===kind
+      &&Date.now()-(this._ingressSessionReadyAt||0)<50000){
+      return;
+    }
+    this._ingressSessionKind=kind;
+    this._ingressSessionPromise=(async()=>{
+      if(kind==="hassio")await this.createHassioIngressSession();
+      else await this.createHaIngressSession(force);
+      this._ingressSessionReadyAt=Date.now();
+    })();
+    try{await this._ingressSessionPromise;}
+    finally{this._ingressSessionPromise=null;}
+    if(!this._ingressKeepAliveTimer){
       this._ingressKeepAliveTimer=setInterval(async()=>{
         try{
           if(kind==="hassio")await this.validateHassioIngressSession();
           else await this.validateHaIngressSession();
+          this._ingressSessionReadyAt=Date.now();
         }catch(error){}
       },60000);
     }
@@ -1107,7 +1136,7 @@ class SnapmakerU1Card extends HTMLElement {
     const type=String(response.headers?.get?.("content-type")||"");
     const redirectedToPanel=response.redirected&&!/\/(?:server|printer)\//.test(new URL(response.url).pathname);
     if((response.status===401||response.status===403||redirectedToPanel||type.includes("text/html"))&&!retried){
-      await this.ensureControlScreenSession(url);
+      await this.ensureControlScreenSession(url,true);
       return this.fetchIngress(url,options,true);
     }
     return response;
@@ -1161,20 +1190,34 @@ class SnapmakerU1Card extends HTMLElement {
   async loadHistoryData(force=false){
     if(this._historyLoading)return this._historyLoading;
     if(this._historyData&&!force)return this._historyData;
+    this._historyError="";
     this._historyLoading=(async()=>{
-      const [history,files]=await Promise.all([
-        this.fetchIngressJson("server/history/list?limit=100&order=desc"),
-        this.fetchIngressJson("server/files/list?root=gcodes")
-      ]);
-      const jobs=Array.isArray(history?.jobs)?history.jobs:Array.isArray(history)?history:[];
-      const fileList=Array.isArray(files)?files:[];
-      this._historyData={
-        recent:jobs.map(job=>this.normalizeHistoryJob(job)).filter(item=>item.filename),
-        files:fileList.map(file=>this.normalizeHistoryFile(file)).filter(item=>item.filename)
-          .sort((a,b)=>(b.date||0)-(a.date||0))
-      };
-      this._historyError="";this._historyLoadedAt=Date.now();
-      return this._historyData;
+      // Beta.12: a transient Ingress session race on expand
+      // retries here with a fresh session and growing waits,
+      // while the block keeps showing "loading". The error is
+      // only surfaced after every attempt fails.
+      const delays=Array.isArray(this._historyRetryDelays)?this._historyRetryDelays:[0,500,1200,2500];
+      let lastError=null;
+      for(let attempt=0;attempt<delays.length;attempt++){
+        if(delays[attempt])await new Promise(resolve=>setTimeout(resolve,delays[attempt]));
+        try{
+          if(attempt)await this.ensureControlScreenSession(this.historyUrl("server/history/list"),true);
+          const [history,files]=await Promise.all([
+            this.fetchIngressJson("server/history/list?limit=100&order=desc"),
+            this.fetchIngressJson("server/files/list?root=gcodes")
+          ]);
+          const jobs=Array.isArray(history?.jobs)?history.jobs:Array.isArray(history)?history:[];
+          const fileList=Array.isArray(files)?files:[];
+          this._historyData={
+            recent:jobs.map(job=>this.normalizeHistoryJob(job)).filter(item=>item.filename),
+            files:fileList.map(file=>this.normalizeHistoryFile(file)).filter(item=>item.filename)
+              .sort((a,b)=>(b.date||0)-(a.date||0))
+          };
+          this._historyError="";this._historyLoadedAt=Date.now();
+          return this._historyData;
+        }catch(error){lastError=error;}
+      }
+      throw lastError||new Error("history load failed");
     })();
     try{return await this._historyLoading;}
     catch(error){this._historyError=String(error?.message||error);throw error;}
@@ -1273,7 +1316,8 @@ class SnapmakerU1Card extends HTMLElement {
     </div>`;
   }
   historyListHtml(lang){
-    if(this._historyError)return `<p class="history-note">${this.esc(snapmakerHistoryText("error",lang))}</p>`;
+    if(!this._historyData&&this._historyLoading)return `<p class="history-note">${this.esc(snapmakerHistoryText("loading",lang))}</p>`;
+    if(this._historyError&&!this._historyData)return `<p class="history-note">${this.esc(snapmakerHistoryText("error",lang))}</p>`;
     if(!this._historyData)return `<p class="history-note">${this.esc(snapmakerHistoryText("loading",lang))}</p>`;
     const all=this.historyFilteredItems();
     if(!all.length)return `<p class="history-note">${this.esc(snapmakerHistoryText("empty",lang))}</p>`;
