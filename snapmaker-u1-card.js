@@ -6,8 +6,8 @@ const CARD_WIZARD_EXTRA_I18N={"fr":{"Para utilizar todas las funciones necesitas
 const CARD_WIZARD_I18N={"en":{"Configuración inicial":"Initial setup","1. Impresora":"1. Printer","2. Cabezales":"2. Toolheads","3. Funciones opcionales":"3. Optional features","Detectar entidades automáticamente":"Auto-detect entities","Anterior":"Back","Siguiente":"Next","Terminar":"Finish","Paso":"Step","de":"of","Selecciona las entidades principales para mostrar el estado de la Snapmaker U1.":"Select the main entities to display your Snapmaker U1 status.","Asigna los sensores de temperatura. Puedes completar otros sensores más adelante.":"Assign the temperature sensors. You can configure additional sensors later.","La cámara, Spoolman y la electricidad se pueden configurar después en el editor avanzado.":"Camera, Spoolman and electricity can also be configured later in the advanced editor."},"pt":{"Configuración inicial":"Configuração inicial","1. Impresora":"1. Impressora","2. Cabezales":"2. Cabeças","3. Funciones opcionales":"3. Funções opcionais","Detectar entidades automáticamente":"Detetar entidades automaticamente","Anterior":"Anterior","Siguiente":"Seguinte","Terminar":"Concluir","Paso":"Passo","de":"de","Selecciona las entidades principales para mostrar el estado de la Snapmaker U1.":"Selecione as entidades principais para mostrar o estado da Snapmaker U1.","Asigna los sensores de temperatura. Puedes completar otros sensores más adelante.":"Associe os sensores de temperatura. Pode configurar outros sensores mais tarde.","La cámara, Spoolman y la electricidad se pueden configurar después en el editor avanzado.":"A câmara, Spoolman e a eletricidade podem ser configurados depois no editor avançado."},"fr":{"Configuración inicial":"Configuration initiale","1. Impresora":"1. Imprimante","2. Cabezales":"2. Têtes d'impression","3. Funciones opcionales":"3. Fonctions facultatives","Detectar entidades automáticamente":"Détecter automatiquement les entités","Anterior":"Précédent","Siguiente":"Suivant","Terminar":"Terminer","Paso":"Étape","de":"sur","Selecciona las entidades principales para mostrar el estado de la Snapmaker U1.":"Sélectionnez les entités principales pour afficher l'état de la Snapmaker U1.","Asigna los sensores de temperatura. Puedes completar otros sensores más adelante.":"Associez les capteurs de température. Vous pourrez compléter les autres capteurs plus tard.","La cámara, Spoolman y la electricidad se pueden configurar después en el editor avanzado.":"La caméra, Spoolman et l'électricité pourront être configurés dans l'éditeur avancé."},"de":{"Configuración inicial":"Ersteinrichtung","1. Impresora":"1. Drucker","2. Cabezales":"2. Druckköpfe","3. Funciones opcionales":"3. Optionale Funktionen","Detectar entidades automáticamente":"Entitäten automatisch erkennen","Anterior":"Zurück","Siguiente":"Weiter","Terminar":"Fertigstellen","Paso":"Schritt","de":"von","Selecciona las entidades principales para mostrar el estado de la Snapmaker U1.":"Wähle die wichtigsten Entitäten für den Status deiner Snapmaker U1.","Asigna los sensores de temperatura. Puedes completar otros sensores más adelante.":"Ordne die Temperatursensoren zu. Weitere Sensoren kannst du später konfigurieren.","La cámara, Spoolman y la electricidad se pueden configurar después en el editor avanzado.":"Kamera, Spoolman und Strom lassen sich später im erweiterten Editor konfigurieren."},"it":{"Configuración inicial":"Configurazione iniziale","1. Impresora":"1. Stampante","2. Cabezales":"2. Testine","3. Funciones opcionales":"3. Funzioni opzionali","Detectar entidades automáticamente":"Rileva automaticamente le entità","Anterior":"Indietro","Siguiente":"Avanti","Terminar":"Fine","Paso":"Passo","de":"di","Selecciona las entidades principales para mostrar el estado de la Snapmaker U1.":"Seleziona le entità principali per mostrare lo stato della Snapmaker U1.","Asigna los sensores de temperatura. Puedes completar otros sensores más adelante.":"Assegna i sensori di temperatura. Potrai configurare altri sensori in seguito.","La cámara, Spoolman y la electricidad se pueden configurar después en el editor avanzado.":"Fotocamera, Spoolman ed elettricità si possono configurare nell'editor avanzato."},"nl":{"Configuración inicial":"Eerste configuratie","1. Impresora":"1. Printer","2. Cabezales":"2. Printkoppen","3. Funciones opcionales":"3. Optionele functies","Detectar entidades automáticamente":"Entiteiten automatisch detecteren","Anterior":"Vorige","Siguiente":"Volgende","Terminar":"Voltooien","Paso":"Stap","de":"van","Selecciona las entidades principales para mostrar el estado de la Snapmaker U1.":"Selecteer de belangrijkste entiteiten om de status van de Snapmaker U1 te tonen.","Asigna los sensores de temperatura. Puedes completar otros sensores más adelante.":"Koppel de temperatuursensoren. Andere sensoren kun je later instellen.","La cámara, Spoolman y la electricidad se pueden configurar después en el editor avanzado.":"Camera, Spoolman en elektriciteit kunnen later in de geavanceerde editor worden ingesteld."}};
 const CARD_EDITOR_EXTRA_I18N={"en":{"Fondo de la imagen de la impresora":"Printer image background","Oscuro":"Dark","Claro":"Light","Automático (fondo de HA)":"Automatic (HA background)","Spoolman (opcional)":"Spoolman (optional)","Introduce el ID de cada bobina de Spoolman. Si no utilizas Spoolman, deja estos campos vacíos.":"Enter each Spoolman spool ID. Leave these fields empty if you do not use Spoolman.","Bobina T":"Spool T","Sin Spoolman":"No Spoolman","Mostrar inventario completo de Spoolman (opcional)":"Show full Spoolman inventory (optional)","Control de filamento":"Filament monitoring","Margen de seguridad (%)":"Safety margin (%)","0 % = comparación exacta; puedes añadir un margen si lo deseas.":"0% = exact comparison; you can add a safety margin.","Visualización y electricidad":"Display and electricity","Modo de tarjeta":"Card display mode","Origen del precio eléctrico":"Electricity price source","Sensor de Home Assistant":"Home Assistant sensor","Precio fijo":"Fixed price","Sensor de precio (€/kWh)":"Price sensor (€/kWh)","Precio fijo (€/kWh)":"Fixed price (€/kWh)","Miniatura abierta por defecto":"Thumbnail expanded by default","Cámara abierta por defecto":"Camera expanded by default","Estilo de imagen de la impresora":"Printer image style","Foto dinámica (nueva)":"Dynamic photo (new)","Diagrama clásico (antigua)":"Classic diagram (old)"},"pt":{"Fondo de la imagen de la impresora":"Fundo da imagem da impressora","Oscuro":"Escuro","Claro":"Claro","Automático (fondo de HA)":"Automático (fundo do HA)","Spoolman (opcional)":"Spoolman (opcional)","Control de filamento":"Monitorização do filamento","Margen de seguridad (%)":"Margem de segurança (%)","Modo de tarjeta":"Modo do cartão","Sensor de Home Assistant":"Sensor do Home Assistant","Precio fijo":"Preço fixo","Miniatura abierta por defecto":"Miniatura aberta por predefinição","Cámara abierta por defecto":"Câmara aberta por predefinição","Estilo de imagen de la impresora":"Estilo da imagem da impressora","Foto dinámica (nueva)":"Foto dinâmica (nova)","Diagrama clásico (antigua)":"Diagrama clássico (antigo)"},"fr":{"Fondo de la imagen de la impresora":"Fond de l'image de l'imprimante","Oscuro":"Sombre","Claro":"Clair","Automático (fondo de HA)":"Automatique (fond HA)","Spoolman (opcional)":"Spoolman (facultatif)","Control de filamento":"Surveillance du filament","Margen de seguridad (%)":"Marge de sécurité (%)","Modo de tarjeta":"Mode de la carte","Sensor de Home Assistant":"Capteur Home Assistant","Precio fijo":"Prix fixe","Miniatura abierta por defecto":"Miniature ouverte par défaut","Cámara abierta por defecto":"Caméra ouverte par défaut","Estilo de imagen de la impresora":"Style d'image de l'imprimante","Foto dinámica (nueva)":"Photo dynamique (nouvelle)","Diagrama clásico (antigua)":"Schéma classique (ancien)"},"de":{"Fondo de la imagen de la impresora":"Hintergrund des Druckerbilds","Oscuro":"Dunkel","Claro":"Hell","Automático (fondo de HA)":"Automatisch (HA-Hintergrund)","Spoolman (opcional)":"Spoolman (optional)","Control de filamento":"Filamentüberwachung","Margen de seguridad (%)":"Sicherheitszuschlag (%)","Modo de tarjeta":"Kartenansicht","Sensor de Home Assistant":"Home Assistant-Sensor","Precio fijo":"Festpreis","Miniatura abierta por defecto":"Vorschaubild standardmäßig geöffnet","Cámara abierta por defecto":"Kamera standardmäßig geöffnet","Estilo de imagen de la impresora":"Bildstil des Druckers","Foto dinámica (nueva)":"Dynamisches Foto (neu)","Diagrama clásico (antigua)":"Klassisches Diagramm (alt)"},"it":{"Fondo de la imagen de la impresora":"Sfondo dell'immagine della stampante","Oscuro":"Scuro","Claro":"Chiaro","Automático (fondo de HA)":"Automatico (sfondo HA)","Spoolman (opcional)":"Spoolman (opzionale)","Control de filamento":"Monitoraggio filamento","Margen de seguridad (%)":"Margine di sicurezza (%)","Modo de tarjeta":"Modalità scheda","Sensor de Home Assistant":"Sensore Home Assistant","Precio fijo":"Prezzo fisso","Miniatura abierta por defecto":"Anteprima aperta per impostazione predefinita","Cámara abierta por defecto":"Fotocamera aperta per impostazione predefinita","Estilo de imagen de la impresora":"Stile immagine stampante","Foto dinámica (nueva)":"Foto dinamica (nuova)","Diagrama clásico (antigua)":"Diagramma classico (vecchio)"},"nl":{"Fondo de la imagen de la impresora":"Achtergrond van printerafbeelding","Oscuro":"Donker","Claro":"Licht","Automático (fondo de HA)":"Automatisch (HA-achtergrond)","Spoolman (opcional)":"Spoolman (optioneel)","Control de filamento":"Filamentbewaking","Margen de seguridad (%)":"Veiligheidsmarge (%)","Modo de tarjeta":"Kaartweergave","Sensor de Home Assistant":"Home Assistant-sensor","Precio fijo":"Vaste prijs","Miniatura abierta por defecto":"Miniatuur standaard geopend","Cámara abierta por defecto":"Camera standaard geopend","Estilo de imagen de la impresora":"Afbeeldingsstijl van de printer","Foto dinámica (nueva)":"Dynamische foto (nieuw)","Diagrama clásico (antigua)":"Klassiek diagram (oud)"}};
 const CARD_EDITOR_I18N={"en":{"Impresora y estado":"Printer and status","Estado de la impresora":"Printer status","Estado de impresión":"Print status","Herramienta activa":"Active toolhead","Progreso":"Progress","Capa actual":"Current layer","Capas totales":"Total layers","Tiempo restante":"Time remaining","Temperatura de cama":"Bed temperature","Temperatura interior":"Chamber temperature","Archivo de impresión":"Print filename","Hora de finalización":"Estimated finish","Cabezales y temperaturas":"Toolheads and temperatures","Control de filamento":"Filament monitoring","Visualización y electricidad":"Display and electricity","Modo de tarjeta":"Card display mode","Origen del precio eléctrico":"Electricity price source","Completo":"Full","Compacto":"Compact"},"fr":{"Impresora y estado":"Imprimante et état","Estado de la impresora":"État de l’imprimante","Estado de impresión":"État de l’impression","Herramienta activa":"Tête active","Progreso":"Progression","Capa actual":"Couche actuelle","Capas totales":"Nombre de couches","Tiempo restante":"Temps restant","Temperatura de cama":"Température du plateau","Temperatura interior":"Température de la chambre","Archivo de impresión":"Fichier d’impression","Hora de finalización":"Fin estimée","Cabezales y temperaturas":"Têtes et températures","Control de filamento":"Surveillance du filament","Visualización y electricidad":"Affichage et électricité","Modo de tarjeta":"Mode d’affichage","Origen del precio eléctrico":"Source du prix électrique","Completo":"Complet","Compacto":"Compact"},"de":{"Impresora y estado":"Drucker und Status","Estado de la impresora":"Druckerstatus","Estado de impresión":"Druckstatus","Herramienta activa":"Aktiver Druckkopf","Progreso":"Fortschritt","Capa actual":"Aktuelle Schicht","Capas totales":"Schichten gesamt","Tiempo restante":"Restzeit","Temperatura de cama":"Druckbetttemperatur","Temperatura interior":"Bauraumtemperatur","Archivo de impresión":"Druckdatei","Hora de finalización":"Voraussichtliches Ende","Cabezales y temperaturas":"Druckköpfe und Temperaturen","Control de filamento":"Filamentüberwachung","Visualización y electricidad":"Anzeige und Strom","Modo de tarjeta":"Kartenansicht","Origen del precio eléctrico":"Strompreisquelle","Completo":"Vollständig","Compacto":"Kompakt"},"it":{"Impresora y estado":"Stampante e stato","Estado de la impresora":"Stato stampante","Estado de impresión":"Stato stampa","Herramienta activa":"Testina attiva","Progreso":"Avanzamento","Capa actual":"Strato attuale","Capas totales":"Strati totali","Tiempo restante":"Tempo rimanente","Temperatura de cama":"Temperatura piano","Temperatura interior":"Temperatura camera","Archivo de impresión":"File di stampa","Hora de finalización":"Fine prevista","Cabezales y temperaturas":"Testine e temperature","Control de filamento":"Monitoraggio filamento","Visualización y electricidad":"Visualizzazione ed elettricità","Modo de tarjeta":"Modalità scheda","Origen del precio eléctrico":"Fonte prezzo energia","Completo":"Completo","Compacto":"Compatto"},"pt":{"Impresora y estado":"Impressora e estado","Estado de la impresora":"Estado da impressora","Estado de impresión":"Estado da impressão","Herramienta activa":"Cabeça ativa","Progreso":"Progresso","Capa actual":"Camada atual","Capas totales":"Total de camadas","Tiempo restante":"Tempo restante","Temperatura de cama":"Temperatura da mesa","Temperatura interior":"Temperatura da câmara","Archivo de impresión":"Ficheiro de impressão","Hora de finalización":"Fim previsto","Cabezales y temperaturas":"Cabeças e temperaturas","Control de filamento":"Monitorização do filamento","Visualización y electricidad":"Visualização e eletricidade","Modo de tarjeta":"Modo do cartão","Origen del precio eléctrico":"Origem do preço da eletricidade","Completo":"Completo","Compacto":"Compacto"},"nl":{"Impresora y estado":"Printer en status","Estado de la impresora":"Printerstatus","Estado de impresión":"Afdrukstatus","Herramienta activa":"Actieve printkop","Progreso":"Voortgang","Capa actual":"Huidige laag","Capas totales":"Totaal lagen","Tiempo restante":"Resterende tijd","Temperatura de cama":"Bedtemperatuur","Temperatura interior":"Kamertemperatuur","Archivo de impresión":"Afdrukbestand","Hora de finalización":"Verwachte eindtijd","Cabezales y temperaturas":"Printkoppen en temperaturen","Control de filamento":"Filamentbewaking","Visualización y electricidad":"Weergave en elektriciteit","Modo de tarjeta":"Kaartweergave","Origen del precio eléctrico":"Bron elektriciteitsprijs","Completo":"Volledig","Compacto":"Compact"}};
-const SNAPMAKER_V021_I18N={"Mostrar versión de firmware":{"en":"Show firmware version","fr":"Afficher la version du firmware","de":"Firmware-Version anzeigen","it":"Mostra versione firmware","pt":"Mostrar versão do firmware","nl":"Firmwareversie tonen"},"Versión de firmware":{"en":"Firmware version","fr":"Version du firmware","de":"Firmware-Version","it":"Versione firmware","pt":"Versão do firmware","nl":"Firmwareversie"},"Entidad de firmware (opcional)":{"en":"Firmware entity (optional)","fr":"Entité firmware (facultatif)","de":"Firmware-Entität (optional)","it":"Entità firmware (facoltativo)","pt":"Entidade de firmware (opcional)","nl":"Firmware-entiteit (optioneel)"},"Pantalla táctil":{"en":"Touch screen","fr":"Écran tactile","de":"Touchscreen","it":"Schermo touch","pt":"Ecrã tátil","nl":"Aanraakscherm"},"Pantalla táctil incrustada (ruta Ingress, opcional)":{"en":"Embedded touch screen (Ingress path, optional)","fr":"Écran tactile intégré (chemin Ingress, facultatif)","de":"Eingebetteter Touchscreen (Ingress-Pfad, optional)","it":"Schermo touch incorporato (percorso Ingress, facoltativo)","pt":"Ecrã tátil incorporado (caminho Ingress, opcional)","nl":"Ingesloten aanraakscherm (Ingress-pad, optioneel)"},"Fuente de la pantalla de la impresora":{"en":"Printer screen source","fr":"Source de l'écran de l'imprimante","de":"Quelle des Druckerbildschirms","it":"Sorgente dello schermo della stampante","pt":"Fonte do ecrã da impressora","nl":"Bron van het printerscherm"},"Cámara (imagen)":{"en":"Camera (image)","fr":"Caméra (image)","de":"Kamera (Bild)","it":"Fotocamera (immagine)","pt":"Câmara (imagem)","nl":"Camera (afbeelding)"},"Pantalla táctil Ingress":{"en":"Ingress touch screen","fr":"Écran tactile Ingress","de":"Ingress-Touchscreen","it":"Schermo touch Ingress","pt":"Ecrã tátil Ingress","nl":"Ingress-aanraakscherm"},"La pantalla táctil no está disponible con la impresora apagada":{"en":"The touch screen is not available while the printer is powered off","fr":"L'écran tactile n'est pas disponible lorsque l'imprimante est éteinte","de":"Der Touchscreen ist bei ausgeschaltetem Drucker nicht verfügbar","it":"Lo schermo touch non è disponibile con la stampante spenta","pt":"O ecrã tátil não está disponível com a impressora desligada","nl":"Het aanraakscherm is niet beschikbaar als de printer uit staat"},"No se pudo cargar la pantalla táctil Ingress. Revisa el panel Ingress y vuelve a intentarlo.":{"en":"The Ingress touch screen could not load. Check the Ingress panel and try again.","fr":"L'écran tactile Ingress n'a pas pu se charger. Vérifiez le panneau Ingress et réessayez.","de":"Der Ingress-Touchscreen konnte nicht geladen werden. Prüfe das Ingress-Panel und versuche es erneut.","it":"Lo schermo touch Ingress non si è caricato. Controlla il pannello Ingress e riprova.","pt":"O ecrã tátil Ingress não carregou. Verifique o painel Ingress e tente novamente.","nl":"Het Ingress-aanraakscherm kon niet laden. Controleer het Ingress-paneel en probeer opnieuw."},"Mostrar botón de encendido/apagado":{"en":"Show power on/off button","fr":"Afficher le bouton marche/arrêt","de":"Ein-/Ausschaltknopf anzeigen","it":"Mostra pulsante di accensione/spegnimento","pt":"Mostrar botão de ligar/desligar","nl":"Aan-/uitknop tonen"},"Finalización estimada":{"en":"Estimated finish","fr":"Fin estimée","de":"Voraussichtliches Ende","it":"Fine prevista","pt":"Conclusão prevista","nl":"Verwacht einde"},"Miniatura no disponible":{"en":"Thumbnail unavailable","fr":"Miniature indisponible","de":"Vorschaubild nicht verfügbar","it":"Anteprima non disponibile","pt":"Miniatura indisponível","nl":"Miniatuur niet beschikbaar"},"La impresora comunica una incidencia":{"en":"The printer reports an issue","fr":"L'imprimante signale un problème","de":"Der Drucker meldet ein Problem","it":"La stampante segnala un problema","pt":"A impressora comunica um problema","nl":"De printer meldt een probleem"},"falta filamento":{"en":"filament missing","fr":"filament manquant","de":"Filament fehlt","it":"filamento mancante","pt":"falta filamento","nl":"filament ontbreekt"},"Filamento":{"en":"Filament","fr":"Filament","de":"Filament","it":"Filamento","pt":"Filamento","nl":"Filament"},"Desconocido":{"en":"Unknown","fr":"Inconnu","de":"Unbekannt","it":"Sconosciuto","pt":"Desconhecido","nl":"Onbekend"},"No se pudo ejecutar":{"en":"Could not execute","fr":"Exécution impossible","de":"Ausführung fehlgeschlagen","it":"Impossibile eseguire","pt":"Não foi possível executar","nl":"Uitvoeren mislukt"},"Revisa la conexión de la impresora.":{"en":"Check the printer connection.","fr":"Vérifiez la connexion de l'imprimante.","de":"Prüfe die Druckerverbindung.","it":"Controlla la connessione della stampante.","pt":"Verifique a ligação da impressora.","nl":"Controleer de printerverbinding."},"¿Cancelar la impresión actual?":{"en":"Cancel the current print?","fr":"Annuler l'impression en cours ?","de":"Aktuellen Druck abbrechen?","it":"Annullare la stampa attuale?","pt":"Cancelar a impressão atual?","nl":"Huidige print annuleren?"},"¿Ejecutar PARADA DE EMERGENCIA? Puede interrumpir inmediatamente el funcionamiento.":{"en":"Execute EMERGENCY STOP? This may immediately interrupt operation.","fr":"Exécuter l'ARRÊT D'URGENCE ? Le fonctionnement peut être interrompu immédiatement.","de":"NOT-AUS ausführen? Der Betrieb kann sofort unterbrochen werden.","it":"Eseguire l'ARRESTO DI EMERGENZA? Il funzionamento potrebbe interrompersi subito.","pt":"Executar a PARAGEM DE EMERGÊNCIA? O funcionamento pode ser interrompido imediatamente.","nl":"NOODSTOP uitvoeren? De werking kan onmiddellijk worden onderbroken."},"Encendiéndose":{"en":"Powering on","fr":"Démarrage","de":"Wird eingeschaltet","it":"Accensione in corso","pt":"A ligar","nl":"Wordt ingeschakeld"},"Conectando…":{"en":"Connecting…","fr":"Connexion…","de":"Verbindung wird hergestellt…","it":"Connessione in corso…","pt":"A ligar…","nl":"Verbinden…"},"Introduce el ID de cada bobina de Spoolman. Si no utilizas Spoolman, deja estos campos vacíos.":{"en":"Enter each Spoolman spool ID. Leave these fields empty if you do not use Spoolman.","fr":"Saisissez l'ID de chaque bobine Spoolman. Laissez ces champs vides si vous n'utilisez pas Spoolman.","de":"Gib die ID jeder Spoolman-Spule ein. Lass diese Felder leer, wenn du Spoolman nicht nutzt.","it":"Inserisci l'ID di ogni bobina Spoolman. Lascia vuoti questi campi se non usi Spoolman.","pt":"Introduza o ID de cada bobina Spoolman. Deixe estes campos vazios se não utilizar Spoolman.","nl":"Voer het ID van elke Spoolman-spoel in. Laat deze velden leeg als je Spoolman niet gebruikt."},"Bobina T":{"en":"Spool T","fr":"Bobine T","de":"Spule T","it":"Bobina T","pt":"Bobina T","nl":"Spoel T"},"Bobina ":{"en":"Spool ","fr":"Bobine ","de":"Spule ","it":"Bobina ","pt":"Bobina ","nl":"Spoel "},"Sin Spoolman":{"en":"No Spoolman","fr":"Sans Spoolman","de":"Ohne Spoolman","it":"Senza Spoolman","pt":"Sem Spoolman","nl":"Geen Spoolman"},"Mostrar inventario completo de Spoolman (opcional)":{"en":"Show full Spoolman inventory (optional)","fr":"Afficher l'inventaire Spoolman complet (facultatif)","de":"Gesamten Spoolman-Bestand anzeigen (optional)","it":"Mostra inventario Spoolman completo (opzionale)","pt":"Mostrar inventário completo do Spoolman (opcional)","nl":"Volledige Spoolman-voorraad tonen (optioneel)"},"Visualización y electricidad":{"en":"Display and electricity","fr":"Affichage et électricité","de":"Anzeige und Strom","it":"Visualizzazione ed elettricità","pt":"Visualização e eletricidade","nl":"Weergave en elektriciteit"},"Origen del precio eléctrico":{"en":"Electricity price source","fr":"Source du prix électrique","de":"Strompreisquelle","it":"Fonte prezzo energia","pt":"Origem do preço da eletricidade","nl":"Bron elektriciteitsprijs"},"Sensor de precio (€/kWh)":{"en":"Price sensor (€/kWh)","fr":"Capteur de prix (€/kWh)","de":"Preissensor (€/kWh)","it":"Sensore prezzo (€/kWh)","pt":"Sensor de preço (€/kWh)","nl":"Prijsensor (€/kWh)"},"Precio fijo (€/kWh)":{"en":"Fixed price (€/kWh)","fr":"Prix fixe (€/kWh)","de":"Festpreis (€/kWh)","it":"Prezzo fisso (€/kWh)","pt":"Preço fixo (€/kWh)","nl":"Vaste prijs (€/kWh)"},"0 % = comparación exacta; puedes añadir un margen si lo deseas.":{"en":"0% = exact comparison; you can add a safety margin.","fr":"0 % = comparaison exacte ; vous pouvez ajouter une marge.","de":"0 % = exakter Vergleich; du kannst einen Zuschlag hinzufügen.","it":"0% = confronto esatto; puoi aggiungere un margine.","pt":"0% = comparação exata; pode adicionar uma margem.","nl":"0% = exacte vergelijking; je kunt een marge toevoegen."},"Completo":{"en":"Full","fr":"Complet","de":"Vollständig","it":"Completo","pt":"Completo","nl":"Volledig"},"Compacto":{"en":"Compact","fr":"Compact","de":"Kompakt","it":"Compatto","pt":"Compacto","nl":"Compact"},"Interruptor de alimentación":{"en":"Power switch","fr":"Interrupteur d'alimentation","de":"Netzschalter","it":"Interruttore di alimentazione","pt":"Interruptor de alimentação","nl":"Voedingsschakelaar"},"Cámara de miniatura":{"en":"Thumbnail camera","fr":"Caméra de miniature","de":"Vorschaukamera","it":"Fotocamera anteprima","pt":"Câmara de miniatura","nl":"Miniatuurcamera"},"Pantalla GUI de la impresora":{"en":"Printer GUI screen","fr":"Écran GUI de l'imprimante","de":"GUI-Bildschirm des Druckers","it":"Schermo GUI della stampante","pt":"Ecrã GUI da impressora","nl":"GUI-scherm van de printer"},"Sensor de errores":{"en":"Error sensor","fr":"Capteur d'erreurs","de":"Fehlersensor","it":"Sensore errori","pt":"Sensor de erros","nl":"Foutensensor"},"Luz LED de la impresora":{"en":"Printer LED light","fr":"Lumière LED de l'imprimante","de":"LED-Licht des Druckers","it":"Luce LED della stampante","pt":"Luz LED da impressora","nl":"LED-licht van de printer"},"Actualización disponible (Lava)":{"en":"Update available (Lava)","fr":"Mise à jour disponible (Lava)","de":"Update verfügbar (Lava)","it":"Aggiornamento disponibile (Lava)","pt":"Atualização disponível (Lava)","nl":"Update beschikbaar (Lava)"},"Potencia eléctrica (W)":{"en":"Electric power (W)","fr":"Puissance électrique (W)","de":"Elektrische Leistung (W)","it":"Potenza elettrica (W)","pt":"Potência elétrica (W)","nl":"Elektrisch vermogen (W)"},"Consumo diario (kWh)":{"en":"Daily consumption (kWh)","fr":"Consommation quotidienne (kWh)","de":"Tagesverbrauch (kWh)","it":"Consumo giornaliero (kWh)","pt":"Consumo diário (kWh)","nl":"Dagverbruik (kWh)"},"Energía acumulada (kWh)":{"en":"Total energy (kWh)","fr":"Énergie cumulée (kWh)","de":"Gesamtenergie (kWh)","it":"Energia totale (kWh)","pt":"Energia acumulada (kWh)","nl":"Totale energie (kWh)"},"Controles de impresión":{"en":"Print controls","fr":"Commandes d'impression","de":"Drucksteuerung","it":"Controlli di stampa","pt":"Controlos de impressão","nl":"Printbediening"},"Botón de pausa":{"en":"Pause button","fr":"Bouton de pause","de":"Pausentaste","it":"Pulsante di pausa","pt":"Botão de pausa","nl":"Pauzeknop"},"Botón de reanudación":{"en":"Resume button","fr":"Bouton de reprise","de":"Fortsetzen-Taste","it":"Pulsante di ripresa","pt":"Botão de retoma","nl":"Hervattingsknop"},"Botón de cancelar":{"en":"Cancel button","fr":"Bouton d'annulation","de":"Abbrechen-Taste","it":"Pulsante di annullamento","pt":"Botão de cancelar","nl":"Annuleerknop"},"Botón de emergencia":{"en":"Emergency stop button","fr":"Bouton d'urgence","de":"Not-Aus-Taste","it":"Pulsante di emergenza","pt":"Botão de emergência","nl":"Noodstopknop"},"Presencia de filamento":{"en":"Filament presence","fr":"Présence du filament","de":"Filamentpräsenz","it":"Presenza filamento","pt":"Presença de filamento","nl":"Filamentaanwezigheid"},"Filamento presente en T":{"en":"Filament present in T","fr":"Filament présent dans T","de":"Filament vorhanden in T","it":"Filamento presente in T","pt":"Filamento presente em T","nl":"Filament aanwezig in T"},"Temperaturas de los cabezales":{"en":"Toolhead temperatures","fr":"Températures des têtes","de":"Druckkopftemperaturen","it":"Temperature testine","pt":"Temperaturas das cabeças","nl":"Printkoptemperaturen"},"Temperatura T":{"en":"Temperature T","fr":"Température T","de":"Temperatur T","it":"Temperatura T","pt":"Temperatura T","nl":"Temperatuur T"},"Color del filamento":{"en":"Filament color","fr":"Couleur du filament","de":"Filamentfarbe","it":"Colore filamento","pt":"Cor do filamento","nl":"Filamentkleur"},"Peso del filamento":{"en":"Filament weight","fr":"Poids du filament","de":"Filamentgewicht","it":"Peso filamento","pt":"Peso do filamento","nl":"Filamentgewicht"},"Material":{"en":"Material","fr":"Matériau","de":"Material","it":"Materiale","pt":"Material","nl":"Materiaal"},"Filamento previsto para el trabajo":{"en":"Estimated filament for job","fr":"Filament prévu pour l'impression","de":"Geschätztes Filament für den Druck","it":"Filamento previsto per la stampa","pt":"Filamento previsto para a impressão","nl":"Geschat filament voor de print"},"Mostrar pantalla al iniciar":{"en":"Show printer screen on start","fr":"Afficher l'écran au démarrage","de":"Bildschirm beim Start anzeigen","it":"Mostra schermo all'avvio","pt":"Mostrar ecrã ao iniciar","nl":"Scherm tonen bij start"},"Mostrar potencia, energía y costes":{"en":"Show power, energy and costs","fr":"Afficher puissance, énergie et coûts","de":"Leistung, Energie und Kosten anzeigen","it":"Mostra potenza, energia e costi","pt":"Mostrar potência, energia e custos","nl":"Vermogen, energie en kosten tonen"},"Mostrar gráficos de impresión":{"en":"Show print charts","fr":"Afficher les graphiques d'impression","de":"Druckdiagramme anzeigen","it":"Mostra grafici di stampa","pt":"Mostrar gráficos de impressão","nl":"Printgrafieken tonen"},"Gráficos abiertos por defecto":{"en":"Charts expanded by default","fr":"Graphiques ouverts par défaut","de":"Diagramme standardmäßig geöffnet","it":"Grafici aperti per impostazione predefinita","pt":"Gráficos abertos por predefinição","nl":"Grafieken standaard geopend"},"Gráfico: potencia (W)":{"en":"Chart: power (W)","fr":"Graphique : puissance (W)","de":"Diagramm: Leistung (W)","it":"Grafico: potenza (W)","pt":"Gráfico: potência (W)","nl":"Grafiek: vermogen (W)"},"Gráfico: energía (kWh)":{"en":"Chart: energy (kWh)","fr":"Graphique : énergie (kWh)","de":"Diagramm: Energie (kWh)","it":"Grafico: energia (kWh)","pt":"Gráfico: energia (kWh)","nl":"Grafiek: energie (kWh)"},"Gráfico: coste eléctrico (€)":{"en":"Chart: electricity cost (€)","fr":"Graphique : coût électrique (€)","de":"Diagramm: Stromkosten (€)","it":"Grafico: costo elettrico (€)","pt":"Gráfico: custo elétrico (€)","nl":"Grafiek: elektriciteitskosten (€)"},"Gráficos personalizados y orden":{"en":"Custom charts and order","fr":"Graphiques personnalisés et ordre","de":"Benutzerdefinierte Diagramme und Reihenfolge","it":"Grafici personalizzati e ordine","pt":"Gráficos personalizados e ordem","nl":"Aangepaste grafieken en volgorde"},"Hasta 8 gráficos. Las entidades numéricas se registran mientras la tarjeta esté abierta.":{"en":"Up to 8 charts. Numeric entities are recorded while the card is open.","fr":"Jusqu'à 8 graphiques. Les entités numériques sont enregistrées tant que la carte est ouverte.","de":"Bis zu 8 Diagramme. Numerische Entitäten werden aufgezeichnet, solange die Karte geöffnet ist.","it":"Fino a 8 grafici. Le entità numeriche vengono registrate mentre la scheda è aperta.","pt":"Até 8 gráficos. As entidades numéricas são registadas enquanto o cartão estiver aberto.","nl":"Tot 8 grafieken. Numerieke entiteiten worden vastgelegd zolang de kaart open is."},"Gráfico ":{"en":"Chart ","fr":"Graphique ","de":"Diagramm ","it":"Grafico ","pt":"Gráfico ","nl":"Grafiek "},"Subir":{"en":"Move up","fr":"Monter","de":"Nach oben","it":"Sposta su","pt":"Subir","nl":"Omhoog"},"Bajar":{"en":"Move down","fr":"Descendre","de":"Nach unten","it":"Sposta giù","pt":"Descer","nl":"Omlaag"},"Eliminar gráfico":{"en":"Delete chart","fr":"Supprimer le graphique","de":"Diagramm löschen","it":"Elimina grafico","pt":"Eliminar gráfico","nl":"Grafiek verwijderen"},"Entidad HA":{"en":"HA entity","fr":"Entité HA","de":"HA-Entität","it":"Entità HA","pt":"Entidade HA","nl":"HA-entiteit"},"Entidad de Home Assistant":{"en":"Home Assistant entity","fr":"Entité Home Assistant","de":"Home Assistant-Entität","it":"Entità Home Assistant","pt":"Entidade do Home Assistant","nl":"Home Assistant-entiteit"},"Añadir gráfico":{"en":"Add chart","fr":"Ajouter un graphique","de":"Diagramm hinzufügen","it":"Aggiungi grafico","pt":"Adicionar gráfico","nl":"Grafiek toevoegen"},"Nombre de la tarjeta":{"en":"Card name","fr":"Nom de la carte","de":"Kartenname","it":"Nome scheda","pt":"Nome do cartão","nl":"Kaartnaam"},"Orden de bloques":{"en":"Block order","fr":"Ordre des blocs","de":"Blockreihenfolge","it":"Ordine dei blocchi","pt":"Ordem dos blocos","nl":"Blokvolgorde"},"Arrastra para ordenar · Alt + flechas":{"en":"Drag to reorder · Alt + arrows","fr":"Glisser pour réordonner · Alt + flèches","de":"Ziehen zum Sortieren · Alt + Pfeile","it":"Trascina per riordinare · Alt + frecce","pt":"Arraste para ordenar · Alt + setas","nl":"Sleep om te ordenen · Alt + pijlen"},"Mover ":{"en":"Move ","fr":"Déplacer ","de":"Verschieben: ","it":"Sposta ","pt":"Mover ","nl":"Verplaats "},"Subir bloque":{"en":"Move block up","fr":"Monter le bloc","de":"Block nach oben","it":"Sposta blocco su","pt":"Subir bloco","nl":"Blok omhoog"},"Bajar bloque":{"en":"Move block down","fr":"Descendre le bloc","de":"Block nach unten","it":"Sposta blocco giù","pt":"Descer bloco","nl":"Blok omlaag"},"Ver propiedades de la bobina":{"en":"View spool properties","fr":"Voir les propriétés de la bobine","de":"Spuleneigenschaften anzeigen","it":"Vedi proprietà bobina","pt":"Ver propriedades da bobina","nl":"Spoeleigenschappen bekijken"},"Aviso de filamento en la bobina ":{"en":"Filament warning on spool ","fr":"Alerte filament sur la bobine ","de":"Filamentwarnung an Spule ","it":"Avviso filamento sulla bobina ","pt":"Aviso de filamento na bobina ","nl":"Filamentwaarschuwing op spoel "}," · Revisa el filamento":{"en":" · Check filament","fr":" · Vérifiez le filament","de":" · Filament prüfen","it":" · Controlla il filamento","pt":" · Verifique o filamento","nl":" · Controleer het filament"}," · Puede ser de una impresión anterior":{"en":" · May be from a previous print","fr":" · Peut provenir d'une impression précédente","de":" · Kann von einem früheren Druck stammen","it":" · Potrebbe essere di una stampa precedente","pt":" · Pode ser de uma impressão anterior","nl":" · Kan van een eerdere print zijn"},"Potencia (W)":{"en":"Power (W)","fr":"Puissance (W)","de":"Leistung (W)","it":"Potenza (W)","pt":"Potência (W)","nl":"Vermogen (W)"},"Energía (kWh)":{"en":"Energy (kWh)","fr":"Énergie (kWh)","de":"Energie (kWh)","it":"Energia (kWh)","pt":"Energia (kWh)","nl":"Energie (kWh)"},"Coste eléctrico (€)":{"en":"Electricity cost (€)","fr":"Coût électrique (€)","de":"Stromkosten (€)","it":"Costo elettrico (€)","pt":"Custo elétrico (€)","nl":"Elektriciteitskosten (€)"},"Muestras tomadas mientras la tarjeta está abierta":{"en":"Samples collected while the card is open","fr":"Échantillons relevés pendant que la carte est ouverte","de":"Messwerte, solange die Karte geöffnet ist","it":"Campioni raccolti mentre la scheda è aperta","pt":"Amostras recolhidas enquanto o cartão está aberto","nl":"Metingen verzameld terwijl de kaart open is"},"Energía impresión":{"en":"Print energy","fr":"Énergie d'impression","de":"Druckenergie","it":"Energia stampa","pt":"Energia da impressão","nl":"Printenergie"},"Electricidad":{"en":"Electricity","fr":"Électricité","de":"Strom","it":"Elettricità","pt":"Eletricidade","nl":"Elektriciteit"},"Total":{"en":"Total","fr":"Total","de":"Gesamt","it":"Totale","pt":"Total","nl":"Totaal"},"Ampliar imagen del trabajo actual":{"en":"Enlarge current job image","fr":"Agrandir l'image de l'impression en cours","de":"Bild des aktuellen Drucks vergrößern","it":"Ingrandisci immagine della stampa attuale","pt":"Ampliar imagem da impressão atual","nl":"Afbeelding van huidige print vergroten"},"Ampliar imagen":{"en":"Enlarge image","fr":"Agrandir l'image","de":"Bild vergrößern","it":"Ingrandisci immagine","pt":"Ampliar imagem","nl":"Afbeelding vergroten"},"Actualización disponible":{"en":"Update available","fr":"Mise à jour disponible","de":"Update verfügbar","it":"Aggiornamento disponibile","pt":"Atualização disponível","nl":"Update beschikbaar"},"Brillo LED":{"en":"LED brightness","fr":"Luminosité LED","de":"LED-Helligkeit","it":"Luminosità LED","pt":"Brilho LED","nl":"LED-helderheid"},"Ampliación de imagen":{"en":"Image enlargement","fr":"Agrandissement de l'image","de":"Bildvergrößerung","it":"Ingrandimento immagine","pt":"Ampliação de imagem","nl":"Afbeelding vergroten"},"Cerrar":{"en":"Close","fr":"Fermer","de":"Schließen","it":"Chiudi","pt":"Fechar","nl":"Sluiten"},"No se puede apagar: hay una impresión activa o pausada.":{"en":"Cannot power off: a print is active or paused.","fr":"Impossible d'éteindre : une impression est en cours ou en pause.","de":"Ausschalten nicht möglich: Ein Druck läuft oder ist pausiert.","it":"Impossibile spegnere: una stampa è attiva o in pausa.","pt":"Não é possível desligar: há uma impressão ativa ou em pausa.","nl":"Uitschakelen niet mogelijk: er is een actieve of gepauzeerde print."},"¿Apagar la impresora Snapmaker U1?":{"en":"Turn off the Snapmaker U1 printer?","fr":"Éteindre l'imprimante Snapmaker U1 ?","de":"Snapmaker U1-Drucker ausschalten?","it":"Spegnere la stampante Snapmaker U1?","pt":"Desligar a impressora Snapmaker U1?","nl":"Snapmaker U1-printer uitschakelen?"},"No se pudo cambiar la alimentación de la impresora.":{"en":"Could not change printer power.","fr":"Impossible de modifier l'alimentation de l'imprimante.","de":"Druckerstrom konnte nicht geändert werden.","it":"Impossibile modificare l'alimentazione della stampante.","pt":"Não foi possível alterar a alimentação da impressora.","nl":"Printervoeding kon niet worden gewijzigd."},"Imagen del trabajo actual":{"en":"Current job image","fr":"Image de l'impression en cours","de":"Bild des aktuellen Drucks","it":"Immagine della stampa attuale","pt":"Imagem da impressão atual","nl":"Afbeelding van huidige print"},"Apagar impresora":{"en":"Turn off printer","fr":"Éteindre l'imprimante","de":"Drucker ausschalten","it":"Spegni stampante","pt":"Desligar impressora","nl":"Printer uitschakelen"},"Encender impresora":{"en":"Turn on printer","fr":"Allumer l'imprimante","de":"Drucker einschalten","it":"Accendi stampante","pt":"Ligar impressora","nl":"Printer inschakelen"},"Apagar luz LED":{"en":"Turn off LED light","fr":"Éteindre la lumière LED","de":"LED-Licht ausschalten","it":"Spegni luce LED","pt":"Desligar luz LED","nl":"LED-licht uitschakelen"},"Encender luz LED":{"en":"Turn on LED light","fr":"Allumer la lumière LED","de":"LED-Licht einschalten","it":"Accendi luce LED","pt":"Ligar luz LED","nl":"LED-licht inschakelen"},"Apagar":{"en":"Turn off","fr":"Éteindre","de":"Ausschalten","it":"Spegni","pt":"Desligar","nl":"Uitschakelen"},"Encender":{"en":"Turn on","fr":"Allumer","de":"Einschalten","it":"Accendi","pt":"Ligar","nl":"Inschakelen"},"sin lectura":{"en":"no reading","fr":"aucune lecture","de":"keine Messung","it":"nessuna lettura","pt":"sem leitura","nl":"geen meting"},": falta filamento":{"en":": filament missing","fr":" : filament manquant","de":": Filament fehlt","it":": filamento mancante","pt":": falta filamento","nl":": filament ontbreekt"},": filamento insuficiente (":{"en":": insufficient filament (","fr":" : filament insuffisant (","de":": unzureichendes Filament (","it":": filamento insufficiente (","pt":": filamento insuficiente (","nl":": onvoldoende filament ("}," g con margen)":{"en":" g with margin)","fr":" g avec marge)","de":" g mit Zuschlag)","it":" g con margine)","pt":" g com margem)","nl":" g met marge)"},"Vista previa: apartado disponible cuando la impresora esté encendida o tenga datos.":{"en":"Preview: section available when the printer is powered on or data is present.","fr":"Aperçu : section disponible lorsque l'imprimante est allumée ou que des données sont présentes.","de":"Vorschau: Abschnitt verfügbar, wenn der Drucker eingeschaltet ist oder Daten vorliegen.","it":"Anteprima: sezione disponibile quando la stampante è accesa o sono presenti dati.","pt":"Pré-visualização: secção disponível quando a impressora estiver ligada ou tiver dados.","nl":"Voorbeeld: sectie beschikbaar wanneer de printer aan staat of gegevens aanwezig zijn."},"Estado y encendido":{"en":"Status and power","fr":"État et alimentation","de":"Status und Strom","it":"Stato e alimentazione","pt":"Estado e alimentação","nl":"Status en voeding"},"Imagen de la impresora":{"en":"Printer image","fr":"Image de l'imprimante","de":"Druckerbild","it":"Immagine stampante","pt":"Imagem da impressora","nl":"Printerafbeelding"},"Progreso y temperaturas":{"en":"Progress and temperatures","fr":"Progression et températures","de":"Fortschritt und Temperaturen","it":"Avanzamento e temperature","pt":"Progresso e temperaturas","nl":"Voortgang en temperaturen"},"Trabajo actual y avisos":{"en":"Current job and alerts","fr":"Impression en cours et alertes","de":"Aktueller Druck und Hinweise","it":"Stampa attuale e avvisi","pt":"Impressão atual e avisos","nl":"Huidige print en meldingen"},"Filamento del trabajo":{"en":"Job filament","fr":"Filament de l'impression","de":"Druckfilament","it":"Filamento della stampa","pt":"Filamento da impressão","nl":"Printfilament"},"Potencia, energía y costes":{"en":"Power, energy and costs","fr":"Puissance, énergie et coûts","de":"Leistung, Energie und Kosten","it":"Potenza, energia e costi","pt":"Potência, energia e custos","nl":"Vermogen, energie en kosten"},"Gráficos de impresión":{"en":"Print charts","fr":"Graphiques d'impression","de":"Druckdiagramme","it":"Grafici di stampa","pt":"Gráficos de impressão","nl":"Printgrafieken"},"Cámara en directo":{"en":"Live camera","fr":"Caméra en direct","de":"Live-Kamera","it":"Telecamera live","pt":"Câmara ao vivo","nl":"Live camera"},"Pantalla de la impresora":{"en":"Printer screen","fr":"Écran de l'imprimante","de":"Druckerbildschirm","it":"Schermo stampante","pt":"Ecrã da impressora","nl":"Printerscherm"},"Iluminación":{"en":"Lighting","fr":"Éclairage","de":"Beleuchtung","it":"Illuminazione","pt":"Iluminação","nl":"Verlichting"},"Progreso (%)":{"en":"Progress (%)","fr":"Progression (%)","de":"Fortschritt (%)","it":"Avanzamento (%)","pt":"Progresso (%)","nl":"Voortgang (%)"},"Cabezal activo (T0–T3)":{"en":"Active toolhead (T0–T3)","fr":"Tête active (T0–T3)","de":"Aktiver Druckkopf (T0–T3)","it":"Testina attiva (T0–T3)","pt":"Cabeça ativa (T0–T3)","nl":"Actieve printkop (T0–T3)"},"Temperatura T0":{"en":"T0 temperature","fr":"Température T0","de":"Temperatur T0","it":"Temperatura T0","pt":"Temperatura T0","nl":"Temperatuur T0"},"Temperatura T1":{"en":"T1 temperature","fr":"Température T1","de":"Temperatur T1","it":"Temperatura T1","pt":"Temperatura T1","nl":"Temperatuur T1"},"Temperatura T2":{"en":"T2 temperature","fr":"Température T2","de":"Temperatur T2","it":"Temperatura T2","pt":"Temperatura T2","nl":"Temperatuur T2"},"Temperatura T3":{"en":"T3 temperature","fr":"Température T3","de":"Temperatur T3","it":"Temperatura T3","pt":"Temperatura T3","nl":"Temperatuur T3"},"Miniatura":{"en":"Thumbnail","fr":"Miniature","de":"Vorschaubild","it":"Anteprima","pt":"Miniatura","nl":"Miniatuur"},"Cámara":{"en":"Camera","fr":"Caméra","de":"Kamera","it":"Fotocamera","pt":"Câmara","nl":"Camera"},"Potencia eléctrica":{"en":"Electric power","fr":"Puissance électrique","de":"Elektrische Leistung","it":"Potenza elettrica","pt":"Potência elétrica","nl":"Elektrisch vermogen"},"Precio de electricidad":{"en":"Electricity price","fr":"Prix de l'électricité","de":"Strompreis","it":"Prezzo elettricità","pt":"Preço da eletricidade","nl":"Elektriciteitsprijs"},"detectada":{"en":"detected","fr":"détectée","de":"erkannt","it":"rilevata","pt":"detetada","nl":"gedetecteerd"},"no detectada":{"en":"not detected","fr":"non détectée","de":"nicht erkannt","it":"non rilevata","pt":"não detetada","nl":"niet gedetecteerd"},"Los campos opcionales pueden dejarse vacíos. La configuración avanzada siempre estará disponible.":{"en":"Optional fields can be left empty. Advanced configuration remains available.","fr":"Les champs facultatifs peuvent rester vides. La configuration avancée restera disponible.","de":"Optionale Felder können leer bleiben. Die erweiterte Konfiguration bleibt verfügbar.","it":"I campi opzionali possono restare vuoti. La configurazione avanzata resterà disponibile.","pt":"Os campos opcionais podem ficar vazios. A configuração avançada estará sempre disponível.","nl":"Optionele velden mogen leeg blijven. Geavanceerde configuratie blijft beschikbaar."},"Selecciona el estado de la impresora y el estado de impresión para continuar.":{"en":"Select the printer status and print status to continue.","fr":"Sélectionnez l'état de l'imprimante et l'état d'impression pour continuer.","de":"Wähle Druckerstatus und Druckstatus, um fortzufahren.","it":"Seleziona lo stato della stampante e lo stato di stampa per continuare.","pt":"Selecione o estado da impressora e o estado de impressão para continuar.","nl":"Selecteer de printerstatus en printstatus om door te gaan."},"Arrastra los seis puntos para cambiar el orden de los bloques completos. También puedes usar Alt + ↑/↓ o los botones de flecha. El orden se guarda en esta tarjeta.":{"en":"Drag the six-dot handle to reorder complete blocks. Alt + ↑/↓ and arrow buttons also work. Order is saved in this card.","fr":"Glissez la poignée à six points pour réordonner les blocs complets. Alt + ↑/↓ et les boutons flèches fonctionnent aussi. L'ordre est enregistré dans cette carte.","de":"Ziehe am Sechs-Punkte-Griff, um ganze Blöcke zu sortieren. Alt + ↑/↓ und die Pfeiltasten funktionieren auch. Die Reihenfolge wird in dieser Karte gespeichert.","it":"Trascina la maniglia a sei punti per riordinare i blocchi completi. Funzionano anche Alt + ↑/↓ e i pulsanti freccia. L'ordine viene salvato in questa scheda.","pt":"Arraste o manípulo de seis pontos para reordenar blocos completos. Alt + ↑/↓ e os botões de seta também funcionam. A ordem fica guardada neste cartão.","nl":"Sleep aan de greep met zes stippen om hele blokken te ordenen. Alt + ↑/↓ en de pijlknoppen werken ook. De volgorde wordt in deze kaart opgeslagen."},"Opciones detectadas":{"en":"Detected options","fr":"Options détectées","de":"Erkannte Optionen","it":"Opzioni rilevate","pt":"Opções detetadas","nl":"Gedetecteerde opties"},"Usar esta opción":{"en":"Use this option","fr":"Utiliser cette option","de":"Diese Option verwenden","it":"Usa questa opzione","pt":"Usar esta opção","nl":"Deze optie gebruiken"},"Altura de la pantalla táctil (%)":{"en":"Touch screen height (%)","fr":"Hauteur de l'écran tactile (%)","de":"Höhe des Touchscreens (%)","it":"Altezza dello schermo touch (%)","pt":"Altura do ecrã tátil (%)","nl":"Hoogte aanraakscherm (%)"},"Elige la cámara de pantalla o la pantalla táctil Ingress detectada.":{"en":"Choose the screen camera or the detected Ingress touch screen.","fr":"Choisissez la caméra d'écran ou l'écran tactile Ingress détecté.","de":"Wähle die Bildschirmkamera oder den erkannten Ingress-Touchscreen.","it":"Scegli la fotocamera dello schermo o lo schermo touch Ingress rilevato.","pt":"Escolhe a câmara do ecrã ou o ecrã tátil Ingress detetado.","nl":"Kies de schermcamera of het gedetecteerde Ingress-aanraakscherm."}};
-const SNAPMAKER_V033_I18N={"Descargar filamento": {"en": "Unload filament", "fr": "Décharger le filament", "de": "Filament entladen", "it": "Scarica filamento", "pt": "Descarregar filamento", "nl": "Filament ontladen"}, "Descargar": {"en": "Unload", "fr": "Décharger", "de": "Entladen", "it": "Scarica", "pt": "Descarregar", "nl": "Ontladen"}, "¿Descargar el filamento de la bobina ": {"en": "Unload the filament from spool ", "fr": "Décharger le filament de la bobine ", "de": "Filament von Spule ", "it": "Scaricare il filamento dalla bobina ", "pt": "Descarregar o filamento da bobina ", "nl": "Filament van spoel "}, "? La impresora calentará el cabezal y retirará el filamento.": {"en": "? The printer will heat the toolhead and retract the filament.", "fr": " ? L'imprimante chauffera la tête et rétractera le filament.", "de": " entladen? Der Drucker heizt den Druckkopf auf und zieht das Filament zurück.", "it": "? La stampante riscalderà la testina e ritirerà il filamento.", "pt": "? A impressora aquecerá a cabeça e retrairá o filamento.", "nl": " ontladen? De printer warmt de printkop op en trekt het filament terug."}, "No se pudo descargar el filamento. Revisa la conexión de la impresora.": {"en": "Could not unload the filament. Check the printer connection.", "fr": "Impossible de décharger le filament. Vérifiez la connexion de l'imprimante.", "de": "Filament konnte nicht entladen werden. Druckerverbindung prüfen.", "it": "Impossibile scaricare il filamento. Controlla la connessione della stampante.", "pt": "Não foi possível descarregar o filamento. Verifique a ligação da impressora.", "nl": "Filament ontladen mislukt. Controleer de printerverbinding."}, "Mostrar detección de bandeja": {"en": "Show bed detection", "fr": "Afficher la détection du plateau", "de": "Druckbett-Erkennung anzeigen", "it": "Mostra rilevamento piano", "pt": "Mostrar deteção da mesa", "nl": "Beddetectie tonen"}, "Entidad de detección de bandeja (opcional)": {"en": "Bed detection entity (optional)", "fr": "Entité de détection du plateau (facultatif)", "de": "Entität für Druckbett-Erkennung (optional)", "it": "Entità rilevamento piano (facoltativa)", "pt": "Entidade de deteção da mesa (opcional)", "nl": "Entiteit voor beddetectie (optioneel)"}, "Bandeja": {"en": "Bed", "fr": "Plateau", "de": "Druckbett", "it": "Piano", "pt": "Mesa", "nl": "Bed"}, "Objeto en la bandeja": {"en": "Object on the bed", "fr": "Objet sur le plateau", "de": "Objekt auf dem Druckbett", "it": "Oggetto sul piano", "pt": "Objeto na mesa", "nl": "Object op het bed"}, "Bandeja vacía": {"en": "Bed empty", "fr": "Plateau vide", "de": "Druckbett leer", "it": "Piano vuoto", "pt": "Mesa vazia", "nl": "Bed leeg"}, "Sin resultado de detección": {"en": "No detection result", "fr": "Aucun résultat de détection", "de": "Kein Erkennungsergebnis", "it": "Nessun risultato di rilevamento", "pt": "Sem resultado de deteção", "nl": "Geen detectieresultaat"}, "La detección clean_bed de la impresora actúa al iniciar la impresión; Home Assistant no expone su resultado.": {"en": "The printer clean_bed detection runs when a print starts; Home Assistant does not expose its result.", "fr": "La détection clean_bed de l'imprimante agit au début de l'impression ; Home Assistant n'expose pas son résultat.", "de": "Die clean_bed-Erkennung des Druckers läuft beim Druckstart; Home Assistant stellt ihr Ergebnis nicht bereit.", "it": "Il rilevamento clean_bed della stampante agisce all'avvio della stampa; Home Assistant non ne espone il risultato.", "pt": "A deteção clean_bed da impressora atua no início da impressão; o Home Assistant não expõe o resultado.", "nl": "De clean_bed-detectie van de printer werkt bij de start van een print; Home Assistant stelt het resultaat niet beschikbaar.", "Sin dato de sensor": {"en": "No sensor data", "fr": "Aucune donnée de capteur", "de": "Keine Sensordaten", "it": "Nessun dato sensore", "pt": "Sem dados do sensor", "nl": "Geen sensorgegevens"}, "Filamento en cabezal T": {"en": "Filament in toolhead T", "fr": "Filament dans la tête T", "de": "Filament im Druckkopf T", "it": "Filamento nella testina T", "pt": "Filamento na cabeça T", "nl": "Filament in printkop T"}}, "Cargar": {"en": "Load", "fr": "Charger", "de": "Laden", "it": "Carica", "pt": "Carregar", "nl": "Laden"}, "Cargar filamento": {"en": "Load filament", "fr": "Charger le filament", "de": "Filament laden", "it": "Carica filamento", "pt": "Carregar filamento", "nl": "Filament laden"}, "¿Cargar el filamento de la bobina ": {"en": "Load the filament from spool ", "fr": "Charger le filament de la bobine ", "de": "Filament von Spule laden: ", "it": "Caricare il filamento della bobina ", "pt": "Carregar o filamento da bobina ", "nl": "Filament van spoel laden: "}, "? La impresora calentará el cabezal y cargará el filamento.": {"en": "? The printer will heat the toolhead and load the filament.", "fr": " ? L'imprimante chauffera la tête et chargera le filament.", "de": "? Der Drucker heizt den Kopf auf und lädt das Filament.", "it": "? La stampante riscalderà la testina e caricherà il filamento.", "pt": "? A impressora aquecerá a cabeça e carregará o filamento.", "nl": "? De printer verwarmt de kop en laadt het filament."}, "No se pudo cargar el filamento. Revisa la conexión de la impresora.": {"en": "Could not load the filament. Check the printer connection.", "fr": "Impossible de charger le filament. Vérifiez la connexion de l'imprimante.", "de": "Filament konnte nicht geladen werden. Prüfe die Druckerverbindung.", "it": "Impossibile caricare il filamento. Controlla la connessione della stampante.", "pt": "Não foi possível carregar o filamento. Verifique a ligação da impressora.", "nl": "Filament laden mislukt. Controleer de printerverbinding."}, "Acciones de bobina al tocarla (cargar/descargar)": {"en": "Spool actions on tap (load/unload)", "fr": "Actions de bobine au toucher (charger/décharger)", "de": "Spulenaktionen beim Antippen (Laden/Entladen)", "it": "Azioni bobina al tocco (carica/scarica)", "pt": "Ações da bobina ao tocar (carregar/descarregar)", "nl": "Spoelacties bij aanraken (laden/ontladen)"}, "Cargado y listo": {"en": "Loaded and ready", "fr": "Chargé et prêt", "de": "Geladen und bereit", "it": "Caricato e pronto", "pt": "Carregado e pronto", "nl": "Geladen en klaar"}, "Filamento colocado, no cargado": {"en": "Filament fitted, not loaded", "fr": "Filament en place, non chargé", "de": "Filament eingelegt, nicht geladen", "it": "Filamento inserito, non caricato", "pt": "Filamento colocado, não carregado", "nl": "Filament geplaatst, niet geladen"}, "Hueco vacío": {"en": "Empty slot", "fr": "Emplacement vide", "de": "Leerer Platz", "it": "Alloggiamento vuoto", "pt": "Ranhura vazia", "nl": "Lege sleuf"}, "Opciones de la bobina": {"en": "Spool options", "fr": "Options de la bobine", "de": "Spulenoptionen", "it": "Opzioni bobina", "pt": "Opções da bobina", "nl": "Spoelopties"}, "Bobina ": {"en": "Spool ", "fr": "Bobine ", "de": "Spule ", "it": "Bobina ", "pt": "Bobina ", "nl": "Spoel "},"Comprobar bandeja": {"en": "Check bed", "fr": "Vérifier le plateau", "de": "Druckbett prüfen", "it": "Controlla piano", "pt": "Verificar mesa", "nl": "Bed controleren"},"Comprobando…": {"en": "Checking…", "fr": "Vérification…", "de": "Prüfe…", "it": "Controllo…", "pt": "A verificar…", "nl": "Controleren…"},"Script de comprobación de bandeja (opcional)": {"en": "Bed check script (optional)", "fr": "Script de vérification du plateau (facultatif)", "de": "Skript zur Druckbettprüfung (optional)", "it": "Script controllo piano (facoltativo)", "pt": "Script de verificação da mesa (opcional)", "nl": "Bedcontrole-script (optioneel)"},"No se pudo comprobar la bandeja. Revisa el script de comprobación.": {"en": "Could not check the bed. Check the bed-check script.", "fr": "Impossible de vérifier le plateau. Vérifiez le script de vérification.", "de": "Druckbett konnte nicht geprüft werden. Prüfe das Prüfskript.", "it": "Impossibile controllare il piano. Controlla lo script di controllo.", "pt": "Não foi possível verificar a mesa. Verifique o script de verificação.", "nl": "Bed kon niet worden gecontroleerd. Controleer het controlescript."},"Placa en uso": {"en": "Plate in use", "fr": "Plateau occupé", "de": "Druckplatte in Benutzung", "it": "Piano in uso", "pt": "Mesa em uso", "nl": "Bed in gebruik"},"Placa libre": {"en": "Plate free", "fr": "Plateau libre", "de": "Druckplatte frei", "it": "Piano libero", "pt": "Mesa livre", "nl": "Bed vrij"},"Luz al 100% al encender la impresora": {"en": "Light at 100% when the printer turns on", "fr": "Lumière à 100 % à l'allumage de l'imprimante", "de": "Licht auf 100 % beim Einschalten des Druckers", "it": "Luce al 100% all'accensione della stampante", "pt": "Luz a 100% ao ligar a impressora", "nl": "Licht op 100% bij het inschakelen van de printer"},"Halo de luz en la imagen de la impresora": {"en": "Light halo on the printer image", "fr": "Halo lumineux sur l'image de l'imprimante", "de": "Lichthalo auf dem Druckerbild", "it": "Alone luminoso sull'immagine della stampante", "pt": "Halo de luz na imagem da impressora", "nl": "Lichthalo op de printerafbeelding"},"Ver entidad de temperatura de cama": {"en": "View bed temperature entity", "fr": "Voir l'entité de température du plateau", "de": "Betttemperatur-Entität anzeigen", "it": "Mostra entità temperatura piano", "pt": "Ver entidade de temperatura da mesa", "nl": "Bedtemperatuur-entiteit bekijken"},"Ver entidad de temperatura del cabezal": {"en": "View toolhead temperature entity", "fr": "Voir l'entité de température de la tête", "de": "Kopftemperatur-Entität anzeigen", "it": "Mostra entità temperatura testina", "pt": "Ver entidade de temperatura da cabeça", "nl": "Koptemperatuur-entiteit bekijken"},"Pantalla de la impresora como cámara. La pantalla táctil Ingress está aparcada; actívala en Mostrar pantalla táctil Ingress (aparcada).": {"en": "Printer screen as camera. The Ingress touch screen is parked; enable it under Show Ingress touch screen (parked).", "fr": "Écran de l'imprimante en caméra. L'écran tactile Ingress est en pause ; activez-le dans Afficher l'écran tactile Ingress (en pause).", "de": "Druckerbildschirm als Kamera. Der Ingress-Touchscreen ist pausiert; aktiviere ihn unter Ingress-Touchscreen anzeigen (pausiert).", "it": "Schermo stampante come telecamera. Lo schermo tattile Ingress è in pausa; attivalo in Mostra schermo tattile Ingress (in pausa).", "pt": "Ecrã da impressora como câmara. O ecrã tátil Ingress está em pausa; ative-o em Mostrar ecrã tátil Ingress (em pausa).", "nl": "Printerscherm als camera. Het Ingress-aanraakscherm is geparkeerd; schakel het in bij Ingress-aanraakscherm tonen (geparkeerd)."},"Mostrar pantalla táctil Ingress (aparcada)": {"en": "Show Ingress touch screen (parked)", "fr": "Afficher l'écran tactile Ingress (en pause)", "de": "Ingress-Touchscreen anzeigen (pausiert)", "it": "Mostra schermo tattile Ingress (in pausa)", "pt": "Mostrar ecrã tátil Ingress (em pausa)", "nl": "Ingress-aanraakscherm tonen (geparkeerd)"},"Cámara extra superior de inspección de placa (opcional)": {"en": "Extra top bed-inspection camera (optional)", "fr": "Caméra supérieure supplémentaire d'inspection du plateau (facultatif)", "de": "Zusätzliche obere Kamera zur Druckbettprüfung (optional)", "it": "Telecamera superiore extra per ispezione piano (facoltativa)", "pt": "Câmara superior extra de inspeção da mesa (opcional)", "nl": "Extra bovenste camera voor bedinspectie (optioneel)"},"Descargando…":{"en":"Unloading…","fr":"Déchargement…","de":"Entladen…","it":"Scaricamento…","pt":"A descarregar…","nl":"Ontladen…"},"Cargando…":{"en":"Loading…","fr":"Chargement…","de":"Laden…","it":"Caricamento…","pt":"A carregar…","nl":"Laden…"}};
+const SNAPMAKER_V021_I18N={"Mostrar versión de firmware":{"en":"Show firmware version","fr":"Afficher la version du firmware","de":"Firmware-Version anzeigen","it":"Mostra versione firmware","pt":"Mostrar versão do firmware","nl":"Firmwareversie tonen"},"Versión de firmware":{"en":"Firmware version","fr":"Version du firmware","de":"Firmware-Version","it":"Versione firmware","pt":"Versão do firmware","nl":"Firmwareversie"},"Entidad de firmware (opcional)":{"en":"Firmware entity (optional)","fr":"Entité firmware (facultatif)","de":"Firmware-Entität (optional)","it":"Entità firmware (facoltativo)","pt":"Entidade de firmware (opcional)","nl":"Firmware-entiteit (optioneel)"},"Pantalla táctil":{"en":"Touch screen","fr":"Écran tactile","de":"Touchscreen","it":"Schermo touch","pt":"Ecrã tátil","nl":"Aanraakscherm"},"Pantalla táctil incrustada (ruta Ingress, opcional)":{"en":"Embedded touch screen (Ingress path, optional)","fr":"Écran tactile intégré (chemin Ingress, facultatif)","de":"Eingebetteter Touchscreen (Ingress-Pfad, optional)","it":"Schermo touch incorporato (percorso Ingress, facoltativo)","pt":"Ecrã tátil incorporado (caminho Ingress, opcional)","nl":"Ingesloten aanraakscherm (Ingress-pad, optioneel)"},"Fuente de la pantalla de la impresora":{"en":"Printer screen source","fr":"Source de l'écran de l'imprimante","de":"Quelle des Druckerbildschirms","it":"Sorgente dello schermo della stampante","pt":"Fonte do ecrã da impressora","nl":"Bron van het printerscherm"},"Cámara (imagen)":{"en":"Camera (image)","fr":"Caméra (image)","de":"Kamera (Bild)","it":"Fotocamera (immagine)","pt":"Câmara (imagem)","nl":"Camera (afbeelding)"},"Pantalla táctil Ingress":{"en":"Ingress touch screen","fr":"Écran tactile Ingress","de":"Ingress-Touchscreen","it":"Schermo touch Ingress","pt":"Ecrã tátil Ingress","nl":"Ingress-aanraakscherm"},"La pantalla táctil no está disponible con la impresora apagada":{"en":"The touch screen is not available while the printer is powered off","fr":"L'écran tactile n'est pas disponible lorsque l'imprimante est éteinte","de":"Der Touchscreen ist bei ausgeschaltetem Drucker nicht verfügbar","it":"Lo schermo touch non è disponibile con la stampante spenta","pt":"O ecrã tátil não está disponível com a impressora desligada","nl":"Het aanraakscherm is niet beschikbaar als de printer uit staat"},"No se pudo cargar la pantalla táctil Ingress. Revisa el panel Ingress y vuelve a intentarlo.":{"en":"The Ingress touch screen could not load. Check the Ingress panel and try again.","fr":"L'écran tactile Ingress n'a pas pu se charger. Vérifiez le panneau Ingress et réessayez.","de":"Der Ingress-Touchscreen konnte nicht geladen werden. Prüfe das Ingress-Panel und versuche es erneut.","it":"Lo schermo touch Ingress non si è caricato. Controlla il pannello Ingress e riprova.","pt":"O ecrã tátil Ingress não carregou. Verifique o painel Ingress e tente novamente.","nl":"Het Ingress-aanraakscherm kon niet laden. Controleer het Ingress-paneel en probeer opnieuw."},"Mostrar botón de encendido/apagado":{"en":"Show power on/off button","fr":"Afficher le bouton marche/arrêt","de":"Ein-/Ausschaltknopf anzeigen","it":"Mostra pulsante di accensione/spegnimento","pt":"Mostrar botão de ligar/desligar","nl":"Aan-/uitknop tonen"},"Finalización estimada":{"en":"Estimated finish","fr":"Fin estimée","de":"Voraussichtliches Ende","it":"Fine prevista","pt":"Conclusão prevista","nl":"Verwacht einde"},"Miniatura no disponible":{"en":"Thumbnail unavailable","fr":"Miniature indisponible","de":"Vorschaubild nicht verfügbar","it":"Anteprima non disponibile","pt":"Miniatura indisponível","nl":"Miniatuur niet beschikbaar"},"La impresora comunica una incidencia":{"en":"The printer reports an issue","fr":"L'imprimante signale un problème","de":"Der Drucker meldet ein Problem","it":"La stampante segnala un problema","pt":"A impressora comunica um problema","nl":"De printer meldt een probleem"},"falta filamento":{"en":"filament missing","fr":"filament manquant","de":"Filament fehlt","it":"filamento mancante","pt":"falta filamento","nl":"filament ontbreekt"},"Filamento":{"en":"Filament","fr":"Filament","de":"Filament","it":"Filamento","pt":"Filamento","nl":"Filament"},"Desconocido":{"en":"Unknown","fr":"Inconnu","de":"Unbekannt","it":"Sconosciuto","pt":"Desconhecido","nl":"Onbekend"},"No se pudo ejecutar":{"en":"Could not execute","fr":"Exécution impossible","de":"Ausführung fehlgeschlagen","it":"Impossibile eseguire","pt":"Não foi possível executar","nl":"Uitvoeren mislukt"},"Revisa la conexión de la impresora.":{"en":"Check the printer connection.","fr":"Vérifiez la connexion de l'imprimante.","de":"Prüfe die Druckerverbindung.","it":"Controlla la connessione della stampante.","pt":"Verifique a ligação da impressora.","nl":"Controleer de printerverbinding."},"¿Cancelar la impresión actual?":{"en":"Cancel the current print?","fr":"Annuler l'impression en cours ?","de":"Aktuellen Druck abbrechen?","it":"Annullare la stampa attuale?","pt":"Cancelar a impressão atual?","nl":"Huidige print annuleren?"},"¿Ejecutar PARADA DE EMERGENCIA? Puede interrumpir inmediatamente el funcionamiento.":{"en":"Execute EMERGENCY STOP? This may immediately interrupt operation.","fr":"Exécuter l'ARRÊT D'URGENCE ? Le fonctionnement peut être interrompu immédiatement.","de":"NOT-AUS ausführen? Der Betrieb kann sofort unterbrochen werden.","it":"Eseguire l'ARRESTO DI EMERGENZA? Il funzionamento potrebbe interrompersi subito.","pt":"Executar a PARAGEM DE EMERGÊNCIA? O funcionamento pode ser interrompido imediatamente.","nl":"NOODSTOP uitvoeren? De werking kan onmiddellijk worden onderbroken."},"Encendiéndose":{"en":"Powering on","fr":"Démarrage","de":"Wird eingeschaltet","it":"Accensione in corso","pt":"A ligar","nl":"Wordt ingeschakeld"},"Conectando…":{"en":"Connecting…","fr":"Connexion…","de":"Verbindung wird hergestellt…","it":"Connessione in corso…","pt":"A ligar…","nl":"Verbinden…"},"Introduce el ID de cada bobina de Spoolman. Si no utilizas Spoolman, deja estos campos vacíos.":{"en":"Enter each Spoolman spool ID. Leave these fields empty if you do not use Spoolman.","fr":"Saisissez l'ID de chaque bobine Spoolman. Laissez ces champs vides si vous n'utilisez pas Spoolman.","de":"Gib die ID jeder Spoolman-Spule ein. Lass diese Felder leer, wenn du Spoolman nicht nutzt.","it":"Inserisci l'ID di ogni bobina Spoolman. Lascia vuoti questi campi se non usi Spoolman.","pt":"Introduza o ID de cada bobina Spoolman. Deixe estes campos vazios se não utilizar Spoolman.","nl":"Voer het ID van elke Spoolman-spoel in. Laat deze velden leeg als je Spoolman niet gebruikt."},"Bobina T":{"en":"Spool T","fr":"Bobine T","de":"Spule T","it":"Bobina T","pt":"Bobina T","nl":"Spoel T"},"Bobina ":{"en":"Spool ","fr":"Bobine ","de":"Spule ","it":"Bobina ","pt":"Bobina ","nl":"Spoel "},"Sin Spoolman":{"en":"No Spoolman","fr":"Sans Spoolman","de":"Ohne Spoolman","it":"Senza Spoolman","pt":"Sem Spoolman","nl":"Geen Spoolman"},"Mostrar inventario completo de Spoolman (opcional)":{"en":"Show full Spoolman inventory (optional)","fr":"Afficher l'inventaire Spoolman complet (facultatif)","de":"Gesamten Spoolman-Bestand anzeigen (optional)","it":"Mostra inventario Spoolman completo (opzionale)","pt":"Mostrar inventário completo do Spoolman (opcional)","nl":"Volledige Spoolman-voorraad tonen (optioneel)"},"Visualización y electricidad":{"en":"Display and electricity","fr":"Affichage et électricité","de":"Anzeige und Strom","it":"Visualizzazione ed elettricità","pt":"Visualização e eletricidade","nl":"Weergave en elektriciteit"},"Origen del precio eléctrico":{"en":"Electricity price source","fr":"Source du prix électrique","de":"Strompreisquelle","it":"Fonte prezzo energia","pt":"Origem do preço da eletricidade","nl":"Bron elektriciteitsprijs"},"Sensor de precio (€/kWh)":{"en":"Price sensor (€/kWh)","fr":"Capteur de prix (€/kWh)","de":"Preissensor (€/kWh)","it":"Sensore prezzo (€/kWh)","pt":"Sensor de preço (€/kWh)","nl":"Prijsensor (€/kWh)"},"Precio fijo (€/kWh)":{"en":"Fixed price (€/kWh)","fr":"Prix fixe (€/kWh)","de":"Festpreis (€/kWh)","it":"Prezzo fisso (€/kWh)","pt":"Preço fixo (€/kWh)","nl":"Vaste prijs (€/kWh)"},"0 % = comparación exacta; puedes añadir un margen si lo deseas.":{"en":"0% = exact comparison; you can add a safety margin.","fr":"0 % = comparaison exacte ; vous pouvez ajouter une marge.","de":"0 % = exakter Vergleich; du kannst einen Zuschlag hinzufügen.","it":"0% = confronto esatto; puoi aggiungere un margine.","pt":"0% = comparação exata; pode adicionar uma margem.","nl":"0% = exacte vergelijking; je kunt een marge toevoegen."},"Completo":{"en":"Full","fr":"Complet","de":"Vollständig","it":"Completo","pt":"Completo","nl":"Volledig"},"Compacto":{"en":"Compact","fr":"Compact","de":"Kompakt","it":"Compatto","pt":"Compacto","nl":"Compact"},"Interruptor de alimentación":{"en":"Power switch","fr":"Interrupteur d'alimentation","de":"Netzschalter","it":"Interruttore di alimentazione","pt":"Interruptor de alimentação","nl":"Voedingsschakelaar"},"Cámara de miniatura":{"en":"Thumbnail camera","fr":"Caméra de miniature","de":"Vorschaukamera","it":"Fotocamera anteprima","pt":"Câmara de miniatura","nl":"Miniatuurcamera"},"Pantalla GUI de la impresora":{"en":"Printer GUI screen","fr":"Écran GUI de l'imprimante","de":"GUI-Bildschirm des Druckers","it":"Schermo GUI della stampante","pt":"Ecrã GUI da impressora","nl":"GUI-scherm van de printer"},"Sensor de errores":{"en":"Error sensor","fr":"Capteur d'erreurs","de":"Fehlersensor","it":"Sensore errori","pt":"Sensor de erros","nl":"Foutensensor"},"Luz LED de la impresora":{"en":"Printer LED light","fr":"Lumière LED de l'imprimante","de":"LED-Licht des Druckers","it":"Luce LED della stampante","pt":"Luz LED da impressora","nl":"LED-licht van de printer"},"Actualización disponible (Lava)":{"en":"Update available (Lava)","fr":"Mise à jour disponible (Lava)","de":"Update verfügbar (Lava)","it":"Aggiornamento disponibile (Lava)","pt":"Atualização disponível (Lava)","nl":"Update beschikbaar (Lava)"},"Potencia eléctrica (W)":{"en":"Electric power (W)","fr":"Puissance électrique (W)","de":"Elektrische Leistung (W)","it":"Potenza elettrica (W)","pt":"Potência elétrica (W)","nl":"Elektrisch vermogen (W)"},"Consumo diario (kWh)":{"en":"Daily consumption (kWh)","fr":"Consommation quotidienne (kWh)","de":"Tagesverbrauch (kWh)","it":"Consumo giornaliero (kWh)","pt":"Consumo diário (kWh)","nl":"Dagverbruik (kWh)"},"Energía acumulada (kWh)":{"en":"Total energy (kWh)","fr":"Énergie cumulée (kWh)","de":"Gesamtenergie (kWh)","it":"Energia totale (kWh)","pt":"Energia acumulada (kWh)","nl":"Totale energie (kWh)"},"Controles de impresión":{"en":"Print controls","fr":"Commandes d'impression","de":"Drucksteuerung","it":"Controlli di stampa","pt":"Controlos de impressão","nl":"Printbediening"},"Botón de pausa":{"en":"Pause button","fr":"Bouton de pause","de":"Pausentaste","it":"Pulsante di pausa","pt":"Botão de pausa","nl":"Pauzeknop"},"Botón de reanudación":{"en":"Resume button","fr":"Bouton de reprise","de":"Fortsetzen-Taste","it":"Pulsante di ripresa","pt":"Botão de retoma","nl":"Hervattingsknop"},"Botón de cancelar":{"en":"Cancel button","fr":"Bouton d'annulation","de":"Abbrechen-Taste","it":"Pulsante di annullamento","pt":"Botão de cancelar","nl":"Annuleerknop"},"Botón de emergencia":{"en":"Emergency stop button","fr":"Bouton d'urgence","de":"Not-Aus-Taste","it":"Pulsante di emergenza","pt":"Botão de emergência","nl":"Noodstopknop"},"Presencia de filamento":{"en":"Filament presence","fr":"Présence du filament","de":"Filamentpräsenz","it":"Presenza filamento","pt":"Presença de filamento","nl":"Filamentaanwezigheid"},"Filamento presente en T":{"en":"Filament present in T","fr":"Filament présent dans T","de":"Filament vorhanden in T","it":"Filamento presente in T","pt":"Filamento presente em T","nl":"Filament aanwezig in T"},"Temperaturas de los cabezales":{"en":"Toolhead temperatures","fr":"Températures des têtes","de":"Druckkopftemperaturen","it":"Temperature testine","pt":"Temperaturas das cabeças","nl":"Printkoptemperaturen"},"Temperatura T":{"en":"Temperature T","fr":"Température T","de":"Temperatur T","it":"Temperatura T","pt":"Temperatura T","nl":"Temperatuur T"},"Color del filamento":{"en":"Filament color","fr":"Couleur du filament","de":"Filamentfarbe","it":"Colore filamento","pt":"Cor do filamento","nl":"Filamentkleur"},"Peso del filamento":{"en":"Filament weight","fr":"Poids du filament","de":"Filamentgewicht","it":"Peso filamento","pt":"Peso do filamento","nl":"Filamentgewicht"},"Material":{"en":"Material","fr":"Matériau","de":"Material","it":"Materiale","pt":"Material","nl":"Materiaal"},"Marca del filamento":{"en":"Filament brand","fr":"Marque du filament","de":"Filamentmarke","it":"Marca filamento","pt":"Marca do filamento","nl":"Filamentmerk"},"Temperatura de secado":{"en":"Drying temperature","fr":"Température de séchage","de":"Trocknungstemperatur","it":"Temperatura di essiccazione","pt":"Temperatura de secagem","nl":"Droogtemperatuur"},"Bobina oficial":{"en":"Official spool","fr":"Bobine officielle","de":"Offizielle Spule","it":"Bobina ufficiale","pt":"Bobina oficial","nl":"Officiële spoel"},"Filamento previsto para el trabajo":{"en":"Estimated filament for job","fr":"Filament prévu pour l'impression","de":"Geschätztes Filament für den Druck","it":"Filamento previsto per la stampa","pt":"Filamento previsto para a impressão","nl":"Geschat filament voor de print"},"Mostrar pantalla al iniciar":{"en":"Show printer screen on start","fr":"Afficher l'écran au démarrage","de":"Bildschirm beim Start anzeigen","it":"Mostra schermo all'avvio","pt":"Mostrar ecrã ao iniciar","nl":"Scherm tonen bij start"},"Mostrar potencia, energía y costes":{"en":"Show power, energy and costs","fr":"Afficher puissance, énergie et coûts","de":"Leistung, Energie und Kosten anzeigen","it":"Mostra potenza, energia e costi","pt":"Mostrar potência, energia e custos","nl":"Vermogen, energie en kosten tonen"},"Mostrar gráficos de impresión":{"en":"Show print charts","fr":"Afficher les graphiques d'impression","de":"Druckdiagramme anzeigen","it":"Mostra grafici di stampa","pt":"Mostrar gráficos de impressão","nl":"Printgrafieken tonen"},"Gráficos abiertos por defecto":{"en":"Charts expanded by default","fr":"Graphiques ouverts par défaut","de":"Diagramme standardmäßig geöffnet","it":"Grafici aperti per impostazione predefinita","pt":"Gráficos abertos por predefinição","nl":"Grafieken standaard geopend"},"Gráfico: potencia (W)":{"en":"Chart: power (W)","fr":"Graphique : puissance (W)","de":"Diagramm: Leistung (W)","it":"Grafico: potenza (W)","pt":"Gráfico: potência (W)","nl":"Grafiek: vermogen (W)"},"Gráfico: energía (kWh)":{"en":"Chart: energy (kWh)","fr":"Graphique : énergie (kWh)","de":"Diagramm: Energie (kWh)","it":"Grafico: energia (kWh)","pt":"Gráfico: energia (kWh)","nl":"Grafiek: energie (kWh)"},"Gráfico: coste eléctrico (€)":{"en":"Chart: electricity cost (€)","fr":"Graphique : coût électrique (€)","de":"Diagramm: Stromkosten (€)","it":"Grafico: costo elettrico (€)","pt":"Gráfico: custo elétrico (€)","nl":"Grafiek: elektriciteitskosten (€)"},"Gráficos personalizados y orden":{"en":"Custom charts and order","fr":"Graphiques personnalisés et ordre","de":"Benutzerdefinierte Diagramme und Reihenfolge","it":"Grafici personalizzati e ordine","pt":"Gráficos personalizados e ordem","nl":"Aangepaste grafieken en volgorde"},"Hasta 8 gráficos. Las entidades numéricas se registran mientras la tarjeta esté abierta.":{"en":"Up to 8 charts. Numeric entities are recorded while the card is open.","fr":"Jusqu'à 8 graphiques. Les entités numériques sont enregistrées tant que la carte est ouverte.","de":"Bis zu 8 Diagramme. Numerische Entitäten werden aufgezeichnet, solange die Karte geöffnet ist.","it":"Fino a 8 grafici. Le entità numeriche vengono registrate mentre la scheda è aperta.","pt":"Até 8 gráficos. As entidades numéricas são registadas enquanto o cartão estiver aberto.","nl":"Tot 8 grafieken. Numerieke entiteiten worden vastgelegd zolang de kaart open is."},"Gráfico ":{"en":"Chart ","fr":"Graphique ","de":"Diagramm ","it":"Grafico ","pt":"Gráfico ","nl":"Grafiek "},"Subir":{"en":"Move up","fr":"Monter","de":"Nach oben","it":"Sposta su","pt":"Subir","nl":"Omhoog"},"Bajar":{"en":"Move down","fr":"Descendre","de":"Nach unten","it":"Sposta giù","pt":"Descer","nl":"Omlaag"},"Eliminar gráfico":{"en":"Delete chart","fr":"Supprimer le graphique","de":"Diagramm löschen","it":"Elimina grafico","pt":"Eliminar gráfico","nl":"Grafiek verwijderen"},"Entidad HA":{"en":"HA entity","fr":"Entité HA","de":"HA-Entität","it":"Entità HA","pt":"Entidade HA","nl":"HA-entiteit"},"Entidad de Home Assistant":{"en":"Home Assistant entity","fr":"Entité Home Assistant","de":"Home Assistant-Entität","it":"Entità Home Assistant","pt":"Entidade do Home Assistant","nl":"Home Assistant-entiteit"},"Añadir gráfico":{"en":"Add chart","fr":"Ajouter un graphique","de":"Diagramm hinzufügen","it":"Aggiungi grafico","pt":"Adicionar gráfico","nl":"Grafiek toevoegen"},"Nombre de la tarjeta":{"en":"Card name","fr":"Nom de la carte","de":"Kartenname","it":"Nome scheda","pt":"Nome do cartão","nl":"Kaartnaam"},"Orden de bloques":{"en":"Block order","fr":"Ordre des blocs","de":"Blockreihenfolge","it":"Ordine dei blocchi","pt":"Ordem dos blocos","nl":"Blokvolgorde"},"Arrastra para ordenar · Alt + flechas":{"en":"Drag to reorder · Alt + arrows","fr":"Glisser pour réordonner · Alt + flèches","de":"Ziehen zum Sortieren · Alt + Pfeile","it":"Trascina per riordinare · Alt + frecce","pt":"Arraste para ordenar · Alt + setas","nl":"Sleep om te ordenen · Alt + pijlen"},"Mover ":{"en":"Move ","fr":"Déplacer ","de":"Verschieben: ","it":"Sposta ","pt":"Mover ","nl":"Verplaats "},"Subir bloque":{"en":"Move block up","fr":"Monter le bloc","de":"Block nach oben","it":"Sposta blocco su","pt":"Subir bloco","nl":"Blok omhoog"},"Bajar bloque":{"en":"Move block down","fr":"Descendre le bloc","de":"Block nach unten","it":"Sposta blocco giù","pt":"Descer bloco","nl":"Blok omlaag"},"Ver propiedades de la bobina":{"en":"View spool properties","fr":"Voir les propriétés de la bobine","de":"Spuleneigenschaften anzeigen","it":"Vedi proprietà bobina","pt":"Ver propriedades da bobina","nl":"Spoeleigenschappen bekijken"},"Aviso de filamento en la bobina ":{"en":"Filament warning on spool ","fr":"Alerte filament sur la bobine ","de":"Filamentwarnung an Spule ","it":"Avviso filamento sulla bobina ","pt":"Aviso de filamento na bobina ","nl":"Filamentwaarschuwing op spoel "}," · Revisa el filamento":{"en":" · Check filament","fr":" · Vérifiez le filament","de":" · Filament prüfen","it":" · Controlla il filamento","pt":" · Verifique o filamento","nl":" · Controleer het filament"}," · Puede ser de una impresión anterior":{"en":" · May be from a previous print","fr":" · Peut provenir d'une impression précédente","de":" · Kann von einem früheren Druck stammen","it":" · Potrebbe essere di una stampa precedente","pt":" · Pode ser de uma impressão anterior","nl":" · Kan van een eerdere print zijn"},"Potencia (W)":{"en":"Power (W)","fr":"Puissance (W)","de":"Leistung (W)","it":"Potenza (W)","pt":"Potência (W)","nl":"Vermogen (W)"},"Energía (kWh)":{"en":"Energy (kWh)","fr":"Énergie (kWh)","de":"Energie (kWh)","it":"Energia (kWh)","pt":"Energia (kWh)","nl":"Energie (kWh)"},"Coste eléctrico (€)":{"en":"Electricity cost (€)","fr":"Coût électrique (€)","de":"Stromkosten (€)","it":"Costo elettrico (€)","pt":"Custo elétrico (€)","nl":"Elektriciteitskosten (€)"},"Muestras tomadas mientras la tarjeta está abierta":{"en":"Samples collected while the card is open","fr":"Échantillons relevés pendant que la carte est ouverte","de":"Messwerte, solange die Karte geöffnet ist","it":"Campioni raccolti mentre la scheda è aperta","pt":"Amostras recolhidas enquanto o cartão está aberto","nl":"Metingen verzameld terwijl de kaart open is"},"Energía impresión":{"en":"Print energy","fr":"Énergie d'impression","de":"Druckenergie","it":"Energia stampa","pt":"Energia da impressão","nl":"Printenergie"},"Electricidad":{"en":"Electricity","fr":"Électricité","de":"Strom","it":"Elettricità","pt":"Eletricidade","nl":"Elektriciteit"},"Total":{"en":"Total","fr":"Total","de":"Gesamt","it":"Totale","pt":"Total","nl":"Totaal"},"Ampliar imagen del trabajo actual":{"en":"Enlarge current job image","fr":"Agrandir l'image de l'impression en cours","de":"Bild des aktuellen Drucks vergrößern","it":"Ingrandisci immagine della stampa attuale","pt":"Ampliar imagem da impressão atual","nl":"Afbeelding van huidige print vergroten"},"Ampliar imagen":{"en":"Enlarge image","fr":"Agrandir l'image","de":"Bild vergrößern","it":"Ingrandisci immagine","pt":"Ampliar imagem","nl":"Afbeelding vergroten"},"Actualización disponible":{"en":"Update available","fr":"Mise à jour disponible","de":"Update verfügbar","it":"Aggiornamento disponibile","pt":"Atualização disponível","nl":"Update beschikbaar"},"Brillo LED":{"en":"LED brightness","fr":"Luminosité LED","de":"LED-Helligkeit","it":"Luminosità LED","pt":"Brilho LED","nl":"LED-helderheid"},"Ampliación de imagen":{"en":"Image enlargement","fr":"Agrandissement de l'image","de":"Bildvergrößerung","it":"Ingrandimento immagine","pt":"Ampliação de imagem","nl":"Afbeelding vergroten"},"Cerrar":{"en":"Close","fr":"Fermer","de":"Schließen","it":"Chiudi","pt":"Fechar","nl":"Sluiten"},"No se puede apagar: hay una impresión activa o pausada.":{"en":"Cannot power off: a print is active or paused.","fr":"Impossible d'éteindre : une impression est en cours ou en pause.","de":"Ausschalten nicht möglich: Ein Druck läuft oder ist pausiert.","it":"Impossibile spegnere: una stampa è attiva o in pausa.","pt":"Não é possível desligar: há uma impressão ativa ou em pausa.","nl":"Uitschakelen niet mogelijk: er is een actieve of gepauzeerde print."},"¿Apagar la impresora Snapmaker U1?":{"en":"Turn off the Snapmaker U1 printer?","fr":"Éteindre l'imprimante Snapmaker U1 ?","de":"Snapmaker U1-Drucker ausschalten?","it":"Spegnere la stampante Snapmaker U1?","pt":"Desligar a impressora Snapmaker U1?","nl":"Snapmaker U1-printer uitschakelen?"},"No se pudo cambiar la alimentación de la impresora.":{"en":"Could not change printer power.","fr":"Impossible de modifier l'alimentation de l'imprimante.","de":"Druckerstrom konnte nicht geändert werden.","it":"Impossibile modificare l'alimentazione della stampante.","pt":"Não foi possível alterar a alimentação da impressora.","nl":"Printervoeding kon niet worden gewijzigd."},"Imagen del trabajo actual":{"en":"Current job image","fr":"Image de l'impression en cours","de":"Bild des aktuellen Drucks","it":"Immagine della stampa attuale","pt":"Imagem da impressão atual","nl":"Afbeelding van huidige print"},"Apagar impresora":{"en":"Turn off printer","fr":"Éteindre l'imprimante","de":"Drucker ausschalten","it":"Spegni stampante","pt":"Desligar impressora","nl":"Printer uitschakelen"},"Encender impresora":{"en":"Turn on printer","fr":"Allumer l'imprimante","de":"Drucker einschalten","it":"Accendi stampante","pt":"Ligar impressora","nl":"Printer inschakelen"},"Apagar luz LED":{"en":"Turn off LED light","fr":"Éteindre la lumière LED","de":"LED-Licht ausschalten","it":"Spegni luce LED","pt":"Desligar luz LED","nl":"LED-licht uitschakelen"},"Encender luz LED":{"en":"Turn on LED light","fr":"Allumer la lumière LED","de":"LED-Licht einschalten","it":"Accendi luce LED","pt":"Ligar luz LED","nl":"LED-licht inschakelen"},"Apagar":{"en":"Turn off","fr":"Éteindre","de":"Ausschalten","it":"Spegni","pt":"Desligar","nl":"Uitschakelen"},"Encender":{"en":"Turn on","fr":"Allumer","de":"Einschalten","it":"Accendi","pt":"Ligar","nl":"Inschakelen"},"sin lectura":{"en":"no reading","fr":"aucune lecture","de":"keine Messung","it":"nessuna lettura","pt":"sem leitura","nl":"geen meting"},": falta filamento":{"en":": filament missing","fr":" : filament manquant","de":": Filament fehlt","it":": filamento mancante","pt":": falta filamento","nl":": filament ontbreekt"},": filamento insuficiente (":{"en":": insufficient filament (","fr":" : filament insuffisant (","de":": unzureichendes Filament (","it":": filamento insufficiente (","pt":": filamento insuficiente (","nl":": onvoldoende filament ("}," g con margen)":{"en":" g with margin)","fr":" g avec marge)","de":" g mit Zuschlag)","it":" g con margine)","pt":" g com margem)","nl":" g met marge)"},"Vista previa: apartado disponible cuando la impresora esté encendida o tenga datos.":{"en":"Preview: section available when the printer is powered on or data is present.","fr":"Aperçu : section disponible lorsque l'imprimante est allumée ou que des données sont présentes.","de":"Vorschau: Abschnitt verfügbar, wenn der Drucker eingeschaltet ist oder Daten vorliegen.","it":"Anteprima: sezione disponibile quando la stampante è accesa o sono presenti dati.","pt":"Pré-visualização: secção disponível quando a impressora estiver ligada ou tiver dados.","nl":"Voorbeeld: sectie beschikbaar wanneer de printer aan staat of gegevens aanwezig zijn."},"Estado y encendido":{"en":"Status and power","fr":"État et alimentation","de":"Status und Strom","it":"Stato e alimentazione","pt":"Estado e alimentação","nl":"Status en voeding"},"Imagen de la impresora":{"en":"Printer image","fr":"Image de l'imprimante","de":"Druckerbild","it":"Immagine stampante","pt":"Imagem da impressora","nl":"Printerafbeelding"},"Progreso y temperaturas":{"en":"Progress and temperatures","fr":"Progression et températures","de":"Fortschritt und Temperaturen","it":"Avanzamento e temperature","pt":"Progresso e temperaturas","nl":"Voortgang en temperaturen"},"Trabajo actual y avisos":{"en":"Current job and alerts","fr":"Impression en cours et alertes","de":"Aktueller Druck und Hinweise","it":"Stampa attuale e avvisi","pt":"Impressão atual e avisos","nl":"Huidige print en meldingen"},"Filamento del trabajo":{"en":"Job filament","fr":"Filament de l'impression","de":"Druckfilament","it":"Filamento della stampa","pt":"Filamento da impressão","nl":"Printfilament"},"Potencia, energía y costes":{"en":"Power, energy and costs","fr":"Puissance, énergie et coûts","de":"Leistung, Energie und Kosten","it":"Potenza, energia e costi","pt":"Potência, energia e custos","nl":"Vermogen, energie en kosten"},"Gráficos de impresión":{"en":"Print charts","fr":"Graphiques d'impression","de":"Druckdiagramme","it":"Grafici di stampa","pt":"Gráficos de impressão","nl":"Printgrafieken"},"Cámara en directo":{"en":"Live camera","fr":"Caméra en direct","de":"Live-Kamera","it":"Telecamera live","pt":"Câmara ao vivo","nl":"Live camera"},"Pantalla de la impresora":{"en":"Printer screen","fr":"Écran de l'imprimante","de":"Druckerbildschirm","it":"Schermo stampante","pt":"Ecrã da impressora","nl":"Printerscherm"},"Iluminación":{"en":"Lighting","fr":"Éclairage","de":"Beleuchtung","it":"Illuminazione","pt":"Iluminação","nl":"Verlichting"},"Progreso (%)":{"en":"Progress (%)","fr":"Progression (%)","de":"Fortschritt (%)","it":"Avanzamento (%)","pt":"Progresso (%)","nl":"Voortgang (%)"},"Cabezal activo (T0–T3)":{"en":"Active toolhead (T0–T3)","fr":"Tête active (T0–T3)","de":"Aktiver Druckkopf (T0–T3)","it":"Testina attiva (T0–T3)","pt":"Cabeça ativa (T0–T3)","nl":"Actieve printkop (T0–T3)"},"Temperatura T0":{"en":"T0 temperature","fr":"Température T0","de":"Temperatur T0","it":"Temperatura T0","pt":"Temperatura T0","nl":"Temperatuur T0"},"Temperatura T1":{"en":"T1 temperature","fr":"Température T1","de":"Temperatur T1","it":"Temperatura T1","pt":"Temperatura T1","nl":"Temperatuur T1"},"Temperatura T2":{"en":"T2 temperature","fr":"Température T2","de":"Temperatur T2","it":"Temperatura T2","pt":"Temperatura T2","nl":"Temperatuur T2"},"Temperatura T3":{"en":"T3 temperature","fr":"Température T3","de":"Temperatur T3","it":"Temperatura T3","pt":"Temperatura T3","nl":"Temperatuur T3"},"Miniatura":{"en":"Thumbnail","fr":"Miniature","de":"Vorschaubild","it":"Anteprima","pt":"Miniatura","nl":"Miniatuur"},"Cámara":{"en":"Camera","fr":"Caméra","de":"Kamera","it":"Fotocamera","pt":"Câmara","nl":"Camera"},"Potencia eléctrica":{"en":"Electric power","fr":"Puissance électrique","de":"Elektrische Leistung","it":"Potenza elettrica","pt":"Potência elétrica","nl":"Elektrisch vermogen"},"Precio de electricidad":{"en":"Electricity price","fr":"Prix de l'électricité","de":"Strompreis","it":"Prezzo elettricità","pt":"Preço da eletricidade","nl":"Elektriciteitsprijs"},"detectada":{"en":"detected","fr":"détectée","de":"erkannt","it":"rilevata","pt":"detetada","nl":"gedetecteerd"},"no detectada":{"en":"not detected","fr":"non détectée","de":"nicht erkannt","it":"non rilevata","pt":"não detetada","nl":"niet gedetecteerd"},"Los campos opcionales pueden dejarse vacíos. La configuración avanzada siempre estará disponible.":{"en":"Optional fields can be left empty. Advanced configuration remains available.","fr":"Les champs facultatifs peuvent rester vides. La configuration avancée restera disponible.","de":"Optionale Felder können leer bleiben. Die erweiterte Konfiguration bleibt verfügbar.","it":"I campi opzionali possono restare vuoti. La configurazione avanzata resterà disponibile.","pt":"Os campos opcionais podem ficar vazios. A configuração avançada estará sempre disponível.","nl":"Optionele velden mogen leeg blijven. Geavanceerde configuratie blijft beschikbaar."},"Selecciona el estado de la impresora y el estado de impresión para continuar.":{"en":"Select the printer status and print status to continue.","fr":"Sélectionnez l'état de l'imprimante et l'état d'impression pour continuer.","de":"Wähle Druckerstatus und Druckstatus, um fortzufahren.","it":"Seleziona lo stato della stampante e lo stato di stampa per continuare.","pt":"Selecione o estado da impressora e o estado de impressão para continuar.","nl":"Selecteer de printerstatus en printstatus om door te gaan."},"Arrastra los seis puntos para cambiar el orden de los bloques completos. También puedes usar Alt + ↑/↓ o los botones de flecha. El orden se guarda en esta tarjeta.":{"en":"Drag the six-dot handle to reorder complete blocks. Alt + ↑/↓ and arrow buttons also work. Order is saved in this card.","fr":"Glissez la poignée à six points pour réordonner les blocs complets. Alt + ↑/↓ et les boutons flèches fonctionnent aussi. L'ordre est enregistré dans cette carte.","de":"Ziehe am Sechs-Punkte-Griff, um ganze Blöcke zu sortieren. Alt + ↑/↓ und die Pfeiltasten funktionieren auch. Die Reihenfolge wird in dieser Karte gespeichert.","it":"Trascina la maniglia a sei punti per riordinare i blocchi completi. Funzionano anche Alt + ↑/↓ e i pulsanti freccia. L'ordine viene salvato in questa scheda.","pt":"Arraste o manípulo de seis pontos para reordenar blocos completos. Alt + ↑/↓ e os botões de seta também funcionam. A ordem fica guardada neste cartão.","nl":"Sleep aan de greep met zes stippen om hele blokken te ordenen. Alt + ↑/↓ en de pijlknoppen werken ook. De volgorde wordt in deze kaart opgeslagen."},"Opciones detectadas":{"en":"Detected options","fr":"Options détectées","de":"Erkannte Optionen","it":"Opzioni rilevate","pt":"Opções detetadas","nl":"Gedetecteerde opties"},"Usar esta opción":{"en":"Use this option","fr":"Utiliser cette option","de":"Diese Option verwenden","it":"Usa questa opzione","pt":"Usar esta opção","nl":"Deze optie gebruiken"},"Altura de la pantalla táctil (%)":{"en":"Touch screen height (%)","fr":"Hauteur de l'écran tactile (%)","de":"Höhe des Touchscreens (%)","it":"Altezza dello schermo touch (%)","pt":"Altura do ecrã tátil (%)","nl":"Hoogte aanraakscherm (%)"},"Elige la cámara de pantalla o la pantalla táctil Ingress detectada.":{"en":"Choose the screen camera or the detected Ingress touch screen.","fr":"Choisissez la caméra d'écran ou l'écran tactile Ingress détecté.","de":"Wähle die Bildschirmkamera oder den erkannten Ingress-Touchscreen.","it":"Scegli la fotocamera dello schermo o lo schermo touch Ingress rilevato.","pt":"Escolhe a câmara do ecrã ou o ecrã tátil Ingress detetado.","nl":"Kies de schermcamera of het gedetecteerde Ingress-aanraakscherm."}};
+const SNAPMAKER_V033_I18N={"Velocidad": {"en": "Speed", "fr": "Vitesse", "de": "Geschwindigkeit", "it": "Velocità", "pt": "Velocidade", "nl": "Snelheid"}, "Mostrar controles de velocidad": {"en": "Show speed controls", "fr": "Afficher les commandes de vitesse", "de": "Geschwindigkeitssteuerung anzeigen", "it": "Mostra controlli velocità", "pt": "Mostrar controlos de velocidade", "nl": "Snelheidsbediening tonen"}, "Factor de velocidad (opcional)": {"en": "Speed factor (optional)", "fr": "Facteur de vitesse (facultatif)", "de": "Geschwindigkeitsfaktor (optional)", "it": "Fattore di velocità (opzionale)", "pt": "Fator de velocidade (opcional)", "nl": "Snelheidsfactor (optioneel)"}, "Confirmar": {"en": "Confirm", "fr": "Confirmer", "de": "Bestätigen", "it": "Conferma", "pt": "Confirmar", "nl": "Bevestigen"}, "Toca otra vez para confirmar": {"en": "Tap again to confirm", "fr": "Touchez à nouveau pour confirmer", "de": "Zum Bestätigen erneut tippen", "it": "Tocca di nuovo per confermare", "pt": "Toque outra vez para confirmar", "nl": "Tik nogmaals om te bevestigen"}, "No se pudo cambiar la velocidad. Revisa la conexión de la impresora.": {"en": "Could not change the speed. Check the printer connection.", "fr": "Impossible de changer la vitesse. Vérifiez la connexion de l'imprimante.", "de": "Geschwindigkeit konnte nicht geändert werden. Prüfe die Druckerverbindung.", "it": "Impossibile cambiare la velocità. Controlla la connessione della stampante.", "pt": "Não foi possível alterar a velocidade. Verifique a ligação da impressora.", "nl": "Snelheid kon niet worden gewijzigd. Controleer de printerverbinding."}, "Descargar filamento": {"en": "Unload filament", "fr": "Décharger le filament", "de": "Filament entladen", "it": "Scarica filamento", "pt": "Descarregar filamento", "nl": "Filament ontladen"}, "Descargar": {"en": "Unload", "fr": "Décharger", "de": "Entladen", "it": "Scarica", "pt": "Descarregar", "nl": "Ontladen"}, "¿Descargar el filamento de la bobina ": {"en": "Unload the filament from spool ", "fr": "Décharger le filament de la bobine ", "de": "Filament von Spule ", "it": "Scaricare il filamento dalla bobina ", "pt": "Descarregar o filamento da bobina ", "nl": "Filament van spoel "}, "? La impresora calentará el cabezal y retirará el filamento.": {"en": "? The printer will heat the toolhead and retract the filament.", "fr": " ? L'imprimante chauffera la tête et rétractera le filament.", "de": " entladen? Der Drucker heizt den Druckkopf auf und zieht das Filament zurück.", "it": "? La stampante riscalderà la testina e ritirerà il filamento.", "pt": "? A impressora aquecerá a cabeça e retrairá o filamento.", "nl": " ontladen? De printer warmt de printkop op en trekt het filament terug."}, "No se pudo descargar el filamento. Revisa la conexión de la impresora.": {"en": "Could not unload the filament. Check the printer connection.", "fr": "Impossible de décharger le filament. Vérifiez la connexion de l'imprimante.", "de": "Filament konnte nicht entladen werden. Druckerverbindung prüfen.", "it": "Impossibile scaricare il filamento. Controlla la connessione della stampante.", "pt": "Não foi possível descarregar o filamento. Verifique a ligação da impressora.", "nl": "Filament ontladen mislukt. Controleer de printerverbinding."}, "Mostrar detección de bandeja": {"en": "Show bed detection", "fr": "Afficher la détection du plateau", "de": "Druckbett-Erkennung anzeigen", "it": "Mostra rilevamento piano", "pt": "Mostrar deteção da mesa", "nl": "Beddetectie tonen"}, "Entidad de detección de bandeja (opcional)": {"en": "Bed detection entity (optional)", "fr": "Entité de détection du plateau (facultatif)", "de": "Entität für Druckbett-Erkennung (optional)", "it": "Entità rilevamento piano (facoltativa)", "pt": "Entidade de deteção da mesa (opcional)", "nl": "Entiteit voor beddetectie (optioneel)"}, "Bandeja": {"en": "Bed", "fr": "Plateau", "de": "Druckbett", "it": "Piano", "pt": "Mesa", "nl": "Bed"}, "Objeto en la bandeja": {"en": "Object on the bed", "fr": "Objet sur le plateau", "de": "Objekt auf dem Druckbett", "it": "Oggetto sul piano", "pt": "Objeto na mesa", "nl": "Object op het bed"}, "Bandeja vacía": {"en": "Bed empty", "fr": "Plateau vide", "de": "Druckbett leer", "it": "Piano vuoto", "pt": "Mesa vazia", "nl": "Bed leeg"}, "Sin resultado de detección": {"en": "No detection result", "fr": "Aucun résultat de détection", "de": "Kein Erkennungsergebnis", "it": "Nessun risultato di rilevamento", "pt": "Sem resultado de deteção", "nl": "Geen detectieresultaat"}, "La detección clean_bed de la impresora actúa al iniciar la impresión; Home Assistant no expone su resultado.": {"en": "The printer clean_bed detection runs when a print starts; Home Assistant does not expose its result.", "fr": "La détection clean_bed de l'imprimante agit au début de l'impression ; Home Assistant n'expose pas son résultat.", "de": "Die clean_bed-Erkennung des Druckers läuft beim Druckstart; Home Assistant stellt ihr Ergebnis nicht bereit.", "it": "Il rilevamento clean_bed della stampante agisce all'avvio della stampa; Home Assistant non ne espone il risultato.", "pt": "A deteção clean_bed da impressora atua no início da impressão; o Home Assistant não expõe o resultado.", "nl": "De clean_bed-detectie van de printer werkt bij de start van een print; Home Assistant stelt het resultaat niet beschikbaar.", "Sin dato de sensor": {"en": "No sensor data", "fr": "Aucune donnée de capteur", "de": "Keine Sensordaten", "it": "Nessun dato sensore", "pt": "Sem dados do sensor", "nl": "Geen sensorgegevens"}, "Filamento en cabezal T": {"en": "Filament in toolhead T", "fr": "Filament dans la tête T", "de": "Filament im Druckkopf T", "it": "Filamento nella testina T", "pt": "Filamento na cabeça T", "nl": "Filament in printkop T"}}, "Cargar": {"en": "Load", "fr": "Charger", "de": "Laden", "it": "Carica", "pt": "Carregar", "nl": "Laden"}, "Cargar filamento": {"en": "Load filament", "fr": "Charger le filament", "de": "Filament laden", "it": "Carica filamento", "pt": "Carregar filamento", "nl": "Filament laden"}, "¿Cargar el filamento de la bobina ": {"en": "Load the filament from spool ", "fr": "Charger le filament de la bobine ", "de": "Filament von Spule laden: ", "it": "Caricare il filamento della bobina ", "pt": "Carregar o filamento da bobina ", "nl": "Filament van spoel laden: "}, "? La impresora calentará el cabezal y cargará el filamento.": {"en": "? The printer will heat the toolhead and load the filament.", "fr": " ? L'imprimante chauffera la tête et chargera le filament.", "de": "? Der Drucker heizt den Kopf auf und lädt das Filament.", "it": "? La stampante riscalderà la testina e caricherà il filamento.", "pt": "? A impressora aquecerá a cabeça e carregará o filamento.", "nl": "? De printer verwarmt de kop en laadt het filament."}, "No se pudo cargar el filamento. Revisa la conexión de la impresora.": {"en": "Could not load the filament. Check the printer connection.", "fr": "Impossible de charger le filament. Vérifiez la connexion de l'imprimante.", "de": "Filament konnte nicht geladen werden. Prüfe die Druckerverbindung.", "it": "Impossibile caricare il filamento. Controlla la connessione della stampante.", "pt": "Não foi possível carregar o filamento. Verifique a ligação da impressora.", "nl": "Filament laden mislukt. Controleer de printerverbinding."}, "Acciones de bobina al tocarla (cargar/descargar)": {"en": "Spool actions on tap (load/unload)", "fr": "Actions de bobine au toucher (charger/décharger)", "de": "Spulenaktionen beim Antippen (Laden/Entladen)", "it": "Azioni bobina al tocco (carica/scarica)", "pt": "Ações da bobina ao tocar (carregar/descarregar)", "nl": "Spoelacties bij aanraken (laden/ontladen)"}, "Cargado y listo": {"en": "Loaded and ready", "fr": "Chargé et prêt", "de": "Geladen und bereit", "it": "Caricato e pronto", "pt": "Carregado e pronto", "nl": "Geladen en klaar"}, "Filamento colocado, no cargado": {"en": "Filament fitted, not loaded", "fr": "Filament en place, non chargé", "de": "Filament eingelegt, nicht geladen", "it": "Filamento inserito, non caricato", "pt": "Filamento colocado, não carregado", "nl": "Filament geplaatst, niet geladen"}, "Hueco vacío": {"en": "Empty slot", "fr": "Emplacement vide", "de": "Leerer Platz", "it": "Alloggiamento vuoto", "pt": "Ranhura vazia", "nl": "Lege sleuf"}, "Opciones de la bobina": {"en": "Spool options", "fr": "Options de la bobine", "de": "Spulenoptionen", "it": "Opzioni bobina", "pt": "Opções da bobina", "nl": "Spoelopties"}, "Bobina ": {"en": "Spool ", "fr": "Bobine ", "de": "Spule ", "it": "Bobina ", "pt": "Bobina ", "nl": "Spoel "},"Comprobar bandeja": {"en": "Check bed", "fr": "Vérifier le plateau", "de": "Druckbett prüfen", "it": "Controlla piano", "pt": "Verificar mesa", "nl": "Bed controleren"},"Comprobando…": {"en": "Checking…", "fr": "Vérification…", "de": "Prüfe…", "it": "Controllo…", "pt": "A verificar…", "nl": "Controleren…"},"Script de comprobación de bandeja (opcional)": {"en": "Bed check script (optional)", "fr": "Script de vérification du plateau (facultatif)", "de": "Skript zur Druckbettprüfung (optional)", "it": "Script controllo piano (facoltativo)", "pt": "Script de verificação da mesa (opcional)", "nl": "Bedcontrole-script (optioneel)"},"No se pudo comprobar la bandeja. Revisa el script de comprobación.": {"en": "Could not check the bed. Check the bed-check script.", "fr": "Impossible de vérifier le plateau. Vérifiez le script de vérification.", "de": "Druckbett konnte nicht geprüft werden. Prüfe das Prüfskript.", "it": "Impossibile controllare il piano. Controlla lo script di controllo.", "pt": "Não foi possível verificar a mesa. Verifique o script de verificação.", "nl": "Bed kon niet worden gecontroleerd. Controleer het controlescript."},"Placa en uso": {"en": "Plate in use", "fr": "Plateau occupé", "de": "Druckplatte in Benutzung", "it": "Piano in uso", "pt": "Mesa em uso", "nl": "Bed in gebruik"},"Placa libre": {"en": "Plate free", "fr": "Plateau libre", "de": "Druckplatte frei", "it": "Piano libero", "pt": "Mesa livre", "nl": "Bed vrij"},"Luz al 100% al encender la impresora": {"en": "Light at 100% when the printer turns on", "fr": "Lumière à 100 % à l'allumage de l'imprimante", "de": "Licht auf 100 % beim Einschalten des Druckers", "it": "Luce al 100% all'accensione della stampante", "pt": "Luz a 100% ao ligar a impressora", "nl": "Licht op 100% bij het inschakelen van de printer"},"Halo de luz en la imagen de la impresora": {"en": "Light halo on the printer image", "fr": "Halo lumineux sur l'image de l'imprimante", "de": "Lichthalo auf dem Druckerbild", "it": "Alone luminoso sull'immagine della stampante", "pt": "Halo de luz na imagem da impressora", "nl": "Lichthalo op de printerafbeelding"},"Ver entidad de temperatura de cama": {"en": "View bed temperature entity", "fr": "Voir l'entité de température du plateau", "de": "Betttemperatur-Entität anzeigen", "it": "Mostra entità temperatura piano", "pt": "Ver entidade de temperatura da mesa", "nl": "Bedtemperatuur-entiteit bekijken"},"Ver entidad de temperatura del cabezal": {"en": "View toolhead temperature entity", "fr": "Voir l'entité de température de la tête", "de": "Kopftemperatur-Entität anzeigen", "it": "Mostra entità temperatura testina", "pt": "Ver entidade de temperatura da cabeça", "nl": "Koptemperatuur-entiteit bekijken"},"Pantalla de la impresora como cámara. La pantalla táctil Ingress está aparcada; actívala en Mostrar pantalla táctil Ingress (aparcada).": {"en": "Printer screen as camera. The Ingress touch screen is parked; enable it under Show Ingress touch screen (parked).", "fr": "Écran de l'imprimante en caméra. L'écran tactile Ingress est en pause ; activez-le dans Afficher l'écran tactile Ingress (en pause).", "de": "Druckerbildschirm als Kamera. Der Ingress-Touchscreen ist pausiert; aktiviere ihn unter Ingress-Touchscreen anzeigen (pausiert).", "it": "Schermo stampante come telecamera. Lo schermo tattile Ingress è in pausa; attivalo in Mostra schermo tattile Ingress (in pausa).", "pt": "Ecrã da impressora como câmara. O ecrã tátil Ingress está em pausa; ative-o em Mostrar ecrã tátil Ingress (em pausa).", "nl": "Printerscherm als camera. Het Ingress-aanraakscherm is geparkeerd; schakel het in bij Ingress-aanraakscherm tonen (geparkeerd)."},"Mostrar pantalla táctil Ingress (aparcada)": {"en": "Show Ingress touch screen (parked)", "fr": "Afficher l'écran tactile Ingress (en pause)", "de": "Ingress-Touchscreen anzeigen (pausiert)", "it": "Mostra schermo tattile Ingress (in pausa)", "pt": "Mostrar ecrã tátil Ingress (em pausa)", "nl": "Ingress-aanraakscherm tonen (geparkeerd)"},"Cámara extra superior de inspección de placa (opcional)": {"en": "Extra top bed-inspection camera (optional)", "fr": "Caméra supérieure supplémentaire d'inspection du plateau (facultatif)", "de": "Zusätzliche obere Kamera zur Druckbettprüfung (optional)", "it": "Telecamera superiore extra per ispezione piano (facoltativa)", "pt": "Câmara superior extra de inspeção da mesa (opcional)", "nl": "Extra bovenste camera voor bedinspectie (optioneel)"},"Descargando…":{"en":"Unloading…","fr":"Déchargement…","de":"Entladen…","it":"Scaricamento…","pt":"A descarregar…","nl":"Ontladen…"},"Cargando…":{"en":"Loading…","fr":"Chargement…","de":"Laden…","it":"Caricamento…","pt":"A carregar…","nl":"Laden…"}};
 
 // v0.3.3-beta.22: advanced Spoolman spool properties. Keyed
 // strings so every label exists in all seven languages; only
@@ -46,9 +46,367 @@ const SNAPMAKER_SPOOL_I18N={
  byWeightEntity:{es:"Entidad de peso Spoolman configurada",en:"Configured Spoolman weight entity",fr:"Entité de poids Spoolman configurée",de:"Konfigurierte Spoolman-Gewichtsentität",it:"Entità peso Spoolman configurata",pt:"Entidade de peso Spoolman configurada",nl:"Geconfigureerde Spoolman-gewichtsentiteit"},
  byExactWeight:{es:"Peso y material exactos y únicos",en:"Unique exact weight and material",fr:"Poids et matériau exacts et uniques",de:"Eindeutiges exaktes Gewicht und Material",it:"Peso e materiale esatti e unici",pt:"Peso e material exatos e únicos",nl:"Uniek exact gewicht en materiaal"},
  tagEntity:{es:"Etiqueta de la bobina (opcional, para UID Spoolman)",en:"Spool tag (optional, for Spoolman UID)",fr:"Étiquette de bobine (facultatif, pour UID Spoolman)",de:"Spulen-Tag (optional, für Spoolman-UID)",it:"Etichetta bobina (facoltativo, per UID Spoolman)",pt:"Etiqueta da bobina (opcional, para UID Spoolman)",nl:"Spoeltag (optioneel, voor Spoolman-UID)"},
- spoolmanHelp:{es:"La bobina se identifica primero por el UID exacto de su etiqueta contra Spoolman. El ID configurado solo es respaldo cuando no hay UID; si no utilizas Spoolman, déjalo vacío.",en:"The spool is identified first by its exact tag UID against Spoolman. The configured ID is only a fallback when there is no UID; leave it empty if you do not use Spoolman.",fr:"La bobine est identifiée d’abord par l’UID exact de son étiquette dans Spoolman. L’ID configuré ne sert que sans UID ; laissez vide sans Spoolman.",de:"Die Spule wird zuerst über ihre exakte Tag-UID in Spoolman identifiziert. Die konfigurierte ID ist nur Ersatz ohne UID; ohne Spoolman leer lassen.",it:"La bobina viene identificata prima con l’UID esatto dell’etichetta in Spoolman. L’ID configurato è solo riserva senza UID; lascia vuoto senza Spoolman.",pt:"A bobina é identificada primeiro pelo UID exato da etiqueta no Spoolman. O ID configurado é apenas reserva sem UID; deixe vazio sem Spoolman.",nl:"De spoel wordt eerst geïdentificeerd via de exacte tag-UID in Spoolman. Het geconfigureerde ID is alleen reserve zonder UID; laat leeg zonder Spoolman."}
+ printer:{es:"Impresora",en:"Printer",fr:"Imprimante",de:"Drucker",it:"Stampante",pt:"Impressora",nl:"Printer"},
+ dryingTemp:{es:"Temperatura de secado",en:"Drying temperature",fr:"Température de séchage",de:"Trocknungstemperatur",it:"Temperatura di essiccazione",pt:"Temperatura de secagem",nl:"Droogtemperatuur"},
+ officialSpool:{es:"Bobina oficial",en:"Official spool",fr:"Bobine officielle",de:"Offizielle Spule",it:"Bobina ufficiale",pt:"Bobina oficial",nl:"Officiële spoel"},
+ spoolmanHelp:{es:"La bobina se identifica primero por el UID exacto de su etiqueta contra Spoolman. El ID configurado solo es respaldo cuando no hay UID; si no utilizas Spoolman, déjalo vacío; la tarjeta usará material, marca y color de Lava sin inventar gramos.",en:"The spool is identified first by its exact tag UID against Spoolman. The configured ID is only a fallback when there is no UID; leave it empty if you do not use Spoolman; the card will use Lava material, brand and colour without inventing grams.",fr:"La bobine est identifiée d’abord par l’UID exact de son étiquette dans Spoolman. L’ID configuré ne sert que sans UID ; laissez vide sans Spoolman ; la carte utilisera matériau, marque et couleur Lava sans inventer de grammes.",de:"Die Spule wird zuerst über ihre exakte Tag-UID in Spoolman identifiziert. Die konfigurierte ID ist nur Ersatz ohne UID; ohne Spoolman leer lassen; die Karte nutzt Lava-Material, Marke und Farbe ohne erfundene Gramm.",it:"La bobina viene identificata prima con l’UID esatto dell’etichetta in Spoolman. L’ID configurato è solo riserva senza UID; lascia vuoto senza Spoolman; la scheda userà materiale, marca e colore Lava senza inventare grammi.",pt:"A bobina é identificada primeiro pelo UID exato da etiqueta no Spoolman. O ID configurado é apenas reserva sem UID; deixe vazio sem Spoolman; o cartão usará material, marca e cor Lava sem inventar gramas.",nl:"De spoel wordt eerst geïdentificeerd via de exacte tag-UID in Spoolman. Het geconfigureerde ID is alleen reserve zonder UID; laat leeg zonder Spoolman; de kaart gebruikt Lava-materiaal, merk en kleur zonder grammen te verzinnen."}
 };
 function snapmakerSpoolText(key,lang){const e=SNAPMAKER_SPOOL_I18N[key]||{};return e[lang]||e.en||e.es||key;}
+
+// v0.3.4-beta.6: controllable printer screen via hass_ingress.
+// Snapshot + touch are separate small operations (learned from
+// Ironoxx's mechanism, implemented here from scratch); no iframe
+// and no printer web page is embedded.
+const SNAPMAKER_SCREEN_I18N={
+ camera:{es:"Cámara (imagen)",en:"Camera (image)",fr:"Caméra (image)",de:"Kamera (Bild)",it:"Fotocamera (immagine)",pt:"Câmara (imagem)",nl:"Camera (afbeelding)"},
+ control:{es:"Pantalla controlable",en:"Controllable screen",fr:"Écran contrôlable",de:"Steuerbarer Bildschirm",it:"Schermo controllabile",pt:"Ecrã controlável",nl:"Bestuurbaar scherm"},
+ toggle:{es:"Mostrar pantalla controlable vía Ingress (experimental)",en:"Show controllable screen via Ingress (experimental)",fr:"Afficher l’écran contrôlable via Ingress (expérimental)",de:"Steuerbaren Bildschirm über Ingress anzeigen (experimentell)",it:"Mostra schermo controllabile via Ingress (sperimentale)",pt:"Mostrar ecrã controlável via Ingress (experimental)",nl:"Bestuurbaar scherm via Ingress tonen (experimenteel)"},
+ arm:{es:"Controlar pantalla",en:"Control screen",fr:"Contrôler l’écran",de:"Bildschirm steuern",it:"Controlla schermo",pt:"Controlar ecrã",nl:"Scherm bedienen"},
+ locked:{es:"Control bloqueado",en:"Control locked",fr:"Contrôle verrouillé",de:"Steuerung gesperrt",it:"Controllo bloccato",pt:"Controlo bloqueado",nl:"Bediening vergrendeld"},
+ active:{es:"Control activo",en:"Control active",fr:"Contrôle actif",de:"Steuerung aktiv",it:"Controllo attivo",pt:"Controlo ativo",nl:"Bediening actief"},
+ adminOnly:{es:"Solo un administrador puede controlar la pantalla.",en:"Only an administrator can control the screen.",fr:"Seul un administrateur peut contrôler l’écran.",de:"Nur ein Administrator kann den Bildschirm steuern.",it:"Solo un amministratore può controllare lo schermo.",pt:"Só um administrador pode controlar o ecrã.",nl:"Alleen een beheerder kan het scherm bedienen."},
+ error:{es:"No se pudo cargar la pantalla controlable. Revisa el panel Ingress, que el firmware paxx12 tenga Remote Screen activado y vuelve a intentarlo.",en:"The controllable screen could not load. Check the Ingress panel, that paxx12 firmware has Remote Screen enabled, and try again.",fr:"Impossible de charger l’écran contrôlable. Vérifie le panneau Ingress, que le firmware paxx12 a Remote Screen activé, puis réessaie.",de:"Der steuerbare Bildschirm konnte nicht geladen werden. Prüfe das Ingress-Panel, ob Remote Screen in der paxx12-Firmware aktiviert ist, und versuche es erneut.",it:"Impossibile caricare lo schermo controllabile. Controlla il pannello Ingress, che il firmware paxx12 abbia Remote Screen attivo, e riprova.",pt:"Não foi possível carregar o ecrã controlável. Verifica o painel Ingress, se o firmware paxx12 tem Remote Screen ativado, e tenta novamente.",nl:"Het bestuurbaar scherm kon niet laden. Controleer het Ingress-paneel, of Remote Screen in de paxx12-firmware aanstaat, en probeer opnieuw."},
+ touchError:{es:"No se pudo enviar el toque a la pantalla.",en:"The touch could not be sent to the screen.",fr:"Impossible d’envoyer le toucher à l’écran.",de:"Die Berührung konnte nicht an den Bildschirm gesendet werden.",it:"Impossibile inviare il tocco allo schermo.",pt:"Não foi possível enviar o toque para o ecrã.",nl:"De aanraking kon niet naar het scherm worden gestuurd."},
+ fallback:{es:"Usar cámara GUI",en:"Use GUI camera",fr:"Utiliser la caméra GUI",de:"GUI-Kamera verwenden",it:"Usa fotocamera GUI",pt:"Usar câmara GUI",nl:"GUI-camera gebruiken"},
+ off:{es:"La pantalla controlable no está disponible con la impresora apagada",en:"The controllable screen is not available while the printer is powered off",fr:"L’écran contrôlable n’est pas disponible imprimante éteinte",de:"Der steuerbare Bildschirm ist bei ausgeschaltetem Drucker nicht verfügbar",it:"Lo schermo controllabile non è disponibile a stampante spenta",pt:"O ecrã controlável não está disponível com a impressora desligada",nl:"Het bestuurbaar scherm is niet beschikbaar als de printer uit staat"},
+ help:{es:"Elige la cámara GUI o la pantalla controlable detectada. Requiere firmware paxx12 con Remote Screen y un panel hass_ingress con require_admin: true; sin eso, ocultar el botón no es seguridad.",en:"Choose the GUI camera or the detected controllable screen. Requires paxx12 firmware with Remote Screen and a hass_ingress panel with require_admin: true; without that, hiding the button is not security.",fr:"Choisis la caméra GUI ou l’écran contrôlable détecté. Nécessite le firmware paxx12 avec Remote Screen et un panneau hass_ingress avec require_admin: true ; sans cela, masquer le bouton n’est pas une sécurité.",de:"Wähle die GUI-Kamera oder den erkannten steuerbaren Bildschirm. Erfordert paxx12-Firmware mit Remote Screen und ein hass_ingress-Panel mit require_admin: true; ohne das ist ein versteckter Button keine Sicherheit.",it:"Scegli la fotocamera GUI o lo schermo controllabile rilevato. Richiede firmware paxx12 con Remote Screen e un pannello hass_ingress con require_admin: true; senza, nascondere il pulsante non è sicurezza.",pt:"Escolhe a câmara GUI ou o ecrã controlável detetado. Requer firmware paxx12 com Remote Screen e um painel hass_ingress com require_admin: true; sem isso, esconder o botão não é segurança.",nl:"Kies de GUI-camera of het gedetecteerde bestuurbaar scherm. Vereist paxx12-firmware met Remote Screen en een hass_ingress-paneel met require_admin: true; zonder dat is een verborgen knop geen beveiliging."},
+ parkedHelp:{es:"Pantalla de la impresora como cámara. La pantalla controlable es experimental y está desactivada; actívala en Mostrar pantalla controlable vía Ingress (experimental).",en:"Printer screen as camera. The controllable screen is experimental and off; enable it under Show controllable screen via Ingress (experimental).",fr:"Écran de l’imprimante en caméra. L’écran contrôlable est expérimental et désactivé ; active-le dans Afficher l’écran contrôlable via Ingress (expérimental).",de:"Druckerbildschirm als Kamera. Der steuerbare Bildschirm ist experimentell und aus; aktiviere ihn unter Steuerbaren Bildschirm über Ingress anzeigen (experimentell).",it:"Schermo stampante come fotocamera. Lo schermo controllabile è sperimentale e disattivato; attivalo in Mostra schermo controllabile via Ingress (sperimentale).",pt:"Ecrã da impressora como câmara. O ecrã controlável é experimental e está desligado; ativa-o em Mostrar ecrã controlável via Ingress (experimental).",nl:"Printerscherm als camera. Het bestuurbaar scherm is experimenteel en uit; zet het aan bij Bestuurbaar scherm via Ingress tonen (experimenteel)."},
+ path:{es:"Pantalla controlable (ruta Ingress, opcional)",en:"Controllable screen (Ingress path, optional)",fr:"Écran contrôlable (chemin Ingress, facultatif)",de:"Steuerbarer Bildschirm (Ingress-Pfad, optional)",it:"Schermo controllabile (percorso Ingress, facoltativo)",pt:"Ecrã controlável (caminho Ingress, opcional)",nl:"Bestuurbaar scherm (Ingress-pad, optioneel)"}
+};
+function snapmakerScreenText(key,lang){const e=SNAPMAKER_SCREEN_I18N[key]||{};return e[lang]||e.en||e.es||key;}
+// v0.3.4-beta.17: timelapse download-first playback. Ivan still
+// saw jumps in beta.16: hass_ingress does not sustain the
+// Dragon's 17.7 Mbps. Ironoxx avoids this with its companion
+// integration's signed range proxy straight to Moonraker; a
+// card alone cannot register that proxy, so beta.17 downloads
+// the whole MP4 through Ingress with visible progress, plays
+// and downloads from the local blob, and revokes it on close.
+// The future companion integration can replace this with a
+// signed range proxy.
+// v0.3.4-beta.16: timelapse playback smoothness. Ivan's Dragon
+// MP4 is 12.7 s / 302 frames / 23.8 fps at 17.7 Mbps, and
+// Moonraker serves byte ranges (206) correctly, so the jumps
+// were ours: every hass update rebuilt the whole card DOM,
+// recreating the <video> and throwing its buffer away, and
+// preload="metadata" started playback with almost no buffer
+// for a very high-bitrate file. Now renders defer while the
+// popup is open (latest hass state is kept and applied on
+// close), the video preloads fully and playback starts once
+// enough is buffered, and the blob fallback only runs on a
+// real media error.
+// v0.3.4-beta.15: Timelapses block (Ivan's request, laid out
+// like History: 5 by default, 5/10/20 selector, Show more).
+// Moonraker's timelapse root lists each video beside its cover
+// and thumbnail images; the same hass_ingress panel serves the
+// list, covers and the video itself same-origin. Tapping one
+// opens a centred popup player with download. No delete.
+// v0.3.4-beta.14: cancel one object from the build-plate map.
+// Tapping an object while printing opens a centred popup; the
+// cancel button is admin-only, blocked for the current, only or
+// already-excluded object, asks an irreversible confirmation
+// naming the object, sends EXCLUDE_OBJECT via Moonraker over
+// the same hass_ingress panel and re-reads exclude_object to
+// verify. Sidebar panel and companion integration stay future
+// phases decided by Ivan; History was validated by him in real.
+// v0.3.4-beta.13: build-plate map (exclude_object objects,
+// current/excluded, nozzle position, layer/Z) via the same
+// hass_ingress panel.
+// v0.3.4-beta.12: history auto-load keeps showing "loading"
+// while it retries a transient Ingress session race (Ivan saw
+// the error first and the list appear by itself seconds later).
+// v0.3.4-beta.11: history auto-loads on expand (no refresh
+// button) and the reprint detail is a centred popup.
+// v0.3.4-beta.10: history pagination and reprint popup.
+// v0.3.4-beta.9: print history, files and guarded reprint via
+// the same hass_ingress panel as the controllable screen. This
+// is Ivan's own layout, not a clone of another card: a folded
+// block, Recent/Files tabs, search, compact cards and a detail
+// view. No upload, delete, queue, scheduling or remapping.
+const SNAPMAKER_HISTORY_I18N={
+ toggle:{es:"Mostrar historial y archivos",en:"Show history and files",fr:"Afficher l’historique et les fichiers",de:"Verlauf und Dateien anzeigen",it:"Mostra cronologia e file",pt:"Mostrar histórico e ficheiros",nl:"Historie en bestanden tonen"},
+ recent:{es:"Recientes",en:"Recent",fr:"Récents",de:"Zuletzt",it:"Recenti",pt:"Recentes",nl:"Recent"},
+ files:{es:"Archivos",en:"Files",fr:"Fichiers",de:"Dateien",it:"File",pt:"Ficheiros",nl:"Bestanden"},
+ search:{es:"Buscar por nombre",en:"Search by name",fr:"Rechercher par nom",de:"Nach Name suchen",it:"Cerca per nome",pt:"Pesquisar por nome",nl:"Zoeken op naam"},
+ loading:{es:"Cargando historial…",en:"Loading history…",fr:"Chargement de l’historique…",de:"Verlauf wird geladen…",it:"Caricamento cronologia…",pt:"A carregar histórico…",nl:"Historie laden…"},
+ error:{es:"No se pudo cargar el historial. Revisa el panel Ingress y vuelve a intentarlo.",en:"History could not load. Check the Ingress panel and try again.",fr:"Impossible de charger l’historique. Vérifie le panneau Ingress et réessaie.",de:"Verlauf konnte nicht geladen werden. Prüfe das Ingress-Panel und versuche es erneut.",it:"Impossibile caricare la cronologia. Controlla il pannello Ingress e riprova.",pt:"Não foi possível carregar o histórico. Verifica o painel Ingress e tenta novamente.",nl:"Historie kon niet laden. Controleer het Ingress-paneel en probeer opnieuw."},
+ unavailable:{es:"Historial no disponible sin panel Ingress de la impresora.",en:"History is unavailable without a printer Ingress panel.",fr:"Historique indisponible sans panneau Ingress de l’imprimante.",de:"Verlauf ohne Ingress-Panel des Druckers nicht verfügbar.",it:"Cronologia non disponibile senza pannello Ingress della stampante.",pt:"Histórico indisponível sem painel Ingress da impressora.",nl:"Historie niet beschikbaar zonder Ingress-paneel van de printer."},
+ empty:{es:"Sin resultados",en:"No results",fr:"Aucun résultat",de:"Keine Ergebnisse",it:"Nessun risultato",pt:"Sem resultados",nl:"Geen resultaten"},
+ completed:{es:"Completado",en:"Completed",fr:"Terminé",de:"Abgeschlossen",it:"Completato",pt:"Concluído",nl:"Voltooid"},
+ cancelled:{es:"Cancelado",en:"Cancelled",fr:"Annulé",de:"Abgebrochen",it:"Annullato",pt:"Cancelado",nl:"Geannuleerd"},
+ errorStatus:{es:"Error",en:"Error",fr:"Erreur",de:"Fehler",it:"Errore",pt:"Erro",nl:"Fout"},
+ layers:{es:"capas",en:"layers",fr:"couches",de:"Schichten",it:"strati",pt:"camadas",nl:"lagen"},
+ reprint:{es:"Imprimir de nuevo",en:"Print again",fr:"Réimprimer",de:"Erneut drucken",it:"Stampa di nuovo",pt:"Imprimir novamente",nl:"Opnieuw printen"},
+ adminOnly:{es:"Solo un administrador puede volver a imprimir.",en:"Only an administrator can print again.",fr:"Seul un administrateur peut réimprimer.",de:"Nur ein Administrator kann erneut drucken.",it:"Solo un amministratore può stampare di nuovo.",pt:"Só um administrador pode imprimir novamente.",nl:"Alleen een beheerder kan opnieuw printen."},
+ notReady:{es:"La impresora no está lista para imprimir.",en:"The printer is not ready to print.",fr:"L’imprimante n’est pas prête à imprimer.",de:"Der Drucker ist nicht druckbereit.",it:"La stampante non è pronta a stampare.",pt:"A impressora não está pronta para imprimir.",nl:"De printer is niet klaar om te printen."},
+ missing:{es:"El archivo ya no existe en la impresora.",en:"The file no longer exists on the printer.",fr:"Le fichier n’existe plus sur l’imprimante.",de:"Die Datei existiert nicht mehr auf dem Drucker.",it:"Il file non esiste più sulla stampante.",pt:"O ficheiro já não existe na impressora.",nl:"Het bestand bestaat niet meer op de printer."},
+ confirm:{es:"¿Imprimir de nuevo «{name}»? Confirma solo si la cama está despejada y la placa está libre.",en:"Print “{name}” again? Confirm only if the bed is clear and the plate is free.",fr:"Réimprimer « {name} » ? Confirme seulement si le plateau est dégagé et libre.",de:"„{name}“ erneut drucken? Nur bestätigen, wenn das Druckbett frei und leer ist.",it:"Stampare di nuovo «{name}»? Conferma solo se il piano è libero e sgombro.",pt:"Imprimir novamente «{name}»? Confirma apenas se a mesa estiver livre e desimpedida.",nl:"“{name}” opnieuw printen? Bevestig alleen als het bed vrij en leeg is."},
+ started:{es:"Impresión enviada a la impresora.",en:"Print sent to the printer.",fr:"Impression envoyée à l’imprimante.",de:"Druck an den Drucker gesendet.",it:"Stampa inviata alla stampante.",pt:"Impressão enviada para a impressora.",nl:"Print naar de printer gestuurd."},
+ startError:{es:"No se pudo iniciar la impresión. Revisa la impresora y el panel Ingress.",en:"The print could not start. Check the printer and Ingress panel.",fr:"Impossible de démarrer l’impression. Vérifie l’imprimante et le panneau Ingress.",de:"Druck konnte nicht starten. Prüfe Drucker und Ingress-Panel.",it:"Impossibile avviare la stampa. Controlla stampante e pannello Ingress.",pt:"Não foi possível iniciar a impressão. Verifica a impressora e o painel Ingress.",nl:"Print kon niet starten. Controleer printer en Ingress-paneel."},
+ required:{es:"Necesita",en:"Needs",fr:"Requiert",de:"Benötigt",it:"Richiede",pt:"Precisa",nl:"Nodig"},
+ current:{es:"Ahora",en:"Now",fr:"Actuel",de:"Aktuell",it:"Ora",pt:"Agora",nl:"Nu"},
+ mismatch:{es:"Revisa el filamento: material, color o gramos pueden no coincidir.",en:"Check the filament: material, colour or grams may not match.",fr:"Vérifie le filament : matière, couleur ou grammes peuvent différer.",de:"Filament prüfen: Material, Farbe oder Gramm können abweichen.",it:"Controlla il filamento: materiale, colore o grammi possono non corrispondere.",pt:"Verifica o filamento: material, cor ou gramas podem não coincidir.",nl:"Controleer het filament: materiaal, kleur of gram kan afwijken."},
+ show:{es:"Mostrar",en:"Show",fr:"Afficher",de:"Anzeigen",it:"Mostra",pt:"Mostrar",nl:"Tonen"},
+ more:{es:"Seguir",en:"Show more",fr:"Voir plus",de:"Mehr anzeigen",it:"Mostra altro",pt:"Mostrar mais",nl:"Meer tonen"},
+ showing:{es:"{shown} de {total}",en:"{shown} of {total}",fr:"{shown} sur {total}",de:"{shown} von {total}",it:"{shown} di {total}",pt:"{shown} de {total}",nl:"{shown} van {total}"},
+ missingFilament:{es:"Falta",en:"Missing",fr:"Manquant",de:"Fehlt",it:"Mancante",pt:"Falta",nl:"Ontbreekt"},
+ close:{es:"Cerrar",en:"Close",fr:"Fermer",de:"Schließen",it:"Chiudi",pt:"Fechar",nl:"Sluiten"}
+};
+function snapmakerHistoryText(key,lang){const e=SNAPMAKER_HISTORY_I18N[key]||{};return e[lang]||e.en||e.es||key;}
+const SNAPMAKER_PLATE_I18N={
+ toggle:{es:"Mostrar mapa de placa",en:"Show build-plate map",fr:"Afficher la carte du plateau",de:"Druckbett-Karte anzeigen",it:"Mostra mappa del piano",pt:"Mostrar mapa da mesa",nl:"Bouwplaatkaart tonen"},
+ loading:{es:"Cargando mapa de placa…",en:"Loading build-plate map…",fr:"Chargement de la carte du plateau…",de:"Druckbett-Karte wird geladen…",it:"Caricamento mappa del piano…",pt:"A carregar mapa da mesa…",nl:"Bouwplaatkaart laden…"},
+ error:{es:"No se pudo cargar el mapa de placa. Revisa el panel Ingress.",en:"The build-plate map could not load. Check the Ingress panel.",fr:"Impossible de charger la carte du plateau. Vérifie le panneau Ingress.",de:"Druckbett-Karte konnte nicht laden. Prüfe das Ingress-Panel.",it:"Impossibile caricare la mappa del piano. Controlla il pannello Ingress.",pt:"Não foi possível carregar o mapa da mesa. Verifica o painel Ingress.",nl:"Bouwplaatkaart kon niet laden. Controleer het Ingress-paneel."},
+ unavailable:{es:"Mapa de placa no disponible sin panel Ingress de la impresora.",en:"Build-plate map is unavailable without a printer Ingress panel.",fr:"Carte du plateau indisponible sans panneau Ingress de l’imprimante.",de:"Druckbett-Karte ohne Ingress-Panel des Druckers nicht verfügbar.",it:"Mappa del piano non disponibile senza pannello Ingress della stampante.",pt:"Mapa da mesa indisponível sem painel Ingress da impressora.",nl:"Bouwplaatkaart niet beschikbaar zonder Ingress-paneel van de printer."},
+ empty:{es:"Sin objetos etiquetados en el trabajo actual. El mapa aparece cuando el G-code lleva objetos.",en:"No labelled objects in the current job. The map appears when the G-code carries objects.",fr:"Aucun objet étiqueté dans le travail actuel. La carte apparaît quand le G-code contient des objets.",de:"Keine beschrifteten Objekte im aktuellen Auftrag. Die Karte erscheint, wenn der G-Code Objekte enthält.",it:"Nessun oggetto etichettato nel lavoro attuale. La mappa appare quando il G-code contiene oggetti.",pt:"Sem objetos etiquetados no trabalho atual. O mapa aparece quando o G-code tem objetos.",nl:"Geen gelabelde objecten in de huidige opdracht. De kaart verschijnt als de G-code objecten bevat."},
+ current:{es:"Imprimiendo ahora",en:"Printing now",fr:"Impression en cours",de:"Wird gedruckt",it:"Stampa in corso",pt:"A imprimir agora",nl:"Nu aan het printen"},
+ other:{es:"Otras piezas",en:"Other parts",fr:"Autres pièces",de:"Andere Teile",it:"Altre parti",pt:"Outras peças",nl:"Andere delen"},
+ excluded:{es:"Excluida",en:"Excluded",fr:"Exclue",de:"Ausgeschlossen",it:"Esclusa",pt:"Excluída",nl:"Uitgesloten"},
+ nozzle:{es:"Boquilla",en:"Nozzle",fr:"Buse",de:"Düse",it:"Ugello",pt:"Bico",nl:"Nozzle"},
+ front:{es:"Frente",en:"Front",fr:"Avant",de:"Vorne",it:"Fronte",pt:"Frente",nl:"Voorkant"},
+ layer:{es:"Capa",en:"Layer",fr:"Couche",de:"Schicht",it:"Strato",pt:"Camada",nl:"Laag"},
+ objects:{es:"objetos",en:"objects",fr:"objets",de:"Objekte",it:"oggetti",pt:"objetos",nl:"objecten"},
+ printing:{es:"Imprimiendo",en:"Printing",fr:"Impression",de:"Druckt",it:"Stampa",pt:"A imprimir",nl:"Printen"},
+ paused:{es:"En pausa",en:"Paused",fr:"En pause",de:"Pausiert",it:"In pausa",pt:"Em pausa",nl:"Gepauzeerd"},
+ standby:{es:"En espera",en:"Standby",fr:"En attente",de:"Bereit",it:"In attesa",pt:"Em espera",nl:"Stand-by"},
+ complete:{es:"Completado",en:"Completed",fr:"Terminé",de:"Abgeschlossen",it:"Completato",pt:"Concluído",nl:"Voltooid"},
+ cancelled:{es:"Cancelado",en:"Cancelled",fr:"Annulé",de:"Abgebrochen",it:"Annullato",pt:"Cancelado",nl:"Geannuleerd"},
+ tapObject:{es:"Toca una pieza para verla o cancelarla.",en:"Tap a part to view or cancel it.",fr:"Touche une pièce pour la voir ou l’annuler.",de:"Tippe auf ein Teil, um es anzusehen oder abzubrechen.",it:"Tocca una parte per vederla o annullarla.",pt:"Toca numa peça para a ver ou cancelar.",nl:"Tik op een deel om het te bekijken of te annuleren."},
+ cancelObject:{es:"Cancelar objeto",en:"Cancel object",fr:"Annuler l’objet",de:"Objekt abbrechen",it:"Annulla oggetto",pt:"Cancelar objeto",nl:"Object annuleren"},
+ close:{es:"Cerrar",en:"Close",fr:"Fermer",de:"Schließen",it:"Chiudi",pt:"Fechar",nl:"Sluiten"},
+ adminOnly:{es:"Solo un administrador puede cancelar un objeto.",en:"Only an administrator can cancel an object.",fr:"Seul un administrateur peut annuler un objet.",de:"Nur ein Administrator kann ein Objekt abbrechen.",it:"Solo un amministratore può annullare un oggetto.",pt:"Só um administrador pode cancelar um objeto.",nl:"Alleen een beheerder kan een object annuleren."},
+ onlyPrinting:{es:"Solo se puede cancelar un objeto mientras se imprime.",en:"An object can only be cancelled while printing.",fr:"Un objet ne peut être annulé que pendant l’impression.",de:"Ein Objekt kann nur während des Drucks abgebrochen werden.",it:"Un oggetto si può annullare solo durante la stampa.",pt:"Um objeto só pode ser cancelado durante a impressão.",nl:"Een object kan alleen tijdens het printen worden geannuleerd."},
+ currentObject:{es:"Es la pieza que se está imprimiendo ahora; no se puede cancelar.",en:"This is the part printing now; it cannot be cancelled.",fr:"C’est la pièce en cours d’impression ; elle ne peut pas être annulée.",de:"Dieses Teil wird gerade gedruckt; es kann nicht abgebrochen werden.",it:"È la parte in stampa ora; non si può annullare.",pt:"É a peça que está a imprimir agora; não pode ser cancelada.",nl:"Dit deel wordt nu geprint; het kan niet worden geannuleerd."},
+ onlyObject:{es:"Es la única pieza que queda; cancela la impresión completa si quieres pararla.",en:"It is the only part left; cancel the whole print if you want to stop it.",fr:"C’est la seule pièce restante ; annule toute l’impression pour l’arrêter.",de:"Es ist das einzige verbleibende Teil; brich den ganzen Druck ab, um ihn zu stoppen.",it:"È l’unica parte rimasta; annulla tutta la stampa per fermarla.",pt:"É a única peça que resta; cancela a impressão completa para a parar.",nl:"Het is het enige resterende deel; annuleer de hele print om te stoppen."},
+ alreadyExcluded:{es:"Esta pieza ya está cancelada.",en:"This part is already cancelled.",fr:"Cette pièce est déjà annulée.",de:"Dieses Teil ist bereits abgebrochen.",it:"Questa parte è già annullata.",pt:"Esta peça já está cancelada.",nl:"Dit deel is al geannuleerd."},
+ unknownObject:{es:"Ese objeto ya no está en el trabajo actual.",en:"That object is no longer in the current job.",fr:"Cet objet n’est plus dans le travail actuel.",de:"Dieses Objekt ist nicht mehr im aktuellen Auftrag.",it:"Quell’oggetto non è più nel lavoro attuale.",pt:"Esse objeto já não está no trabalho atual.",nl:"Dat object zit niet meer in de huidige opdracht."},
+ unsafeName:{es:"El nombre de este objeto no se puede enviar de forma segura.",en:"This object name cannot be sent safely.",fr:"Le nom de cet objet ne peut pas être envoyé en sécurité.",de:"Dieser Objektname kann nicht sicher gesendet werden.",it:"Il nome di questo oggetto non si può inviare in sicurezza.",pt:"O nome deste objeto não pode ser enviado em segurança.",nl:"Deze objectnaam kan niet veilig worden verzonden."},
+ confirmCancel:{es:"¿Cancelar «{name}»? Dejará de imprimirse en esta impresión y no se puede deshacer.",en:"Cancel “{name}”? It will stop printing in this job and it cannot be undone.",fr:"Annuler « {name} » ? Elle ne sera plus imprimée dans ce travail et c’est irréversible.",de:"„{name}“ abbrechen? Es wird in diesem Auftrag nicht mehr gedruckt und lässt sich nicht rückgängig machen.",it:"Annullare «{name}»? Non verrà più stampata in questo lavoro e non si può annullare l’operazione.",pt:"Cancelar «{name}»? Deixará de ser impressa neste trabalho e não pode ser anulado.",nl:"“{name}” annuleren? Het wordt in deze opdracht niet meer geprint en dit kan niet ongedaan worden gemaakt."},
+ cancelDone:{es:"Objeto cancelado: «{name}» ya no se imprimirá.",en:"Object cancelled: “{name}” will no longer print.",fr:"Objet annulé : « {name} » ne sera plus imprimé.",de:"Objekt abgebrochen: „{name}“ wird nicht mehr gedruckt.",it:"Oggetto annullato: «{name}» non verrà più stampato.",pt:"Objeto cancelado: «{name}» já não será impresso.",nl:"Object geannuleerd: “{name}” wordt niet meer geprint."},
+ cancelError:{es:"No se pudo cancelar el objeto. Revisa la impresora y el panel Ingress.",en:"The object could not be cancelled. Check the printer and Ingress panel.",fr:"Impossible d’annuler l’objet. Vérifie l’imprimante et le panneau Ingress.",de:"Objekt konnte nicht abgebrochen werden. Prüfe Drucker und Ingress-Panel.",it:"Impossibile annullare l’oggetto. Controlla stampante e pannello Ingress.",pt:"Não foi possível cancelar o objeto. Verifica a impressora e o painel Ingress.",nl:"Object kon niet worden geannuleerd. Controleer printer en Ingress-paneel."}
+};
+function snapmakerPlateText(key,lang){const e=SNAPMAKER_PLATE_I18N[key]||{};return e[lang]||e.en||e.es||key;}
+const SNAPMAKER_TIMELAPSE_I18N={
+ toggle:{es:"Mostrar timelapses",en:"Show timelapses",fr:"Afficher les timelapses",de:"Zeitraffer anzeigen",it:"Mostra timelapse",pt:"Mostrar timelapses",nl:"Timelapses tonen"},
+ loading:{es:"Cargando timelapses…",en:"Loading timelapses…",fr:"Chargement des timelapses…",de:"Zeitraffer werden geladen…",it:"Caricamento timelapse…",pt:"A carregar timelapses…",nl:"Timelapses laden…"},
+ error:{es:"No se pudieron cargar los timelapses. Revisa el panel Ingress y vuelve a intentarlo.",en:"Timelapses could not load. Check the Ingress panel and try again.",fr:"Impossible de charger les timelapses. Vérifie le panneau Ingress et réessaie.",de:"Zeitraffer konnten nicht laden. Prüfe das Ingress-Panel und versuche es erneut.",it:"Impossibile caricare i timelapse. Controlla il pannello Ingress e riprova.",pt:"Não foi possível carregar os timelapses. Verifica o painel Ingress e tenta novamente.",nl:"Timelapses konden niet laden. Controleer het Ingress-paneel en probeer opnieuw."},
+ unavailable:{es:"Timelapses no disponibles sin panel Ingress de la impresora.",en:"Timelapses are unavailable without a printer Ingress panel.",fr:"Timelapses indisponibles sans panneau Ingress de l’imprimante.",de:"Zeitraffer ohne Ingress-Panel des Druckers nicht verfügbar.",it:"Timelapse non disponibili senza pannello Ingress della stampante.",pt:"Timelapses indisponíveis sem painel Ingress da impressora.",nl:"Timelapses niet beschikbaar zonder Ingress-paneel van de printer."},
+ empty:{es:"Sin timelapses todavía",en:"No timelapses yet",fr:"Aucun timelapse pour l’instant",de:"Noch keine Zeitraffer",it:"Nessun timelapse per ora",pt:"Sem timelapses ainda",nl:"Nog geen timelapses"},
+ download:{es:"Descargar",en:"Download",fr:"Télécharger",de:"Herunterladen",it:"Scarica",pt:"Transferir",nl:"Downloaden"},
+ play:{es:"Ver timelapse",en:"Watch timelapse",fr:"Voir le timelapse",de:"Zeitraffer ansehen",it:"Guarda timelapse",pt:"Ver timelapse",nl:"Timelapse bekijken"},
+ videoError:{es:"No se pudo reproducir el vídeo. Revisa el panel Ingress.",en:"The video could not play. Check the Ingress panel.",fr:"Impossible de lire la vidéo. Vérifie le panneau Ingress.",de:"Video konnte nicht abgespielt werden. Prüfe das Ingress-Panel.",it:"Impossibile riprodurre il video. Controlla il pannello Ingress.",pt:"Não foi possível reproduzir o vídeo. Verifica o painel Ingress.",nl:"Video kon niet afspelen. Controleer het Ingress-paneel."},
+ buffering:{es:"Cargando vídeo…",en:"Buffering video…",fr:"Chargement de la vidéo…",de:"Video wird gepuffert…",it:"Caricamento video…",pt:"A carregar o vídeo…",nl:"Video bufferen…"}
+};
+function snapmakerTimelapseText(key,lang){const e=SNAPMAKER_TIMELAPSE_I18N[key]||{};return e[lang]||e.en||e.es||key;}
+// v0.3.4-beta.18: progressive timelapse playback. Ivan said
+// beta.17 (download first) is better, but Ironoxx plays in real
+// time through its integration's signed range proxy. A card
+// alone cannot register that proxy, and plain MP4 streaming
+// through hass_ingress jumps, so beta.18 transmuxes in the
+// browser: Moonraker timelapse MP4s are single-track H.264 with
+// moov at the end, so the card range-fetches the tail for moov,
+// streams the file once, re-wraps complete samples as fragmented
+// MP4 (moof/mdat) and feeds MediaSource Extensions, starting
+// playback once the buffered media cannot underrun at the
+// measured download rate. Every downloaded chunk is kept, so
+// any MSE/codec/parse failure falls back to the beta.17 local
+// blob, which also serves Download. No Ironoxx dependency.
+function snapmakerMp4U32(view,offset){return view.getUint32(offset);}
+function snapmakerMp4Boxes(view,start,end){
+  const boxes=[];let offset=start;
+  while(offset+8<=end){
+    let size=view.getUint32(offset);
+    const type=String.fromCharCode(view.getUint8(offset+4),view.getUint8(offset+5),view.getUint8(offset+6),view.getUint8(offset+7));
+    let header=8;
+    if(size===1){size=Number(view.getBigUint64(offset+8));header=16;}
+    else if(size===0)size=end-offset;
+    if(size<header||offset+size>end)break;
+    boxes.push({type,offset,size,header});
+    offset+=size;
+  }
+  return boxes;
+}
+function snapmakerMp4Find(view,start,end,path){
+  let range={start,end},node=null;
+  for(const type of path){
+    node=snapmakerMp4Boxes(view,range.start,range.end).find(box=>box.type===type)||null;
+    if(!node)return null;
+    range={start:node.offset+node.header,end:node.offset+node.size};
+  }
+  return node;
+}
+function snapmakerMp4Box(type,payload){
+  const out=new Uint8Array(8+payload.length),view=new DataView(out.buffer);
+  view.setUint32(0,out.length);
+  for(let i=0;i<4;i++)view.setUint8(4+i,type.charCodeAt(i));
+  out.set(payload,8);
+  return out;
+}
+function snapmakerMp4FullBox(type,version,flags,payload){
+  const body=new Uint8Array(4+payload.length),view=new DataView(body.buffer);
+  view.setUint8(0,version);view.setUint32(0,(version<<24)|flags);
+  body.set(payload,4);
+  return snapmakerMp4Box(type,body);
+}
+function snapmakerMp4Concat(parts){
+  const total=parts.reduce((sum,part)=>sum+part.length,0),out=new Uint8Array(total);
+  let offset=0;
+  for(const part of parts){out.set(part,offset);offset+=part.length;}
+  return out;
+}
+// Parse a moov (bytes may be a tail slice; baseOffset is the
+// file offset of bytes[0] only for locating moov, sample offsets
+// inside stco/co64 are absolute file offsets). Returns null for
+// anything the transmuxer does not honestly support: multiple
+// tracks, audio, non-H.264, missing tables.
+function snapmakerParseTimelapseMp4(bytes){
+  try{
+    const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+    let moov=snapmakerMp4Find(view,0,bytes.length,["moov"]);
+    if(!moov){
+      // Tail slice starting mid-mdat: scan for a moov header
+      // whose box ends exactly at EOF.
+      for(let i=0;i+8<=bytes.length;i++){
+        if(bytes[i+4]===0x6d&&bytes[i+5]===0x6f&&bytes[i+6]===0x6f&&bytes[i+7]===0x76){
+          const size=view.getUint32(i);
+          if(size>=8&&i+size===bytes.length){moov={type:"moov",offset:i,size,header:8};break;}
+        }
+      }
+    }
+    if(!moov)return null;
+    const moovStart=moov.offset+moov.header,moovEnd=moov.offset+moov.size;
+    const traks=snapmakerMp4Boxes(view,moovStart,moovEnd).filter(box=>box.type==="trak");
+    if(traks.length!==1)return null;
+    const trak=traks[0],trakStart=trak.offset+trak.header,trakEnd=trak.offset+trak.size;
+    const raw=node=>bytes.subarray(node.offset,node.offset+node.size);
+    const find=path=>snapmakerMp4Find(view,trakStart,trakEnd,path);
+    const mvhdNode=snapmakerMp4Find(view,moovStart,moovEnd,["mvhd"]);
+    const tkhd=find(["tkhd"]),mdhd=find(["mdia","mdhd"]),hdlr=find(["mdia","hdlr"]);
+    const vmhd=find(["mdia","minf","vmhd"]),dinf=find(["mdia","minf","dinf"]);
+    const stsd=find(["mdia","minf","stbl","stsd"]);
+    const stts=find(["mdia","minf","stbl","stts"]),stsc=find(["mdia","minf","stbl","stsc"]);
+    const stsz=find(["mdia","minf","stbl","stsz"]);
+    const stco=find(["mdia","minf","stbl","stco"]),co64=find(["mdia","minf","stbl","co64"]);
+    const ctts=find(["mdia","minf","stbl","ctts"]),stss=find(["mdia","minf","stbl","stss"]);
+    if(!mvhdNode||!tkhd||!mdhd||!hdlr||!vmhd||!dinf||!stsd||!stts||!stsc||!stsz||(!stco&&!co64))return null;
+    const handler=String.fromCharCode(bytes[hdlr.offset+hdlr.header+8],bytes[hdlr.offset+hdlr.header+9],bytes[hdlr.offset+hdlr.header+10],bytes[hdlr.offset+hdlr.header+11]);
+    if(handler!=="vide")return null;
+    const avc1=snapmakerMp4Find(view,stsd.offset+stsd.header+8,stsd.offset+stsd.size,["avc1"]);
+    if(!avc1)return null;
+    const avcC=snapmakerMp4Find(view,avc1.offset+avc1.header+78,avc1.offset+avc1.size,["avcC"]);
+    if(!avcC||avcC.size<12)return null;
+    const codec="avc1."+[1,2,3].map(i=>bytes[avcC.offset+avcC.header+i].toString(16).padStart(2,"0")).join("");
+    const mvhdVersion=bytes[mvhdNode.offset+mvhdNode.header];
+    const movieTimescale=mvhdVersion===1?view.getUint32(mvhdNode.offset+mvhdNode.header+20):view.getUint32(mvhdNode.offset+mvhdNode.header+12);
+    const tkhdVersion=bytes[tkhd.offset+tkhd.header];
+    const trackId=tkhdVersion===1?view.getUint32(tkhd.offset+tkhd.header+20):view.getUint32(tkhd.offset+tkhd.header+12);
+    const mdhdVersion=bytes[mdhd.offset+mdhd.header];
+    const timescale=mdhdVersion===1?view.getUint32(mdhd.offset+mdhd.header+20):view.getUint32(mdhd.offset+mdhd.header+12);
+    const durationUnits=mdhdVersion===1?Number(view.getBigUint64(mdhd.offset+mdhd.header+24)):view.getUint32(mdhd.offset+mdhd.header+16);
+    if(!timescale||!durationUnits||!trackId)return null;
+    const durations=[];
+    for(let k=0;k<view.getUint32(stts.offset+stts.header+4);k++){
+      const count=view.getUint32(stts.offset+stts.header+8+k*8),delta=view.getUint32(stts.offset+stts.header+12+k*8);
+      for(let j=0;j<count;j++)durations.push(delta);
+    }
+    const composition=new Array(durations.length).fill(0);
+    if(ctts){
+      const version=bytes[ctts.offset+ctts.header];let index=0;
+      for(let k=0;k<view.getUint32(ctts.offset+ctts.header+4);k++){
+        const count=view.getUint32(ctts.offset+ctts.header+8+k*8);
+        const offset=version===1?view.getInt32(ctts.offset+ctts.header+12+k*8):view.getUint32(ctts.offset+ctts.header+12+k*8);
+        for(let j=0;j<count&&index<composition.length;j++)composition[index++]=offset;
+      }
+    }
+    const sync=new Set();
+    if(stss)for(let k=0;k<view.getUint32(stss.offset+stss.header+4);k++)sync.add(view.getUint32(stss.offset+stss.header+8+k*4)-1);
+    const fixedSize=view.getUint32(stsz.offset+stsz.header+4);
+    const sampleCount=view.getUint32(stsz.offset+stsz.header+8);
+    if(!sampleCount||durations.length<sampleCount)return null;
+    const sizes=[];
+    for(let k=0;k<sampleCount;k++)sizes.push(fixedSize||view.getUint32(stsz.offset+stsz.header+12+k*4));
+    const chunkOffsets=[];
+    if(stco)for(let k=0;k<view.getUint32(stco.offset+stco.header+4);k++)chunkOffsets.push(view.getUint32(stco.offset+stco.header+8+k*4));
+    else for(let k=0;k<view.getUint32(co64.offset+co64.header+4);k++)chunkOffsets.push(Number(view.getBigUint64(co64.offset+co64.header+8+k*8)));
+    const chunkMap=[];
+    for(let k=0;k<view.getUint32(stsc.offset+stsc.header+4);k++){
+      chunkMap.push({first:view.getUint32(stsc.offset+stsc.header+8+k*12),per:view.getUint32(stsc.offset+stsc.header+12+k*12)});
+    }
+    const samples=[];let index=0;
+    chunkOffsets.forEach((chunkOffset,chunkIndex)=>{
+      const per=[...chunkMap].reverse().find(entry=>entry.first<=chunkIndex+1)?.per||0;
+      let position=chunkOffset;
+      for(let j=0;j<per&&index<sampleCount;j++){
+        samples.push({offset:position,size:sizes[index],duration:durations[index],composition:composition[index],sync:!stss||sync.has(index)});
+        position+=sizes[index];index++;
+      }
+    });
+    if(samples.length!==sampleCount||samples.some(sample=>!sample.size||!sample.duration))return null;
+    const emptyTable=(type,payload)=>snapmakerMp4FullBox(type,0,0,payload);
+    const stbl=snapmakerMp4Box("stbl",snapmakerMp4Concat([
+      raw(stsd),
+      emptyTable("stts",new Uint8Array(4)),
+      emptyTable("stsc",new Uint8Array(4)),
+      emptyTable("stsz",new Uint8Array(8)),
+      emptyTable("stco",new Uint8Array(4))
+    ]));
+    const minf=snapmakerMp4Box("minf",snapmakerMp4Concat([raw(vmhd),raw(dinf),stbl]));
+    const mdia=snapmakerMp4Box("mdia",snapmakerMp4Concat([raw(mdhd),raw(hdlr),minf]));
+    const trakOut=snapmakerMp4Box("trak",snapmakerMp4Concat([raw(tkhd),mdia]));
+    const mehdPayload=new Uint8Array(4);
+    new DataView(mehdPayload.buffer).setUint32(0,Math.round(durationUnits*(movieTimescale||1000)/timescale));
+    const trexPayload=new Uint8Array(20),trexView=new DataView(trexPayload.buffer);
+    trexView.setUint32(0,trackId);trexView.setUint32(4,1);
+    const mvex=snapmakerMp4Box("mvex",snapmakerMp4Concat([
+      snapmakerMp4FullBox("mehd",0,0,mehdPayload),
+      snapmakerMp4FullBox("trex",0,0,trexPayload)
+    ]));
+    const ftyp=snapmakerMp4Box("ftyp",snapmakerMp4Concat([
+      new Uint8Array([105,115,111,109]),new Uint8Array([0,0,2,0]),new Uint8Array([105,115,111,109,105,115,111,54,97,118,99,49,109,112,52,49])
+    ]));
+    const initSegment=snapmakerMp4Concat([ftyp,snapmakerMp4Box("moov",snapmakerMp4Concat([raw(mvhdNode),trakOut,mvex]))]);
+    return {codec,mime:'video/mp4; codecs="'+codec+'"',timescale,duration:durationUnits/timescale,samples,initSegment,trackId,hasComposition:Boolean(ctts)};
+  }catch(error){return null;}
+}
+function snapmakerTimelapseFragment(meta,startIndex,sampleBytesList,sequence,decodeTime){
+  const group=meta.samples.slice(startIndex,startIndex+sampleBytesList.length);
+  const hasComposition=meta.hasComposition;
+  const trunFlags=0x000001|0x000100|0x000200|0x000400|(hasComposition?0x000800:0);
+  const entrySize=hasComposition?16:12;
+  const trunPayload=new Uint8Array(8+group.length*entrySize),trunView=new DataView(trunPayload.buffer);
+  trunView.setUint32(0,group.length);
+  group.forEach((sample,i)=>{
+    const at=8+i*entrySize;
+    trunView.setUint32(at,sample.duration);
+    trunView.setUint32(at+4,sample.size);
+    trunView.setUint32(at+8,sample.sync?0x02000000:0x01010000);
+    if(hasComposition)trunView.setInt32(at+12,sample.composition||0);
+  });
+  const tfhdPayload=new Uint8Array(4);new DataView(tfhdPayload.buffer).setUint32(0,meta.trackId);
+  const tfdtPayload=new Uint8Array(8);new DataView(tfdtPayload.buffer).setBigUint64(0,BigInt(decodeTime));
+  const mfhdPayload=new Uint8Array(4);new DataView(mfhdPayload.buffer).setUint32(0,sequence);
+  const traf=snapmakerMp4Box("traf",snapmakerMp4Concat([
+    snapmakerMp4FullBox("tfhd",0,0x020000,tfhdPayload),
+    snapmakerMp4FullBox("tfdt",1,0,tfdtPayload),
+    snapmakerMp4FullBox("trun",hasComposition?1:0,trunFlags,trunPayload)
+  ]));
+  const moof=snapmakerMp4Box("moof",snapmakerMp4Concat([snapmakerMp4FullBox("mfhd",0,0,mfhdPayload),traf]));
+  // data-offset points from the start of moof to the first sample.
+  new DataView(moof.buffer,moof.byteOffset,moof.byteLength).setInt32(moof.length-4-group.length*entrySize,moof.length+8);
+  return snapmakerMp4Concat([moof,snapmakerMp4Box("mdat",snapmakerMp4Concat(sampleBytesList))]);
+}
+// Start once the buffered media cannot underrun: at download
+// rate R and media bitrate B, playback of D seconds needs a
+// head start of D*(1-R/B) when R<B, plus a safety margin.
+function snapmakerTimelapseStartReady(bufferedSeconds,duration,downloadRate,mediaBitrate,complete){
+  if(complete)return bufferedSeconds>0;
+  if(!(bufferedSeconds>0)||!(duration>0))return false;
+  if(!(downloadRate>0)||!(mediaBitrate>0))return bufferedSeconds>=Math.min(4,duration);
+  const ratio=downloadRate/mediaBitrate;
+  const needed=ratio>=1?Math.min(2,duration):Math.min(duration,duration*(1-ratio)+1);
+  return bufferedSeconds>=needed;
+}
+
+
 function snapmakerUidTokens(value){
   if(Array.isArray(value)&&value.length&&value.every(v=>Number.isInteger(Number(v))&&Number(v)>=0&&Number(v)<=255))
     return [value.map(v=>Number(v).toString(16).padStart(2,"0")).join("").toUpperCase()];
@@ -56,6 +414,76 @@ function snapmakerUidTokens(value){
 }
 function snapmakerText(source,lang,fallback){if(lang==="es")return source;const v033=SNAPMAKER_V033_I18N[source];if(v033?.[lang])return v033[lang];const v021=SNAPMAKER_V021_I18N[source];return v021?.[lang]||CARD_I18N[lang]?.[source]||CARD_EXTRA_I18N[lang]?.[source]||CARD_EDITOR_I18N[lang]?.[source]||CARD_EDITOR_EXTRA_I18N[lang]?.[source]||fallback||v021?.en||CARD_I18N.en[source]||source;}
 function snapmakerHeadPresent(hass,config,i){const configured=config?.["tool"+i+"_head_present"];const id=configured||Object.keys(hass?.states||{}).find(x=>new RegExp("^binary_sensor\\.e"+i+"_filament(_|$)").test(x))||"";const v=id?hass?.states?.[id]?.state:"";return v==="on"?true:v==="off"?false:null;}
+// v0.3.4-beta.7: honest no-Spoolman fallback (Jason Yap's use
+// case). Lava already reports presence, material, brand, colour,
+// recommended/drying temperatures, official-spool and tag UID per
+// slot. Remaining grams are NOT taken from Lava spool_weight:
+// its semantics are not a reliable remaining weight. Configured
+// entities and Spoolman keep priority; autodetection only accepts
+// one unambiguous Lava printer group, or the group named by an
+// already configured slot entity, so several printers never mix.
+function snapmakerValidSpoolValue(value){
+  return value!==null&&value!==undefined&&String(value).trim()!==""&&
+    !["unknown","unavailable","none","null","libre"].includes(String(value).trim().toLowerCase());
+}
+function snapmakerSpoolColour(value){
+  const text=String(value||"").trim();
+  return /^#?[0-9a-fA-F]{6}$/.test(text)?(text.startsWith("#")?text:"#"+text):"";
+}
+const SNAPMAKER_LAVA_SPOOL_FIELDS=[
+  ["present","binary_sensor","filament_present"],
+  ["official","binary_sensor","official_spool"],
+  ["material","sensor","filament"],
+  ["vendor","sensor","vendor"],
+  ["color","sensor","color"],
+  ["nozzleTemp","sensor","recommended_nozzle_temperature"],
+  ["dryingTemp","sensor","drying_temperature"],
+  ["tag","sensor","tag_manufactured"]
+];
+function snapmakerLavaSpoolSuffix(hass,config,i){
+  const states=hass?.states||{};
+  const pattern=new RegExp("^(?:sensor|binary_sensor)\\.slot_"+i+"_(?:filament_present|official_spool|filament|vendor|color|recommended_nozzle_temperature|drying_temperature|tag_manufactured)_lava(_[a-z0-9_]+)?$","i");
+  const configured=new Set();
+  for(const key of ["present","material","color","vendor","tag","official","nozzle_temp","drying_temp"]){
+    const match=pattern.exec(String(config?.["tool"+i+"_"+key]||""));
+    if(match)configured.add(match[1]||"");
+  }
+  if(configured.size===1)return [...configured][0];
+  if(configured.size>1)return null;
+  const groups=new Set(Object.keys(states).map(id=>pattern.exec(id)).filter(Boolean).map(match=>match[1]||""));
+  return groups.size===1?[...groups][0]:null;
+}
+function snapmakerPrinterSpoolInfo(hass,config,i){
+  const c=config||{},states=hass?.states||{};
+  const suffix=snapmakerLavaSpoolSuffix(hass,c,i);
+  const configKeys={present:"present",official:"official",material:"material",vendor:"vendor",color:"color",nozzleTemp:"nozzle_temp",dryingTemp:"drying_temp",tag:"tag"};
+  const entities={},values={};
+  for(const [field,domain,lavaField] of SNAPMAKER_LAVA_SPOOL_FIELDS){
+    const configured=c["tool"+i+"_"+configKeys[field]];
+    const lava=suffix===null?"":domain+".slot_"+i+"_"+lavaField+"_lava"+suffix;
+    const entity=(configured&&states[configured])?configured:(lava&&states[lava])?lava:(configured||"");
+    entities[field]=entity;
+    values[field]=entity?states[entity]?.state:undefined;
+  }
+  const present=values.present==="on"?true:values.present==="off"?false:null;
+  const tagState=entities.tag?states[entities.tag]:null;
+  let uid="";
+  for(const value of [tagState?.attributes?.card_uid,tagState?.attributes?.card_uids,tagState?.attributes?.uid,values.tag]){
+    const tokens=snapmakerUidTokens(value);
+    if(tokens.length&&snapmakerValidSpoolValue(value)){uid=tokens[0];break;}
+  }
+  const number=value=>{const n=Number(value);return snapmakerValidSpoolValue(value)&&Number.isFinite(n)?n:null;};
+  return {
+    present,
+    material:snapmakerValidSpoolValue(values.material)?String(values.material).trim():"",
+    vendor:snapmakerValidSpoolValue(values.vendor)?String(values.vendor).trim():"",
+    color:snapmakerSpoolColour(values.color),
+    nozzleTemp:number(values.nozzleTemp),
+    dryingTemp:number(values.dryingTemp),
+    official:values.official==="on"?true:values.official==="off"?false:null,
+    uid,entities
+  };
+}
 // v0.3.3-beta.10: chamber-light halo strength in 4 degrees from
 // the real brightness of the configured light entity. Off or
 // unavailable means no halo (never invented); on without a
@@ -211,6 +639,17 @@ function snapmakerIngressTouchCandidates(hass){
   }
   return out;
 }
+function snapmakerControllableScreenEnabled(config,hass){
+  const c=config||{};
+  if(c.show_controllable_screen===false||c.show_ingress_touch_screen===false)return false;
+  if(c.show_controllable_screen===true||c.show_ingress_touch_screen===true)return true;
+  // Beta.8: controllable screen is the default whenever a saved
+  // Ingress route exists or exactly one printer panel is detected.
+  // Explicit false above still parks it and keeps the GUI camera.
+  const raw=String(c.touch_screen_url||"").trim();
+  if(/^\/[A-Za-z0-9._~!$&'()*+,;=:@%/-]*$/.test(raw)&&!raw.startsWith("//"))return true;
+  return snapmakerIngressTouchCandidates(hass).length===1;
+}
 function snapmakerGuiCameraCandidates(hass){
   return Object.entries(hass?.states||{})
     .filter(([id,state])=>id.startsWith("camera.")&&/gui/i.test(id+" "+(state?.attributes?.friendly_name||""))&&/snapmaker|\bu1\b|printer|impresora/i.test(id+" "+(state?.attributes?.friendly_name||"")))
@@ -229,6 +668,8 @@ class SnapmakerU1Card extends HTMLElement {
   get preview(){return this._inEditorPreview===true;}
   setConfig(config) {
     this.config = { ...DEFAULTS, ...config };
+    this._controlArmedUntil=0;
+    this._screenSource=undefined;
     this._previewOpen=undefined;
     this._cameraZoomOpen=false;
     this.attachShadowOnce();
@@ -245,7 +686,7 @@ class SnapmakerU1Card extends HTMLElement {
     if(c.show_spoolman_inventory===true)for(const id of Object.keys(hass.states))if(/^sensor\.spoolman_spool_\d+(?:_color_hex|_filament_name|_vendor)?$/.test(id))ids.add(id);
     // Beta.22: tag UID / Spoolman identity and the open spool
     // properties panel must refresh with real HA data.
-    for(const id of Object.keys(hass.states))if(/^sensor\.spoolman_spool_\d+(?:_(?:extra_card_uids|filament_name|vendor|material|color_hex|location|lot_nr|comment|price))?$/.test(id)||/^sensor\.slot_[0-3]_tag/.test(id))ids.add(id);
+    for(const id of Object.keys(hass.states))if(/^sensor\.spoolman_spool_\d+(?:_(?:extra_card_uids|filament_name|vendor|material|color_hex|location|lot_nr|comment|price))?$/.test(id)||/^(?:sensor|binary_sensor)\.slot_[0-3]_(?:filament_present|official_spool|filament|vendor|color|recommended_nozzle_temperature|drying_temperature|tag_manufactured)_lava(?:_|$)/.test(id))ids.add(id);
     const language=cardLanguage(c,hass);
     const themeSignature=JSON.stringify([hass.themes?.darkMode,hass.themes?.theme,hass.themes?.themes?.[hass.themes?.theme]]);
     const changed=!this._lastHass||this._lastLanguage!==language||this._lastThemeSignature!==themeSignature||[...ids].some(id=>this._lastHass.states?.[id]!==hass.states?.[id]);
@@ -273,6 +714,13 @@ class SnapmakerU1Card extends HTMLElement {
     if(changed&&!this.touchScreenActive(hass))this.render();
   }
   connectedCallback() {
+    if(!this._controlVisibilityHandler){
+      this._controlVisibilityHandler=()=>{
+        if(document.hidden){this.stopControlScreenPolling?.();this.disarmControlScreen?.();}
+        else if(this.config&&this._hass)this.render();
+      };
+      document.addEventListener("visibilitychange",this._controlVisibilityHandler);
+    }
     if(!this._energyRefreshTimer)this._energyRefreshTimer=setInterval(()=>{if(this.config&&this._hass&&!this.touchScreenActive(this._hass))this.render();},10000);
     if(!this._cameraRefreshTimer)this._cameraRefreshTimer=setInterval(()=>{
       const img=this.shadowRoot?.querySelector(".camera-panel img.camera-image");
@@ -287,6 +735,9 @@ class SnapmakerU1Card extends HTMLElement {
     },2500);
   }
   disconnectedCallback() {
+    this.stopControlScreenPolling?.();this.disarmControlScreen?.();
+    if(this._controlBlobUrl){URL.revokeObjectURL(this._controlBlobUrl);this._controlBlobUrl="";}
+    if(this._controlVisibilityHandler){document.removeEventListener("visibilitychange",this._controlVisibilityHandler);this._controlVisibilityHandler=null;}
     this.cleanupTouchScreenSession();
     if(this._fullscreenRenderListener){document.removeEventListener("fullscreenchange",this._fullscreenRenderListener);this._fullscreenRenderListener=null;}
     if(this._cameraRefreshTimer){clearInterval(this._cameraRefreshTimer);this._cameraRefreshTimer=null;}
@@ -374,6 +825,60 @@ class SnapmakerU1Card extends HTMLElement {
   powerButtonVisible(powerEntity){
     return Boolean(powerEntity)&&this.config?.show_power_button!==false;
   }
+  // Print speed presets (v0.3.4-beta.1): one optional number entity
+  // (Moonraker speed factor, percent). Configured wins; otherwise a
+  // single unambiguous number.*speed_factor* in a Snapmaker config.
+  // Ambiguous or absent means no controls, never a guessed entity.
+  resolveSpeedFactorEntity(){
+    const c=this.config||{};
+    if(c.speed_factor_entity)return c.speed_factor_entity;
+    const states=this._hass?.states||{};
+    const configured=Object.values(c).filter(v=>typeof v==="string");
+    if(!configured.some(v=>/snapmaker|lava|u1_/i.test(v)))return "";
+    const matches=Object.keys(states).filter(id=>id.startsWith("number.")&&/speed_factor/.test(id));
+    const scoped=matches.filter(id=>/snapmaker|u1/.test(id));
+    if(scoped.length===1)return scoped[0];
+    return matches.length===1?matches[0]:"";
+  }
+  speedControlsHtml(lang,printing,paused,mini=false){
+    if(this.config?.show_speed_controls===false||(!printing&&!paused))return "";
+    const entity=this.resolveSpeedFactorEntity();
+    const raw=entity?this._hass?.states?.[entity]?.state:"";
+    const current=Number(raw);
+    if(!entity||!Number.isFinite(current))return "";
+    const armed=this._speedArm&&this._speedArm.until>Date.now()?this._speedArm.value:null;
+    const label=snapmakerText("Velocidad",lang,"Speed");
+    const buttons=[50,75,100].map(value=>{
+      const active=Math.abs(current-value)<0.5;
+      const confirming=armed===value;
+      const text=confirming?snapmakerText("Confirmar",lang,"Confirm")+" "+value+"%":value+"%";
+      const title=confirming?snapmakerText("Toca otra vez para confirmar",lang,"Tap again to confirm"):label+" "+value+"%";
+      return `<button type="button" class="${mini?"mini-speed-action":"speed-action"}${active?" active":""}${confirming?" confirming":""}" data-speed-value="${value}" aria-pressed="${active}" title="${this.esc(title)}" ${active&&!confirming?"disabled":""}>${text}</button>`;
+    }).join("");
+    return `<div class="${mini?"mini-speed-controls":"speed-controls"}" data-speed-entity="${this.esc(entity)}" data-speed-current="${current}"><span class="${mini?"mini-speed-label":"speed-label"}">${this.esc(label)}${[50,75,100].some(v=>Math.abs(current-v)<0.5)?"":" · "+Math.round(current)+"%"}</span><div class="${mini?"mini-speed-buttons":"speed-buttons"}">${buttons}</div></div>`;
+  }
+  bindSpeedControls(lang){
+    for(const button of this.shadowRoot.querySelectorAll("button[data-speed-value]")){
+      button.addEventListener("click",async()=>{
+        if(button.disabled||this._commandPending)return;
+        const value=Number(button.dataset.speedValue);
+        const entity=this.resolveSpeedFactorEntity();
+        if(!entity||![50,75,100].includes(value))return;
+        // Two-tap guard against accidental touches: first tap arms
+        // the preset for a few seconds, second tap applies it.
+        if(!this._speedArm||this._speedArm.value!==value||this._speedArm.until<=Date.now()){
+          this._speedArm={value,until:Date.now()+4000};
+          this.render();
+          setTimeout(()=>{if(this._speedArm?.value===value&&this._speedArm.until<=Date.now()){this._speedArm=null;if(this.isConnected)this.render();}},4100);
+          return;
+        }
+        this._speedArm=null;this._commandPending=true;button.disabled=true;
+        try{await this._hass.callService("number","set_value",{entity_id:entity,value});}
+        catch(error){console.error("Snapmaker U1 speed control failed",error);window.alert(snapmakerText("No se pudo cambiar la velocidad. Revisa la conexión de la impresora.",lang,"Could not change the speed. Check the printer connection."));}
+        finally{this._commandPending=false;if(this.isConnected)this.render();}
+      });
+    }
+  }
   // Firmware version (v0.3.2): no companion integration and no new
   // required entity. Resolution order: a configured or
   // unambiguously auto-detected firmware entity (a sensor whose
@@ -447,33 +952,55 @@ class SnapmakerU1Card extends HTMLElement {
     const value=Number(this.config?.touch_screen_aspect_ratio);
     return Number.isFinite(value)&&value>=20&&value<=200?value:60;
   }
-  // Ingress touch screen parked (v0.3.3-beta.17, Ivan's choice):
-  // the hass_ingress session never loaded reliably in his app, so
-  // the printer screen is camera-only by default. Nothing is
-  // deleted: show_ingress_touch_screen:true reactivates the
-  // selector, editor options and iframe exactly as before, and
-  // existing printer_screen_source/touch_screen_url config is
-  // kept untouched for that future.
+  // Controllable screen (v0.3.4-beta.3 prototype, Ivan's choice):
+  // snapshot + touch through the existing hass_ingress panel,
+  // no iframe. Opt-in only; the legacy parked-iframe opt-in also
+  // enables this source so saved touch config keeps working, and
+  // printer_screen_source:"touch" is read as "control".
   ingressTouchEnabled(){
-    return this.config?.show_ingress_touch_screen===true;
+    return snapmakerControllableScreenEnabled(this.config,this._hass);
   }
+  controllableScreenEnabled(){return this.ingressTouchEnabled();}
   printerScreenSource(){
-    if(!this.ingressTouchEnabled())return "camera";
-    if(this._screenSource==="camera"||this._screenSource==="touch")return this._screenSource;
-    if(this.config?.printer_screen_source==="camera")return "camera";
-    if(this.config?.printer_screen_source==="touch")return this.touchScreenUrl()?"touch":"camera";
-    // Unset: a detected/configured Ingress touch screen is the
-    // usable screen, so it wins; the block switch and the editor
-    // still offer the screen camera whenever both exist.
-    return this.touchScreenUrl()?"touch":"camera";
+    if(!this.ingressTouchEnabled()||!this.touchScreenUrl())return "camera";
+    // Only the explicit error fallback can temporarily show GUI;
+    // saved camera/touch choices migrate to controllable by default.
+    return this._screenSource==="camera"?"camera":"control";
+  }
+  controlScreenBaseUrl(){
+    const url=this.touchScreenUrl();
+    if(!url)return "";
+    return url.replace(/\/(?:snapshot|touch)\/?$/,"/").replace(/\/?$/,"/");
+  }
+  controlScreenSnapshotUrl(){const b=this.controlScreenBaseUrl();return b?b+"snapshot":"";}
+  controlScreenTouchUrl(action,x,y){
+    const b=this.controlScreenBaseUrl();if(!b)return "";
+    return b+"touch?a="+encodeURIComponent(action)+"&x="+Math.round(x)+"&y="+Math.round(y);
+  }
+  controlScreenIsAdmin(){return this._hass?.user?.is_admin===true;}
+  controlScreenArmed(){return this.controlScreenIsAdmin()&&Number(this._controlArmedUntil||0)>Date.now();}
+  controlScreenCoords(event,rect){
+    const width=Number(this._controlNaturalWidth)||480;
+    const height=Number(this._controlNaturalHeight)||320;
+    const clamp=(v,max)=>Math.max(0,Math.min(max-1,Math.round(v)));
+    return {
+      x:clamp((Number(event.clientX)-rect.left)/Math.max(1,rect.width)*width,width),
+      y:clamp((Number(event.clientY)-rect.top)/Math.max(1,rect.height)*height,height)
+    };
   }
   // Ingress session handling (beta.9, corrected after reading the
   // real addon-iframe-card and hass_ingress sources line by line):
   // beta.8 called window.__ingressSession for /api/ingress/ paths,
   // but that global is the Supervisor (hassio) session manager.
   // hass_ingress has its own: window.__haIngressSession, websocket
-  // ha-ingress/session + ha-ingress/validate_session, cookie
-  // ingress_token on path /api/ingress/. Without that cookie the
+  // ha-ingress/session + ha-ingress/validate_session, user cookie
+  // ha_ingress_session on path /api/ingress/. The panel token is
+  // separate: the panel element requests /api/ingress/<token>/...
+  // and the backend redirects to the named panel path while
+  // setting its ingress_token cookie. Beta.4 fetched the named
+  // path directly and wrote the user session into ingress_token,
+  // so Android got the panel redirect HTML instead of the PNG.
+  // Without the user cookie the
   // backend redirects the iframe to the panel route and the frame
   // sits on the HA "Loading..." splash (Ivan, mobile, beta.8).
   // addon-iframe-card itself does NOT create a session for
@@ -490,6 +1017,79 @@ class SnapmakerU1Card extends HTMLElement {
     if(/^\/api\/hassio_ingress\//.test(url||""))return "hassio";
     if(/^\/api\/ingress\//.test(url||""))return "ingress";
     return "";
+  }
+  haIngressPanelToken(url){
+    const match=String(url||"").match(/^\/api\/ingress\/([A-Za-z0-9_-]+)\/(.*)$/);
+    if(!match)return "";
+    const slug=match[1];
+    const rawPanels=this._hass?.panels;
+    const panels=Array.isArray(rawPanels)
+      ?rawPanels.map(panel=>[panel?.url_path,panel])
+      :rawPanels&&typeof rawPanels.entries==="function"&&typeof rawPanels.get==="function"?[...rawPanels.entries()]
+      :Object.entries(rawPanels||{});
+    const tokenOf=config=>{
+      const token=config?.token;
+      const value=typeof token==="string"?token:token?.value;
+      // hass_ingress dynamic tokens are base64url and normally end
+      // in "=" padding. Keep the segment exactly as the panel
+      // element sends it; percent-encoding the padding is not
+      // part of that mechanism.
+      return typeof value==="string"&&/^[A-Za-z0-9_-]+={0,2}$/.test(value)?value:"";
+    };
+    const findToken=(value,depth=0)=>{
+      if(!value||typeof value!=="object"||depth>6)return "";
+      const direct=tokenOf(value);
+      if(direct)return direct;
+      for(const child of Object.values(value)){
+        const token=findToken(child,depth+1);
+        if(token)return token;
+      }
+      return "";
+    };
+    const visit=(key,panel,depth=0)=>{
+      if(!panel||typeof panel!=="object"||depth>3)return "";
+      const urlPath=String(panel.url_path||key||"").trim().replace(/^\/+|\/+$/g,"");
+      const config=(panel.config&&typeof panel.config==="object")?panel.config:{};
+      if(urlPath.split("/")[0]===slug||String(key||"")===slug){
+        const token=findToken(config);
+        if(token)return token;
+      }
+      const children=config.children||panel.children||{};
+      const entries=Array.isArray(children)?children.map(child=>[child?.url_path,child])
+        :children&&typeof children.entries==="function"&&typeof children.get==="function"?[...children.entries()]:Object.entries(children);
+      for(const [childKey,child] of entries){
+        const token=visit(childKey,child,depth+1);
+        if(token)return token;
+      }
+      return "";
+    };
+    for(const [key,panel] of panels){
+      const token=visit(key,panel);
+      if(token)return token;
+    }
+    return "";
+  }
+  clearLegacyHaIngressTokenCookie(){
+    if(this._legacyIngressCookieCleared)return;
+    this._legacyIngressCookieCleared=true;
+    // Beta.4 wrote the user session into ingress_token on the
+    // broad /api/ingress/ path. The real panel cookie uses the
+    // same name on /api/ingress/<panel>/; browsers send both and
+    // the server cookie parser keeps the last (broad, wrong) one,
+    // so beta.5 still redirected to the panel instead of PNG.
+    // Expire only the broad legacy cookie; the panel cookie on
+    // its longer path is a different cookie and stays intact.
+    document.cookie="ingress_token=;path=/api/ingress/;Max-Age=0;SameSite=Strict"+(location.protocol==="https:"?";Secure":"");
+  }
+  // Internal fetch URL only: never render, store or log the panel
+  // token. Resolved fresh from hass.panels so hourly rotation is
+  // picked up. Named-path fallback keeps working when the panel
+  // cookie already exists from opening the sidebar panel.
+  haIngressFetchUrl(url){
+    const match=String(url||"").match(/^\/api\/ingress\/([A-Za-z0-9_-]+)\/(.*)$/);
+    if(!match)return url;
+    const token=this.haIngressPanelToken(url);
+    return token?"/api/ingress/"+token+"/"+match[2]:url;
   }
   setHassioIngressCookie(session){
     document.cookie="ingress_session="+session+";path=/api/hassio_ingress/;SameSite=Strict"+(location.protocol==="https:"?";Secure":"");
@@ -526,12 +1126,15 @@ class SnapmakerU1Card extends HTMLElement {
     return session;
   }
   setHaIngressCookie(session){
-    document.cookie="ingress_token="+session+";path=/api/ingress/;SameSite=Strict"+(location.protocol==="https:"?";Secure":"");
+    document.cookie="ha_ingress_session="+session+";path=/api/ingress/;SameSite=Strict"+(location.protocol==="https:"?";Secure":"");
   }
-  async createHaIngressSession(){
+  async createHaIngressSession(force=false){
     // Prefer hass_ingress' own helper when its entrypoint has
     // loaded; it sets the same cookie and keeps it validated.
-    if(window.__haIngressSession?.init){
+    // A forced refresh (history retry after a transient failure)
+    // asks the backend for a brand-new session instead, so a
+    // stale cookie cannot be handed back by the helper.
+    if(!force&&window.__haIngressSession?.init){
       const ok=await window.__haIngressSession.init(this._hass);
       if(ok)return window.__haIngressSession.session||"";
     }
@@ -589,82 +1192,1242 @@ class SnapmakerU1Card extends HTMLElement {
     this._ingressSessionHeld=false;
     this._touchScreenPreparedUrl="";
   }
-  async prepareTouchScreenFrame(frame,url,lang){
-    if(!frame||!url||frame.src)return;
-    if(this._touchScreenPreparingUrl===url)return;
-    this._touchScreenPreparingUrl=url;
-    try{
-      const kind=this.ingressKind(url);
-      if(kind==="hassio")await this.createHassioIngressSession();
-      else if(kind==="ingress")await this.prepareIngressPanel(url);
-      if(this._touchScreenPreparingUrl!==url||!frame.isConnected&&frame.dataset?.touchSrc!==url)return;
-      frame.src=url;
-      this._touchScreenPreparedUrl=url;
-      if(kind){
-        if(this._ingressKeepAliveTimer)clearInterval(this._ingressKeepAliveTimer);
-        this._ingressKeepAliveTimer=setInterval(async()=>{
-          try{
-            if(kind==="hassio")await this.validateHassioIngressSession();
-            else await this.validateHaIngressSession();
-          }catch(error){}
-        },60000);
-        const connection=this._hass?.connection;
-        if(connection?.addEventListener&&connection!==this._ingressConnection){
-          this._ingressConnection=connection;
-          this._ingressReconnectHandler=async()=>{
-            try{
-              if(kind==="hassio")await this.validateHassioIngressSession();
-              else await this.prepareIngressPanel(url);
-            }catch(error){}
-            const current=this.shadowRoot?.querySelector("iframe[data-touch-src]");
-            if(current?.src)current.src=current.src;
-          };
-          connection.addEventListener("ready",this._ingressReconnectHandler);
-        }
-      }
-    }catch(error){
-      console.error("Snapmaker U1 Ingress touch screen failed to load",error?.code||error?.message||error);
-      const message=snapmakerText("No se pudo cargar la pantalla táctil Ingress. Revisa el panel Ingress y vuelve a intentarlo.",lang,"The Ingress touch screen could not load. Check the Ingress panel and try again.");
-      const note=document.createElement("p");
-      note.className="touch-screen-error";note.textContent=message;
-      frame.replaceWith(note);
-    }finally{
-      if(this._touchScreenPreparingUrl===url)this._touchScreenPreparingUrl="";
+  stopControlScreenPolling(){
+    this._controlPollGeneration=(this._controlPollGeneration||0)+1;
+    if(this._controlPollTimer){clearTimeout(this._controlPollTimer);this._controlPollTimer=null;}
+    this._controlPollingUrl="";
+  }
+  disarmControlScreen(){
+    this._controlArmedUntil=0;
+    if(this._controlArmTimer){clearTimeout(this._controlArmTimer);this._controlArmTimer=null;}
+    this.syncControlScreenUi();
+  }
+  syncControlScreenUi(){
+    const root=this.shadowRoot;if(!root?.querySelector)return;
+    const armed=this.controlScreenArmed();
+    const button=root.querySelector("[data-control-arm]");
+    if(button){button.classList?.toggle?.("active",armed);button.setAttribute?.("aria-pressed",String(armed));}
+    const status=root.querySelector("[data-control-status]");
+    if(status&&this._controlLang)status.textContent=snapmakerScreenText(armed?"active":"locked",this._controlLang);
+    const stage=root.querySelector("[data-control-stage]");
+    stage?.classList?.toggle?.("armed",armed);
+  }
+  armControlScreen(lang){
+    if(!this.controlScreenIsAdmin())return false;
+    if(this.controlScreenArmed()){this.disarmControlScreen();return false;}
+    this._controlLang=lang;
+    this._controlArmedUntil=Date.now()+60000;
+    if(this._controlArmTimer)clearTimeout(this._controlArmTimer);
+    this._controlArmTimer=setTimeout(()=>this.disarmControlScreen(),60000);
+    this.syncControlScreenUi();
+    return true;
+  }
+  async ensureControlScreenSession(url,force=false){
+    const kind=this.ingressKind(url);
+    if(!kind)return;
+    if(kind==="ingress")this.clearLegacyHaIngressTokenCookie();
+    // Beta.12: one session creation at a time, reused for a
+    // minute. History fires its two requests in parallel and
+    // each used to create its own session; the second cookie
+    // overwrote the first mid-flight and one request failed
+    // with the panel redirect, so Ivan saw the error first and
+    // the list appear by itself on a later retry.
+    if(this._ingressSessionPromise&&this._ingressSessionKind===kind){
+      // A creation already in flight is fresh by definition;
+      // joining it is the whole point, forced or not.
+      await this._ingressSessionPromise;
+      return;
+    }else if(!force&&this._ingressSessionKind===kind
+      &&Date.now()-(this._ingressSessionReadyAt||0)<50000){
+      return;
     }
+    this._ingressSessionKind=kind;
+    this._ingressSessionPromise=(async()=>{
+      if(kind==="hassio")await this.createHassioIngressSession();
+      else await this.createHaIngressSession(force);
+      this._ingressSessionReadyAt=Date.now();
+    })();
+    try{await this._ingressSessionPromise;}
+    finally{this._ingressSessionPromise=null;}
+    if(!this._ingressKeepAliveTimer){
+      this._ingressKeepAliveTimer=setInterval(async()=>{
+        try{
+          if(kind==="hassio")await this.validateHassioIngressSession();
+          else await this.validateHaIngressSession();
+          this._ingressSessionReadyAt=Date.now();
+        }catch(error){}
+      },60000);
+    }
+  }
+  async fetchControlScreenSnapshot(url,retried=false){
+    if(this.ingressKind(url)==="ingress")this.clearLegacyHaIngressTokenCookie();
+    const headers={};
+    if(this._controlEtag)headers["If-None-Match"]=this._controlEtag;
+    const response=await fetch(this.haIngressFetchUrl(url),{credentials:"same-origin",cache:"no-store",headers});
+    const type=String(response.headers?.get?.("content-type")||"");
+    const redirectedToPanel=response.redirected&&!/\/screen\/snapshot(?:\?|$)/.test(new URL(response.url).pathname);
+    if((response.status===401||response.status===403||redirectedToPanel||type.includes("text/html"))&&!retried){
+      await this.ensureControlScreenSession(url);
+      return this.fetchControlScreenSnapshot(url,true);
+    }
+    if(response.status===304)return {unchanged:true};
+    if(!response.ok)throw new Error("snapshot HTTP "+response.status);
+    if(type&&!type.startsWith("image/"))throw new Error("snapshot not image: "+type);
+    const blob=await response.blob();
+    if(!blob?.size)throw new Error("snapshot empty");
+    this._controlEtag=response.headers?.get?.("etag")||"";
+    return {blob};
+  }
+  async pollControlScreen(url,lang,generation){
+    if(generation!==this._controlPollGeneration)return;
+    const started=Date.now();
+    try{
+      if(!this._controlSessionReadyUrl||this._controlSessionReadyUrl!==url){
+        await this.ensureControlScreenSession(url);
+        this._controlSessionReadyUrl=url;
+      }
+      const result=await this.fetchControlScreenSnapshot(url);
+      if(generation!==this._controlPollGeneration)return;
+      if(result.blob){
+        const nextUrl=URL.createObjectURL(result.blob);
+        const previous=this._controlBlobUrl;
+        this._controlBlobUrl=nextUrl;
+        const img=this.shadowRoot?.querySelector?.("[data-control-screen-img]");
+        if(img){img.src=nextUrl;img.hidden=false;}
+        const error=this.shadowRoot?.querySelector?.("[data-control-error]");
+        if(error)error.hidden=true;
+        if(previous&&previous!==nextUrl)setTimeout(()=>URL.revokeObjectURL(previous),1000);
+      }
+      this._controlError="";
+    }catch(error){
+      if(generation!==this._controlPollGeneration)return;
+      this._controlSessionReadyUrl="";
+      this._controlError=String(error?.message||error);
+      const box=this.shadowRoot?.querySelector?.("[data-control-error]");
+      if(box){box.hidden=false;const text=box.querySelector("[data-control-error-text]");if(text)text.textContent=snapmakerScreenText("error",lang);}
+      console.error("Snapmaker U1 controllable screen snapshot failed",this._controlError);
+    }
+    if(generation!==this._controlPollGeneration)return;
+    const fast=Number(this._controlFastUntil||0)>Date.now();
+    const delay=Math.max(50,(fast?200:700)-(Date.now()-started));
+    this._controlPollTimer=setTimeout(()=>this.pollControlScreen(url,lang,generation),delay);
+  }
+  startControlScreenPolling(url,lang){
+    if(!url)return;
+    this._controlLang=lang;
+    if(this._controlPollingUrl===url&&this._controlPollTimer)return;
+    this.stopControlScreenPolling();
+    this._controlPollingUrl=url;
+    const generation=this._controlPollGeneration;
+    this.pollControlScreen(url,lang,generation);
+  }
+  async sendControlTouch(action,coords,lang){
+    if(!this.controlScreenArmed())return false;
+    const url=this.controlScreenTouchUrl(action,coords.x,coords.y);
+    if(!url)return false;
+    const run=async()=>{
+      if(this.ingressKind(url)==="ingress")this.clearLegacyHaIngressTokenCookie();
+      let response=await fetch(this.haIngressFetchUrl(url),{method:"POST",credentials:"same-origin",cache:"no-store",keepalive:true});
+      if(response.status===401||response.status===403){
+        await this.ensureControlScreenSession(url);
+        response=await fetch(this.haIngressFetchUrl(url),{method:"POST",credentials:"same-origin",cache:"no-store",keepalive:true});
+      }
+      if(!response.ok)throw new Error("touch HTTP "+response.status);
+      this._controlFastUntil=Date.now()+4000;
+      return true;
+    };
+    this._controlTouchQueue=(this._controlTouchQueue||Promise.resolve()).then(run,run);
+    try{return await this._controlTouchQueue;}
+    catch(error){
+      console.error("Snapmaker U1 controllable screen touch failed",error?.message||error);
+      this.disarmControlScreen();
+      const box=this.shadowRoot?.querySelector?.("[data-control-error]");
+      if(box){box.hidden=false;const text=box.querySelector("[data-control-error-text]");if(text)text.textContent=snapmakerScreenText("touchError",lang);}
+      return false;
+    }
+  }
+  bindControlScreen(lang){
+    const root=this.shadowRoot;if(!root?.querySelector)return;
+    const stage=root.querySelector("[data-control-stage]");
+    if(!stage){this.stopControlScreenPolling();this.disarmControlScreen();return;}
+    const section=stage.closest?.(".u1-block");
+    const visible=!this.preview&&!section?.classList?.contains("collapsed")&&!(typeof document!=="undefined"&&document.hidden);
+    if(!visible){this.stopControlScreenPolling();this.disarmControlScreen();return;}
+    this._controlLang=lang;
+    this.startControlScreenPolling(stage.dataset.controlSnapshotUrl,lang);
+    const arm=root.querySelector("[data-control-arm]");
+    arm?.addEventListener("click",()=>this.armControlScreen(lang));
+    const img=root.querySelector("[data-control-screen-img]");
+    if(img){
+      if(this._controlBlobUrl&&!img.src)img.src=this._controlBlobUrl;
+      img.addEventListener("load",()=>{
+        if(img.naturalWidth)this._controlNaturalWidth=img.naturalWidth;
+        if(img.naturalHeight)this._controlNaturalHeight=img.naturalHeight;
+      });
+    }
+    let pointerId=null,lastMove=0;
+    const coordsFor=event=>this.controlScreenCoords(event,stage.getBoundingClientRect());
+    stage.addEventListener("pointerdown",event=>{
+      if(!this.controlScreenArmed()||pointerId!==null)return;
+      event.preventDefault();pointerId=event.pointerId;
+      stage.setPointerCapture?.(pointerId);
+      this.sendControlTouch("down",coordsFor(event),lang);
+    });
+    stage.addEventListener("pointermove",event=>{
+      if(!this.controlScreenArmed()||pointerId!==event.pointerId)return;
+      const now=Date.now();if(now-lastMove<50)return;lastMove=now;
+      event.preventDefault();
+      this.sendControlTouch("move",coordsFor(event),lang);
+    });
+    const finish=event=>{
+      if(pointerId!==event.pointerId)return;
+      pointerId=null;
+      if(this.controlScreenArmed())this.sendControlTouch("up",coordsFor(event),lang);
+    };
+    stage.addEventListener("pointerup",finish);
+    stage.addEventListener("pointercancel",finish);
+    this.syncControlScreenUi();
   }
   touchScreenHtml(lang,powerState,guiCameraUrl){
     const url=this.ingressTouchEnabled()?this.touchScreenUrl():"";
     const source=this.printerScreenSource();
-    const showTouch=source==="touch"&&url;
+    const showControl=source==="control"&&url;
     if(!url&&!guiCameraUrl)return "";
-    if(powerState==="off"&&showTouch){
-      const message=snapmakerText("La pantalla táctil no está disponible con la impresora apagada",lang,"The touch screen is not available while the printer is powered off");
-      return `<div class="gui-screen touch-screen touch-screen-off">${this.screenSourceSwitchHtml(lang,source,url,guiCameraUrl)}<p>${this.esc(message)}</p></div>`;
+    if(powerState==="off"&&showControl){
+      return `<div class="gui-screen touch-screen touch-screen-off"><p>${this.esc(snapmakerScreenText("off",lang))}</p></div>`;
     }
-    if(showTouch){
-      const label=snapmakerText("Pantalla táctil",lang,"Touch screen");
-      // data-touch-src, not src: the iframe only loads once its
-      // block is expanded (lazy), wired after blocks assemble.
-      return `<div class="gui-screen touch-screen">${this.screenSourceSwitchHtml(lang,source,url,guiCameraUrl)}<iframe data-touch-src="${this.esc(url)}" title="${this.esc(label)}" allow="fullscreen" style="aspect-ratio:100/${this.touchScreenAspectRatio()}"></iframe></div>`;
+    if(showControl){
+      const admin=this.controlScreenIsAdmin();
+      const armed=this.controlScreenArmed();
+      const label=snapmakerScreenText("control",lang);
+      const snapshot=this.controlScreenSnapshotUrl();
+      return `<div class="gui-screen touch-screen control-screen"><div class="control-toolbar">${admin?`<button type="button" data-control-arm class="${armed?"active":""}" aria-pressed="${armed}" title="${this.esc(snapmakerScreenText("arm",lang))}"><ha-icon icon="mdi:gesture-tap"></ha-icon><span>${this.esc(snapmakerScreenText("arm",lang))}</span></button>`:""}<span data-control-status role="status">${this.esc(snapmakerScreenText(armed?"active":"locked",lang))}</span></div>${admin?"":`<p class="control-note">${this.esc(snapmakerScreenText("adminOnly",lang))}</p>`}<div class="control-stage ${armed?"armed":""}" data-control-stage data-control-snapshot-url="${this.esc(snapshot)}"><img data-control-screen-img alt="${this.esc(label)}" draggable="false" ${this._controlBlobUrl?`src="${this.esc(this._controlBlobUrl)}"`:"hidden"}></div><div class="control-error" data-control-error ${this._controlError?"":"hidden"}><p data-control-error-text>${this.esc(snapmakerScreenText("error",lang))}</p>${guiCameraUrl?`<button type="button" data-screen-source="camera">${this.esc(snapmakerScreenText("fallback",lang))}</button>`:""}</div></div>`;
     }
     if(!guiCameraUrl)return "";
-    return `<div class="gui-screen">${this.screenSourceSwitchHtml(lang,source,url,guiCameraUrl)}<img src="${this.esc(guiCameraUrl)}" alt="Snapmaker U1 GUI" loading="lazy" style="display:block;width:100%;height:auto;max-height:400px;object-fit:contain;margin-top:10px;border-radius:8px"></div>`;
+    return `<div class="gui-screen"><img src="${this.esc(guiCameraUrl)}" alt="Snapmaker U1 GUI" loading="lazy" style="display:block;width:100%;height:auto;max-height:400px;object-fit:contain;margin-top:10px;border-radius:8px"></div>`;
   }
-  screenSourceSwitchHtml(lang,source,url,guiCameraUrl){
-    if(!url||!guiCameraUrl)return "";
-    const cameraLabel=snapmakerText("Cámara (imagen)",lang,"Camera (image)");
-    const touchLabel=snapmakerText("Pantalla táctil Ingress",lang,"Ingress touch screen");
-    return `<div class="screen-source-switch" role="group"><button type="button" data-screen-source="camera" class="${source==="camera"?"active":""}" aria-pressed="${source==="camera"}">${this.esc(cameraLabel)}</button><button type="button" data-screen-source="touch" class="${source==="touch"?"active":""}" aria-pressed="${source==="touch"}">${this.esc(touchLabel)}</button></div>`;
+
+  // History/files/reprint (beta.9). The hass_ingress panel root
+  // proxies Moonraker itself, so history, files, metadata and
+  // thumbnails are same-origin fetches and no printer address or
+  // token is rendered. Reprint is the only write: admin only,
+  // printer ready, file re-checked, explicit clear-bed confirm.
+  historyEnabled(){
+    return this.config?.show_history!==false&&this.ingressTouchEnabled()&&Boolean(this.touchScreenUrl());
+  }
+  historyBaseUrl(){
+    const url=this.touchScreenUrl();
+    if(!url)return "";
+    return url.replace(/\/screen\/?$/,"/").replace(/\/?$/,"/");
+  }
+  historyUrl(path){const b=this.historyBaseUrl();return b?b+String(path).replace(/^\//,""):"";}
+  async fetchIngress(url,options={},retried=false){
+    if(this.ingressKind(url)==="ingress")this.clearLegacyHaIngressTokenCookie();
+    const response=await fetch(this.haIngressFetchUrl(url),{credentials:"same-origin",cache:"no-store",...options});
+    const type=String(response.headers?.get?.("content-type")||"");
+    const redirectedToPanel=response.redirected&&!/\/(?:server|printer)\//.test(new URL(response.url).pathname);
+    if((response.status===401||response.status===403||redirectedToPanel||type.includes("text/html"))&&!retried){
+      await this.ensureControlScreenSession(url,true);
+      return this.fetchIngress(url,options,true);
+    }
+    return response;
+  }
+  async fetchIngressJson(path){
+    const url=this.historyUrl(path);
+    if(!url)throw new Error("history ingress missing");
+    await this.ensureControlScreenSession(url);
+    const response=await this.fetchIngress(url);
+    if(!response.ok)throw new Error("history HTTP "+response.status);
+    const data=await response.json();
+    return data?.result??data;
+  }
+  historyArray(value){
+    if(Array.isArray(value))return value;
+    return String(value??"").split(/[;,]/).map(v=>v.trim()).filter(Boolean);
+  }
+  historyMetadata(raw={}){
+    const weights=this.historyArray(raw.filament_weights).map(Number);
+    const totalWeight=Number(raw.filament_weight_total);
+    const grams=weights.some(v=>Number.isFinite(v)&&v>0)?weights.reduce((a,v)=>a+(Number.isFinite(v)?v:0),0)
+      :Number.isFinite(totalWeight)&&totalWeight>0?totalWeight:null;
+    const thumbs=Array.isArray(raw.thumbnails)?raw.thumbnails:[];
+    const thumb=[...thumbs].sort((a,b)=>(Number(a.width)||0)-(Number(b.width)||0))
+      .find(t=>Number(t.width)>=48&&t.relative_path)||thumbs.find(t=>t.relative_path);
+    return {
+      duration:Number(raw.estimated_time)||null,
+      layers:Number(raw.layer_count)||null,
+      grams,weights,
+      colors:this.historyArray(raw.filament_colors).map(v=>snapmakerSpoolColour(v)||"#808080"),
+      materials:this.historyArray(raw.filament_type||raw.filament_name),
+      thumbPath:thumb?.relative_path||"",
+      size:Number(raw.size)||null,
+      modified:Number(raw.modified)||null
+    };
+  }
+  normalizeHistoryJob(job){
+    const meta=this.historyMetadata(job?.metadata||{});
+    return {kind:"recent",filename:String(job?.filename||""),exists:job?.exists!==false,
+      status:String(job?.status||"").toLowerCase(),
+      date:Number(job?.end_time||job?.start_time)||null,
+      duration:Number(job?.print_duration||job?.total_duration)||meta.duration,
+      ...meta};
+  }
+  normalizeHistoryFile(file){
+    return {kind:"file",filename:String(file?.path||file?.filename||""),exists:true,status:"",
+      date:Number(file?.modified)||null,duration:null,layers:null,grams:null,weights:[],
+      colors:[],materials:[],thumbPath:"",size:Number(file?.size)||null,
+      modified:Number(file?.modified)||null,metadataLoaded:false};
+  }
+  async loadHistoryData(force=false){
+    if(this._historyLoading)return this._historyLoading;
+    if(this._historyData&&!force)return this._historyData;
+    this._historyError="";
+    this._historyLoading=(async()=>{
+      // Beta.12: a transient Ingress session race on expand
+      // retries here with a fresh session and growing waits,
+      // while the block keeps showing "loading". The error is
+      // only surfaced after every attempt fails.
+      const delays=Array.isArray(this._historyRetryDelays)?this._historyRetryDelays:[0,500,1200,2500];
+      let lastError=null;
+      for(let attempt=0;attempt<delays.length;attempt++){
+        if(delays[attempt])await new Promise(resolve=>setTimeout(resolve,delays[attempt]));
+        try{
+          if(attempt)await this.ensureControlScreenSession(this.historyUrl("server/history/list"),true);
+          const [history,files]=await Promise.all([
+            this.fetchIngressJson("server/history/list?limit=100&order=desc"),
+            this.fetchIngressJson("server/files/list?root=gcodes")
+          ]);
+          const jobs=Array.isArray(history?.jobs)?history.jobs:Array.isArray(history)?history:[];
+          const fileList=Array.isArray(files)?files:[];
+          this._historyData={
+            recent:jobs.map(job=>this.normalizeHistoryJob(job)).filter(item=>item.filename),
+            files:fileList.map(file=>this.normalizeHistoryFile(file)).filter(item=>item.filename)
+              .sort((a,b)=>(b.date||0)-(a.date||0))
+          };
+          this._historyError="";this._historyLoadedAt=Date.now();
+          return this._historyData;
+        }catch(error){lastError=error;}
+      }
+      throw lastError||new Error("history load failed");
+    })();
+    try{return await this._historyLoading;}
+    catch(error){this._historyError=String(error?.message||error);throw error;}
+    finally{this._historyLoading=null;}
+  }
+  async enrichHistoryFiles(items){
+    const pending=items.filter(item=>item.kind==="file"&&!item.metadataLoaded).slice(0,24);
+    await Promise.all(pending.map(async item=>{
+      try{
+        const raw=await this.fetchIngressJson("server/files/metadata?filename="+encodeURIComponent(item.filename));
+        Object.assign(item,this.historyMetadata(raw),{metadataLoaded:true,exists:true});
+      }catch(error){item.metadataLoaded=true;item.exists=false;}
+    }));
+    return pending.length;
+  }
+  historyThumbUrl(item){
+    if(!item?.thumbPath)return "";
+    const dir=item.filename.includes("/")?item.filename.slice(0,item.filename.lastIndexOf("/")+1):"";
+    const path=(dir+item.thumbPath).split("/").map(encodeURIComponent).join("/");
+    return this.historyUrl("server/files/gcodes/"+path);
+  }
+  historyFormatDuration(seconds){
+    const n=Number(seconds);if(!Number.isFinite(n)||n<=0)return "";
+    const minutes=Math.round(n/60);
+    return minutes>=60?Math.floor(minutes/60)+" h "+String(minutes%60).padStart(2,"0")+" min":minutes+" min";
+  }
+  historyFormatDate(seconds,lang){
+    const n=Number(seconds);if(!Number.isFinite(n)||n<=0)return "";
+    return new Intl.DateTimeFormat(snapmakerLocale(lang),{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(n*1000));
+  }
+  historyStatusText(status,lang){
+    if(status==="completed")return snapmakerHistoryText("completed",lang);
+    if(status==="cancelled"||status==="canceled")return snapmakerHistoryText("cancelled",lang);
+    if(status)return snapmakerHistoryText("errorStatus",lang);
+    return "";
+  }
+  historyFilteredItems(){
+    const tab=this._historyTab==="files"?"files":"recent";
+    const query=String(this._historySearch||"").trim().toLowerCase();
+    return (this._historyData?.[tab]||[]).filter(item=>!query||item.filename.toLowerCase().includes(query));
+  }
+  historyPageSize(){
+    const size=Number(this._historyPageSize);
+    return [5,10,20].includes(size)?size:5;
+  }
+  historyVisibleCount(total){
+    const count=Number(this._historyVisibleCount);
+    return Math.min(total,Number.isFinite(count)&&count>0?count:this.historyPageSize());
+  }
+  historyResetPagination(){this._historyVisibleCount=this.historyPageSize();}
+  historyItemHtml(item,index,lang){
+    const name=item.filename.split("/").pop();
+    const meta=[this.historyFormatDate(item.date,lang),this.historyStatusText(item.status,lang),
+      this.historyFormatDuration(item.duration),
+      item.grams!==null&&item.grams!==undefined?Math.round(item.grams)+" g":""]
+      .filter(Boolean).join(" · ");
+    const dots=[0,1,2,3].map(i=>{
+      const needed=Number(item.weights?.[i]);
+      if(!Number.isFinite(needed)||needed<=0)return "";
+      return `<span class="history-dot" style="--filament:${this.esc(item.colors?.[i]||"#808080")}" title="${i+1}: ${Math.round(needed)} g"></span>`;
+    }).join("");
+    const thumb=this.historyThumbUrl(item);
+    return `<button type="button" class="history-item ${this._historySelected===item.filename?"selected":""}" data-history-index="${index}">
+      <span class="history-thumb">${thumb?`<img data-history-thumb="${this.esc(thumb)}" alt="" loading="lazy" hidden>`:""}<span class="history-thumb-fallback">▦</span></span>
+      <span class="history-item-main"><b>${this.esc(name)}</b><small>${this.esc(meta)}</small></span>
+      <span class="history-dots">${dots}</span></button>`;
+  }
+  historyDetailHtml(item,lang){
+    if(!item)return "";
+    const name=item.filename.split("/").pop();
+    const context=this._historyContext||{};
+    const rows=[0,1,2,3].map(i=>{
+      const needed=Number(item.weights?.[i]);
+      if(!Number.isFinite(needed)||needed<=0)return "";
+      const current=context.spoolData?.[i]||{};
+      const currentGrams=Number(current.weight);
+      const material=item.materials?.[i]||item.materials?.[0]||"";
+      const currentText=current.empty?"—":[current.material||"",Number.isFinite(currentGrams)&&current.weight!==""?Math.round(currentGrams)+" g":""].filter(Boolean).join(" · ")||"—";
+      const mismatch=current.empty||(material&&current.material&&
+        String(material).split(/\s+/)[0].toUpperCase()!==String(current.material).split(/\s+/)[0].toUpperCase())||
+        (Number.isFinite(currentGrams)&&current.weight!==""&&currentGrams<needed);
+      return `<div class="history-filament ${mismatch?"warn":""}"><span class="history-dot" style="--filament:${this.esc(item.colors?.[i]||"#808080")}"></span><b>${i+1}</b><span>${this.esc(snapmakerHistoryText("required",lang))}: ${this.esc(material)} ${Math.round(needed)} g</span><span>${this.esc(snapmakerHistoryText("current",lang))}: ${this.esc(currentText)}</span>${mismatch?`<span class="history-missing">${this.esc(snapmakerHistoryText("missingFilament",lang))}</span>`:""}</div>`;
+    }).join("");
+    const guard=this.historyPrintGuard(item);
+    const facts=[this.historyFormatDuration(item.duration),
+      item.layers?item.layers+" "+snapmakerHistoryText("layers",lang):"",
+      item.grams!==null&&item.grams!==undefined?Math.round(item.grams)+" g":""].filter(Boolean).join(" · ");
+    return `<div class="history-detail" role="dialog" aria-modal="true" aria-label="${this.esc(name)}">
+      <div class="history-detail-head"><div><b>${this.esc(name)}</b><small>${this.esc(facts)}</small></div>
+      <button type="button" data-history-close aria-label="${this.esc(snapmakerHistoryText("close",lang))}">✕</button></div>
+      ${rows?`<div class="history-filaments">${rows}</div>`:""}
+      ${rows.includes("warn")?`<p class="history-warn">${this.esc(snapmakerHistoryText("mismatch",lang))}</p>`:""}
+      ${guard.reason?`<p class="history-note">${this.esc(guard.reason)}</p>`:""}
+      <button type="button" class="history-reprint" data-history-reprint ${guard.ok?"":"disabled"}>
+        <ha-icon icon="mdi:printer-3d"></ha-icon><span>${this.esc(snapmakerHistoryText("reprint",lang))}</span></button>
+    </div>`;
+  }
+  historyListHtml(lang){
+    if(!this._historyData&&this._historyLoading)return `<p class="history-note">${this.esc(snapmakerHistoryText("loading",lang))}</p>`;
+    if(this._historyError&&!this._historyData)return `<p class="history-note">${this.esc(snapmakerHistoryText("error",lang))}</p>`;
+    if(!this._historyData)return `<p class="history-note">${this.esc(snapmakerHistoryText("loading",lang))}</p>`;
+    const all=this.historyFilteredItems();
+    if(!all.length)return `<p class="history-note">${this.esc(snapmakerHistoryText("empty",lang))}</p>`;
+    const shown=this.historyVisibleCount(all.length);
+    const items=all.slice(0,shown);
+    const more=shown<all.length?`<div class="history-more"><span>${this.esc(snapmakerHistoryText("showing",lang).replace("{shown}",shown).replace("{total}",all.length))}</span><button type="button" data-history-more>${this.esc(snapmakerHistoryText("more",lang))}</button></div>`:"";
+    return items.map((item,index)=>this.historyItemHtml(item,index,lang)).join("")+more;
+  }
+  historyHtml(lang,context){
+    this._historyContext=context;
+    if(!this.historyEnabled()){
+      return this.config?.show_history===false?"":`<div class="history-panel"><p class="history-note">${this.esc(snapmakerHistoryText("unavailable",lang))}</p></div>`;
+    }
+    const tab=this._historyTab==="files"?"files":"recent";
+    const selected=this.historyFilteredItems().find(item=>item.filename===this._historySelected)||null;
+    return `<div class="history-panel">
+      <div class="history-toolbar">
+        <div class="history-tabs" role="tablist">
+          <button type="button" data-history-tab="recent" class="${tab==="recent"?"active":""}" aria-selected="${tab==="recent"}">${this.esc(snapmakerHistoryText("recent",lang))}</button>
+          <button type="button" data-history-tab="files" class="${tab==="files"?"active":""}" aria-selected="${tab==="files"}">${this.esc(snapmakerHistoryText("files",lang))}</button>
+        </div>
+        <input type="search" data-history-search value="${this.esc(this._historySearch||"")}" placeholder="${this.esc(snapmakerHistoryText("search",lang))}" aria-label="${this.esc(snapmakerHistoryText("search",lang))}">
+        <label class="history-page-size"><span>${this.esc(snapmakerHistoryText("show",lang))}</span><select data-history-page-size aria-label="${this.esc(snapmakerHistoryText("show",lang))}">${[5,10,20].map(size=>`<option value="${size}" ${this.historyPageSize()===size?"selected":""}>${size}</option>`).join("")}</select></label>
+      </div>
+      <div class="history-list" data-history-list>${this.historyListHtml(lang)}</div>
+      <div class="history-detail-overlay" data-history-detail ${selected?"":"hidden"}>${this.historyDetailHtml(selected,lang)}</div>
+    </div>`;
+  }
+  historyPrintGuard(item,lang=this._historyLang||"es"){
+    if(!item?.filename||item.exists===false)return {ok:false,reason:snapmakerHistoryText("missing",lang)};
+    if(!this.controlScreenIsAdmin())return {ok:false,reason:snapmakerHistoryText("adminOnly",lang)};
+    const c=this.config||{};
+    const printer=String(this.read(c.printer_state)||"").toLowerCase();
+    const state=String(this.read(c.print_state)||"").toLowerCase();
+    const powerEntity=this.resolvePowerSwitchEntity();
+    const power=powerEntity?this._hass?.states?.[powerEntity]?.state:"";
+    const ready=printer==="ready"&&["standby","complete","cancelled","canceled",""].includes(state)&&power!=="off";
+    return ready?{ok:true,reason:""}:{ok:false,reason:snapmakerHistoryText("notReady",lang)};
+  }
+  async reprintHistoryItem(item,lang){
+    const guard=this.historyPrintGuard(item,lang);
+    if(!guard.ok){window.alert(guard.reason);return false;}
+    // Re-check the file still exists; a stale history row must
+    // never start a print for a deleted file.
+    try{
+      await this.fetchIngressJson("server/files/metadata?filename="+encodeURIComponent(item.filename));
+    }catch(error){window.alert(snapmakerHistoryText("missing",lang));return false;}
+    const name=item.filename.split("/").pop();
+    if(!window.confirm(snapmakerHistoryText("confirm",lang).replace("{name}",name)))return false;
+    const freshGuard=this.historyPrintGuard(item,lang);
+    if(!freshGuard.ok){window.alert(freshGuard.reason);return false;}
+    const url=this.historyUrl("printer/print/start?filename="+encodeURIComponent(item.filename));
+    try{
+      await this.ensureControlScreenSession(url);
+      const response=await this.fetchIngress(url,{method:"POST"});
+      if(!response.ok)throw new Error("print start HTTP "+response.status);
+      window.alert(snapmakerHistoryText("started",lang));
+      return true;
+    }catch(error){
+      console.error("Snapmaker U1 reprint failed",error?.message||error);
+      window.alert(snapmakerHistoryText("startError",lang));
+      return false;
+    }
+  }
+
+  // Timelapses (beta.15). Moonraker's timelapse root holds each
+  // video beside a *_cover.jpg and a small *.jpg; the list, the
+  // covers and the video are same-origin through the same
+  // hass_ingress panel as History. The player uses the named
+  // panel path with the session cookie (the internal token URL
+  // is never rendered); beta.17 downloads it whole to a blob
+  // fetching the file as a blob through the guarded fetch.
+  timelapsesEnabled(){
+    return this.config?.show_timelapses!==false&&this.ingressTouchEnabled()&&Boolean(this.touchScreenUrl());
+  }
+  normalizeTimelapses(files){
+    const list=Array.isArray(files)?files:[];
+    const byPath=new Map(list.map(file=>[String(file?.path||file?.filename||""),file]));
+    return list
+      .filter(file=>/\.(mp4|webm|mov|m4v)$/i.test(String(file?.path||file?.filename||"")))
+      .map(file=>{
+        const path=String(file.path||file.filename);
+        const base=path.replace(/\.[^.]+$/,"");
+        const cover=[base+"_cover.jpg",base+"_cover.jpeg",base+"_cover.png",
+          base+".jpg",base+".jpeg",base+".png"].find(candidate=>byPath.has(candidate))||"";
+        const name=path.split("/").pop();
+        const title=name.replace(/\.[^.]+$/,"").replace(/_\d{14}$/,"").replace(/_+/g," ").trim()||name;
+        return {path,name,title,cover,
+          date:Number(file.modified)||null,size:Number(file.size)||null};
+      })
+      .sort((a,b)=>(b.date||0)-(a.date||0));
+  }
+  async loadTimelapseData(force=false){
+    if(this._timelapseLoading)return this._timelapseLoading;
+    if(this._timelapseData&&!force)return this._timelapseData;
+    this._timelapseError="";
+    this._timelapseLoading=(async()=>{
+      const delays=Array.isArray(this._timelapseRetryDelays)?this._timelapseRetryDelays:[0,500,1200,2500];
+      let lastError=null;
+      for(let attempt=0;attempt<delays.length;attempt++){
+        if(delays[attempt])await new Promise(resolve=>setTimeout(resolve,delays[attempt]));
+        try{
+          if(attempt)await this.ensureControlScreenSession(this.historyUrl("server/files/list"),true);
+          const files=await this.fetchIngressJson("server/files/list?root=timelapse");
+          this._timelapseData=this.normalizeTimelapses(files);
+          this._timelapseError="";this._timelapseLoadedAt=Date.now();
+          return this._timelapseData;
+        }catch(error){lastError=error;}
+      }
+      throw lastError||new Error("timelapse load failed");
+    })();
+    try{return await this._timelapseLoading;}
+    catch(error){this._timelapseError=String(error?.message||error);throw error;}
+    finally{this._timelapseLoading=null;}
+  }
+  timelapsePageSize(){
+    const size=Number(this._timelapsePageSize);
+    return [5,10,20].includes(size)?size:5;
+  }
+  timelapseVisibleCount(total){
+    const count=Number(this._timelapseVisibleCount);
+    return Math.min(total,Number.isFinite(count)&&count>0?count:this.timelapsePageSize());
+  }
+  timelapseResetPagination(){this._timelapseVisibleCount=this.timelapsePageSize();}
+  timelapseFileUrl(path){
+    const encoded=String(path||"").split("/").map(encodeURIComponent).join("/");
+    return this.historyUrl("server/files/timelapse/"+encoded);
+  }
+  timelapseFormatSize(bytes){
+    const n=Number(bytes);if(!Number.isFinite(n)||n<=0)return "";
+    if(n>=1024*1024)return (n/(1024*1024)).toFixed(n>=100*1024*1024?0:1)+" MB";
+    if(n>=1024)return Math.round(n/1024)+" KB";
+    return n+" B";
+  }
+  timelapseItemHtml(item,index,lang){
+    const meta=[this.historyFormatDate(item.date,lang),this.timelapseFormatSize(item.size)]
+      .filter(Boolean).join(" · ");
+    const cover=item.cover?this.timelapseFileUrl(item.cover):"";
+    return `<button type="button" class="history-item timelapse-item ${this._timelapseSelected===item.path?"selected":""}" data-timelapse-index="${index}" aria-label="${this.esc(snapmakerTimelapseText("play",lang)+": "+item.title)}">
+      <span class="history-thumb timelapse-thumb">${cover?`<img data-history-thumb="${this.esc(cover)}" alt="" loading="lazy" hidden>`:""}<span class="timelapse-play" aria-hidden="true">▶</span></span>
+      <span class="history-item-main"><b>${this.esc(item.title)}</b><small>${this.esc(meta)}</small></span></button>`;
+  }
+  timelapseDetailHtml(item,lang){
+    if(!item)return "";
+    const meta=[this.historyFormatDate(item.date,lang),this.timelapseFormatSize(item.size)]
+      .filter(Boolean).join(" · ");
+    const poster=item.cover?(this._historyThumbCache?.get(this.timelapseFileUrl(item.cover))||""):"";
+    return `<div class="history-detail timelapse-detail" role="dialog" aria-modal="true" aria-label="${this.esc(item.title)}">
+      <div class="history-detail-head"><div><b>${this.esc(item.title)}</b><small>${this.esc(meta)}</small></div>
+      <button type="button" data-timelapse-close aria-label="${this.esc(snapmakerHistoryText("close",lang))}">✕</button></div>
+      <video class="timelapse-video" data-timelapse-video data-timelapse-path="${this.esc(item.path)}" controls playsinline preload="metadata"${poster?` poster="${this.esc(poster)}"`:""}></video>
+      <p class="history-note timelapse-buffering" data-timelapse-buffering role="status"><span class="timelapse-spinner" aria-hidden="true"></span><span>${this.esc(snapmakerTimelapseText("buffering",lang))}</span></p>
+      <p class="history-note" data-timelapse-error hidden>${this.esc(snapmakerTimelapseText("videoError",lang))}</p>
+      <button type="button" class="timelapse-download" data-timelapse-download disabled>
+        <ha-icon icon="mdi:download"></ha-icon><span>${this.esc(snapmakerTimelapseText("download",lang))}</span></button>
+    </div>`;
+  }
+  timelapseListHtml(lang){
+    if(!this._timelapseData&&this._timelapseLoading)return `<p class="history-note">${this.esc(snapmakerTimelapseText("loading",lang))}</p>`;
+    if(this._timelapseError&&!this._timelapseData)return `<p class="history-note">${this.esc(snapmakerTimelapseText("error",lang))}</p>`;
+    if(!this._timelapseData)return `<p class="history-note">${this.esc(snapmakerTimelapseText("loading",lang))}</p>`;
+    const all=this._timelapseData;
+    if(!all.length)return `<p class="history-note">${this.esc(snapmakerTimelapseText("empty",lang))}</p>`;
+    const shown=this.timelapseVisibleCount(all.length);
+    const more=shown<all.length?`<div class="history-more"><span>${this.esc(snapmakerHistoryText("showing",lang).replace("{shown}",shown).replace("{total}",all.length))}</span><button type="button" data-timelapse-more>${this.esc(snapmakerHistoryText("more",lang))}</button></div>`:"";
+    return all.slice(0,shown).map((item,index)=>this.timelapseItemHtml(item,index,lang)).join("")+more;
+  }
+  timelapsesHtml(lang){
+    if(!this.timelapsesEnabled()){
+      return this.config?.show_timelapses===false?"":`<div class="timelapse-panel"><p class="history-note">${this.esc(snapmakerTimelapseText("unavailable",lang))}</p></div>`;
+    }
+    const selected=(this._timelapseData||[]).find(item=>item.path===this._timelapseSelected)||null;
+    return `<div class="timelapse-panel">
+      <div class="history-toolbar">
+        <label class="history-page-size"><span>${this.esc(snapmakerHistoryText("show",lang))}</span><select data-timelapse-page-size aria-label="${this.esc(snapmakerHistoryText("show",lang))}">${[5,10,20].map(size=>`<option value="${size}" ${this.timelapsePageSize()===size?"selected":""}>${size}</option>`).join("")}</select></label>
+      </div>
+      <div class="history-list" data-timelapse-list>${this.timelapseListHtml(lang)}</div>
+      <div class="history-detail-overlay" data-timelapse-detail ${selected?"":"hidden"}>${this.timelapseDetailHtml(selected,lang)}</div>
+    </div>`;
+  }
+  bindTimelapses(lang){
+    const root=this.shadowRoot;if(!root?.querySelector)return;
+    const panel=root.querySelector(".timelapse-panel");
+    if(!panel||!this.timelapsesEnabled())return;
+    this._timelapseLang=lang;
+    const section=panel.closest?.(".u1-block");
+    if(section?.classList?.contains("collapsed")||this.preview)return;
+    const refreshList=()=>{
+      const list=root.querySelector("[data-timelapse-list]");
+      if(list)list.innerHTML=this.timelapseListHtml(lang);
+      const all=this._timelapseData||[];
+      const items=all.slice(0,this.timelapseVisibleCount(all.length));
+      list?.querySelector("[data-timelapse-more]")?.addEventListener("click",()=>{this._timelapseVisibleCount=this.timelapseVisibleCount(all.length)+this.timelapsePageSize();refreshList();});
+      list?.querySelectorAll("[data-timelapse-index]").forEach(button=>{
+        button.addEventListener("click",async()=>{
+          const item=items[Number(button.dataset.timelapseIndex)];
+          if(!item)return;
+          this._timelapseSelected=item.path;
+          await this.ensureControlScreenSession(this.timelapseFileUrl(item.path)).catch(()=>{});
+          const detail=root.querySelector("[data-timelapse-detail]");
+          if(detail){detail.innerHTML=this.timelapseDetailHtml(item,lang);detail.hidden=false;}
+          this.bindTimelapseDetail(lang,item);
+          list.querySelectorAll(".timelapse-item").forEach(el=>el.classList.toggle("selected",el===button));
+        });
+      });
+      this.loadHistoryThumbs(panel);
+    };
+    panel.querySelector("[data-timelapse-page-size]")?.addEventListener("change",event=>{this._timelapsePageSize=Number(event.currentTarget.value);this.timelapseResetPagination();refreshList();});
+    const selected=(this._timelapseData||[]).find(item=>item.path===this._timelapseSelected)||null;
+    if(selected)this.bindTimelapseDetail(lang,selected);
+    const now=Date.now();
+    const stale=!this._timelapseLoadedAt||now-this._timelapseLoadedAt>60000;
+    const retry=this._timelapseRetryOnExpand===true;
+    this._timelapseRetryOnExpand=false;
+    if(!this._timelapseLoading&&(!this._timelapseData&&(retry||!this._timelapseError||now-(this._timelapseLastAttempt||0)>15000))){
+      this._timelapseLastAttempt=now;this._timelapseError="";
+      refreshList();
+      this.loadTimelapseData().then(()=>refreshList()).catch(()=>refreshList());
+    }else if(!this._timelapseLoading&&this._timelapseData&&(retry?stale:now-(this._timelapseLoadedAt||0)>120000)){
+      refreshList();
+      this.loadTimelapseData(true).then(()=>refreshList()).catch(()=>refreshList());
+    }else{
+      refreshList();
+      if(this._timelapseLoading)this._timelapseLoading.then(()=>refreshList()).catch(()=>refreshList());
+    }
+  }
+  timelapseBufferReady(video){
+    if(!video)return false;
+    if(Number(video.readyState)>=4)return true;
+    const duration=Number(video.duration),now=Number(video.currentTime)||0;
+    if(!Number.isFinite(duration)||duration<=0||!video.buffered)return false;
+    const needed=Math.min(4,duration);
+    for(let i=0;i<video.buffered.length;i++){
+      if(video.buffered.start(i)<=now+0.25&&video.buffered.end(i)-now>=needed)return true;
+    }
+    return false;
+  }
+  // Beta.18: progressive playback. Range-fetch the tail for
+  // moov, transmux complete H.264 samples into fragmented MP4
+  // for MediaSource while the single download continues, and
+  // start once the buffer cannot underrun at the measured
+  // rate. All chunks are kept: MSE/codec/parse failure falls
+  // back to the beta.17 complete local blob, which also serves
+  // Download. Beta.19 hides download progress entirely: only a
+  // brief buffering note shows until playback starts.
+  async streamTimelapse(item,lang,video,overlay,downloadButton){
+    const url=this.timelapseFileUrl(item.path);
+    await this.ensureControlScreenSession(url);
+    const controller=typeof AbortController!=="undefined"?new AbortController():null;
+    this._timelapseDownloadAbort=controller;
+    const signal=controller?{signal:controller.signal}:{};
+    const bufferingNote=overlay?.querySelector?.("[data-timelapse-buffering]");
+    const state={
+      chunks:[],received:0,total:Number(item.size)||0,startedAt:Date.now(),
+      meta:null,mediaSource:null,sourceBuffer:null,mseUrl:"",appendQueue:[],appending:false,
+      nextSample:0,decodeTime:0,sequence:1,appendedSeconds:0,playing:false,failed:false,complete:false
+    };
+    this._timelapsePlayback=state;
+    const hideBuffering=()=>{if(bufferingNote)bufferingNote.hidden=true;};
+    const extract=(offset,size)=>{
+      const out=new Uint8Array(size);let written=0,position=0;
+      for(const chunk of state.chunks){
+        const chunkEnd=position+chunk.length;
+        if(chunkEnd>offset&&position<offset+size){
+          const from=Math.max(0,offset-position),to=Math.min(chunk.length,offset+size-position);
+          out.set(chunk.subarray(from,to),written);written+=to-from;
+        }
+        position=chunkEnd;
+        if(written>=size)break;
+      }
+      return written===size?out:null;
+    };
+    const failMse=()=>{
+      if(state.failed)return;
+      state.failed=true;state.appendQueue=[];
+      // Playback continues from the complete blob once the
+      // download finishes; nothing is re-downloaded.
+    };
+    const pumpQueue=()=>{
+      if(state.failed||state.appending||!state.sourceBuffer||state.sourceBuffer.updating)return;
+      const next=state.appendQueue.shift();
+      if(!next){
+        if(state.complete&&state.mediaSource?.readyState==="open"){
+          try{state.mediaSource.endOfStream();}catch(error){}
+        }
+        return;
+      }
+      state.appending=true;
+      try{state.sourceBuffer.appendBuffer(next);}
+      catch(error){state.appending=false;failMse();}
+    };
+    const maybeStart=()=>{
+      if(state.playing||state.failed||!state.meta)return;
+      const elapsed=Math.max(0.25,(Date.now()-state.startedAt)/1000);
+      const rate=state.received/elapsed;
+      const mediaBitrate=state.total>0&&state.meta.duration>0?state.total/state.meta.duration:0;
+      if(snapmakerTimelapseStartReady(state.appendedSeconds,state.meta.duration,rate,mediaBitrate,state.complete)){
+        state.playing=true;
+        hideBuffering();
+        video.play?.().catch(()=>{});
+      }
+    };
+    const feedSamples=()=>{
+      if(!state.meta||state.failed||!state.sourceBuffer)return;
+      while(state.nextSample<state.meta.samples.length){
+        const group=[];let bytes=0;
+        while(state.nextSample+group.length<state.meta.samples.length&&group.length<12&&bytes<1572864){
+          const sample=state.meta.samples[state.nextSample+group.length];
+          if(sample.offset+sample.size>state.received)break;
+          group.push(sample);bytes+=sample.size;
+        }
+        if(!group.length)break;
+        const parts=group.map(sample=>extract(sample.offset,sample.size));
+        if(parts.some(part=>!part))break;
+        const fragment=snapmakerTimelapseFragment(state.meta,state.nextSample,parts,state.sequence++,state.decodeTime);
+        state.decodeTime+=group.reduce((sum,sample)=>sum+sample.duration,0);
+        state.nextSample+=group.length;
+        state.appendedSeconds=state.decodeTime/state.meta.timescale;
+        state.appendQueue.push(fragment);
+        pumpQueue();
+        maybeStart();
+        if(group.length<12&&state.nextSample<state.meta.samples.length
+          &&state.meta.samples[state.nextSample].offset+state.meta.samples[state.nextSample].size>state.received)break;
+      }
+    };
+    const setupMse=meta=>{
+      if(typeof MediaSource==="undefined"||!MediaSource.isTypeSupported?.(meta.mime))return false;
+      state.meta=meta;
+      state.mediaSource=new MediaSource();
+      state.mseUrl=URL.createObjectURL(state.mediaSource);
+      this._timelapseMseUrl=state.mseUrl;
+      video.src=state.mseUrl;
+      state.sourceOpen=new Promise(resolve=>{state.resolveSourceOpen=resolve;});
+      state.mediaSource.addEventListener("sourceopen",()=>{
+        state.resolveSourceOpen?.();
+        if(this._timelapseSelected!==item.path||state.failed)return;
+        try{
+          state.sourceBuffer=state.mediaSource.addSourceBuffer(meta.mime);
+          state.sourceBuffer.addEventListener("updateend",()=>{state.appending=false;pumpQueue();maybeStart();});
+          state.sourceBuffer.addEventListener("error",failMse);
+          try{state.mediaSource.duration=meta.duration;}catch(error){}
+          state.appendQueue.push(meta.initSegment);
+          pumpQueue();feedSamples();
+        }catch(error){failMse();}
+      });
+      video.addEventListener?.("error",()=>{if(!state.complete)failMse();},{once:true});
+      return true;
+    };
+    // Tail range first: moov sits at the end of Moonraker MP4s.
+    let response=null;
+    if(state.total>0){
+      const tailSize=Math.min(state.total,1048576);
+      const tail=await this.fetchIngress(url,{...signal,headers:{Range:"bytes="+(state.total-tailSize)+"-"}});
+      if(tail.status===206){
+        const tailBytes=new Uint8Array(await tail.arrayBuffer());
+        const meta=snapmakerParseTimelapseMp4(tailBytes);
+        if(meta)setupMse(meta);
+      }else if(tail.ok){
+        // Range ignored: this response is the whole file, so
+        // use it as the download and play the complete blob.
+        response=tail;
+      }
+    }
+    if(!response){
+      response=await this.fetchIngress(url,signal);
+      if(!response.ok)throw new Error("timelapse HTTP "+response.status);
+    }
+    state.total=Number(response.headers?.get?.("content-length"))||state.total;
+    if(response.body?.getReader){
+      const reader=response.body.getReader();
+      for(;;){
+        const {done,value}=await reader.read();
+        if(done)break;
+        if(value){state.chunks.push(value);state.received+=value.byteLength||value.length||0;feedSamples();}
+        if(this._timelapseSelected!==item.path)throw new Error("timelapse download cancelled");
+      }
+    }else{
+      const blob=await response.blob();
+      state.chunks=[new Uint8Array(await blob.arrayBuffer())];
+      state.received=blob.size;feedSamples();
+    }
+    if(this._timelapseSelected!==item.path)throw new Error("timelapse download cancelled");
+    if(!state.received)throw new Error("timelapse empty");
+    state.complete=true;
+    const blob=new Blob(state.chunks,{type:response.headers?.get?.("content-type")||"video/mp4"});
+    if(this._timelapseBlobUrl)URL.revokeObjectURL(this._timelapseBlobUrl);
+    this._timelapseBlob=blob;
+    this._timelapseBlobUrl=URL.createObjectURL(blob);
+    if(downloadButton)downloadButton.disabled=false;
+    if(state.meta&&!state.failed&&!state.sourceBuffer&&state.sourceOpen)
+      await Promise.race([state.sourceOpen,new Promise(resolve=>setTimeout(resolve,2000))]);
+    feedSamples();pumpQueue();
+    if(state.meta&&!state.failed&&state.sourceBuffer&&state.nextSample>=state.meta.samples.length){
+      maybeStart();
+      hideBuffering();
+      return blob;
+    }
+    // Fallback: complete local blob, preserving position.
+    const resumeAt=Number(video.currentTime)||0;
+    const wasPlaying=state.playing&&!video.paused;
+    if(state.mseUrl){URL.revokeObjectURL(state.mseUrl);if(this._timelapseMseUrl===state.mseUrl)this._timelapseMseUrl="";}
+    video.src=this._timelapseBlobUrl;
+    if(resumeAt>0)video.addEventListener?.("loadedmetadata",()=>{try{video.currentTime=resumeAt;}catch(error){}},{once:true});
+    hideBuffering();
+    if(wasPlaying||!state.playing)video.play?.().catch(()=>{});
+    return blob;
+  }
+  bindTimelapseDetail(lang,item){
+    const root=this.shadowRoot;if(!root?.querySelector||!item)return;
+    const overlay=root.querySelector("[data-timelapse-detail]");
+    const video=root.querySelector("[data-timelapse-video]");
+    const closeDetail=()=>{
+      this._timelapseSelected="";
+      this._timelapseDownloadAbort?.abort?.();
+      this._timelapseDownloadAbort=null;
+      this._timelapsePlayback=null;
+      if(video){video.pause?.();video.removeAttribute("src");video.load?.();}
+      if(this._timelapseBlobUrl){URL.revokeObjectURL(this._timelapseBlobUrl);this._timelapseBlobUrl="";}
+      if(this._timelapseMseUrl){URL.revokeObjectURL(this._timelapseMseUrl);this._timelapseMseUrl="";}
+      this._timelapseBlob=null;
+      if(overlay){overlay.innerHTML="";overlay.hidden=true;}
+      root.querySelectorAll(".timelapse-item.selected").forEach(el=>el.classList.remove("selected"));
+      if(this.isConnected)this.render();
+    };
+    root.querySelector("[data-timelapse-close]")?.addEventListener("click",closeDetail);
+    overlay?.addEventListener("click",event=>{if(event.target===overlay)closeDetail();});
+    overlay?.addEventListener("keydown",event=>{if(event.key==="Escape")closeDetail();});
+    root.querySelector("[data-timelapse-close]")?.focus?.();
+    const downloadButton=root.querySelector("[data-timelapse-download]");
+    downloadButton?.addEventListener("click",()=>{
+      if(!this._timelapseBlobUrl||downloadButton.disabled)return;
+      const link=document.createElement("a");
+      link.href=this._timelapseBlobUrl;link.download=item.name;
+      document.body.appendChild(link);link.click();link.remove();
+    });
+    if(!video||video.dataset.timelapseBound===item.path)return;
+    video.dataset.timelapseBound=item.path;
+    // Beta.18: progressive MSE playback while downloading,
+    // complete-blob fallback (see streamTimelapse).
+    (async()=>{
+      try{
+        await this.streamTimelapse(item,lang,video,overlay,downloadButton);
+      }catch(error){
+        if(this._timelapseSelected!==item.path||error?.name==="AbortError")return;
+        const buffering=overlay?.querySelector?.("[data-timelapse-buffering]");
+        if(buffering)buffering.hidden=true;
+        const note=overlay?.querySelector?.("[data-timelapse-error]");
+        if(note)note.hidden=false;
+      }finally{
+        if(this._timelapseSelected===item.path)this._timelapseDownloadAbort=null;
+      }
+    })();
+  }
+
+  // Build-plate map (beta.13, cancel object beta.14). Klipper
+  // exclude_object carries each labelled object's centre and
+  // polygon, the current and excluded objects; toolhead carries
+  // position and axis limits. Cancelling sends EXCLUDE_OBJECT
+  // through Moonraker over the same hass_ingress panel, guarded:
+  // admin only, only while printing, never the current, only or
+  // already-excluded object, irreversible confirmation naming
+  // it, fresh re-check before sending and re-read afterwards.
+  plateMapEnabled(){
+    return this.config?.show_plate_map!==false&&this.ingressTouchEnabled()&&Boolean(this.touchScreenUrl());
+  }
+  normalizePlateMap(raw){
+    const status=raw?.status||raw||{};
+    const exclude=status.exclude_object||{};
+    const toolhead=status.toolhead||{};
+    const stats=status.print_stats||{};
+    const point=value=>{
+      const x=Number(value?.[0]),y=Number(value?.[1]);
+      return Number.isFinite(x)&&Number.isFinite(y)?[x,y]:null;
+    };
+    const objects=(Array.isArray(exclude.objects)?exclude.objects:[]).map(item=>({
+      name:String(item?.name||""),
+      center:point(item?.center),
+      polygon:(Array.isArray(item?.polygon)?item.polygon:[]).map(point).filter(Boolean)
+    })).filter(item=>item.name&&(item.center||item.polygon.length>=3));
+    const min=point(toolhead.axis_minimum)||[0,0];
+    const max=point(toolhead.axis_maximum)||[271,335];
+    const position=Array.isArray(toolhead.position)?toolhead.position.map(Number):[];
+    return {
+      objects,
+      excluded:new Set(Array.isArray(exclude.excluded_objects)?exclude.excluded_objects.map(String):[]),
+      current:exclude.current_object?String(exclude.current_object):"",
+      min,max,
+      nozzle:point(position),
+      z:Number.isFinite(position[2])?position[2]:null,
+      state:String(stats.state||"").toLowerCase(),
+      filename:String(stats.filename||""),
+      layer:Number(stats.info?.current_layer)||null,
+      totalLayers:Number(stats.info?.total_layer)||null
+    };
+  }
+  async loadPlateMapData(){
+    if(this._plateMapLoading)return this._plateMapLoading;
+    this._plateMapLoading=(async()=>{
+      const path="printer/objects/query?exclude_object&toolhead&print_stats";
+      try{
+        return this.normalizePlateMap(await this.fetchIngressJson(path));
+      }catch(error){
+        await this.ensureControlScreenSession(this.historyUrl(path),true);
+        return this.normalizePlateMap(await this.fetchIngressJson(path));
+      }
+    })();
+    try{
+      const data=await this._plateMapLoading;
+      this._plateMapData=data;this._plateMapError="";this._plateMapLoadedAt=Date.now();
+      return data;
+    }catch(error){
+      this._plateMapError=String(error?.message||error);throw error;
+    }finally{this._plateMapLoading=null;}
+  }
+  plateMapStateText(state,lang){
+    return ["printing","paused","standby","complete","cancelled"].includes(state)
+      ?snapmakerPlateText(state,lang):state;
+  }
+  plateMapBodyHtml(lang){
+    if(!this._plateMapData&&this._plateMapLoading)
+      return `<p class="history-note">${this.esc(snapmakerPlateText("loading",lang))}</p>`;
+    if(this._plateMapError&&!this._plateMapData)
+      return `<p class="history-note">${this.esc(snapmakerPlateText("error",lang))}</p>`;
+    if(!this._plateMapData)
+      return `<p class="history-note">${this.esc(snapmakerPlateText("loading",lang))}</p>`;
+    const data=this._plateMapData;
+    const [minX,minY]=data.min,[maxX,maxY]=data.max;
+    const width=Math.max(1,maxX-minX),height=Math.max(1,maxY-minY);
+    const X=x=>Math.min(maxX,Math.max(minX,x));
+    const Y=y=>maxY-Math.min(maxY,Math.max(minY,y))+minY;
+    let grid="";
+    for(let x=Math.ceil(minX/25)*25;x<maxX;x+=25)
+      grid+=`<line x1="${x}" y1="${minY}" x2="${x}" y2="${maxY}"/>`;
+    for(let y=Math.ceil(minY/25)*25;y<maxY;y+=25)
+      grid+=`<line x1="${minX}" y1="${y}" x2="${maxX}" y2="${y}"/>`;
+    const shapes=data.objects.map((item,index)=>{
+      const current=item.name===data.current;
+      const excluded=data.excluded.has(item.name);
+      const label=item.name.replace(/_/g," ");
+      const cls="plate-object"+(current?" current":"")+(excluded?" excluded":"")+(this._plateSelected===item.name?" selected":"");
+      const title=`<title>${this.esc(label)}${excluded?" · "+this.esc(snapmakerPlateText("excluded",lang)):""}</title>`;
+      const attrs=`data-plate-object="${index}" role="button" tabindex="0" aria-label="${this.esc(label)}"`;
+      if(item.polygon.length>=3){
+        const points=item.polygon.map(([x,y])=>X(x).toFixed(1)+","+Y(y).toFixed(1)).join(" ");
+        return `<polygon class="${cls}" ${attrs} points="${points}">${title}</polygon>`;
+      }
+      const [cx,cy]=item.center;
+      return `<g class="${cls}" ${attrs}><rect x="${(X(cx)-9).toFixed(1)}" y="${(Y(cy)-9).toFixed(1)}" width="18" height="18" rx="4">${title}</rect><circle cx="${X(cx).toFixed(1)}" cy="${Y(cy).toFixed(1)}" r="2.6"/></g>`;
+    }).join("");
+    const nozzle=data.nozzle?`<g class="plate-nozzle"><circle cx="${X(data.nozzle[0]).toFixed(1)}" cy="${Y(data.nozzle[1]).toFixed(1)}" r="5"/><line x1="${(X(data.nozzle[0])-9).toFixed(1)}" y1="${Y(data.nozzle[1]).toFixed(1)}" x2="${(X(data.nozzle[0])+9).toFixed(1)}" y2="${Y(data.nozzle[1]).toFixed(1)}"/><line x1="${X(data.nozzle[0]).toFixed(1)}" y1="${(Y(data.nozzle[1])-9).toFixed(1)}" x2="${X(data.nozzle[0]).toFixed(1)}" y2="${(Y(data.nozzle[1])+9).toFixed(1)}"/><title>${this.esc(snapmakerPlateText("nozzle",lang))}</title></g>`:"";
+    const facts=[
+      this.plateMapStateText(data.state,lang),
+      data.layer&&data.totalLayers?snapmakerPlateText("layer",lang)+" "+data.layer+" / "+data.totalLayers:"",
+      data.z!==null?"Z "+data.z.toFixed(2)+" mm":"",
+      data.objects.length?data.objects.length+" "+snapmakerPlateText("objects",lang):""
+    ].filter(Boolean).join(" · ");
+    const currentName=data.current?data.current.replace(/_/g," "):"";
+    return `<div class="plate-map-head"><span>${this.esc(facts)}</span>${currentName?`<b>${this.esc(currentName)}</b>`:""}</div>
+      <svg class="plate-map-svg" viewBox="${minX} ${minY} ${width} ${height}" role="img" aria-label="${this.esc(snapmakerPlateText("toggle",lang).replace(/^Mostrar |^Show /,""))}">
+        <rect class="plate-map-bed" x="${minX}" y="${minY}" width="${width}" height="${height}" rx="8"/>
+        <g class="plate-map-grid">${grid}</g>${shapes}${nozzle}
+      </svg>
+      <div class="plate-map-legend">
+        <span><i class="plate-key current"></i>${this.esc(snapmakerPlateText("current",lang))}</span>
+        <span><i class="plate-key other"></i>${this.esc(snapmakerPlateText("other",lang))}</span>
+        <span><i class="plate-key excluded"></i>${this.esc(snapmakerPlateText("excluded",lang))}</span>
+        <span><i class="plate-key nozzle"></i>${this.esc(snapmakerPlateText("nozzle",lang))}</span>
+        <span class="plate-map-front">${this.esc(snapmakerPlateText("front",lang))} ↓</span>
+      </div>
+      ${data.objects.length&&data.state==="printing"?`<p class="history-note">${this.esc(snapmakerPlateText("tapObject",lang))}</p>`:""}
+      ${data.objects.length?"":`<p class="history-note">${this.esc(snapmakerPlateText("empty",lang))}</p>`}`;
+  }
+  plateObjectCancelGuard(name,lang,data=this._plateMapData){
+    const fail=key=>({ok:false,reason:snapmakerPlateText(key,lang)});
+    if(!data||!data.objects.some(item=>item.name===name))return fail("unknownObject");
+    if(!this.controlScreenIsAdmin())return fail("adminOnly");
+    if(data.state!=="printing")return fail("onlyPrinting");
+    if(data.excluded.has(name))return fail("alreadyExcluded");
+    if(name===data.current)return fail("currentObject");
+    const remaining=data.objects.filter(item=>!data.excluded.has(item.name));
+    if(remaining.length<=1)return fail("onlyObject");
+    if(!this.plateExcludeScript(name))return fail("unsafeName");
+    return {ok:true,reason:""};
+  }
+  plateExcludeScript(name){
+    const text=String(name||"");
+    // Never let an object name break out of the one G-code line:
+    // control characters, quotes, backslash and comment markers
+    // are refused; a plain token goes as-is and anything else is
+    // one quoted parameter. The whole script is URL-encoded.
+    if(!text||/[\u0000-\u001f\u007f"'\\;#]/.test(text))return "";
+    const param=/^[A-Za-z0-9_.+\-]+$/.test(text)?text:'"'+text+'"';
+    return "EXCLUDE_OBJECT NAME="+param;
+  }
+  plateObjectDetailHtml(name,lang){
+    const data=this._plateMapData;
+    const item=data?.objects.find(entry=>entry.name===name);
+    if(!item)return "";
+    const label=item.name.replace(/_/g," ");
+    const guard=this.plateObjectCancelGuard(name,lang,data);
+    const state=data.excluded.has(name)?snapmakerPlateText("excluded",lang)
+      :name===data.current?snapmakerPlateText("current",lang):snapmakerPlateText("other",lang);
+    return `<div class="history-detail plate-object-detail" role="dialog" aria-modal="true" aria-label="${this.esc(label)}">
+      <div class="history-detail-head"><div><b>${this.esc(label)}</b><small>${this.esc(state)}</small></div>
+      <button type="button" data-plate-close aria-label="${this.esc(snapmakerPlateText("close",lang))}">✕</button></div>
+      ${guard.reason?`<p class="history-note">${this.esc(guard.reason)}</p>`:""}
+      <button type="button" class="plate-cancel-object" data-plate-cancel ${guard.ok?"":"disabled"}>
+        <ha-icon icon="mdi:cancel"></ha-icon><span>${this.esc(snapmakerPlateText("cancelObject",lang))}</span></button>
+    </div>`;
+  }
+  async cancelPlateObject(name,lang){
+    const guard=this.plateObjectCancelGuard(name,lang);
+    if(!guard.ok){window.alert(guard.reason);return false;}
+    const label=String(name).replace(/_/g," ");
+    if(!window.confirm(snapmakerPlateText("confirmCancel",lang).replace("{name}",label)))return false;
+    try{
+      // Fresh state after the confirmation: the object may have
+      // become current, excluded or the last one meanwhile.
+      const fresh=await this.loadPlateMapData();
+      const freshGuard=this.plateObjectCancelGuard(name,lang,fresh);
+      if(!freshGuard.ok){window.alert(freshGuard.reason);return false;}
+      const script=this.plateExcludeScript(name);
+      const url=this.historyUrl("printer/gcode/script?script="+encodeURIComponent(script));
+      await this.ensureControlScreenSession(url);
+      const response=await this.fetchIngress(url,{method:"POST"});
+      if(!response.ok)throw new Error("exclude object HTTP "+response.status);
+      let verified=await this.loadPlateMapData();
+      if(!verified.excluded.has(name)){
+        await new Promise(resolve=>setTimeout(resolve,700));
+        verified=await this.loadPlateMapData();
+      }
+      if(!verified.excluded.has(name))throw new Error("exclude object not verified");
+      window.alert(snapmakerPlateText("cancelDone",lang).replace("{name}",label));
+      return true;
+    }catch(error){
+      console.error("Snapmaker U1 cancel object failed",error?.message||error);
+      window.alert(snapmakerPlateText("cancelError",lang));
+      return false;
+    }
+  }
+  plateMapHtml(lang,context){
+    this._plateMapContext=context;
+    if(!this.plateMapEnabled()){
+      return this.config?.show_plate_map===false?"":`<div class="plate-map-panel"><p class="history-note">${this.esc(snapmakerPlateText("unavailable",lang))}</p></div>`;
+    }
+    const selected=this._plateSelected||"";
+    return `<div class="plate-map-panel" data-plate-map><div data-plate-map-body>${this.plateMapBodyHtml(lang)}</div><div class="history-detail-overlay" data-plate-detail ${selected?"":"hidden"}>${this.plateObjectDetailHtml(selected,lang)}</div></div>`;
+  }
+  bindPlateMap(lang){
+    const root=this.shadowRoot;if(!root?.querySelector)return;
+    const panel=root.querySelector("[data-plate-map]");
+    if(!panel||!this.plateMapEnabled()||this.preview)return;
+    this._plateLang=lang;
+    const section=panel.closest?.(".u1-block");
+    if(section?.classList?.contains("collapsed"))return;
+    const bindShapes=()=>{
+      root.querySelectorAll("[data-plate-object]").forEach(shape=>{
+        const open=()=>{
+          const item=this._plateMapData?.objects[Number(shape.dataset.plateObject)];
+          if(!item)return;
+          this._plateSelected=item.name;
+          const detail=root.querySelector("[data-plate-detail]");
+          if(detail){detail.innerHTML=this.plateObjectDetailHtml(item.name,lang);detail.hidden=false;}
+          root.querySelectorAll("[data-plate-object]").forEach(el=>
+            el.classList?.toggle("selected",el===shape));
+          this.bindPlateDetail(lang,item.name);
+        };
+        shape.addEventListener("click",open);
+        shape.addEventListener("keydown",event=>{
+          if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}
+        });
+      });
+    };
+    bindShapes();
+    if(this._plateSelected)this.bindPlateDetail(lang,this._plateSelected);
+    const now=Date.now();
+    const active=Boolean(this._plateMapContext?.printing||this._plateMapContext?.paused);
+    const stale=!this._plateMapLoadedAt||now-this._plateMapLoadedAt>(active?1800:60000);
+    if(this._plateMapLoading||!stale)return;
+    if(now-(this._plateMapLastAttempt||0)<1500)return;
+    this._plateMapLastAttempt=now;
+    const refresh=()=>{
+      // Body only: an open object popup must survive map refreshes.
+      const body=root.querySelector("[data-plate-map-body]");
+      if(body){body.innerHTML=this.plateMapBodyHtml(lang);bindShapes();}
+    };
+    refresh();
+    this.loadPlateMapData().then(refresh).catch(refresh);
+  }
+  bindPlateDetail(lang,name){
+    const root=this.shadowRoot;if(!root?.querySelector)return;
+    const closeDetail=()=>{
+      this._plateSelected="";
+      const detail=root.querySelector("[data-plate-detail]");
+      if(detail){detail.innerHTML="";detail.hidden=true;}
+      root.querySelectorAll("[data-plate-object].selected").forEach(el=>el.classList.remove("selected"));
+    };
+    root.querySelector("[data-plate-close]")?.addEventListener("click",closeDetail);
+    const overlay=root.querySelector("[data-plate-detail]");
+    overlay?.addEventListener("click",event=>{if(event.target===overlay)closeDetail();});
+    overlay?.addEventListener("keydown",event=>{if(event.key==="Escape")closeDetail();});
+    root.querySelector("[data-plate-close]")?.focus?.();
+    root.querySelector("[data-plate-cancel]")?.addEventListener("click",async event=>{
+      if(event.currentTarget.disabled||this._plateCancelPending)return;
+      this._plateCancelPending=true;event.currentTarget.disabled=true;
+      try{
+        if(await this.cancelPlateObject(name,lang)){
+          closeDetail();
+          const body=root.querySelector("[data-plate-map-body]");
+          if(body)body.innerHTML=this.plateMapBodyHtml(lang);
+          this.bindPlateMap(lang);
+        }
+      }finally{this._plateCancelPending=false;}
+    });
+  }
+  async loadHistoryThumbs(root){
+    if(!this._historyThumbCache)this._historyThumbCache=new Map();
+    for(const img of root.querySelectorAll("[data-history-thumb]")){
+      const url=img.dataset.historyThumb;
+      if(this._historyThumbCache.has(url)){img.src=this._historyThumbCache.get(url);img.hidden=false;continue;}
+      try{
+        await this.ensureControlScreenSession(url);
+        const response=await this.fetchIngress(url);
+        if(!response.ok)continue;
+        const blob=await response.blob();
+        if(!blob?.size)continue;
+        const objectUrl=URL.createObjectURL(blob);
+        this._historyThumbCache.set(url,objectUrl);
+        img.src=objectUrl;img.hidden=false;
+      }catch(error){}
+    }
+  }
+  bindHistory(lang){
+    const root=this.shadowRoot;if(!root?.querySelector)return;
+    const panel=root.querySelector(".history-panel");
+    if(!panel||!this.historyEnabled())return;
+    this._historyLang=lang;
+    const section=panel.closest?.(".u1-block");
+    if(section?.classList?.contains("collapsed")||this.preview)return;
+    const refreshList=async()=>{
+      const list=root.querySelector("[data-history-list]");
+      if(list)list.innerHTML=this.historyListHtml(lang);
+      const all=this.historyFilteredItems();
+      const items=all.slice(0,this.historyVisibleCount(all.length));
+      list?.querySelector("[data-history-more]")?.addEventListener("click",()=>{this._historyVisibleCount=this.historyVisibleCount(all.length)+this.historyPageSize();refreshList();});
+      list?.querySelectorAll("[data-history-index]").forEach(button=>{
+        button.addEventListener("click",()=>{
+          const item=items[Number(button.dataset.historyIndex)];
+          this._historySelected=item?.filename||"";
+          const detail=root.querySelector("[data-history-detail]");
+          if(detail){detail.innerHTML=this.historyDetailHtml(item,lang);detail.hidden=false;}
+          this.bindHistoryDetail(lang,item);
+          list.querySelectorAll(".history-item").forEach(el=>el.classList.toggle("selected",el===button));
+        });
+      });
+      this.loadHistoryThumbs(panel);
+      if(this._historyTab==="files"&&await this.enrichHistoryFiles(items)){
+        const listNow=root.querySelector("[data-history-list]");
+        if(listNow&&listNow.innerHTML!==this.historyListHtml(lang))refreshList();
+      }
+    };
+    panel.querySelectorAll("[data-history-tab]").forEach(button=>{
+      button.addEventListener("click",()=>{
+        this._historyTab=button.dataset.historyTab;this._historySelected="";this.historyResetPagination();
+        panel.querySelectorAll("[data-history-tab]").forEach(el=>{
+          el.classList.toggle("active",el===button);el.setAttribute("aria-selected",String(el===button));
+        });
+        const detail=root.querySelector("[data-history-detail]");if(detail){detail.innerHTML="";detail.hidden=true;}
+        refreshList();
+      });
+    });
+    const search=panel.querySelector("[data-history-search]");
+    search?.addEventListener("input",()=>{this._historySearch=search.value;this.historyResetPagination();refreshList();});
+    panel.querySelector("[data-history-page-size]")?.addEventListener("change",event=>{this._historyPageSize=Number(event.currentTarget.value);this.historyResetPagination();refreshList();});
+    const selected=this.historyFilteredItems().find(item=>item.filename===this._historySelected)||null;
+    this.bindHistoryDetail(lang,selected);
+    // Beta.11: no refresh button. Expanding the block (or opening
+    // the card with it expanded) loads the first page by itself;
+    // a failed first load retries on the next expand, and stale
+    // data reloads in the background while the old list stays up.
+    const now=Date.now();
+    const stale=!this._historyLoadedAt||now-this._historyLoadedAt>60000;
+    const retry=this._historyRetryOnExpand===true;
+    this._historyRetryOnExpand=false;
+    if(!this._historyLoading&&(!this._historyData&&(retry||!this._historyError||now-(this._historyLastAttempt||0)>15000))){
+      this._historyLastAttempt=now;this._historyError="";
+      refreshList();
+      this.loadHistoryData().then(()=>refreshList()).catch(()=>refreshList());
+    }else if(!this._historyLoading&&this._historyData&&(retry?stale:now-(this._historyLoadedAt||0)>120000)){
+      refreshList();
+      this.loadHistoryData(true).then(()=>refreshList()).catch(()=>refreshList());
+    }else{
+      refreshList();
+      if(this._historyLoading)this._historyLoading.then(()=>refreshList()).catch(()=>refreshList());
+    }
+  }
+  bindHistoryDetail(lang,item){
+    const root=this.shadowRoot;if(!root?.querySelector)return;
+    const closeDetail=()=>{
+      this._historySelected="";
+      const detail=root.querySelector("[data-history-detail]");if(detail){detail.innerHTML="";detail.hidden=true;}
+      root.querySelectorAll(".history-item.selected").forEach(el=>el.classList.remove("selected"));
+    };
+    root.querySelector("[data-history-close]")?.addEventListener("click",closeDetail);
+    const overlay=root.querySelector("[data-history-detail]");
+    overlay?.addEventListener("click",event=>{if(event.target===overlay)closeDetail();});
+    overlay?.addEventListener("keydown",event=>{if(event.key==="Escape")closeDetail();});
+    root.querySelector("[data-history-close]")?.focus?.();
+    root.querySelector("[data-history-reprint]")?.addEventListener("click",async event=>{
+      if(event.currentTarget.disabled||this._historyPrintPending)return;
+      this._historyPrintPending=true;event.currentTarget.disabled=true;
+      try{await this.reprintHistoryItem(item,lang);}
+      finally{this._historyPrintPending=false;}
+    });
   }
   touchScreenActive(hass){
-    // While the embedded screen is open, re-rendering would reload
-    // the iframe and lose the user's place, so state-driven
-    // re-renders pause until the block is collapsed or the printer
-    // power state changes.
-    if(!this._touchScreenOpen)return false;
-    const powerEntity=this.resolvePowerSwitchEntity();
-    const powerState=powerEntity?hass?.states?.[powerEntity]?.state:"";
-    return powerState===this._touchScreenPowerState;
+    // Snapshot polling survives re-renders (blob URL and timers
+    // live on the element), so state renders no longer pause.
+    return false;
   }
   resolvePowerSwitchEntity(){
     const c=this.config||{};
@@ -814,11 +2577,75 @@ class SnapmakerU1Card extends HTMLElement {
       @media(max-width:330px){.spool-props-grid{grid-template-columns:1fr}}
     `;
   }
+  // Shared spool display resolution for main photo/classic and
+  // Mini Card. Priority: configured entities, Spoolman record,
+  // then Lava printer data. Material/colour no longer require
+  // grams > 0. Cache is only an offline fallback and is replaced
+  // by any fresh partial data, so an online unknown never keeps
+  // showing the previous spool.
+  spoolDisplayData(i,offline,saved){
+    const c=this.config||{};
+    const printer=snapmakerPrinterSpoolInfo(this._hass,c,i);
+    if(!offline&&printer.present===false){
+      delete saved[i];
+      return {color:"#FFFFFF",weight:"",material:"",vendor:"",empty:true,printer};
+    }
+    const configuredMaterial=this.read(c["tool"+i+"_material"]);
+    const configuredColor=snapmakerSpoolColour(this.read(c["tool"+i+"_color"]));
+    const configuredWeight=this.read(c["tool"+i+"_weight"]);
+    const spoolId=Number(Array.isArray(c.spoolman_spool_ids)?c.spoolman_spool_ids[i]:0);
+    const spoolman=(Number.isInteger(spoolId)&&spoolId>0)?{
+      color:snapmakerSpoolColour(this.read("sensor.spoolman_spool_"+spoolId+"_color_hex")),
+      weight:this.read("sensor.spoolman_spool_"+spoolId),
+      material:this.read("sensor.spoolman_spool_"+spoolId+"_filament_name"),
+      vendor:this.read("sensor.spoolman_spool_"+spoolId+"_vendor")
+    }:{};
+    const material=snapmakerValidSpoolValue(configuredMaterial)?String(configuredMaterial).trim():
+      snapmakerValidSpoolValue(spoolman.material)?String(spoolman.material).trim().split(/\s+/)[0]:printer.material;
+    const color=configuredColor||spoolman.color||printer.color;
+    const vendor=printer.vendor||(snapmakerValidSpoolValue(spoolman.vendor)?String(spoolman.vendor).trim():"");
+    const weight=snapmakerValidSpoolValue(configuredWeight)&&Number.isFinite(Number(configuredWeight))?configuredWeight:
+      snapmakerValidSpoolValue(spoolman.weight)&&Number.isFinite(Number(spoolman.weight))?spoolman.weight:"";
+    const fresh=snapmakerValidSpoolValue(material)||color||vendor||weight!=="";
+    if(fresh){
+      const data={color:color||"#808080",weight,material,vendor,empty:false,printer};
+      saved[i]={color:data.color,weight,material,vendor};
+      return data;
+    }
+    if(offline&&saved[i])return {...saved[i],empty:false,printer};
+    if(!offline)delete saved[i];
+    return {color:"#FFFFFF",weight:"",material:"",vendor:"",empty:printer.present!==true,printer};
+  }
+  printerSpoolPropertiesHtml(i,lang){
+    const info=snapmakerPrinterSpoolInfo(this._hass,this.config||{},i);
+    if(info.present===false)return "";
+    const temp=value=>value===null?null:Math.round(value)+" °C";
+    const fields=[
+      ["material",info.material||null],["vendor",info.vendor||null],
+      ["color",info.color||null],["extruderTemp",temp(info.nozzleTemp)],
+      ["dryingTemp",temp(info.dryingTemp)],
+      ["officialSpool",info.official===true?snapmakerSpoolText("yes",lang):null]
+    ].filter(([,value])=>snapmakerValidSpoolValue(value));
+    // Sparse printer data still goes straight to the entity.
+    if(fields.length<2)return "";
+    const title=[info.material,info.vendor].filter(Boolean).join(" · ")||(snapmakerSpoolText("spool",lang)+" "+(i+1));
+    const subtitle=[snapmakerSpoolText("spool",lang)+" "+(i+1),snapmakerSpoolText("printer",lang)].join(" · ");
+    const entity=[info.entities.material,info.entities.color,info.entities.vendor,info.entities.present,info.entities.tag]
+      .find(candidate=>candidate&&this._hass?.states?.[candidate]);
+    const fieldHtml=fields.map(([key,value])=>`<div class="spool-props-field"><small>${this.esc(snapmakerSpoolText(key,lang))}</small><b>${this.esc(value)}</b></div>`).join("");
+    return `<div class="spool-props-backdrop" data-spool-props-backdrop="${i}"><section class="spool-props-dialog" data-spool-properties="${i}" data-printer-spool-properties="${i}" role="dialog" aria-modal="true" aria-label="${this.esc(snapmakerSpoolText("properties",lang))} ${i+1}" style="--filament:${info.color||"#808080"}">
+      <div class="spool-props-head"><span class="spool-props-swatch" aria-hidden="true"></span><div><h2>${this.esc(title)}</h2><p>${this.esc(subtitle)}</p></div><button type="button" class="spool-props-close" data-spool-props-close="${i}" aria-label="${this.esc(snapmakerSpoolText("close",lang))}">✕</button></div>
+      <div class="spool-props-grid">${fieldHtml}
+        ${info.uid?`<div class="spool-props-field wide"><small>UID</small><b class="mono">${this.esc(info.uid)}</b></div>`:""}
+      </div>
+      ${entity?`<button type="button" class="spool-props-entity" data-spool-entity="${this.esc(entity)}">${this.esc(snapmakerSpoolText("openEntity",lang))}</button>`:""}
+    </section></div>`;
+  }
   spoolPropertiesHtml(i,lang){
     const resolved=this.resolveSpoolmanSpool(i);
-    if(!resolved)return "";
+    if(!resolved)return this.printerSpoolPropertiesHtml(i,lang);
     const states=this._hass?.states||{},st=states[resolved.entity];
-    if(!st)return "";
+    if(!st)return this.printerSpoolPropertiesHtml(i,lang);
     const attrs=st.attributes||{};
     const sibling=suffix=>states[resolved.entity+"_"+suffix]?.state;
     const valid=value=>value!==null&&value!==undefined&&String(value).trim()!==""&&!["unknown","unavailable","none","null"].includes(String(value).trim().toLowerCase());
@@ -869,7 +2696,7 @@ class SnapmakerU1Card extends HTMLElement {
     // record (for example remaining grams alone) is not an
     // advanced panel either: no empty/intermediate Spoolman
     // dialog and no redundant secondary entity button.
-    if(fields.length+(remaining!==null?1:0)<3)return "";
+    if(fields.length+(remaining!==null?1:0)<3)return this.printerSpoolPropertiesHtml(i,lang);
     const fieldHtml=fields.map(([key,value])=>`<div class="spool-props-field${["filament","comment"].includes(key)?" wide":""}"><small>${this.esc(snapmakerSpoolText(key,lang))}</small><b>${this.esc(value)}</b></div>`).join("");
     const title=name||(snapmakerSpoolText("spool",lang)+" "+(i+1));
     const subtitle=[snapmakerSpoolText("spool",lang)+" "+(i+1),"Spoolman #"+resolved.id,material,vendor].filter(valid).join(" · ");
@@ -895,8 +2722,10 @@ class SnapmakerU1Card extends HTMLElement {
     // weight entity still land on their material/colour/
     // presence/head/tag entity instead of nothing happening.
     const c=this.config||{};
-    const entity=["weight","material","color","present","head_present","tag"]
-      .map(suffix=>c["tool"+i+"_"+suffix])
+    const printer=snapmakerPrinterSpoolInfo(this._hass,c,i);
+    const entity=[...["weight","material","color","vendor","present","head_present","tag","nozzle_temp","drying_temp","official"]
+      .map(suffix=>c["tool"+i+"_"+suffix]),
+      printer.entities.material,printer.entities.color,printer.entities.vendor,printer.entities.present,printer.entities.tag]
       .find(candidate=>candidate&&this._hass?.states?.[candidate]);
     this._spoolPropertiesTool=null;this._spoolOptionsTool=null;this.render();
     if(entity)
@@ -1091,6 +2920,11 @@ class SnapmakerU1Card extends HTMLElement {
   render() {
     if (!this.shadowRoot || !this.config) return;
     const editorPreview=this.preview===true;
+    // Beta.16: never rebuild the DOM under an open timelapse
+    // popup; recreating <video> discards its buffer and the
+    // playback jumps. Latest hass state stays in _hass and is
+    // rendered when the popup closes.
+    if(this._timelapseSelected&&this.shadowRoot.querySelector("[data-timelapse-video]"))return;
     const activeMediaDialog=this.shadowRoot.querySelector("dialog.u1-media-dialog");
     if(activeMediaDialog?.open){
       if(this._zoomCameraCard)this._zoomCameraCard.hass=this._hass;
@@ -1154,27 +2988,8 @@ class SnapmakerU1Card extends HTMLElement {
     let saved={};
     try { saved=JSON.parse(localStorage.getItem(spoolCacheKey)||"{}")||{}; } catch(e) {}
     const valid=(v)=>!["unknown","unavailable","none","null",""].includes(String(v).trim().toLowerCase());
-    const slotPresent=[0,1,2,3].map(i=>{const v=this.read(c["tool"+i+"_present"]);return v==="on"?true:v==="off"?false:null;});
-    const spoolData=[0,1,2,3].map(i=>{
-      const color=this.read(c["tool"+i+"_color"]);
-      const weight=this.read(c["tool"+i+"_weight"]);
-      const material=this.read(c["tool"+i+"_material"]);
-      if(!offline && slotPresent[i]===false){delete saved[i];return {color:"#FFFFFF",weight:"",material:"",empty:true};}
-      const fresh=!offline && valid(material) && String(material).toLowerCase()!=="libre" && /^#?[0-9a-fA-F]{6}$/.test(String(color).trim()) && valid(weight) && Number(weight)>0;
-      if(fresh) saved[i]={color,weight,material};
-      if(fresh) return {color,weight,material};
-      if(saved[i]) return saved[i];
-      const spoolIds=Array.isArray(c.spoolman_spool_ids)?c.spoolman_spool_ids:[];
-      const spoolId=Number(spoolIds[i]);
-      if(!Number.isInteger(spoolId)||spoolId<=0) return {color:"#FFFFFF",weight:"",material:""};
-      const fallbackColor=this.read("sensor.spoolman_spool_"+spoolId+"_color_hex");
-      const fallbackWeight=this.read("sensor.spoolman_spool_"+spoolId);
-      const fallbackName=this.read("sensor.spoolman_spool_"+spoolId+"_filament_name");
-      if(/^#?[0-9a-fA-F]{6}$/.test(String(fallbackColor).trim()) && Number(fallbackWeight)>0 && valid(fallbackName)){
-        return {color:fallbackColor,weight:fallbackWeight,material:String(fallbackName).split(" ")[0]};
-      }
-      return {color:"#FFFFFF",weight:"",material:""};
-    });
+    const spoolData=[0,1,2,3].map(i=>this.spoolDisplayData(i,offline,saved));
+    const slotPresent=spoolData.map(data=>data.printer?.present??null);
     if(!offline) { try {localStorage.setItem(spoolCacheKey,JSON.stringify(saved));}catch(e){} }
     const headColors=[0,1,2,3].map(i=>{
       const value=spoolData[i].color;
@@ -1230,7 +3045,7 @@ class SnapmakerU1Card extends HTMLElement {
       const rawWeight=data.weight,weight=Number(rawWeight);
       const hasGrams=rawWeight!==""&&valid(rawWeight)&&Number.isFinite(weight);
       const actionProcess=spoolActionProcess?.tool===i?spoolActionProcess:null;
-      const isEmpty=!actionProcess&&(data.empty||(!hasGrams&&!valid(data.material)));
+      const isEmpty=!actionProcess&&data.empty===true;
       const color=headColors[i];
       const isActive=!isEmpty&&printing&&active===i;
       const isPlanned=!isEmpty&&(printing||paused)&&(plannedTools[i]||active===i);
@@ -1256,7 +3071,7 @@ class SnapmakerU1Card extends HTMLElement {
     ];
     const photoTubes=`<svg class="photo-tubes" viewBox="0 0 800 660" preserveAspectRatio="none" aria-hidden="true" style="--photo-phase:${photoPhase}">${[0,1,2,3].map(i=>{
       const data=spoolData[i],weight=Number(data.weight);
-      const empty=data.empty||(!(data.weight!==""&&valid(data.weight)&&Number.isFinite(weight))&&!valid(data.material));
+      const empty=data.empty===true;
       const tubeActive=!empty&&printing&&active===i;
       const tubePlanned=!empty&&!tubeActive&&(printing||paused)&&plannedTools[i];
       if(!tubeActive&&!tubePlanned)return "";
@@ -1355,14 +3170,14 @@ class SnapmakerU1Card extends HTMLElement {
       const safeColor=/^#?[0-9a-fA-F]{6}$/.test(normalizedColor)?(normalizedColor.startsWith("#")?normalizedColor:"#"+normalizedColor):"#808080";
       const rawWeight=spoolData[i].weight;
       const weight=Number(rawWeight);
-      const grams=rawWeight!=="" && !["unknown","unavailable","none"].includes(String(rawWeight).toLowerCase()) && Number.isFinite(weight)?Math.round(weight)+" g":"—";
+      const grams=rawWeight!=="" && !["unknown","unavailable","none"].includes(String(rawWeight).toLowerCase()) && Number.isFinite(weight)?Math.round(weight)+" g":"";
       const rawMaterial=spoolData[i].material;
       const material=!valid(rawMaterial)?"":this.esc(rawMaterial);
       
       const selected=!offline && active===i && (printing||paused);
       const feeding=printing && selected;
       const planned=plannedTools[i] || selected;
-      return `<div data-spool-tool="${i}"${actionProcess?` data-spool-action-process="${actionProcess.action}"`:""} role="button" tabindex="0" title="${snapmakerText("Ver propiedades de la bobina",lang,"View spool properties")}" class="tool ${selected?"selected":""} ${feeding?"feeding":""} ${planned?"planned":""} ${actionProcess?`tool-action-process tool-action-${actionProcess.action}`:""}" style="--filament:${safeColor}"><strong class="tool-name"><span>${i+1}</span>${spoolStateDot(i)}</strong><div class="spool-side"><div class="spool-rim"></div><div class="spool-winding"></div><div class="spool-rim rear"></div></div><small>${material}</small><span>${grams}</span>${actionProcess?this.spoolActionPillHtml(i,lang,"classic-action-pill"):feeding?`<em class="tool-active-label">${this.esc(snapmakerV020Text("inUse",lang))}</em>`:planned?`<em class="tool-planned">${this.esc(cardTranslate("En este trabajo",lang))}</em>`:""}</div>`;
+      return `<div data-spool-tool="${i}"${actionProcess?` data-spool-action-process="${actionProcess.action}"`:""} role="button" tabindex="0" title="${snapmakerText("Ver propiedades de la bobina",lang,"View spool properties")}" class="tool ${selected?"selected":""} ${feeding?"feeding":""} ${planned?"planned":""} ${actionProcess?`tool-action-process tool-action-${actionProcess.action}`:""}" style="--filament:${safeColor}"><strong class="tool-name"><span>${i+1}</span>${spoolStateDot(i)}</strong><div class="spool-side"><div class="spool-rim"></div><div class="spool-winding"></div><div class="spool-rim rear"></div></div><small>${material}</small>${grams?`<span>${grams}</span>`:""}${actionProcess?this.spoolActionPillHtml(i,lang,"classic-action-pill"):feeding?`<em class="tool-active-label">${this.esc(snapmakerV020Text("inUse",lang))}</em>`:planned?`<em class="tool-planned">${this.esc(cardTranslate("En este trabajo",lang))}</em>`:""}</div>`;
     };
     const leftTools=spool(0)+spool(1),rightTools=spool(2)+spool(3);
     const heads=headColors.map((color,i)=>{
@@ -1441,7 +3256,7 @@ ${heads}
       {key:"cancel",label:"Parar",icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>',entity:c.cancel_button,enabled:printing||paused},
       {key:"emergency",label:"Emergencia",icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 3.2 22.4 20.4H1.6Z M11 9.6h2v6h-2Z M11 16.9h2v2h-2Z"/></svg>',entity:c.emergency_button,enabled:!offline}
     ];
-    const controlsHtml=`<div class="printer-controls">${controls.map(item=>`<button type="button" class="printer-action ${item.key}" data-action="${item.key}" ${!item.enabled||this.read(item.entity)==="unavailable"?"disabled":""} title="${item.label}"><span>${item.icon}</span>${item.label}</button>`).join("")}</div>`;
+    const controlsHtml=`<div class="printer-controls">${controls.map(item=>`<button type="button" class="printer-action ${item.key}" data-action="${item.key}" ${!item.enabled||this.read(item.entity)==="unavailable"?"disabled":""} title="${snapmakerText(item.label,lang,item.label)}"><span>${item.icon}</span>${snapmakerText(item.label,lang,item.label)}</button>`).join("")}${this.speedControlsHtml(lang,printing,paused,false)}</div>`;
     const showInventory=c.show_spoolman_inventory===true;
     const inventory=showInventory?Object.keys(this._hass?.states||{})
       .map(id=>/^sensor\.spoolman_spool_(\d+)$/.exec(id))
@@ -1714,6 +3529,9 @@ ${heads}
     const bedHtml=bedStopped&&bedEnabled&&bedCheckScript?`<div class="bed-detection bed-${bedState}">${bedSure?`<span class="bed-dot" aria-hidden="true"></span><b>${snapmakerText("Bandeja",lang,"Bed")}:</b> ${bedState==="object"?snapmakerText("Objeto en la bandeja",lang,"Object on the bed"):snapmakerText("Bandeja vacía",lang,"Bed empty")}`:""}<button type="button" class="bed-check-button" data-bed-check-script="${this.esc(bedCheckScript)}" data-bed-inspection-camera="${this.esc(bedInspectionCamera)}" ${bedChecking?"disabled":""}>${bedChecking?snapmakerText("Comprobando…",lang,"Checking…"):snapmakerText("Comprobar bandeja",lang,"Check bed")}</button>${bedSure&&bedDetail&&bedDetail!=="unknown"&&bedDetail!=="unavailable"?`<small>${this.esc(bedDetail)}${bedChecked&&bedChecked!=="unknown"&&bedChecked!=="unavailable"?" · "+this.esc(bedChecked):""}</small>`:""}</div>`:"";
     const cameraHtml=c.show_camera!==false&&liveCameras.some(cam=>cam.available)?`<div class="camera-panel"><div class="camera-grid${liveCameras.length>1?" multi":""}">${liveCameras.map(cam=>cam.available?`<figure class="camera-tile"><div class="native-camera-host" data-camera-entity="${this.esc(cam.entity)}" data-camera-name="${this.esc(cam.name)}"></div>${liveCameras.length>1?`<figcaption>${this.esc(cam.name)}</figcaption>`:""}</figure>`:`<figure class="camera-tile camera-unavailable"><div class="camera-unavailable-box"><span>${this.esc(cam.name)}</span><small>${this.esc(snapmakerV020Text("cameraUnavailable",lang))}</small></div></figure>`).join("")}</div></div>`:"";
     const guiHtml=powerState==="on"||(this.ingressTouchEnabled()&&this.touchScreenUrl())?this.touchScreenHtml(lang,powerState,powerState==="on"?guiCameraUrl:""):"";
+    const historyHtml=this.historyHtml(lang,{printing,paused,offline,powerState,spoolData});
+    const timelapsesHtml=this.timelapsesHtml(lang);
+    const plateMapHtml=this.plateMapHtml(lang,{printing,paused,offline,powerState});
     const inventoryHtml=showInventory&&inventory.length?`<div class="inventory"><div class="inventory-count"><span>${inventory.length} bobinas</span></div><div class="inventory-grid">${inventory.map(item=>`<div class="inventory-item"><span class="inventory-reel" style="--filament:${item.color}"></span><div class="inventory-info"><b>${this.esc(item.name)}</b><small>${this.esc(item.vendor)}</small><strong>${Math.round(item.grams)} g</strong></div></div>`).join("")}</div></div>`:"";
     this.shadowRoot.innerHTML=`<style>
       :host{display:block;color:#edf5ff;font-family:system-ui,sans-serif}
@@ -1721,12 +3539,68 @@ ${heads}
       /* Powered-off minimalist view: keep only the power control, printer image and Spoolman inventory. */
       ha-card.power-off:not(.editor-preview) .top>:not(.power-toggle){display:none!important}
       ha-card.power-off:not(.editor-preview) .top{justify-content:flex-start}
-      ha-card.power-off:not(.editor-preview) .progress-top,ha-card.power-off:not(.editor-preview) .metrics,ha-card.power-off:not(.editor-preview) .job,ha-card.power-off:not(.editor-preview) .filament,ha-card.power-off:not(.editor-preview) .warnings,ha-card.power-off:not(.editor-preview) .electricity,ha-card.power-off:not(.editor-preview) .controls,ha-card.power-off:not(.editor-preview) .preview,ha-card.power-off:not(.editor-preview) .gui-screen,ha-card.power-off:not(.editor-preview) .led-control{display:none!important}
+      ha-card.power-off:not(.editor-preview) .progress-top,ha-card.power-off:not(.editor-preview) .metrics,ha-card.power-off:not(.editor-preview) .job,ha-card.power-off:not(.editor-preview) .filament,ha-card.power-off:not(.editor-preview) .warnings,ha-card.power-off:not(.editor-preview) .electricity,ha-card.power-off:not(.editor-preview) .controls,ha-card.power-off:not(.editor-preview) .preview,ha-card.power-off:not(.editor-preview) .gui-screen,ha-card.power-off:not(.editor-preview) .led-control,ha-card.power-off:not(.editor-preview) .history-panel,ha-card.power-off:not(.editor-preview) .plate-map-panel,ha-card.power-off:not(.editor-preview) .timelapse-panel{display:none!important}
+
+      .history-panel{margin-top:14px}.history-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+      .history-tabs{display:flex;gap:4px}.history-tabs button,.history-toolbar>button{border:1px solid #334a5b;background:#122636;color:#d7e8f3;border-radius:999px;padding:7px 12px;cursor:pointer;font:inherit}
+      .history-tabs button.active{background:#00a6d6;color:#04131d;border-color:#00a6d6;font-weight:700}
+      .history-toolbar input{flex:1 1 180px;min-width:0;border:1px solid #334a5b;background:#0c1a27;color:#edf5ff;border-radius:999px;padding:8px 12px;font:inherit}
+      .history-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px;margin-top:12px}
+      .history-item{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid #334a5b;background:#122636;color:#edf5ff;border-radius:12px;padding:9px;cursor:pointer;font:inherit;min-width:0}
+      .history-item.selected{border-color:#00a6d6;box-shadow:0 0 0 1px #00a6d6 inset}
+      .history-thumb{position:relative;width:54px;height:54px;flex:none;border-radius:9px;background:#08131e;display:grid;place-items:center;overflow:hidden;color:#91afc1}
+      .history-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+      .history-item-main{display:flex;flex-direction:column;min-width:0;flex:1}.history-item-main b{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .history-item-main small{font-size:11px;color:#9cb2c2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .history-dots{display:flex;gap:4px;flex:none}.history-dot{width:11px;height:11px;border-radius:50%;background:var(--filament);border:1px solid #ffffff55;box-shadow:0 0 0 1px #0006}
+      .history-page-size{display:inline-flex;gap:6px;align-items:center;color:#9cb2c2;font-size:12px}.history-page-size select{border:1px solid #334a5b;background:#122636;color:#d7e8f3;border-radius:999px;padding:7px 9px;font:inherit}
+      .history-more{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:10px;color:#9cb2c2;font-size:12px}.history-more button{border:1px solid #334a5b;background:#122636;color:#d7e8f3;border-radius:999px;padding:8px 16px;cursor:pointer;font:inherit;font-weight:700}
+      .history-detail-overlay{position:fixed;inset:0;z-index:1000;background:#000a;display:flex;justify-content:center;align-items:center;padding:16px;box-sizing:border-box}
+      .history-detail-overlay[hidden]{display:none}
+      .history-detail{width:min(520px,100%);max-height:min(88dvh,760px);overflow:auto;border:1px solid #334a5b;border-radius:18px;padding:18px;background:#0c1a27;box-shadow:0 24px 60px #000a;box-sizing:border-box}
+      .history-missing{border:1px solid #ffb35c;color:#ffc88a;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700}
+      .timelapse-panel{margin-top:14px}.timelapse-thumb{width:84px}.timelapse-thumb img{object-fit:cover}
+      .timelapse-play{position:relative;z-index:1;width:26px;height:26px;border-radius:50%;background:#000a;color:#fff;display:grid;place-items:center;font-size:11px;padding-left:2px;box-sizing:border-box}
+      .timelapse-detail{width:min(860px,100%)}.timelapse-video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;margin-top:12px}
+      .timelapse-buffering{display:flex;align-items:center;gap:8px;margin:10px 0 0}.timelapse-buffering[hidden]{display:none}.timelapse-spinner{width:12px;height:12px;flex:none;border-radius:50%;border:2px solid #9cb2c255;border-top-color:#38bdf8;animation:timelapse-spin .8s linear infinite}@keyframes timelapse-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.timelapse-spinner{animation:none}}.timelapse-download{margin-top:12px;display:inline-flex;gap:7px;align-items:center;border:1px solid #334a5b;background:#122636;color:#d7e8f3;border-radius:999px;padding:8px 16px;cursor:pointer;font:inherit;font-weight:700}
+      .timelapse-download:disabled{opacity:.55;cursor:default}
+      @media(max-width:650px){.history-detail-overlay{padding:10px}.history-detail{width:100%;max-height:88dvh;border-radius:16px;padding:16px}}
+      .history-detail-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.history-detail-head div{display:flex;flex-direction:column;min-width:0}
+      .history-detail-head b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.history-detail-head small{color:#9cb2c2}
+      .history-detail-head button{border:0;background:transparent;color:#d7e8f3;cursor:pointer;font-size:16px}
+      .history-filaments{display:grid;gap:7px;margin-top:10px}.history-filament{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px}
+      .history-filament.warn{color:#ffc88a}.history-warn{color:#ffc88a;font-size:12px}.history-note{color:#9cb2c2;font-size:12px}
+      .history-reprint{display:inline-flex;gap:8px;align-items:center;border:0;border-radius:999px;padding:9px 14px;background:#00a6d6;color:#04131d;font:inherit;font-weight:700;cursor:pointer}
+      .history-reprint:disabled{opacity:.45;cursor:not-allowed}
+      @media(max-width:550px){.history-list{grid-template-columns:1fr}.history-toolbar input{flex-basis:100%;order:3}}
+
+      .plate-map-panel{margin-top:14px}.plate-map-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#9cb2c2;font-size:12px;margin-bottom:8px}.plate-map-head b{color:#edf5ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .plate-map-svg{display:block;width:100%;max-height:430px;background:#08131e;border-radius:12px}
+      .plate-map-bed{fill:#0c1a27;stroke:#47637a;stroke-width:1.4}
+      .plate-map-grid line{stroke:#ffffff14;stroke-width:.7}
+      .plate-object{fill:#00a6d655;stroke:#65c9ff;stroke-width:1.6;cursor:pointer}
+      .plate-object:focus{outline:none;stroke:#fff;stroke-width:2.6}
+      .plate-object.selected{stroke:#fff;stroke-width:2.8}
+      g.plate-object.selected rect{stroke:#fff;stroke-width:2.8}
+      .plate-cancel-object{display:inline-flex;gap:8px;align-items:center;border:0;border-radius:999px;padding:9px 14px;background:#e5484d;color:#fff;font:inherit;font-weight:700;cursor:pointer;margin-top:10px}
+      .plate-cancel-object:disabled{opacity:.45;cursor:not-allowed}
+      .plate-object.current{fill:#ffb02088;stroke:#ffb020;stroke-width:2.4}
+      .plate-object.excluded{fill:#80808033;stroke:#9aa7b1;stroke-dasharray:5 4}
+      g.plate-object rect{fill:#00a6d655;stroke:#65c9ff;stroke-width:1.6}
+      g.plate-object.current rect{fill:#ffb02088;stroke:#ffb020;stroke-width:2.4}
+      g.plate-object.excluded rect{fill:#80808033;stroke:#9aa7b1;stroke-dasharray:5 4}
+      g.plate-object circle{fill:#edf5ff}
+      .plate-nozzle circle{fill:none;stroke:#fff;stroke-width:1.8}.plate-nozzle line{stroke:#fff;stroke-width:1.4}
+      .plate-map-legend{display:flex;gap:12px;flex-wrap:wrap;color:#9cb2c2;font-size:11px;margin-top:8px}
+      .plate-map-legend span{display:inline-flex;align-items:center;gap:5px}.plate-map-front{margin-left:auto}
+      .plate-key{width:11px;height:11px;border-radius:3px;display:inline-block;border:1px solid #65c9ff;background:#00a6d655}
+      .plate-key.current{border-color:#ffb020;background:#ffb02088}.plate-key.excluded{border-color:#9aa7b1;background:#80808033}
+      .plate-key.nozzle{border-radius:50%;border-color:#fff;background:transparent}
       .inventory{margin-top:16px;border:1px solid #334a5b;border-radius:12px;padding:10px 12px;background:#0c1a27}.inventory-count{display:flex;justify-content:flex-end;margin-bottom:6px}.inventory-count span{color:#91afc1;font-size:11px}.inventory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px;margin-top:12px}.inventory-item{display:flex;align-items:center;gap:10px;padding:9px;background:#172a3a;border-radius:10px;min-width:0}.inventory-reel{width:34px;height:34px;flex:none;border-radius:50%;background:radial-gradient(circle at center,#152535 0 20%,#7c8790 22% 29%,var(--filament) 31% 70%,#647584 72% 78%,#1b2b38 80%);box-shadow:0 2px 8px #0007}.inventory-info{display:flex;flex-direction:column;min-width:0;gap:2px}.inventory-info b{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inventory-info small{font-size:10px;color:#9cb2c2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inventory-info strong{font-size:11px;color:#d7e8f3}
       .electricity{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:11px}.electricity-usage,.electricity-costs{display:flex;flex-wrap:wrap;gap:8px;width:100%}.electricity-costs span{flex:1 1 80px;min-width:0}@media(max-width:550px){.electricity-costs{flex-wrap:nowrap;gap:5px}.electricity-costs span{font-size:10px;padding:7px 5px;white-space:nowrap;text-align:center}}.electricity span{background:#162c3e;border:1px solid #33495c;border-radius:8px;padding:8px}.chart-toggle-row{margin-top:9px}.chart-visibility-toggle{padding:7px 11px;background:var(--u1-tile,#172a3a);border:1px solid var(--u1-line,#33495c);color:var(--u1-text,#edf5ff);border-radius:8px;font:inherit;font-size:11px;cursor:pointer}.chart-visibility-toggle:focus-visible{outline:2px solid var(--u1-accent,#65c9ff);outline-offset:2px}.filament-check{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:11px}.filament-check span{padding:6px 8px;border-radius:7px;background:#193b30}.filament-check .low{background:#603223;color:#ffe3bf}.compact{padding:11px!important}.compact .top{margin-bottom:2px}.compact .title{font-size:14px;letter-spacing:.055em}.compact .status{font-size:11px}.compact .metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:3px}.compact .metric{padding:5px 4px;border-radius:7px}.compact .metric label{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.compact .metric b{font-size:11px;white-space:nowrap}.compact .electricity{gap:4px;margin-top:5px;font-size:10px}.compact .electricity span{padding:5px}.compact .printer-controls{gap:4px;margin-top:6px}.compact .printer-action{padding:6px 2px;font-size:10px;gap:2px;border-radius:7px}.compact .printer-action span{font-size:16px}.compact .preview-panel,.compact .camera-panel,.compact .inventory{margin-top:5px;padding:7px;border-radius:8px}.compact .filament-check{margin-top:4px;gap:4px}.compact .bar{margin-top:7px}.compact .foot{font-size:10px}.compact .inventory[open]{padding:8px}@media(max-width:350px){.compact .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
       .preview-panel{margin-top:10px;border:1px solid #344b5e;border-radius:10px;padding:10px;background:#102131}.preview-panel summary{cursor:pointer;font-size:12px;font-weight:650}.preview-body{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px;color:#b5c7d8;font-size:12px}.preview-body img{width:100%;max-height:260px;object-fit:contain;border-radius:8px;background:#06121b}.preview-body strong{max-width:100%;overflow-wrap:anywhere}.preview-body small{color:#a7bece}.printer-warnings{margin-top:10px;padding:10px;border:1px solid #d48b50;border-radius:10px;background:#4b2b20;color:#ffe1c1;font-size:12px}.job-summary{display:flex;align-items:center;gap:10px;margin-top:10px;padding:9px;border:1px solid #304658;border-radius:10px;background:#132536;min-width:0}.job-summary img{width:70px;height:70px;object-fit:contain;border-radius:7px;background:#081522}.job-summary>div{display:flex;flex-direction:column;gap:4px;min-width:0}.job-summary small,.job-summary span{font-size:11px;color:#a7bece}.job-summary strong{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.camera-panel{margin-top:10px;border:1px solid #344b5e;border-radius:10px;padding:10px;background:#102131}.camera-panel summary{cursor:pointer;font-size:12px;font-weight:650}.energy-charts{margin:10px 0;padding:12px;border:1px solid var(--divider-color,#344b5e);border-radius:12px;background:var(--secondary-background-color,#1d2935);color:var(--primary-text-color,#edf5ff)}.energy-charts summary{cursor:pointer;font-weight:650;color:var(--primary-text-color,#edf5ff)}.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}.chart-grid>div{min-width:0}.chart-grid small{display:block;color:var(--primary-text-color,#b5cbd9)}.chart-with-axis{display:flex;align-items:stretch;gap:4px;margin-top:4px}.chart-y-axis{display:flex;flex-direction:column;justify-content:space-between;flex:0 0 auto;font-size:9px;line-height:1.1;color:var(--secondary-text-color,#93a8b8);text-align:right;min-width:24px}.chart-grid svg{width:100%;min-width:0;flex:1;height:75px;display:block;background:var(--card-background-color,#071723);border-radius:6px}.chart-note{color:var(--secondary-text-color,#93a8b8);display:block;margin-top:8px}
       .camera-image{width:100%;height:auto;max-height:300px;object-fit:contain;margin-top:10px;border-radius:8px;background:#06121b;cursor:zoom-in}
-      .screen-source-switch{display:flex;gap:6px;margin-bottom:10px}.screen-source-switch button{flex:1;padding:7px 10px;border:1px solid #47637a;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}.screen-source-switch button.active{background:var(--u1-accent,#65c9ff);color:#06121b;font-weight:700}.touch-screen{margin-top:10px;border:1px solid #344b5e;border-radius:10px;padding:10px;background:#102131}.touch-screen iframe{display:block;width:100%;border:0;border-radius:8px;background:#1a1a1a}.touch-screen-off p{margin:0;color:#a7bece;font-size:12px}.camera-zoom[hidden]{display:none!important}.job-thumbnail-zoom{cursor:zoom-in}.job-thumbnail-zoom:focus-visible,.camera-enlarge-trigger:focus-visible{outline:3px solid var(--u1-accent,#65c9ff);outline-offset:2px}
+      .screen-source-switch{display:flex;gap:6px;margin-bottom:10px}.screen-source-switch button{flex:1;padding:7px 10px;border:1px solid #47637a;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}.screen-source-switch button.active{background:var(--u1-accent,#65c9ff);color:#06121b;font-weight:700}.touch-screen{margin-top:10px;border:1px solid #344b5e;border-radius:10px;padding:10px;background:#102131}.control-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:8px}.control-toolbar button{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid #47637a;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}.control-toolbar button.active{background:#ffb020;color:#1a1200;border-color:#ffb020;font-weight:700}.control-toolbar [data-control-status]{font-size:12px;color:#a7bece}.control-note{margin:0 0 8px;color:#a7bece;font-size:12px}.control-stage{position:relative;border-radius:8px;background:#1a1a1a;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}.control-stage.armed{outline:3px solid #ffb020;outline-offset:-3px}.control-stage img[hidden],.control-error[hidden]{display:none!important}.control-stage img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;pointer-events:none}.control-error{margin-top:8px;color:#ffd7a8;font-size:12px}.control-error button{padding:7px 12px;border:1px solid #47637a;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer}.touch-screen-off p{margin:0;color:#a7bece;font-size:12px}.camera-zoom[hidden]{display:none!important}.job-thumbnail-zoom{cursor:zoom-in}.job-thumbnail-zoom:focus-visible,.camera-enlarge-trigger:focus-visible{outline:3px solid var(--u1-accent,#65c9ff);outline-offset:2px}
       .native-camera-host{position:relative;min-height:70px}
       .native-camera-host .camera-enlarge-trigger{position:absolute;inset:0;width:100%;height:100%;z-index:3;border:0;background:transparent;cursor:zoom-in}
       .camera-grid{display:grid;gap:8px}.camera-grid.multi{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.camera-tile{margin:0;min-width:0}.camera-tile figcaption{text-align:center;font-size:11px;color:var(--u1-muted,#8aa);padding:4px 2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.camera-unavailable-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:90px;border:1px dashed var(--u1-line,#33495c);border-radius:8px;color:var(--u1-muted,#8aa);font-size:12px;text-align:center;padding:8px}
@@ -1761,7 +3635,7 @@ ${heads}
       .camera-zoom-toolbar button{background:#203c53;color:#fff;border:1px solid #64809a;border-radius:8px;padding:8px 12px;cursor:pointer}
       .top{display:flex;align-items:center;justify-content:space-between;gap:12px}.title-wrap{min-width:0}.title{font-size:18px;font-weight:750;letter-spacing:.08em}.firmware-version{font-size:11px;color:var(--u1-muted,#8aa0b4);letter-spacing:.02em;margin-top:1px;white-space:nowrap}.status{font-size:12px;color:#a5b9c8}
       .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}.metric{background:#142536;border:1px solid #304658;border-radius:10px;padding:6px 9px;min-height:0}.metric label{display:block;color:#9fb4c4;font-size:11px}.metric b{display:block;font-size:14px;margin-top:2px}
-      .hot-active{border-color:#73b9e5;background:#1b3245}.spool-options{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%;margin-top:10px;box-sizing:border-box;padding:8px 10px;border:1px solid var(--u1-line,#47637a);border-radius:12px;background:var(--u1-tile,#1a3449)}.spool-options-title{font-size:12px;font-weight:650;color:var(--u1-text,#e9f6ff)}.spool-options-buttons{display:inline-flex;flex-wrap:wrap;gap:6px;margin-left:auto}.spool-option-button{padding:7px 12px;border:1px solid var(--u1-line,#47637a);border-radius:10px;background:var(--u1-surface,#122636);color:var(--u1-text,#e9f6ff);font:600 12px system-ui;cursor:pointer}.spool-option-button:not(:disabled):hover{border-color:var(--u1-accent,#58c7f4)}.spool-option-button:disabled{opacity:.45;cursor:not-allowed}.spool-state-dot{display:inline-block;width:9px;height:9px;flex:none;border-radius:50%;box-sizing:border-box}.spool-state-dot.state-pending-remove{background:#f5821f;border:1px solid #b85c0d}.spool-state-dot.state-none{visibility:hidden;border:1px solid transparent;background:transparent}.plate-status{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;box-sizing:border-box;gap:7px;margin-top:8px;font-size:12px;font-weight:650;color:var(--u1-text,#e9f6ff)}.plate-status .bed-dot{width:10px;height:10px;border-radius:50%;flex:none}.plate-in-use .bed-dot{background:#e0a23c}.plate-free .bed-dot{background:#37c976}.bed-detection{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:10px;padding:9px 11px;border:1px solid var(--u1-line);border-radius:10px;background:var(--u1-tile);font-size:12px}.bed-detection small{flex-basis:100%;color:var(--u1-muted)}.bed-dot{width:10px;height:10px;border-radius:50%;background:#9aa7b1;flex:none}.bed-object .bed-dot{background:#e0a23c}.bed-empty .bed-dot{background:#37c976}.bed-check-button{margin-left:auto;padding:6px 12px;border:1px solid var(--u1-line,#47637a);border-radius:9px;background:var(--u1-surface,#122636);color:var(--u1-text,#e9f6ff);font:600 12px system-ui;cursor:pointer}.bed-check-button:disabled{opacity:.5;cursor:wait}.printer-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:10px}.printer-action{border:1px solid #47637a;border-radius:10px;background:#1a3449;color:#e9f6ff;padding:10px 3px;font:600 11px system-ui;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}.printer-action span{font-size:19px;line-height:0}.printer-action svg{width:19px;height:19px;fill:currentColor;display:block}.printer-action.cancel{border-color:#a37d51}.printer-action.emergency{background:#69262b;border-color:#d66a6a;color:white}.printer-action:disabled{opacity:.35;cursor:not-allowed}.bar{height:7px;border-radius:8px;background:#304456;margin-top:18px;overflow:hidden}.bar>div{height:100%;background:#49b8fa;transition:width .4s}.foot{margin-top:8px;color:#b8c9d7;font-size:12px;display:flex;justify-content:space-between}
+      .hot-active{border-color:#73b9e5;background:#1b3245}.spool-options{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%;margin-top:10px;box-sizing:border-box;padding:8px 10px;border:1px solid var(--u1-line,#47637a);border-radius:12px;background:var(--u1-tile,#1a3449)}.spool-options-title{font-size:12px;font-weight:650;color:var(--u1-text,#e9f6ff)}.spool-options-buttons{display:inline-flex;flex-wrap:wrap;gap:6px;margin-left:auto}.spool-option-button{padding:7px 12px;border:1px solid var(--u1-line,#47637a);border-radius:10px;background:var(--u1-surface,#122636);color:var(--u1-text,#e9f6ff);font:600 12px system-ui;cursor:pointer}.spool-option-button:not(:disabled):hover{border-color:var(--u1-accent,#58c7f4)}.spool-option-button:disabled{opacity:.45;cursor:not-allowed}.spool-state-dot{display:inline-block;width:9px;height:9px;flex:none;border-radius:50%;box-sizing:border-box}.spool-state-dot.state-pending-remove{background:#f5821f;border:1px solid #b85c0d}.spool-state-dot.state-none{visibility:hidden;border:1px solid transparent;background:transparent}.plate-status{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;box-sizing:border-box;gap:7px;margin-top:8px;font-size:12px;font-weight:650;color:var(--u1-text,#e9f6ff)}.plate-status .bed-dot{width:10px;height:10px;border-radius:50%;flex:none}.plate-in-use .bed-dot{background:#e0a23c}.plate-free .bed-dot{background:#37c976}.bed-detection{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:10px;padding:9px 11px;border:1px solid var(--u1-line);border-radius:10px;background:var(--u1-tile);font-size:12px}.bed-detection small{flex-basis:100%;color:var(--u1-muted)}.bed-dot{width:10px;height:10px;border-radius:50%;background:#9aa7b1;flex:none}.bed-object .bed-dot{background:#e0a23c}.bed-empty .bed-dot{background:#37c976}.bed-check-button{margin-left:auto;padding:6px 12px;border:1px solid var(--u1-line,#47637a);border-radius:9px;background:var(--u1-surface,#122636);color:var(--u1-text,#e9f6ff);font:600 12px system-ui;cursor:pointer}.bed-check-button:disabled{opacity:.5;cursor:wait}.printer-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:10px}.printer-action{border:1px solid #47637a;border-radius:10px;background:#1a3449;color:#e9f6ff;padding:10px 3px;font:600 11px system-ui;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}.printer-action span{font-size:19px;line-height:0}.printer-action svg{width:19px;height:19px;fill:currentColor;display:block}.printer-action.cancel{border-color:#a37d51}.printer-action.emergency{background:#69262b;border-color:#d66a6a;color:white}.printer-action:disabled{opacity:.35;cursor:not-allowed}.speed-controls{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.speed-label{font-size:11px;font-weight:650;color:var(--u1-muted,#666)}.speed-buttons{display:flex;gap:6px;flex:1}.speed-action{flex:1;border:1px solid var(--u1-line,#47637a);border-radius:10px;background:var(--u1-tile,#1a3449);color:var(--u1-text,#e9f6ff);padding:8px 4px;font:600 11px system-ui;cursor:pointer}.speed-action.active{border-color:var(--u1-accent,#03a9d8);background:color-mix(in srgb,var(--u1-accent,#03a9d8) 22%,var(--u1-surface,#fff));cursor:default;opacity:1}.speed-action.confirming{border-color:#d48b50;background:color-mix(in srgb,#d48b50 24%,var(--u1-surface,#fff))}.speed-action:focus-visible{outline:2px solid var(--u1-accent,#03a9d8);outline-offset:2px}.bar{height:7px;border-radius:8px;background:#304456;margin-top:18px;overflow:hidden}.bar>div{height:100%;background:#49b8fa;transition:width .4s}.foot{margin-top:8px;color:#b8c9d7;font-size:12px;display:flex;justify-content:space-between}
       
       @media(max-width:480px){ha-card{padding:12px}}
     
@@ -1970,7 +3844,7 @@ ${heads}
       @media(max-width:380px){.photo-action-pill{font-size:9px;padding:2px 5px;gap:4px}.spool-action-spinner{width:8px;height:8px;border-width:1.5px}.photo-left .photo-action-pill{left:calc(100% + 6px)}.photo-right .photo-action-pill{right:calc(100% + 6px)}}
       @media(prefers-reduced-motion:reduce){.spool-action-spinner,.photo-action-process .photo-winding,.photo-action-process::after,.tool-action-process .spool-winding,.tool-action-process .spool-side::before{animation:none}.photo-action-process::after,.tool-action-process .spool-side::before{opacity:.9}}
 
-${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"?"compact":""} ${powerState==="off"?"power-off":""} ${editorPreview?"editor-preview":""}"><div class="top">${this.powerButtonVisible(powerEntity)?`<button class="power-toggle ${powerState==="on"?"on":""}" type="button" title="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" aria-label="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" ${!powerReady?"disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M5.6 5.6a9 9 0 1 0 12.8 0"/></svg></button>`:""}<div class="title-wrap">${c.title===undefined?`<div class="title">SNAPMAKER U1</div>`:String(c.title).trim()?`<div class="title">${this.esc(c.title)}</div>`:""}${firmwareHtml}</div>${updateAvailable?`<div class="update-notice" title="${snapmakerText("Actualización disponible",lang,"Update available")}">⬆ ${snapmakerText("Actualización disponible",lang,"Update available")}</div>`:""}<div class="status">${displayStatus}</div></div>${printerImageStyle==="classic"?classicHtml:photoHtml}${plateHtml}<div class="progress-top" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="bar"><div style="width:${progress}%"></div></div><div class="foot"><span>${(normalizedState==="standby"?"En espera":normalizedState==="ready"?"Disponible":statusMissing(state)?({es:"Conectando…",en:"Connecting…",fr:"Connexion…",de:"Verbindung wird hergestellt…",it:"Connessione in corso…",pt:"A ligar…",nl:"Verbinden…"}[lang]||"Connecting…"):this.esc(state))}</span><span>${progressValid?progress.toFixed(0)+"%":"—"}</span></div></div><div class="metrics" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="metric"><label>Capa</label><b>${layer} / ${total}</b></div><div class="metric"><label>Tiempo restante</label><b>${remaining}</b></div><div class="metric"><label>${snapmakerV020Text("adaptiveEta",lang)}</label><b>${adaptiveEtaText}</b></div><div class="metric"><label>Interior</label><b>${chamber}</b></div></div>${powerState==="off"?"":jobHtml+filamentHtml+warningsHtml+electricityHtml+chartsHtml+controlsHtml+previewHtml+cameraHtml+bedHtml}${guiHtml}${powerState!=="off"&&ledEntity?`<div class="led-control ${ledOn?"on":""}"><div class="led-header"><button class="led-toggle" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText(ledOn?"Apagar luz LED":"Encender luz LED",lang)}" title="${snapmakerText(ledOn?"Apagar":"Encender",lang)}">💡</button></div><input class="led-brightness" type="range" min="0" max="100" value="${ledBrightness}" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText("Brillo LED",lang,"LED brightness")}"></div>`:""}${inventoryHtml}</ha-card><dialog class="u1-media-dialog" aria-label="${snapmakerText("Ampliación de imagen",lang,"Image enlargement")}"><div class="u1-media-header"><strong class="u1-media-title"></strong><button class="u1-media-close" type="button" aria-label="${snapmakerText("Cerrar",lang,"Close")}">✕</button></div><div class="u1-media-content"></div></dialog>${Number.isInteger(this._spoolPropertiesTool)?this.spoolPropertiesHtml(this._spoolPropertiesTool,lang):""}`;
+${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"?"compact":""} ${powerState==="off"?"power-off":""} ${editorPreview?"editor-preview":""}"><div class="top">${this.powerButtonVisible(powerEntity)?`<button class="power-toggle ${powerState==="on"?"on":""}" type="button" title="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" aria-label="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" ${!powerReady?"disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M5.6 5.6a9 9 0 1 0 12.8 0"/></svg></button>`:""}<div class="title-wrap">${c.title===undefined?`<div class="title">SNAPMAKER U1</div>`:String(c.title).trim()?`<div class="title">${this.esc(c.title)}</div>`:""}${firmwareHtml}</div>${updateAvailable?`<div class="update-notice" title="${snapmakerText("Actualización disponible",lang,"Update available")}">⬆ ${snapmakerText("Actualización disponible",lang,"Update available")}</div>`:""}<div class="status">${displayStatus}</div></div>${printerImageStyle==="classic"?classicHtml:photoHtml}${plateHtml}<div class="progress-top" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="bar"><div style="width:${progress}%"></div></div><div class="foot"><span>${(normalizedState==="standby"?"En espera":normalizedState==="ready"?"Disponible":statusMissing(state)?({es:"Conectando…",en:"Connecting…",fr:"Connexion…",de:"Verbindung wird hergestellt…",it:"Connessione in corso…",pt:"A ligar…",nl:"Verbinden…"}[lang]||"Connecting…"):this.esc(state))}</span><span>${progressValid?progress.toFixed(0)+"%":"—"}</span></div></div><div class="metrics" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="metric"><label>Capa</label><b>${layer} / ${total}</b></div><div class="metric"><label>Tiempo restante</label><b>${remaining}</b></div><div class="metric"><label>${snapmakerV020Text("adaptiveEta",lang)}</label><b>${adaptiveEtaText}</b></div><div class="metric"><label>Interior</label><b>${chamber}</b></div></div>${powerState==="off"?"":jobHtml+filamentHtml+warningsHtml+electricityHtml+chartsHtml+controlsHtml+previewHtml+cameraHtml+bedHtml}${guiHtml}${powerState!=="off"&&ledEntity?`<div class="led-control ${ledOn?"on":""}"><div class="led-header"><button class="led-toggle" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText(ledOn?"Apagar luz LED":"Encender luz LED",lang)}" title="${snapmakerText(ledOn?"Apagar":"Encender",lang)}">💡</button></div><input class="led-brightness" type="range" min="0" max="100" value="${ledBrightness}" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText("Brillo LED",lang,"LED brightness")}"></div>`:""}${plateMapHtml}${historyHtml}${timelapsesHtml}${inventoryHtml}</ha-card><dialog class="u1-media-dialog" aria-label="${snapmakerText("Ampliación de imagen",lang,"Image enlargement")}"><div class="u1-media-header"><strong class="u1-media-title"></strong><button class="u1-media-close" type="button" aria-label="${snapmakerText("Cerrar",lang,"Close")}">✕</button></div><div class="u1-media-content"></div></dialog>${Number.isInteger(this._spoolPropertiesTool)?this.spoolPropertiesHtml(this._spoolPropertiesTool,lang):""}`;
     // Move existing card nodes (never clone them) into clearly identified,
     // individually reorderable visual blocks before attaching their listeners.
     const cardSurface=this.shadowRoot.querySelector("ha-card");
@@ -1991,6 +3865,32 @@ ${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"
       if(!this._collapsedBlocks){
         try{const savedCollapsed=JSON.parse(localStorage.getItem(collapsedKey)||"null");this._collapsedBlocks=new Set(Array.isArray(savedCollapsed)?savedCollapsed:(Array.isArray(c.collapsed_blocks)?c.collapsed_blocks:[]));}
         catch(e){this._collapsedBlocks=new Set(Array.isArray(c.collapsed_blocks)?c.collapsed_blocks:[]);}
+        // Beta.9: History starts folded. The marker makes this a
+        // one-time default, so expanding it later is respected.
+        try{
+          const historyDefaultKey=collapsedKey+":history-default-v1";
+          if(!Array.isArray(c.collapsed_blocks)&&c.history_open_default!==true&&!localStorage.getItem(historyDefaultKey)){
+            this._collapsedBlocks.add("history");
+            localStorage.setItem(historyDefaultKey,"1");
+            localStorage.setItem(collapsedKey,JSON.stringify([...this._collapsedBlocks]));
+          }
+        }catch(e){if(c.history_open_default!==true)this._collapsedBlocks.add("history");}
+        try{
+          const timelapseDefaultKey=collapsedKey+":timelapses-default-v1";
+          if(c.timelapses_open_default!==true&&!localStorage.getItem(timelapseDefaultKey)){
+            this._collapsedBlocks.add("timelapses");
+            localStorage.setItem(timelapseDefaultKey,"1");
+            localStorage.setItem(collapsedKey,JSON.stringify([...this._collapsedBlocks]));
+          }
+        }catch(e){if(c.timelapses_open_default!==true)this._collapsedBlocks.add("timelapses");}
+        try{
+          const plateDefaultKey=collapsedKey+":plate-map-default-v1";
+          if(c.plate_map_open_default!==true&&!localStorage.getItem(plateDefaultKey)){
+            this._collapsedBlocks.add("plate_map");
+            localStorage.setItem(plateDefaultKey,"1");
+            localStorage.setItem(collapsedKey,JSON.stringify([...this._collapsedBlocks]));
+          }
+        }catch(e){if(c.plate_map_open_default!==true)this._collapsedBlocks.add("plate_map");}
       }
       for(const id of snapmakerBlockOrder(c.block_order)){
         const children=nodes.get(id);
@@ -2012,7 +3912,8 @@ ${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"
         chevron.className="u1-collapse-chevron";chevron.textContent="▾";chevron.setAttribute("aria-hidden","true");
         heading.append(headingText,chevron);
         heading.addEventListener("click",()=>{
-          if(this._collapsedBlocks.has(id))this._collapsedBlocks.delete(id);else this._collapsedBlocks.add(id);
+          if(this._collapsedBlocks.has(id)){this._collapsedBlocks.delete(id);if(id==="history")this._historyRetryOnExpand=true;if(id==="timelapses")this._timelapseRetryOnExpand=true;}
+          else this._collapsedBlocks.add(id);
           try{localStorage.setItem(collapsedKey,JSON.stringify([...this._collapsedBlocks]));}catch(e){}
           this.render();
         });
@@ -2031,19 +3932,14 @@ ${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"
       }
       cardSurface.replaceChildren(...blockElements);
       // The editing preview is for layout only, never for printer actions.
-      if(editorPreview)cardSurface.querySelectorAll(".power-toggle,.printer-action,.spool-option-button,.led-toggle,.led-brightness,.bed-check-button").forEach(control=>{control.disabled=true;});
-      const touchFrame=cardSurface.querySelector("iframe[data-touch-src]");
-      const touchSection=touchFrame?.closest(".u1-block");
-      this._touchScreenOpen=Boolean(touchFrame&&!editorPreview&&!touchSection?.classList.contains("collapsed"));
-      if(this._touchScreenOpen){
-        const powerEntity=this.resolvePowerSwitchEntity();
-        this._touchScreenPowerState=powerEntity?this._hass?.states?.[powerEntity]?.state:"";
-        this.prepareTouchScreenFrame(touchFrame,touchFrame.dataset.touchSrc,lang);
-      }else if(this._touchScreenPreparedUrl||this._ingressKeepAliveTimer){
-        this.cleanupTouchScreenSession();
-      }
+      if(editorPreview)cardSurface.querySelectorAll(".power-toggle,.printer-action,.spool-option-button,.led-toggle,.led-brightness,.bed-check-button,[data-control-arm],[data-history-reprint],[data-plate-cancel]").forEach(control=>{control.disabled=true;});
+      this._touchScreenOpen=Boolean(cardSurface.querySelector("[data-control-stage]")&&!editorPreview);
+      this.bindControlScreen(lang);
+      this.bindHistory(lang);
+      this.bindTimelapses(lang);
+      this.bindPlateMap(lang);
       cardSurface.querySelectorAll("[data-screen-source]").forEach(button=>{
-        button.addEventListener("click",()=>{this._screenSource=button.dataset.screenSource;this._touchScreenOpen=false;this.cleanupTouchScreenSession();this.render();});
+        button.addEventListener("click",()=>{this._screenSource=button.dataset.screenSource;this._touchScreenOpen=false;this.stopControlScreenPolling();this.disarmControlScreen();this.render();});
       });
     }
     if(lang!=="es"){
@@ -2094,6 +3990,7 @@ ${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"
         finally{this._commandPending=false;}
       });
     }
+    this.bindSpeedControls(lang);
     const ledButton=this.shadowRoot.querySelector(".led-toggle");
     if(ledButton)ledButton.addEventListener("click",async()=>{
       if(!ledEntity||ledButton.disabled)return;
@@ -2410,40 +4307,25 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
     const spoolCacheKey="snapmaker-u1-card-spools-v1";
     let saved={};
     try{saved=JSON.parse(localStorage.getItem(spoolCacheKey)||"{}")||{};}catch(e){}
-    const slotPresent=[0,1,2,3].map(i=>{const v=this.read(c["tool"+i+"_present"]);return v==="on"?true:v==="off"?false:null;});
     const plannedTools=[0,1,2,3].map(i=>{const raw=this.read(c["tool"+i+"_job_estimated"]);return (printing||paused)&&Number.isFinite(Number(raw))&&Number(raw)>0;});
     const emptyLabel=({es:"Libre",en:"Empty",fr:"Vide",de:"Leer",it:"Vuoto",pt:"Vazio",nl:"Leeg"})[lang]||"Empty";
     this.clearSpoolActionIfDone(this._spoolActionPending?.tool);
     const spoolActionProcess=this.spoolActionProcess();
     const miniSpoolInfo=[];
     const spools=[0,1,2,3].map(i=>{
-      const color=this.read(c["tool"+i+"_color"]),weight=this.read(c["tool"+i+"_weight"]),material=this.read(c["tool"+i+"_material"]);
-      let data=null;
-      if(!offline&&slotPresent[i]===false){delete saved[i];data={color:"#FFFFFF",weight:"",material:"",empty:true};}
-      else{
-        const fresh=!offline&&valid(material)&&String(material).toLowerCase()!=="libre"&&/^#?[0-9a-fA-F]{6}$/.test(String(color).trim())&&valid(weight)&&Number(weight)>0;
-        if(fresh){saved[i]={color,weight,material};data={color,weight,material};}
-        else if(saved[i])data=saved[i];
-        else{
-          const spoolId=Number(Array.isArray(c.spoolman_spool_ids)?c.spoolman_spool_ids[i]:0);
-          if(Number.isInteger(spoolId)&&spoolId>0){
-            const fc=this.read("sensor.spoolman_spool_"+spoolId+"_color_hex"),fw=this.read("sensor.spoolman_spool_"+spoolId),fn=this.read("sensor.spoolman_spool_"+spoolId+"_filament_name");
-            if(/^#?[0-9a-fA-F]{6}$/.test(String(fc).trim())&&Number(fw)>0&&valid(fn))data={color:fc,weight:fw,material:String(fn).split(" ")[0]};
-          }
-          if(!data)data={color:"#FFFFFF",weight:"",material:""};
-        }
-      }
+      const data=this.spoolDisplayData(i,offline,saved);
+      const slotPresent=data.printer?.present??null;
       const rawWeight=data.weight,grams=Number(rawWeight);
       const hasGrams=rawWeight!==""&&valid(rawWeight)&&Number.isFinite(grams);
       const actionProcess=spoolActionProcess?.tool===i?spoolActionProcess:null;
-      const isEmpty=!actionProcess&&(data.empty||(!hasGrams&&!valid(data.material)));
+      const isEmpty=!actionProcess&&data.empty===true;
       const safeColor=/^#?[0-9a-fA-F]{6}$/.test(String(data.color).trim())?(String(data.color).trim().startsWith("#")?String(data.color).trim():"#"+String(data.color).trim()):"#808080";
       const isActive=!isEmpty&&printing&&active===i;
       const isPlanned=!isEmpty&&(printing||paused)&&(plannedTools[i]||active===i);
       miniSpoolInfo[i]={color:safeColor,empty:isEmpty,active:isActive,planned:isPlanned,actionProcess};
-      const materialText=isEmpty?emptyLabel:(valid(data.material)?String(data.material).trim().split(/\s+/)[0]:"—");
-      const gramsText=isEmpty?"":(hasGrams?Math.round(grams)+" g":"—");
-      const headPresent=snapmakerHeadPresent(this._hass,c,i);const pendingRemove=!isEmpty&&slotPresent[i]===true&&headPresent===false;
+      const materialText=isEmpty?emptyLabel:(valid(data.material)?String(data.material).trim().split(/\s+/)[0]:"");
+      const gramsText=isEmpty?"":(hasGrams?Math.round(grams)+" g":"");
+      const headPresent=snapmakerHeadPresent(this._hass,c,i);const pendingRemove=!isEmpty&&slotPresent===true&&headPresent===false;
       const miniStateKey=headPresent===true?"loaded":pendingRemove?"pending-remove":isEmpty?"free":"unknown";
       const miniStateLabel=miniStateKey==="loaded"?snapmakerText("Cargado y listo",lang,"Loaded and ready"):pendingRemove?snapmakerText("Filamento colocado, no cargado",lang,"Filament fitted, not loaded"):isEmpty?snapmakerText("Hueco vacío",lang,"Empty slot"):snapmakerText("Sin dato de sensor",lang,"No sensor data");
       miniSpoolInfo[i].stateKey=miniStateKey;miniSpoolInfo[i].stateLabel=miniStateLabel;
@@ -2551,7 +4433,7 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
       .spool-options-buttons{display:inline-flex;flex-wrap:wrap;gap:6px;margin-left:auto}
       .spool-option-button{padding:7px 12px;border:1px solid var(--divider-color,rgba(127,127,127,.35));border-radius:10px;background:transparent;color:var(--primary-text-color,#212121);font:600 12px system-ui;cursor:pointer}
       .spool-option-button:disabled{opacity:.45;cursor:not-allowed}
-      .mini-controls{display:flex;gap:8px;margin-top:10px}
+      .mini-controls{display:flex;gap:8px;margin-top:10px}.mini-speed-controls{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}.mini-speed-label{font-size:11px;font-weight:650;color:var(--u1-muted,#666)}.mini-speed-buttons{display:flex;gap:5px;flex:1}.mini-speed-action{flex:1;border:1px solid var(--u1-line,#47637a);border-radius:9px;background:var(--u1-tile,#1a3449);color:var(--u1-text,#e9f6ff);padding:6px 2px;font:600 11px system-ui;cursor:pointer}.mini-speed-action.active{border-color:var(--u1-accent,#03a9d8);background:color-mix(in srgb,var(--u1-accent,#03a9d8) 22%,var(--u1-surface,#fff));cursor:default}.mini-speed-action.confirming{border-color:#d48b50;background:color-mix(in srgb,#d48b50 24%,var(--u1-surface,#fff))}.mini-speed-action:focus-visible{outline:2px solid var(--u1-accent,#03a9d8);outline-offset:2px}
       .mini-action{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:8px 4px;font-size:13px;white-space:nowrap;border-radius:10px;border:1px solid var(--divider-color,rgba(127,127,127,.35));background:transparent;color:var(--primary-text-color,#212121);font:inherit;font-weight:600;cursor:pointer}
       .mini-action span{line-height:0}.mini-action svg{width:16px;height:16px;fill:currentColor;display:block;flex:none}       .mini-action:disabled{opacity:.4;cursor:default}
       @media (max-width:380px){.mini-top{grid-template-columns:92px minmax(0,1fr)}.mini-photo-wrap{width:92px}.mini-progress{font-size:28px}}
@@ -2569,7 +4451,7 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
         </div>
       </div>
       <div class="mini-spools">${spools}</div>${miniOptionsHtml}
-      <div class="mini-controls">${controlsHtml}</div>
+      <div class="mini-controls">${controlsHtml}</div>${this.speedControlsHtml(lang,printing,paused,true)}
     </ha-card>${Number.isInteger(this._spoolPropertiesTool)?this.spoolPropertiesHtml(this._spoolPropertiesTool,lang):""}`;
     for(const el of this.shadowRoot.querySelectorAll("[data-mini-spool]")){const i=Number(el.dataset.miniSpool);if(miniSpoolInfo[i]?.empty)continue;el.setAttribute("role","button");el.tabIndex=0;el.style.cursor="pointer";el.title=miniActionsOn?snapmakerText("Opciones de la bobina",lang,"Spool options"):snapmakerText("Ver propiedades de la bobina",lang,"View spool properties");const toggle=()=>{if(miniActionsOn){this._spoolOptionsTool=this._spoolOptionsTool===i?null:i;this.render();}else this.openSpoolProperties(i,lang);};el.addEventListener("click",toggle);el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle();}});}
     this.bindSpoolOptions(lang);
@@ -2586,6 +4468,7 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
         finally{this._commandPending=false;}
       });
     }
+    this.bindSpeedControls(lang);
   }
 }
 
@@ -2602,6 +4485,9 @@ const SNAPMAKER_BLOCK_DEFINITIONS=[
   {id:"camera",es:"Cámara en directo",en:"Live camera",fr:"Caméra en direct",de:"Live-Kamera",it:"Telecamera live",pt:"Câmara ao vivo",nl:"Live camera",selectors:[".camera-panel",".bed-detection"]},
   {id:"gui",es:"Pantalla de la impresora",en:"Printer screen",fr:"Écran de l'imprimante",de:"Druckerbildschirm",it:"Schermo stampante",pt:"Ecrã da impressora",nl:"Printerscherm",selectors:[".gui-screen"]},
   {id:"led",es:"Iluminación",en:"Lighting",fr:"Éclairage",de:"Beleuchtung",it:"Illuminazione",pt:"Iluminação",nl:"Verlichting",selectors:[".led-control"]},
+  {id:"plate_map",es:"Mapa de placa",en:"Build-plate map",fr:"Carte du plateau",de:"Druckbett-Karte",it:"Mappa del piano",pt:"Mapa da mesa",nl:"Bouwplaatkaart",selectors:[".plate-map-panel"]},
+  {id:"history",es:"Historial",en:"History",fr:"Historique",de:"Verlauf",it:"Cronologia",pt:"Histórico",nl:"Historie",selectors:[".history-panel"]},
+  {id:"timelapses",es:"Timelapses",en:"Timelapses",fr:"Timelapses",de:"Zeitraffer",it:"Timelapse",pt:"Timelapses",nl:"Timelapses",selectors:[".timelapse-panel"]},
   {id:"inventory",es:"Inventario Spoolman",en:"Spoolman inventory",fr:"Inventaire Spoolman",de:"Spoolman-Bestand",it:"Inventario Spoolman",pt:"Inventário Spoolman",nl:"Spoolman-voorraad",selectors:[".inventory"]}
 ];
 function snapmakerBlockOrder(order){
@@ -2709,10 +4595,10 @@ class SnapmakerU1CardEditor extends HTMLElement {
   detectEntities(){
     const states=this._hass?.states||{};
     const all=Object.keys(states);
-    const specs={printer_state:["sensor",["printer_state","printer_status"]],print_state:["sensor",["current_print_state","print_state"]],progress:["sensor",["progress"]],active_tool:["sensor",["active_tool"]],current_layer:["sensor",["current_layer"]],total_layers:["sensor",["total_layer"]],time_left:["sensor",["print_time_left","time_left"]],bed_temperature:["sensor",["bed_temperature"]],chamber_temperature:["sensor",["cavity_temp","chamber_temperature"]],filename:["sensor",["filename"]],print_eta:["sensor",["print_eta"]],thumbnail_camera:["camera",["thumbnail"]],live_camera:["camera",["case","live"]],exception_sensor:["binary_sensor",["exception"]],led_light_entity:["light",["led_cavity_led","snapmaker"]],update_available_sensor:["binary_sensor",["update_available_lava","update_available"]],firmware_entity:["sensor",["firmware_version","firmware"]],power_switch_entity:["switch",["impresora3d","impresora_3d","printer_power","snapmaker_u1_power","u1_power"]],pause_button:["button",["pause_print"]],resume_button:["button",["resume_print"]],cancel_button:["button",["cancel_print"]],emergency_button:["button",["emergency_stop"]],power_sensor:["sensor",["energy_power","printer_power"]],daily_energy_sensor:["sensor",["energy_today","daily_energy"]],energy_sensor:["sensor",["energy_total"]],electricity_price_sensor:["sensor",["precio_kwh","electricity_price"]]};
+    const specs={printer_state:["sensor",["printer_state","printer_status"]],print_state:["sensor",["current_print_state","print_state"]],progress:["sensor",["progress"]],active_tool:["sensor",["active_tool"]],current_layer:["sensor",["current_layer"]],total_layers:["sensor",["total_layer"]],time_left:["sensor",["print_time_left","time_left"]],bed_temperature:["sensor",["bed_temperature"]],chamber_temperature:["sensor",["cavity_temp","chamber_temperature"]],filename:["sensor",["filename"]],print_eta:["sensor",["print_eta"]],thumbnail_camera:["camera",["thumbnail"]],live_camera:["camera",["case","live"]],exception_sensor:["binary_sensor",["exception"]],led_light_entity:["light",["led_cavity_led","snapmaker"]],update_available_sensor:["binary_sensor",["update_available_lava","update_available"]],firmware_entity:["sensor",["firmware_version","firmware"]],power_switch_entity:["switch",["impresora3d","impresora_3d","printer_power","snapmaker_u1_power","u1_power"]],pause_button:["button",["pause_print"]],resume_button:["button",["resume_print"]],cancel_button:["button",["cancel_print"]],emergency_button:["button",["emergency_stop"]],speed_factor_entity:["number",["speed_factor"]],power_sensor:["sensor",["energy_power","printer_power"]],daily_energy_sensor:["sensor",["energy_today","daily_energy"]],energy_sensor:["sensor",["energy_total"]],electricity_price_sensor:["sensor",["precio_kwh","electricity_price"]]};
     for(let i=0;i<4;i++){
       specs["extruder"+(i+1)+"_temperature"]=["sensor",["head_"+i+"_nozzle_temperature",i===0?"extruder_temperature":"extruder"+i+"_temperature"]];
-      for(const [k,terms,domain] of [["present",["slot_"+i+"_filament_present"],"binary_sensor"],["job_estimated",["slot_"+i+"_job_filament_estimated"],"sensor"],["color",["u1_t"+i+"_color"],"sensor"],["weight",["u1_t"+i+"_peso","u1_t"+i+"_weight"],"sensor"],["material",["t"+i+"_filamento_display"],"sensor"]])specs["tool"+i+"_"+k]=[domain,terms];
+      for(const [k,terms,domain] of [["present",["slot_"+i+"_filament_present_lava"],"binary_sensor"],["job_estimated",["slot_"+i+"_job_filament_estimated"],"sensor"],["color",["u1_t"+i+"_color_spoolman","slot_"+i+"_color_lava"],"sensor"],["weight",["u1_t"+i+"_peso","u1_t"+i+"_weight"],"sensor"],["material",["t"+i+"_filamento_display","slot_"+i+"_filament_lava"],"sensor"],["vendor",["slot_"+i+"_vendor_lava"],"sensor"],["nozzle_temp",["slot_"+i+"_recommended_nozzle_temperature_lava"],"sensor"],["drying_temp",["slot_"+i+"_drying_temperature_lava"],"sensor"],["official",["slot_"+i+"_official_spool_lava"],"binary_sensor"],["tag",["slot_"+i+"_tag_manufactured_lava"],"sensor"]])specs["tool"+i+"_"+k]=[domain,terms];
     }
     const printerIds=all.filter(id=>/snapmaker|lava/i.test(id));
     const prefixGroups=new Map();
@@ -2785,13 +4671,17 @@ class SnapmakerU1CardEditor extends HTMLElement {
         ["time_left","Tiempo restante"],["bed_temperature","Temperatura de cama"],
         ["chamber_temperature","Temperatura interior"],["filename","Archivo de impresión"],["print_eta","Hora de finalización"],["thumbnail_camera","Cámara de miniatura"],["exception_sensor","Sensor de errores"],["led_light_entity","Luz LED de la impresora"],["update_available_sensor","Actualización disponible (Lava)"],["firmware_entity","Entidad de firmware (opcional)"],["power_sensor","Potencia eléctrica (W)"],["daily_energy_sensor","Consumo diario (kWh)"],["energy_sensor","Energía acumulada (kWh)"]
       ]],
-      ["Controles de impresión", [["pause_button","Botón de pausa"],["resume_button","Botón de reanudación"],["cancel_button","Botón de cancelar"],["emergency_button","Botón de emergencia"],["bed_detection_entity","Entidad de detección de bandeja (opcional)"],["bed_check_script","Script de comprobación de bandeja (opcional)"],["bed_inspection_camera","Cámara extra superior de inspección de placa (opcional)"]]],
+      ["Controles de impresión", [["pause_button","Botón de pausa"],["resume_button","Botón de reanudación"],["cancel_button","Botón de cancelar"],["emergency_button","Botón de emergencia"],["speed_factor_entity","Factor de velocidad (opcional)"],["bed_detection_entity","Entidad de detección de bandeja (opcional)"],["bed_check_script","Script de comprobación de bandeja (opcional)"],["bed_inspection_camera","Cámara extra superior de inspección de placa (opcional)"]]],
       ["Presencia de filamento", [0,1,2,3].flatMap(i=>[["tool"+i+"_present","Filamento presente en T"+i],["tool"+i+"_head_present","Filamento en cabezal T"+i]])],
       ["Temperaturas de los cabezales",[0,1,2,3].map(i=>["extruder"+(i+1)+"_temperature","Temperatura T"+i])],
       ...[0,1,2,3].map(i=>["Bobina T"+i,[
         ["tool"+i+"_color","Color del filamento"],
         ["tool"+i+"_weight","Peso del filamento"],
         ["tool"+i+"_material","Material"],
+        ["tool"+i+"_vendor","Marca del filamento"],
+        ["tool"+i+"_nozzle_temp","Temperatura de extrusor recomendada"],
+        ["tool"+i+"_drying_temp","Temperatura de secado"],
+        ["tool"+i+"_official","Bobina oficial"],
         ["tool"+i+"_job_estimated","Filamento previsto para el trabajo"],
         ["tool"+i+"_tag",snapmakerSpoolText("tagEntity",cardLanguage(this._config,this._hass))]
       ]])
@@ -2833,12 +4723,12 @@ class SnapmakerU1CardEditor extends HTMLElement {
     const syncPriceFields=()=>{extra.querySelector("[data-sensor-row]").hidden=mode.value!=="sensor";extra.querySelector("[data-fixed-row]").hidden=mode.value!=="fixed";};
     mode.addEventListener("change",()=>{this.change("electricity_price_mode",mode.value);syncPriceFields();});syncPriceFields();
     const rateInput=extra.querySelector("[data-rate]");rateInput.value=this._config.electricity_price??"";rateInput.addEventListener("change",()=>this.change("electricity_price",rateInput.value===""?null:Number(rateInput.value)));
-    for(const [key,label] of [["show_unload_buttons","Acciones de bobina al tocarla (cargar/descargar)"],["show_bed_detection","Mostrar detección de bandeja"],["show_ingress_touch_screen","Mostrar pantalla táctil Ingress (aparcada)"],["led_full_on_power_on","Luz al 100% al encender la impresora"],["show_light_halo","Halo de luz en la imagen de la impresora"],["show_power_button","Mostrar botón de encendido/apagado"],["show_firmware","Mostrar versión de firmware"],["camera_open_default","Cámara abierta por defecto"],["gui_open_default","Mostrar pantalla al iniciar"],["show_energy","Mostrar potencia, energía y costes"],["show_print_charts","Mostrar gráficos de impresión"],["charts_open_default","Gráficos abiertos por defecto"],["chart_power","Gráfico: potencia (W)"],["chart_energy","Gráfico: energía (kWh)"],["chart_cost","Gráfico: coste eléctrico (€)"]]){
+    for(const [key,label] of [["show_unload_buttons","Acciones de bobina al tocarla (cargar/descargar)"],["show_bed_detection","Mostrar detección de bandeja"],["show_controllable_screen","Mostrar pantalla controlable vía Ingress (experimental)"],["led_full_on_power_on","Luz al 100% al encender la impresora"],["show_light_halo","Halo de luz en la imagen de la impresora"],["show_power_button","Mostrar botón de encendido/apagado"],["show_speed_controls","Mostrar controles de velocidad"],["show_plate_map","Mostrar mapa de placa"],["show_history","Mostrar historial y archivos"],["show_timelapses","Mostrar timelapses"],["show_firmware","Mostrar versión de firmware"],["camera_open_default","Cámara abierta por defecto"],["gui_open_default","Mostrar pantalla al iniciar"],["show_energy","Mostrar potencia, energía y costes"],["show_print_charts","Mostrar gráficos de impresión"],["charts_open_default","Gráficos abiertos por defecto"],["chart_power","Gráfico: potencia (W)"],["chart_energy","Gráfico: energía (kWh)"],["chart_cost","Gráfico: coste eléctrico (€)"]]){
       const row=document.createElement("label");
       row.style.cssText="display:flex;align-items:center;gap:10px;margin:10px 0;padding:12px;border:1px solid var(--divider-color);border-radius:10px";
-      const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.style.width="auto";checkbox.checked=["show_unload_buttons","show_power_button","show_firmware","led_full_on_power_on","show_light_halo","show_energy","show_print_charts","charts_open_default","chart_power","chart_energy","chart_cost"].includes(key)?this._config[key]!==false:this._config[key]===true;
+      const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.style.width="auto";checkbox.checked=key==="show_controllable_screen"?snapmakerControllableScreenEnabled(this._config,this._hass):["show_unload_buttons","show_power_button","show_speed_controls","show_plate_map","show_history","show_timelapses","show_firmware","led_full_on_power_on","show_light_halo","show_energy","show_print_charts","charts_open_default","chart_power","chart_energy","chart_cost"].includes(key)?this._config[key]!==false:this._config[key]===true;
       checkbox.addEventListener("change",()=>this.change(key,checkbox.checked));
-      row.append(checkbox,document.createTextNode(snapmakerText(label,lang)));this.shadowRoot.appendChild(row);
+      row.append(checkbox,document.createTextNode(key==="show_controllable_screen"?snapmakerScreenText("toggle",lang):key==="show_plate_map"?snapmakerPlateText("toggle",lang):key==="show_history"?snapmakerHistoryText("toggle",lang):key==="show_timelapses"?snapmakerTimelapseText("toggle",lang):snapmakerText(label,lang)));this.shadowRoot.appendChild(row);
     }
     const chartEditor=document.createElement("details");
     chartEditor.className="group";
@@ -2943,9 +4833,9 @@ class SnapmakerU1CardEditor extends HTMLElement {
       screenEditor.open=this._openGroups?.has("printer-screen")??false;
       screenEditor.addEventListener("toggle",()=>{if(!this._openGroups)this._openGroups=new Set();if(screenEditor.open)this._openGroups.add("printer-screen");else this._openGroups.delete("printer-screen");});
       screenEditor.innerHTML='<summary>'+snapmakerText("Pantalla de la impresora",camLang,"Printer screen")+'</summary>';
-      const ingressEnabled=this._config.show_ingress_touch_screen===true;
+      const ingressEnabled=snapmakerControllableScreenEnabled(this._config,this._hass);
       const help=document.createElement("p");
-      help.textContent=ingressEnabled?snapmakerText("Elige la cámara de pantalla o la pantalla táctil Ingress detectada.",camLang,"Choose the screen camera or the detected Ingress touch screen."):snapmakerText("Pantalla de la impresora como cámara. La pantalla táctil Ingress está aparcada; actívala en Mostrar pantalla táctil Ingress (aparcada).",camLang,"Printer screen as camera. The Ingress touch screen is parked; enable it under Show Ingress touch screen (parked).");
+      help.textContent=snapmakerScreenText(ingressEnabled?"help":"parkedHelp",camLang);
       screenEditor.appendChild(help);
       const ingressCandidates=snapmakerIngressTouchCandidates(this._hass);
       const guiCandidates=snapmakerGuiCameraCandidates(this._hass);
@@ -2955,10 +4845,9 @@ class SnapmakerU1CardEditor extends HTMLElement {
       status.dataset.screenDetectedOptions="";
       const cameraState=this._config.gui_camera&&this._hass?.states?.[this._config.gui_camera]?this._config.gui_camera:(guiCandidates[0]?.entity||"");
       status.textContent=snapmakerText("Opciones detectadas",camLang,"Detected options")+": "+
-        snapmakerText("Cámara (imagen)",camLang,"Camera (image)")+" "+
-        (cameraState?cameraState+" · "+snapmakerText("detectada",camLang,"detected"):snapmakerText("no detectada",camLang,"not detected"))+
-        (ingressEnabled?" | "+snapmakerText("Pantalla táctil Ingress",camLang,"Ingress touch screen")+" "+
-        ((configuredTouch||detectedTouch)?(configuredTouch||detectedTouch)+" · "+snapmakerText("detectada",camLang,"detected"):snapmakerText("no detectada",camLang,"not detected")):"");
+        (ingressEnabled?snapmakerScreenText("control",camLang)+" "+
+        ((configuredTouch||detectedTouch)?(configuredTouch||detectedTouch)+" · "+snapmakerText("detectada",camLang,"detected"):snapmakerText("no detectada",camLang,"not detected")):
+        (cameraState?cameraState+" · "+snapmakerText("detectada",camLang,"detected"):snapmakerText("no detectada",camLang,"not detected")));
       screenEditor.appendChild(status);
       const chip=(text,fn)=>{
         const button=document.createElement("button");
@@ -2971,13 +4860,13 @@ class SnapmakerU1CardEditor extends HTMLElement {
       for(const candidate of ingressEnabled?ingressCandidates:[]){
         if(candidate.url===configuredTouch)continue;
         chip(candidate.title+" · "+candidate.url,()=>{
-          const config={...this._config,touch_screen_url:candidate.url,printer_screen_source:"touch"};
+          const config={...this._config,touch_screen_url:candidate.url,printer_screen_source:"control",show_controllable_screen:true};
           this._config=config;
           this.dispatchEvent(new CustomEvent("config-changed",{detail:{config},bubbles:true,composed:true}));
           this.render();
         });
       }
-      for(const candidate of guiCandidates){
+      for(const candidate of ingressEnabled?[]:guiCandidates){
         if(candidate.entity===this._config.gui_camera)continue;
         chip(candidate.name+" · "+candidate.entity,()=>{
           const config={...this._config,gui_camera:candidate.entity,printer_screen_source:"camera"};
@@ -2986,27 +4875,15 @@ class SnapmakerU1CardEditor extends HTMLElement {
           this.render();
         });
       }
-      const sourceLabel=document.createElement("label");
-      sourceLabel.textContent=snapmakerText("Fuente de la pantalla de la impresora",camLang,"Printer screen source");
-      const sourceSelect=document.createElement("select");
-      sourceSelect.dataset.printerScreenSource="";
-      for(const [value,key,fallback] of [["camera","Cámara (imagen)","Camera (image)"],["touch","Pantalla táctil Ingress","Ingress touch screen"]]){
-        const option=document.createElement("option");
-        option.value=value;option.textContent=snapmakerText(key,camLang,fallback);
-        sourceSelect.appendChild(option);
-      }
-      sourceSelect.value=this._config.printer_screen_source==="camera"?"camera":(this._config.printer_screen_source==="touch"||configuredTouch||detectedTouch?"touch":"camera");
-      sourceSelect.addEventListener("change",()=>this.change("printer_screen_source",sourceSelect.value));
-      if(ingressEnabled)screenEditor.append(sourceLabel,sourceSelect);
       const guiLabel=document.createElement("label");
       guiLabel.textContent=snapmakerText("Pantalla GUI de la impresora",camLang,"Printer GUI screen");
       const guiPicker=document.createElement("ha-entity-picker");
       guiPicker.dataset.key="gui_camera";
       guiPicker.includeDomains=["camera"];
       guiPicker.allowCustomEntity=true;
-      screenEditor.append(guiLabel,guiPicker);
+      if(!ingressEnabled)screenEditor.append(guiLabel,guiPicker);
       const touchLabel=document.createElement("label");
-      touchLabel.textContent=snapmakerText("Pantalla táctil incrustada (ruta Ingress, opcional)",camLang,"Embedded touch screen (Ingress path, optional)");
+      touchLabel.textContent=snapmakerScreenText("path",camLang);
       const touchInput=document.createElement("input");
       touchInput.dataset.touchScreenUrl="";touchInput.type="text";
       touchInput.placeholder=detectedTouch||"/api/ingress/<panel>/screen/";
@@ -3020,7 +4897,7 @@ class SnapmakerU1CardEditor extends HTMLElement {
       ratioInput.min="20";ratioInput.max="200";ratioInput.step="1";
       ratioInput.value=this._config.touch_screen_aspect_ratio||60;
       ratioInput.addEventListener("change",()=>this.change("touch_screen_aspect_ratio",Number(ratioInput.value)||""));
-      if(ingressEnabled)screenEditor.append(ratioLabel,ratioInput);
+      
       this.shadowRoot.appendChild(screenEditor);
     }
     const saveCameras=list=>{
@@ -3174,6 +5051,15 @@ if(!customElements.get("snapmaker-u1-card-editor"))customElements.define("snapma
 
 if (!customElements.get("snapmaker-u1-card")) customElements.define("snapmaker-u1-card",SnapmakerU1Card);
 if (!customElements.get("snapmaker-u1-mini-card")) customElements.define("snapmaker-u1-mini-card",SnapmakerU1MiniCard);
+// Unique aliases for dashboards that also load another Snapmaker U1
+// card registering the legacy names above. A custom element class can
+// only be registered once, so each alias is a distinct subclass with
+// exactly the same behaviour, editor and configuration. The legacy
+// names stay registered for existing dashboards.
+class SnapmakerU1CardSergey08 extends SnapmakerU1Card {}
+class SnapmakerU1MiniCardSergey08 extends SnapmakerU1MiniCard {}
+if (!customElements.get("snapmaker-u1-card-sergey08")) customElements.define("snapmaker-u1-card-sergey08",SnapmakerU1CardSergey08);
+if (!customElements.get("snapmaker-u1-mini-card-sergey08")) customElements.define("snapmaker-u1-mini-card-sergey08",SnapmakerU1MiniCardSergey08);
 // Home Assistant card picker metadata. Use HA's UI language and default to English.
 const SNAPMAKER_PICKER_DESCRIPTIONS = {
   en: "Snapmaker U1 dashboard: four toolheads, print progress, temperatures, filament, camera and controls.",
@@ -3200,6 +5086,12 @@ function snapmakerPickerLanguage() {
   return Object.hasOwn(SNAPMAKER_PICKER_DESCRIPTIONS, code) ? code : "en";
 }
 window.customCards = window.customCards || [];
+// Only claim a legacy picker entry when this bundle actually won that
+// element name. If another card registered it first, its picker entry
+// is left alone and this card is added by its sergey08 alias in YAML;
+// aliases deliberately get no picker entries, to avoid duplicates.
+const snapmakerOwnsLegacyCard = customElements.get("snapmaker-u1-card") === SnapmakerU1Card;
+const snapmakerOwnsLegacyMiniCard = customElements.get("snapmaker-u1-mini-card") === SnapmakerU1MiniCard;
 const snapmakerPickerInfo = {
   type: "snapmaker-u1-card",
   name: "Snapmaker U1 Card",
@@ -3208,8 +5100,10 @@ const snapmakerPickerInfo = {
   documentationURL: "https://github.com/sergey08/snapmaker-u1-card"
 };
 const snapmakerPickerIndex = window.customCards.findIndex(card => card.type === snapmakerPickerInfo.type);
-if (snapmakerPickerIndex === -1) window.customCards.push(snapmakerPickerInfo);
-else Object.assign(window.customCards[snapmakerPickerIndex], snapmakerPickerInfo);
+if (snapmakerOwnsLegacyCard) {
+  if (snapmakerPickerIndex === -1) window.customCards.push(snapmakerPickerInfo);
+  else Object.assign(window.customCards[snapmakerPickerIndex], snapmakerPickerInfo);
+}
 const snapmakerMiniPickerInfo = {
   type: "snapmaker-u1-mini-card",
   name: "Snapmaker U1 Mini Card",
@@ -3218,5 +5112,7 @@ const snapmakerMiniPickerInfo = {
   documentationURL: "https://github.com/sergey08/snapmaker-u1-card"
 };
 const snapmakerMiniPickerIndex = window.customCards.findIndex(card => card.type === snapmakerMiniPickerInfo.type);
-if (snapmakerMiniPickerIndex === -1) window.customCards.push(snapmakerMiniPickerInfo);
-else Object.assign(window.customCards[snapmakerMiniPickerIndex], snapmakerMiniPickerInfo);
+if (snapmakerOwnsLegacyMiniCard) {
+  if (snapmakerMiniPickerIndex === -1) window.customCards.push(snapmakerMiniPickerInfo);
+  else Object.assign(window.customCards[snapmakerMiniPickerIndex], snapmakerMiniPickerInfo);
+}
