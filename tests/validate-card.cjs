@@ -3226,6 +3226,61 @@ console.log('v0.3.4-beta.7 no-Spoolman Lava fallback verified.');
   console.log('v0.3.4-beta.10 history pagination/popup verified.');
 }
 
+// v0.3.4-beta.11: history auto-loads the first 5 on expand with
+// no refresh button, and the reprint detail is a centred popup.
+{
+  const Card = registered.get('snapmaker-u1-card');
+  const makeEl = () => {
+    const el = new Card();
+    el.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/',
+      printer_state:'sensor.printer', print_state:'sensor.print'};
+    el._hass = {user:{is_admin:true}, states:{
+      'sensor.printer':{state:'ready'}, 'sensor.print':{state:'standby'}},
+      panels:{snapmaker_u1:{url_path:'snapmaker_u1',config:{token:{value:'panel-token-test='}}}},
+      callWS: async () => ({session:'test-session'})};
+    el.read = id => el._hass.states[id]?.state || '';
+    const list = {innerHTML:'', querySelector:()=>null, querySelectorAll:()=>[]};
+    const panel = {closest:()=>({classList:{contains:()=>false}}),
+      querySelector:()=>null, querySelectorAll:()=>[]};
+    el.shadowRoot = {querySelector:sel=>sel==='.history-panel'?panel:
+      sel==='[data-history-list]'?list:null, querySelectorAll:()=>[]};
+    el._testList = list;
+    return el;
+  };
+  const jobs = el => Array.from({length:23},(_,i)=>el.normalizeHistoryJob({
+    filename:'job-'+i+'.gcode',exists:true,status:'completed',end_time:1700000000-i,
+    print_duration:60,metadata:{filament_weight_total:10,filament_weights:[10,0,0,0],
+      filament_colors:['#f7d117'],filament_type:'PLA'}}));
+  (async () => {
+    const el = makeEl();
+    let loads = 0;
+    el.loadHistoryData = async () => { loads++; el._historyData={recent:jobs(el),files:[]};
+      el._historyLoadedAt=Date.now(); return el._historyData; };
+    el.bindHistory('es');
+    await new Promise(resolve=>setTimeout(resolve,0));
+    assert.equal(loads,1,'Expanding History auto-loads without a refresh tap');
+    assert.equal((el._testList.innerHTML.match(/data-history-index=/g)||[]).length,5,
+      'Auto-load shows the first 5');
+    assert(!el.historyHtml('es',{spoolData:[]}).includes('data-history-refresh'),
+      'No refresh button in History toolbar');
+    const retryEl = makeEl();
+    retryEl._historyError='first load failed'; retryEl._historyRetryOnExpand=true;
+    let retries = 0;
+    retryEl.loadHistoryData = async () => { retries++;
+      retryEl._historyData={recent:jobs(retryEl),files:[]}; return retryEl._historyData; };
+    retryEl.bindHistory('es');
+    await new Promise(resolve=>setTimeout(resolve,0));
+    assert.equal(retries,1,'A failed first load retries on the next expand');
+    assert(source.includes('justify-content:center;align-items:center;padding:16px'),
+      'Reprint detail overlay centres the popup');
+    assert(source.includes('.history-detail{width:min(520px,100%)'),
+      'Reprint detail is a centred popup, not a right drawer');
+    assert(!source.includes('justify-content:flex-end;align-items:stretch'),
+      'Right-side drawer layout removed');
+    console.log('v0.3.4-beta.11 history auto-load/centred popup verified.');
+  })().catch(error=>{console.error(error);process.exitCode=1;});
+}
+
 // v0.3.4-beta.1: print speed presets 50/75/100%.
 // Optional number speed-factor entity, visible only printing or
 // paused, current preset highlighted, two-tap guard so an

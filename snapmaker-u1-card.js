@@ -74,6 +74,8 @@ const SNAPMAKER_SCREEN_I18N={
  path:{es:"Pantalla controlable (ruta Ingress, opcional)",en:"Controllable screen (Ingress path, optional)",fr:"Écran contrôlable (chemin Ingress, facultatif)",de:"Steuerbarer Bildschirm (Ingress-Pfad, optional)",it:"Schermo controllabile (percorso Ingress, facoltativo)",pt:"Ecrã controlável (caminho Ingress, opcional)",nl:"Bestuurbaar scherm (Ingress-pad, optioneel)"}
 };
 function snapmakerScreenText(key,lang){const e=SNAPMAKER_SCREEN_I18N[key]||{};return e[lang]||e.en||e.es||key;}
+// v0.3.4-beta.11: history auto-loads on expand (no refresh
+// button) and the reprint detail is a centred popup.
 // v0.3.4-beta.10: history pagination and reprint popup.
 // v0.3.4-beta.9: print history, files and guarded reprint via
 // the same hass_ingress panel as the controllable screen. This
@@ -107,7 +109,6 @@ const SNAPMAKER_HISTORY_I18N={
  more:{es:"Seguir",en:"Show more",fr:"Voir plus",de:"Mehr anzeigen",it:"Mostra altro",pt:"Mostrar mais",nl:"Meer tonen"},
  showing:{es:"{shown} de {total}",en:"{shown} of {total}",fr:"{shown} sur {total}",de:"{shown} von {total}",it:"{shown} di {total}",pt:"{shown} de {total}",nl:"{shown} van {total}"},
  missingFilament:{es:"Falta",en:"Missing",fr:"Manquant",de:"Fehlt",it:"Mancante",pt:"Falta",nl:"Ontbreekt"},
- refresh:{es:"Actualizar",en:"Refresh",fr:"Actualiser",de:"Aktualisieren",it:"Aggiorna",pt:"Atualizar",nl:"Vernieuwen"},
  close:{es:"Cerrar",en:"Close",fr:"Fermer",de:"Schließen",it:"Chiudi",pt:"Fechar",nl:"Sluiten"}
 };
 function snapmakerHistoryText(key,lang){const e=SNAPMAKER_HISTORY_I18N[key]||{};return e[lang]||e.en||e.es||key;}
@@ -1172,7 +1173,7 @@ class SnapmakerU1Card extends HTMLElement {
         files:fileList.map(file=>this.normalizeHistoryFile(file)).filter(item=>item.filename)
           .sort((a,b)=>(b.date||0)-(a.date||0))
       };
-      this._historyError="";
+      this._historyError="";this._historyLoadedAt=Date.now();
       return this._historyData;
     })();
     try{return await this._historyLoading;}
@@ -1296,7 +1297,6 @@ class SnapmakerU1Card extends HTMLElement {
         </div>
         <input type="search" data-history-search value="${this.esc(this._historySearch||"")}" placeholder="${this.esc(snapmakerHistoryText("search",lang))}" aria-label="${this.esc(snapmakerHistoryText("search",lang))}">
         <label class="history-page-size"><span>${this.esc(snapmakerHistoryText("show",lang))}</span><select data-history-page-size aria-label="${this.esc(snapmakerHistoryText("show",lang))}">${[5,10,20].map(size=>`<option value="${size}" ${this.historyPageSize()===size?"selected":""}>${size}</option>`).join("")}</select></label>
-        <button type="button" data-history-refresh title="${this.esc(snapmakerHistoryText("refresh",lang))}" aria-label="${this.esc(snapmakerHistoryText("refresh",lang))}"><ha-icon icon="mdi:refresh"></ha-icon></button>
       </div>
       <div class="history-list" data-history-list>${this.historyListHtml(lang)}</div>
       <div class="history-detail-overlay" data-history-detail ${selected?"":"hidden"}>${this.historyDetailHtml(selected,lang)}</div>
@@ -1397,16 +1397,27 @@ class SnapmakerU1Card extends HTMLElement {
     const search=panel.querySelector("[data-history-search]");
     search?.addEventListener("input",()=>{this._historySearch=search.value;this.historyResetPagination();refreshList();});
     panel.querySelector("[data-history-page-size]")?.addEventListener("change",event=>{this._historyPageSize=Number(event.currentTarget.value);this.historyResetPagination();refreshList();});
-    panel.querySelector("[data-history-refresh]")?.addEventListener("click",async()=>{
-      this._historyData=null;this._historyError="";this.historyResetPagination();refreshList();
-      try{await this.loadHistoryData(true);}catch(error){}
-      refreshList();
-    });
     const selected=this.historyFilteredItems().find(item=>item.filename===this._historySelected)||null;
     this.bindHistoryDetail(lang,selected);
-    if(!this._historyData&&!this._historyLoading){
+    // Beta.11: no refresh button. Expanding the block (or opening
+    // the card with it expanded) loads the first page by itself;
+    // a failed first load retries on the next expand, and stale
+    // data reloads in the background while the old list stays up.
+    const now=Date.now();
+    const stale=!this._historyLoadedAt||now-this._historyLoadedAt>60000;
+    const retry=this._historyRetryOnExpand===true;
+    this._historyRetryOnExpand=false;
+    if(!this._historyLoading&&(!this._historyData&&(retry||!this._historyError||now-(this._historyLastAttempt||0)>15000))){
+      this._historyLastAttempt=now;this._historyError="";
+      refreshList();
       this.loadHistoryData().then(()=>refreshList()).catch(()=>refreshList());
-    }else refreshList();
+    }else if(!this._historyLoading&&this._historyData&&(retry?stale:now-(this._historyLoadedAt||0)>120000)){
+      refreshList();
+      this.loadHistoryData(true).then(()=>refreshList()).catch(()=>refreshList());
+    }else{
+      refreshList();
+      if(this._historyLoading)this._historyLoading.then(()=>refreshList()).catch(()=>refreshList());
+    }
   }
   bindHistoryDetail(lang,item){
     const root=this.shadowRoot;if(!root?.querySelector)return;
@@ -2551,11 +2562,11 @@ ${heads}
       .history-dots{display:flex;gap:4px;flex:none}.history-dot{width:11px;height:11px;border-radius:50%;background:var(--filament);border:1px solid #ffffff55;box-shadow:0 0 0 1px #0006}
       .history-page-size{display:inline-flex;gap:6px;align-items:center;color:#9cb2c2;font-size:12px}.history-page-size select{border:1px solid #334a5b;background:#122636;color:#d7e8f3;border-radius:999px;padding:7px 9px;font:inherit}
       .history-more{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:10px;color:#9cb2c2;font-size:12px}.history-more button{border:1px solid #334a5b;background:#122636;color:#d7e8f3;border-radius:999px;padding:8px 16px;cursor:pointer;font:inherit;font-weight:700}
-      .history-detail-overlay{position:fixed;inset:0;z-index:1000;background:#000a;display:flex;justify-content:flex-end;align-items:stretch}
+      .history-detail-overlay{position:fixed;inset:0;z-index:1000;background:#000a;display:flex;justify-content:center;align-items:center;padding:16px;box-sizing:border-box}
       .history-detail-overlay[hidden]{display:none}
-      .history-detail{width:min(420px,100vw);max-height:100dvh;overflow:auto;border-left:1px solid #334a5b;padding:18px;background:#0c1a27;box-shadow:-18px 0 40px #0008}
+      .history-detail{width:min(520px,100%);max-height:min(88dvh,760px);overflow:auto;border:1px solid #334a5b;border-radius:18px;padding:18px;background:#0c1a27;box-shadow:0 24px 60px #000a;box-sizing:border-box}
       .history-missing{border:1px solid #ffb35c;color:#ffc88a;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700}
-      @media(max-width:650px){.history-detail-overlay{justify-content:center;align-items:flex-end}.history-detail{width:100vw;max-height:88dvh;border-left:0;border-top:1px solid #334a5b;border-radius:18px 18px 0 0}}
+      @media(max-width:650px){.history-detail-overlay{padding:10px}.history-detail{width:100%;max-height:88dvh;border-radius:16px;padding:16px}}
       .history-detail-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.history-detail-head div{display:flex;flex-direction:column;min-width:0}
       .history-detail-head b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.history-detail-head small{color:#9cb2c2}
       .history-detail-head button{border:0;background:transparent;color:#d7e8f3;cursor:pointer;font-size:16px}
@@ -2864,7 +2875,8 @@ ${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"
         chevron.className="u1-collapse-chevron";chevron.textContent="▾";chevron.setAttribute("aria-hidden","true");
         heading.append(headingText,chevron);
         heading.addEventListener("click",()=>{
-          if(this._collapsedBlocks.has(id))this._collapsedBlocks.delete(id);else this._collapsedBlocks.add(id);
+          if(this._collapsedBlocks.has(id)){this._collapsedBlocks.delete(id);if(id==="history")this._historyRetryOnExpand=true;}
+          else this._collapsedBlocks.add(id);
           try{localStorage.setItem(collapsedKey,JSON.stringify([...this._collapsedBlocks]));}catch(e){}
           this.render();
         });
@@ -2883,7 +2895,7 @@ ${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"
       }
       cardSurface.replaceChildren(...blockElements);
       // The editing preview is for layout only, never for printer actions.
-      if(editorPreview)cardSurface.querySelectorAll(".power-toggle,.printer-action,.spool-option-button,.led-toggle,.led-brightness,.bed-check-button,[data-control-arm],[data-history-reprint],[data-history-refresh]").forEach(control=>{control.disabled=true;});
+      if(editorPreview)cardSurface.querySelectorAll(".power-toggle,.printer-action,.spool-option-button,.led-toggle,.led-brightness,.bed-check-button,[data-control-arm],[data-history-reprint]").forEach(control=>{control.disabled=true;});
       this._touchScreenOpen=Boolean(cardSurface.querySelector("[data-control-stage]")&&!editorPreview);
       this.bindControlScreen(lang);
       this.bindHistory(lang);
