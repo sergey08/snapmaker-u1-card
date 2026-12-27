@@ -3539,8 +3539,8 @@ console.log('v0.3.4-beta.7 no-Spoolman Lava fallback verified.');
     'Download note shown while loading');
   assert(source.includes('if(this._timelapseSelected&&this.shadowRoot.querySelector("[data-timelapse-video]"))return;'),
     'Renders defer while timelapse popup open, video never recreated');
-  assert(source.includes('downloadTimelapseBlob(item,lang,video,overlay)'),
-    'Complete MP4 downloads before playback');
+  assert(source.includes('streamTimelapse(item,lang,video,overlay,downloadButton)'),
+    'Progressive playback while downloading');
   assert(source.includes('this._timelapseDownloadAbort?.abort?.()')&&source.includes('URL.revokeObjectURL(this._timelapseBlobUrl)'),
     'Close aborts download and revokes blob');
   assert(source.includes('link.href=this._timelapseBlobUrl'),
@@ -3553,24 +3553,146 @@ console.log('v0.3.4-beta.7 no-Spoolman Lava fallback verified.');
   assert.equal(el.timelapseBufferReady(fakeVideo(3,12.7,8,[[0,4],[8,12.7]])),true,'Seek range buffered');
   assert.equal(el.timelapseBufferReady(fakeVideo(3,NaN,0,[[0,9]])),false,'Unknown duration waits');
   console.log('v0.3.4-beta.16 timelapse smooth playback verified.');
-  // v0.3.4-beta.17: download-first. Ironoxx uses its companion
-  // integration signed range proxy; card-only downloads whole
-  // MP4 through Ingress with progress, then blob playback.
-  context.Blob = Blob; context.AbortController = AbortController;
-  const downloadItem={path:'Print_0.mp4',name:'Print_0.mp4',size:5}; el._timelapseSelected = downloadItem.path;
-  el.ensureControlScreenSession = async () => {};
-  const chunks=[new Uint8Array([1,2,3]),new Uint8Array([4,5])]; let chunkIndex=0;
-  el.fetchIngress = async () => ({ok:true,headers:{get:name=>name==='content-length'?'5':'video/mp4'},
-    body:{getReader:()=>({read:async()=>chunkIndex<chunks.length?{done:false,value:chunks[chunkIndex++]}:{done:true}})}});
-  const notes={textContent:''}, bars={value:0,setAttribute(){}};
-  const overlay={querySelector:sel=>sel.includes('progress-bar')?bars:notes};
+  // v0.3.4-beta.18: progressive MSE playback. Ivan: beta.17
+  // download-first is better, but Ironoxx plays in real time.
+  // Moonraker MP4s are single-track H.264 with moov at the end
+  // (real Dragon: 302 samples, avc1.640028, timescale 12288),
+  // so the card range-fetches the tail, transmuxes complete
+  // samples to fragmented MP4 for MediaSource while downloading
+  // once, starts when the buffer cannot underrun, and falls
+  // back to the complete blob on any MSE/codec/parse failure.
+  assert(source.includes('streamTimelapse(item,lang,video,overlay,downloadButton)'),
+    'Progressive timelapse streaming exists');
+  assert(source.includes('timelapse-progress-discreet'),'Progress discreet once playing');
+  const startReady=(buffered,duration,rate,bitrate,complete)=>
+    vm.runInContext('snapmakerTimelapseStartReady('+[buffered,duration,rate,bitrate,complete].join(',')+')',context);
+  assert.equal(startReady(2,12.7,3000000,2200000,false),true,'Fast download starts at 2 s buffer');
+  assert.equal(startReady(2,12.7,1000000,2200000,false),false,'Slow download waits for safe buffer');
+  assert.equal(startReady(8,12.7,1000000,2200000,false),true,'Safe buffer starts despite slow download');
+  assert.equal(startReady(0.5,12.7,0,0,true),true,'Complete download always starts');
+  // Synthetic Moonraker-style MP4: ftyp + mdat + moov at end.
+  const box=(type,payload)=>{const out=new Uint8Array(8+payload.length);
+    new DataView(out.buffer).setUint32(0,out.length);
+    for(let i=0;i<4;i++)out[4+i]=type.charCodeAt(i);out.set(payload,8);return out;};
+  const fullBox=(type,flags,payload)=>{const body=new Uint8Array(4+payload.length);
+    new DataView(body.buffer).setUint32(0,flags);body.set(payload,4);return box(type,body);};
+  const u32s=(...values)=>{const out=new Uint8Array(values.length*4);
+    values.forEach((v,i)=>new DataView(out.buffer).setUint32(i*4,v));return out;};
+  const cat=parts=>{const out=new Uint8Array(parts.reduce((a,p)=>a+p.length,0));
+    let at=0;for(const p of parts){out.set(p,at);at+=p.length;}return out;};
+  const sampleCount=240,sampleSize=2000,sampleDuration=512,timescale=12288;
+  const mdatPayload=new Uint8Array(sampleCount*sampleSize).fill(7);
+  const ftyp=box('ftyp',cat([new Uint8Array([105,115,111,109]),u32s(512),
+    new Uint8Array([105,115,111,109,105,115,111,54,97,118,99,49])]));
+  const mdat=box('mdat',mdatPayload);
+  const firstSampleOffset=ftyp.length+8;
+  const avcC=box('avcC',new Uint8Array([1,0x64,0,0x28,0xff,0xe1,0,0,0x64,0,0,0,0x64]));
+  const avc1=box('avc1',cat([new Uint8Array(78),avcC]));
+  const stsd=fullBox('stsd',0,cat([u32s(1),avc1]));
+  const stts=fullBox('stts',0,u32s(1,sampleCount,sampleDuration));
+  const stsc=fullBox('stsc',0,u32s(1,1,sampleCount,1));
+  const stsz=fullBox('stsz',0,cat([u32s(0,sampleCount),
+    u32s(...new Array(sampleCount).fill(sampleSize))]));
+  const stco=fullBox('stco',0,u32s(1,firstSampleOffset));
+  const stbl=box('stbl',cat([stsd,stts,stsc,stsz,stco]));
+  const vmhd=fullBox('vmhd',1,new Uint8Array(8));
+  const dinf=box('dinf',fullBox('dref',0,u32s(0)));
+  const minf=box('minf',cat([vmhd,dinf,stbl]));
+  const hdlr=fullBox('hdlr',0,cat([u32s(0),new Uint8Array([118,105,100,101]),new Uint8Array(12)]));
+  const mdhd=fullBox('mdhd',0,u32s(0,0,timescale,sampleCount*sampleDuration,0x55c4,0));
+  const mdia=box('mdia',cat([mdhd,hdlr,minf]));
+  const tkhd=fullBox('tkhd',3,u32s(0,0,1,0,sampleCount*sampleDuration*1000/timescale,0,0,0,0,0x10000,0,0,0,0x10000,0,0,0,0x40000000,1920<<16,1080<<16));
+  const trak=box('trak',cat([tkhd,mdia]));
+  const mvhd=fullBox('mvhd',0,u32s(0,0,1000,sampleCount*sampleDuration*1000/timescale,0x10000,0x100,0,0,0x10000,0,0,0,0x10000,0,0,0,0x40000000,0,0,0,0,0,0,2));
+  const moov=box('moov',cat([mvhd,trak]));
+  const mp4=cat([ftyp,mdat,moov]);
+  context.__mp4Tail=mp4.subarray(mp4.length-1048576);
+  const meta=vm.runInContext('snapmakerParseTimelapseMp4(__mp4Tail)',context);
+  assert(meta,'Synthetic moov at EOF parses from tail slice');
+  assert.equal(meta.codec,'avc1.640028','Codec string from avcC');
+  assert.equal(meta.samples.length,sampleCount,'All samples parsed');
+  assert.equal(meta.samples[0].offset,firstSampleOffset,'First sample offset absolute');
+  assert(Math.abs(meta.duration-10)<0.01,'Duration from mdhd');
+  const initText=Buffer.from(meta.initSegment).toString('latin1');
+  assert(initText.includes('mvex')&&initText.includes('trex'),'Init segment is fragmented-ready');
+  context.__meta=meta;context.__sampleBytes=[mp4.subarray(firstSampleOffset,firstSampleOffset+sampleSize)];
+  const fragment=vm.runInContext('snapmakerTimelapseFragment(__meta,0,__sampleBytes,1,0)',context);
+  const fragmentText=Buffer.from(fragment).toString('latin1');
+  assert(fragmentText.includes('moof')&&fragmentText.includes('mfhd')
+    &&fragmentText.includes('tfdt')&&fragmentText.includes('trun')
+    &&fragmentText.includes('mdat'),'Fragment carries moof/mdat');
+  const moofSize=new DataView(fragment.buffer,fragment.byteOffset).getUint32(0);
+  assert.equal(fragment.length,moofSize+8+sampleSize,'Fragment size exact');
+  // Fake MSE + download: playback must start before the last
+  // chunk arrives, progress discreet, download enabled at end.
+  context.Blob=Blob;context.AbortController=AbortController;
+  let objectUrlCount=0;
+  context.URL={createObjectURL:()=>'blob:fake-'+(++objectUrlCount),revokeObjectURL(){}};
+  const appended=[];
+  class FakeSourceBuffer{
+    constructor(){this.updating=false;this.listeners={};}
+    addEventListener(type,fn){(this.listeners[type] ||= []).push(fn);}
+    appendBuffer(data){appended.push(data.length);this.updating=true;
+      queueMicrotask(()=>{this.updating=false;(this.listeners.updateend||[]).forEach(fn=>fn());});}
+  }
+  class FakeMediaSource{
+    static isTypeSupported(mime){return mime.includes('avc1');}
+    constructor(){this.readyState='closed';this.listeners={};}
+    addEventListener(type,fn){(this.listeners[type] ||= []).push(fn);}
+    addSourceBuffer(){this.readyState='open';return new FakeSourceBuffer();}
+    endOfStream(){this.readyState='ended';}
+    open(){(this.listeners.sourceopen||[]).forEach(fn=>fn());}
+  }
+  context.MediaSource=FakeMediaSource;
+  const runStream=async(supported)=>{
+    FakeMediaSource.isTypeSupported=()=>supported;
+    const item={path:'Print_0.mp4',name:'Print_0.mp4',size:mp4.length};
+    el._timelapseSelected=item.path;el._timelapseBlobUrl='';el._timelapseMseUrl='';
+    el.ensureControlScreenSession=async()=>{};
+    const chunkSize=60000;let reads=0,rangeHeader='';
+    el.fetchIngress=async(url,options={})=>{
+      if(options.headers?.Range){rangeHeader=options.headers.Range;
+        return {ok:true,status:206,headers:{get:()=>'video/mp4'},
+          arrayBuffer:async()=>mp4.buffer.slice(mp4.byteOffset,mp4.byteOffset+mp4.byteLength)};}
+      return {ok:true,status:200,headers:{get:name=>name==='content-length'?String(mp4.length):'video/mp4'},
+        body:{getReader:()=>({read:async()=>{
+          if(reads*chunkSize>=mp4.length)return {done:true};
+          const value=mp4.subarray(reads*chunkSize,(reads+1)*chunkSize);reads++;
+          await new Promise(resolve=>setTimeout(resolve,5));
+          return {done:false,value};
+        }})}};
+    };
+    const notes={textContent:''},bars={value:0,setAttribute(){}};
+    const progressBox={hidden:false,classList:{added:[],add(name){this.added.push(name);}}};
+    const overlay={querySelector:sel=>sel.includes('progress-bar')?bars
+      :sel.includes('buffering')?notes:progressBox};
+    let playAtRead=-1,srcHistory=[];
+    const video={dataset:{},currentTime:0,paused:true,
+      set src(value){srcHistory.push(value);this._src=value;
+        if(String(value).startsWith('blob:'))queueMicrotask(()=>el._timelapsePlayback?.mediaSource?.open?.());},
+      get src(){return this._src;},
+      addEventListener(){},play(){playAtRead=reads;this.paused=false;return Promise.resolve();}};
+    const downloadButton={disabled:true};
+    const blob=await el.streamTimelapse(item,'es',video,overlay,downloadButton);
+    return {blob,reads,playAtRead,rangeHeader,progressBox,downloadButton,srcHistory,video};
+  };
   (async()=>{
-    const blob=await el.downloadTimelapseBlob(downloadItem,'es',null,overlay);
-    assert.equal(blob.size,5,'Whole MP4 assembled locally');
+    const mse=await runStream(true);
+    assert(mse.rangeHeader.startsWith('bytes='),'Tail range fetched for moov');
+    assert(mse.playAtRead>=0&&mse.playAtRead<mse.reads,
+      'Playback starts before download completes: playAtRead='+mse.playAtRead+' reads='+mse.reads);
+    assert(mse.progressBox.classList.added.includes('timelapse-progress-discreet'),
+      'Progress discreet once playing');
+    assert.equal(mse.progressBox.hidden,true,'Progress hidden at complete');
+    assert.equal(mse.downloadButton.disabled,false,'Download enabled at complete');
+    assert.equal(mse.blob.size,mp4.length,'Complete blob kept for download');
+    assert(appended.length>2,'Init plus fragments appended to SourceBuffer');
     assert.equal(el._timelapseDownloadPercent,100,'Progress reaches 100%');
-    assert.equal(bars.value,100,'Progress bar reaches 100%');
-    assert(notes.textContent.includes('100%'),'Progress text reaches 100%');
-    console.log('v0.3.4-beta.17 timelapse download-first verified.');
+    console.log('v0.3.4-beta.18 progressive MSE timelapse verified.');
+    const fallback=await runStream(false);
+    assert.equal(fallback.video.src,el._timelapseBlobUrl,'MSE unsupported falls back to complete blob');
+    assert.equal(fallback.blob.size,mp4.length,'Fallback blob complete');
+    console.log('v0.3.4-beta.18 timelapse blob fallback verified.');
   })();
 }
 

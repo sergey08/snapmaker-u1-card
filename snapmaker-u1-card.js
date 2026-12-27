@@ -198,6 +198,214 @@ const SNAPMAKER_TIMELAPSE_I18N={
  downloading:{es:"Descargando vídeo… {percent}%",en:"Downloading video… {percent}%",fr:"Téléchargement de la vidéo… {percent} %",de:"Video wird heruntergeladen… {percent} %",it:"Download video… {percent}%",pt:"A transferir o vídeo… {percent}%",nl:"Video downloaden… {percent}%"}
 };
 function snapmakerTimelapseText(key,lang){const e=SNAPMAKER_TIMELAPSE_I18N[key]||{};return e[lang]||e.en||e.es||key;}
+// v0.3.4-beta.18: progressive timelapse playback. Ivan said
+// beta.17 (download first) is better, but Ironoxx plays in real
+// time through its integration's signed range proxy. A card
+// alone cannot register that proxy, and plain MP4 streaming
+// through hass_ingress jumps, so beta.18 transmuxes in the
+// browser: Moonraker timelapse MP4s are single-track H.264 with
+// moov at the end, so the card range-fetches the tail for moov,
+// streams the file once, re-wraps complete samples as fragmented
+// MP4 (moof/mdat) and feeds MediaSource Extensions, starting
+// playback once the buffered media cannot underrun at the
+// measured download rate. Every downloaded chunk is kept, so
+// any MSE/codec/parse failure falls back to the beta.17 local
+// blob, which also serves Download. No Ironoxx dependency.
+function snapmakerMp4U32(view,offset){return view.getUint32(offset);}
+function snapmakerMp4Boxes(view,start,end){
+  const boxes=[];let offset=start;
+  while(offset+8<=end){
+    let size=view.getUint32(offset);
+    const type=String.fromCharCode(view.getUint8(offset+4),view.getUint8(offset+5),view.getUint8(offset+6),view.getUint8(offset+7));
+    let header=8;
+    if(size===1){size=Number(view.getBigUint64(offset+8));header=16;}
+    else if(size===0)size=end-offset;
+    if(size<header||offset+size>end)break;
+    boxes.push({type,offset,size,header});
+    offset+=size;
+  }
+  return boxes;
+}
+function snapmakerMp4Find(view,start,end,path){
+  let range={start,end},node=null;
+  for(const type of path){
+    node=snapmakerMp4Boxes(view,range.start,range.end).find(box=>box.type===type)||null;
+    if(!node)return null;
+    range={start:node.offset+node.header,end:node.offset+node.size};
+  }
+  return node;
+}
+function snapmakerMp4Box(type,payload){
+  const out=new Uint8Array(8+payload.length),view=new DataView(out.buffer);
+  view.setUint32(0,out.length);
+  for(let i=0;i<4;i++)view.setUint8(4+i,type.charCodeAt(i));
+  out.set(payload,8);
+  return out;
+}
+function snapmakerMp4FullBox(type,version,flags,payload){
+  const body=new Uint8Array(4+payload.length),view=new DataView(body.buffer);
+  view.setUint8(0,version);view.setUint32(0,(version<<24)|flags);
+  body.set(payload,4);
+  return snapmakerMp4Box(type,body);
+}
+function snapmakerMp4Concat(parts){
+  const total=parts.reduce((sum,part)=>sum+part.length,0),out=new Uint8Array(total);
+  let offset=0;
+  for(const part of parts){out.set(part,offset);offset+=part.length;}
+  return out;
+}
+// Parse a moov (bytes may be a tail slice; baseOffset is the
+// file offset of bytes[0] only for locating moov, sample offsets
+// inside stco/co64 are absolute file offsets). Returns null for
+// anything the transmuxer does not honestly support: multiple
+// tracks, audio, non-H.264, missing tables.
+function snapmakerParseTimelapseMp4(bytes){
+  try{
+    const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+    let moov=snapmakerMp4Find(view,0,bytes.length,["moov"]);
+    if(!moov){
+      // Tail slice starting mid-mdat: scan for a moov header
+      // whose box ends exactly at EOF.
+      for(let i=0;i+8<=bytes.length;i++){
+        if(bytes[i+4]===0x6d&&bytes[i+5]===0x6f&&bytes[i+6]===0x6f&&bytes[i+7]===0x76){
+          const size=view.getUint32(i);
+          if(size>=8&&i+size===bytes.length){moov={type:"moov",offset:i,size,header:8};break;}
+        }
+      }
+    }
+    if(!moov)return null;
+    const moovStart=moov.offset+moov.header,moovEnd=moov.offset+moov.size;
+    const traks=snapmakerMp4Boxes(view,moovStart,moovEnd).filter(box=>box.type==="trak");
+    if(traks.length!==1)return null;
+    const trak=traks[0],trakStart=trak.offset+trak.header,trakEnd=trak.offset+trak.size;
+    const raw=node=>bytes.subarray(node.offset,node.offset+node.size);
+    const find=path=>snapmakerMp4Find(view,trakStart,trakEnd,path);
+    const mvhdNode=snapmakerMp4Find(view,moovStart,moovEnd,["mvhd"]);
+    const tkhd=find(["tkhd"]),mdhd=find(["mdia","mdhd"]),hdlr=find(["mdia","hdlr"]);
+    const vmhd=find(["mdia","minf","vmhd"]),dinf=find(["mdia","minf","dinf"]);
+    const stsd=find(["mdia","minf","stbl","stsd"]);
+    const stts=find(["mdia","minf","stbl","stts"]),stsc=find(["mdia","minf","stbl","stsc"]);
+    const stsz=find(["mdia","minf","stbl","stsz"]);
+    const stco=find(["mdia","minf","stbl","stco"]),co64=find(["mdia","minf","stbl","co64"]);
+    const ctts=find(["mdia","minf","stbl","ctts"]),stss=find(["mdia","minf","stbl","stss"]);
+    if(!mvhdNode||!tkhd||!mdhd||!hdlr||!vmhd||!dinf||!stsd||!stts||!stsc||!stsz||(!stco&&!co64))return null;
+    const handler=String.fromCharCode(bytes[hdlr.offset+hdlr.header+8],bytes[hdlr.offset+hdlr.header+9],bytes[hdlr.offset+hdlr.header+10],bytes[hdlr.offset+hdlr.header+11]);
+    if(handler!=="vide")return null;
+    const avc1=snapmakerMp4Find(view,stsd.offset+stsd.header+8,stsd.offset+stsd.size,["avc1"]);
+    if(!avc1)return null;
+    const avcC=snapmakerMp4Find(view,avc1.offset+avc1.header+78,avc1.offset+avc1.size,["avcC"]);
+    if(!avcC||avcC.size<12)return null;
+    const codec="avc1."+[1,2,3].map(i=>bytes[avcC.offset+avcC.header+i].toString(16).padStart(2,"0")).join("");
+    const mvhdVersion=bytes[mvhdNode.offset+mvhdNode.header];
+    const movieTimescale=mvhdVersion===1?view.getUint32(mvhdNode.offset+mvhdNode.header+20):view.getUint32(mvhdNode.offset+mvhdNode.header+12);
+    const tkhdVersion=bytes[tkhd.offset+tkhd.header];
+    const trackId=tkhdVersion===1?view.getUint32(tkhd.offset+tkhd.header+20):view.getUint32(tkhd.offset+tkhd.header+12);
+    const mdhdVersion=bytes[mdhd.offset+mdhd.header];
+    const timescale=mdhdVersion===1?view.getUint32(mdhd.offset+mdhd.header+20):view.getUint32(mdhd.offset+mdhd.header+12);
+    const durationUnits=mdhdVersion===1?Number(view.getBigUint64(mdhd.offset+mdhd.header+24)):view.getUint32(mdhd.offset+mdhd.header+16);
+    if(!timescale||!durationUnits||!trackId)return null;
+    const durations=[];
+    for(let k=0;k<view.getUint32(stts.offset+stts.header+4);k++){
+      const count=view.getUint32(stts.offset+stts.header+8+k*8),delta=view.getUint32(stts.offset+stts.header+12+k*8);
+      for(let j=0;j<count;j++)durations.push(delta);
+    }
+    const composition=new Array(durations.length).fill(0);
+    if(ctts){
+      const version=bytes[ctts.offset+ctts.header];let index=0;
+      for(let k=0;k<view.getUint32(ctts.offset+ctts.header+4);k++){
+        const count=view.getUint32(ctts.offset+ctts.header+8+k*8);
+        const offset=version===1?view.getInt32(ctts.offset+ctts.header+12+k*8):view.getUint32(ctts.offset+ctts.header+12+k*8);
+        for(let j=0;j<count&&index<composition.length;j++)composition[index++]=offset;
+      }
+    }
+    const sync=new Set();
+    if(stss)for(let k=0;k<view.getUint32(stss.offset+stss.header+4);k++)sync.add(view.getUint32(stss.offset+stss.header+8+k*4)-1);
+    const fixedSize=view.getUint32(stsz.offset+stsz.header+4);
+    const sampleCount=view.getUint32(stsz.offset+stsz.header+8);
+    if(!sampleCount||durations.length<sampleCount)return null;
+    const sizes=[];
+    for(let k=0;k<sampleCount;k++)sizes.push(fixedSize||view.getUint32(stsz.offset+stsz.header+12+k*4));
+    const chunkOffsets=[];
+    if(stco)for(let k=0;k<view.getUint32(stco.offset+stco.header+4);k++)chunkOffsets.push(view.getUint32(stco.offset+stco.header+8+k*4));
+    else for(let k=0;k<view.getUint32(co64.offset+co64.header+4);k++)chunkOffsets.push(Number(view.getBigUint64(co64.offset+co64.header+8+k*8)));
+    const chunkMap=[];
+    for(let k=0;k<view.getUint32(stsc.offset+stsc.header+4);k++){
+      chunkMap.push({first:view.getUint32(stsc.offset+stsc.header+8+k*12),per:view.getUint32(stsc.offset+stsc.header+12+k*12)});
+    }
+    const samples=[];let index=0;
+    chunkOffsets.forEach((chunkOffset,chunkIndex)=>{
+      const per=[...chunkMap].reverse().find(entry=>entry.first<=chunkIndex+1)?.per||0;
+      let position=chunkOffset;
+      for(let j=0;j<per&&index<sampleCount;j++){
+        samples.push({offset:position,size:sizes[index],duration:durations[index],composition:composition[index],sync:!stss||sync.has(index)});
+        position+=sizes[index];index++;
+      }
+    });
+    if(samples.length!==sampleCount||samples.some(sample=>!sample.size||!sample.duration))return null;
+    const emptyTable=(type,payload)=>snapmakerMp4FullBox(type,0,0,payload);
+    const stbl=snapmakerMp4Box("stbl",snapmakerMp4Concat([
+      raw(stsd),
+      emptyTable("stts",new Uint8Array(4)),
+      emptyTable("stsc",new Uint8Array(4)),
+      emptyTable("stsz",new Uint8Array(8)),
+      emptyTable("stco",new Uint8Array(4))
+    ]));
+    const minf=snapmakerMp4Box("minf",snapmakerMp4Concat([raw(vmhd),raw(dinf),stbl]));
+    const mdia=snapmakerMp4Box("mdia",snapmakerMp4Concat([raw(mdhd),raw(hdlr),minf]));
+    const trakOut=snapmakerMp4Box("trak",snapmakerMp4Concat([raw(tkhd),mdia]));
+    const mehdPayload=new Uint8Array(4);
+    new DataView(mehdPayload.buffer).setUint32(0,Math.round(durationUnits*(movieTimescale||1000)/timescale));
+    const trexPayload=new Uint8Array(20),trexView=new DataView(trexPayload.buffer);
+    trexView.setUint32(0,trackId);trexView.setUint32(4,1);
+    const mvex=snapmakerMp4Box("mvex",snapmakerMp4Concat([
+      snapmakerMp4FullBox("mehd",0,0,mehdPayload),
+      snapmakerMp4FullBox("trex",0,0,trexPayload)
+    ]));
+    const ftyp=snapmakerMp4Box("ftyp",snapmakerMp4Concat([
+      new Uint8Array([105,115,111,109]),new Uint8Array([0,0,2,0]),new Uint8Array([105,115,111,109,105,115,111,54,97,118,99,49,109,112,52,49])
+    ]));
+    const initSegment=snapmakerMp4Concat([ftyp,snapmakerMp4Box("moov",snapmakerMp4Concat([raw(mvhdNode),trakOut,mvex]))]);
+    return {codec,mime:'video/mp4; codecs="'+codec+'"',timescale,duration:durationUnits/timescale,samples,initSegment,trackId,hasComposition:Boolean(ctts)};
+  }catch(error){return null;}
+}
+function snapmakerTimelapseFragment(meta,startIndex,sampleBytesList,sequence,decodeTime){
+  const group=meta.samples.slice(startIndex,startIndex+sampleBytesList.length);
+  const hasComposition=meta.hasComposition;
+  const trunFlags=0x000001|0x000100|0x000200|0x000400|(hasComposition?0x000800:0);
+  const entrySize=hasComposition?16:12;
+  const trunPayload=new Uint8Array(8+group.length*entrySize),trunView=new DataView(trunPayload.buffer);
+  trunView.setUint32(0,group.length);
+  group.forEach((sample,i)=>{
+    const at=8+i*entrySize;
+    trunView.setUint32(at,sample.duration);
+    trunView.setUint32(at+4,sample.size);
+    trunView.setUint32(at+8,sample.sync?0x02000000:0x01010000);
+    if(hasComposition)trunView.setInt32(at+12,sample.composition||0);
+  });
+  const tfhdPayload=new Uint8Array(4);new DataView(tfhdPayload.buffer).setUint32(0,meta.trackId);
+  const tfdtPayload=new Uint8Array(8);new DataView(tfdtPayload.buffer).setBigUint64(0,BigInt(decodeTime));
+  const mfhdPayload=new Uint8Array(4);new DataView(mfhdPayload.buffer).setUint32(0,sequence);
+  const traf=snapmakerMp4Box("traf",snapmakerMp4Concat([
+    snapmakerMp4FullBox("tfhd",0,0x020000,tfhdPayload),
+    snapmakerMp4FullBox("tfdt",1,0,tfdtPayload),
+    snapmakerMp4FullBox("trun",hasComposition?1:0,trunFlags,trunPayload)
+  ]));
+  const moof=snapmakerMp4Box("moof",snapmakerMp4Concat([snapmakerMp4FullBox("mfhd",0,0,mfhdPayload),traf]));
+  // data-offset points from the start of moof to the first sample.
+  new DataView(moof.buffer,moof.byteOffset,moof.byteLength).setInt32(moof.length-4-group.length*entrySize,moof.length+8);
+  return snapmakerMp4Concat([moof,snapmakerMp4Box("mdat",snapmakerMp4Concat(sampleBytesList))]);
+}
+// Start once the buffered media cannot underrun: at download
+// rate R and media bitrate B, playback of D seconds needs a
+// head start of D*(1-R/B) when R<B, plus a safety margin.
+function snapmakerTimelapseStartReady(bufferedSeconds,duration,downloadRate,mediaBitrate,complete){
+  if(complete)return bufferedSeconds>0;
+  if(!(bufferedSeconds>0)||!(duration>0))return false;
+  if(!(downloadRate>0)||!(mediaBitrate>0))return bufferedSeconds>=Math.min(4,duration);
+  const ratio=downloadRate/mediaBitrate;
+  const needed=ratio>=1?Math.min(2,duration):Math.min(duration,duration*(1-ratio)+1);
+  return bufferedSeconds>=needed;
+}
 
 
 function snapmakerUidTokens(value){
@@ -1642,40 +1850,181 @@ class SnapmakerU1Card extends HTMLElement {
     }
     return false;
   }
-  async downloadTimelapseBlob(item,lang,video,overlay){
+  // Beta.18: progressive playback. Range-fetch the tail for
+  // moov, transmux complete H.264 samples into fragmented MP4
+  // for MediaSource while the single download continues, and
+  // start once the buffer cannot underrun at the measured
+  // rate. All chunks are kept: MSE/codec/parse failure falls
+  // back to the beta.17 complete local blob, which also serves
+  // Download. Progress stays discreet once playback starts.
+  async streamTimelapse(item,lang,video,overlay,downloadButton){
     const url=this.timelapseFileUrl(item.path);
     await this.ensureControlScreenSession(url);
     const controller=typeof AbortController!=="undefined"?new AbortController():null;
     this._timelapseDownloadAbort=controller;
-    const response=await this.fetchIngress(url,controller?{signal:controller.signal}:{});
-    if(!response.ok)throw new Error("timelapse HTTP "+response.status);
-    const total=Number(response.headers?.get?.("content-length"))||Number(item.size)||0;
+    const signal=controller?{signal:controller.signal}:{};
     const note=overlay?.querySelector?.("[data-timelapse-buffering]");
     const bar=overlay?.querySelector?.("[data-timelapse-progress-bar]");
-    const setProgress=received=>{
-      const percent=total>0?Math.min(100,Math.floor(received/total*100)):0;
+    const progressBox=overlay?.querySelector?.("[data-timelapse-progress]");
+    const state={
+      chunks:[],received:0,total:Number(item.size)||0,startedAt:Date.now(),
+      meta:null,mediaSource:null,sourceBuffer:null,mseUrl:"",appendQueue:[],appending:false,
+      nextSample:0,decodeTime:0,sequence:1,appendedSeconds:0,playing:false,failed:false,complete:false
+    };
+    this._timelapsePlayback=state;
+    const setProgress=()=>{
+      const percent=state.total>0?Math.min(100,Math.floor(state.received/state.total*100)):0;
       if(bar){bar.value=percent;bar.setAttribute?.("aria-label",snapmakerTimelapseText("downloading",lang).replace("{percent}",percent));}
       if(note)note.textContent=snapmakerTimelapseText("downloading",lang).replace("{percent}",percent);
       this._timelapseDownloadPercent=percent;
     };
-    setProgress(0);
-    let blob;
+    const extract=(offset,size)=>{
+      const out=new Uint8Array(size);let written=0,position=0;
+      for(const chunk of state.chunks){
+        const chunkEnd=position+chunk.length;
+        if(chunkEnd>offset&&position<offset+size){
+          const from=Math.max(0,offset-position),to=Math.min(chunk.length,offset+size-position);
+          out.set(chunk.subarray(from,to),written);written+=to-from;
+        }
+        position=chunkEnd;
+        if(written>=size)break;
+      }
+      return written===size?out:null;
+    };
+    const failMse=()=>{
+      if(state.failed)return;
+      state.failed=true;state.appendQueue=[];
+      // Playback continues from the complete blob once the
+      // download finishes; nothing is re-downloaded.
+    };
+    const pumpQueue=()=>{
+      if(state.failed||state.appending||!state.sourceBuffer||state.sourceBuffer.updating)return;
+      const next=state.appendQueue.shift();
+      if(!next){
+        if(state.complete&&state.mediaSource?.readyState==="open"){
+          try{state.mediaSource.endOfStream();}catch(error){}
+        }
+        return;
+      }
+      state.appending=true;
+      try{state.sourceBuffer.appendBuffer(next);}
+      catch(error){state.appending=false;failMse();}
+    };
+    const maybeStart=()=>{
+      if(state.playing||state.failed||!state.meta)return;
+      const elapsed=Math.max(0.25,(Date.now()-state.startedAt)/1000);
+      const rate=state.received/elapsed;
+      const mediaBitrate=state.total>0&&state.meta.duration>0?state.total/state.meta.duration:0;
+      if(snapmakerTimelapseStartReady(state.appendedSeconds,state.meta.duration,rate,mediaBitrate,state.complete)){
+        state.playing=true;
+        progressBox?.classList?.add?.("timelapse-progress-discreet");
+        video.play?.().catch(()=>{});
+      }
+    };
+    const feedSamples=()=>{
+      if(!state.meta||state.failed||!state.sourceBuffer)return;
+      while(state.nextSample<state.meta.samples.length){
+        const group=[];let bytes=0;
+        while(state.nextSample+group.length<state.meta.samples.length&&group.length<12&&bytes<1572864){
+          const sample=state.meta.samples[state.nextSample+group.length];
+          if(sample.offset+sample.size>state.received)break;
+          group.push(sample);bytes+=sample.size;
+        }
+        if(!group.length)break;
+        const parts=group.map(sample=>extract(sample.offset,sample.size));
+        if(parts.some(part=>!part))break;
+        const fragment=snapmakerTimelapseFragment(state.meta,state.nextSample,parts,state.sequence++,state.decodeTime);
+        state.decodeTime+=group.reduce((sum,sample)=>sum+sample.duration,0);
+        state.nextSample+=group.length;
+        state.appendedSeconds=state.decodeTime/state.meta.timescale;
+        state.appendQueue.push(fragment);
+        pumpQueue();
+        maybeStart();
+        if(group.length<12&&state.nextSample<state.meta.samples.length
+          &&state.meta.samples[state.nextSample].offset+state.meta.samples[state.nextSample].size>state.received)break;
+      }
+    };
+    const setupMse=meta=>{
+      if(typeof MediaSource==="undefined"||!MediaSource.isTypeSupported?.(meta.mime))return false;
+      state.meta=meta;
+      state.mediaSource=new MediaSource();
+      state.mseUrl=URL.createObjectURL(state.mediaSource);
+      this._timelapseMseUrl=state.mseUrl;
+      video.src=state.mseUrl;
+      state.sourceOpen=new Promise(resolve=>{state.resolveSourceOpen=resolve;});
+      state.mediaSource.addEventListener("sourceopen",()=>{
+        state.resolveSourceOpen?.();
+        if(this._timelapseSelected!==item.path||state.failed)return;
+        try{
+          state.sourceBuffer=state.mediaSource.addSourceBuffer(meta.mime);
+          state.sourceBuffer.addEventListener("updateend",()=>{state.appending=false;pumpQueue();maybeStart();});
+          state.sourceBuffer.addEventListener("error",failMse);
+          try{state.mediaSource.duration=meta.duration;}catch(error){}
+          state.appendQueue.push(meta.initSegment);
+          pumpQueue();feedSamples();
+        }catch(error){failMse();}
+      });
+      video.addEventListener?.("error",()=>{if(!state.complete)failMse();},{once:true});
+      return true;
+    };
+    // Tail range first: moov sits at the end of Moonraker MP4s.
+    let response=null;
+    if(state.total>0){
+      const tailSize=Math.min(state.total,1048576);
+      const tail=await this.fetchIngress(url,{...signal,headers:{Range:"bytes="+(state.total-tailSize)+"-"}});
+      if(tail.status===206){
+        const tailBytes=new Uint8Array(await tail.arrayBuffer());
+        const meta=snapmakerParseTimelapseMp4(tailBytes);
+        if(meta)setupMse(meta);
+      }else if(tail.ok){
+        // Range ignored: this response is the whole file, so
+        // use it as the download and play the complete blob.
+        response=tail;
+      }
+    }
+    if(!response){
+      response=await this.fetchIngress(url,signal);
+      if(!response.ok)throw new Error("timelapse HTTP "+response.status);
+    }
+    state.total=Number(response.headers?.get?.("content-length"))||state.total;
+    setProgress();
     if(response.body?.getReader){
-      const reader=response.body.getReader(),chunks=[];let received=0;
+      const reader=response.body.getReader();
       for(;;){
         const {done,value}=await reader.read();
         if(done)break;
-        if(value){chunks.push(value);received+=value.byteLength||value.length||0;setProgress(received);}
+        if(value){state.chunks.push(value);state.received+=value.byteLength||value.length||0;setProgress();feedSamples();}
         if(this._timelapseSelected!==item.path)throw new Error("timelapse download cancelled");
       }
-      blob=new Blob(chunks,{type:response.headers?.get?.("content-type")||"video/mp4"});
     }else{
-      blob=await response.blob();
-      setProgress(blob?.size||total);
+      const blob=await response.blob();
+      state.chunks=[new Uint8Array(await blob.arrayBuffer())];
+      state.received=blob.size;setProgress();feedSamples();
     }
-    if(!blob?.size)throw new Error("timelapse empty");
     if(this._timelapseSelected!==item.path)throw new Error("timelapse download cancelled");
-    setProgress(total||blob.size);
+    if(!state.received)throw new Error("timelapse empty");
+    state.complete=true;setProgress();
+    const blob=new Blob(state.chunks,{type:response.headers?.get?.("content-type")||"video/mp4"});
+    if(this._timelapseBlobUrl)URL.revokeObjectURL(this._timelapseBlobUrl);
+    this._timelapseBlob=blob;
+    this._timelapseBlobUrl=URL.createObjectURL(blob);
+    if(downloadButton)downloadButton.disabled=false;
+    if(state.meta&&!state.failed&&!state.sourceBuffer&&state.sourceOpen)
+      await Promise.race([state.sourceOpen,new Promise(resolve=>setTimeout(resolve,2000))]);
+    feedSamples();pumpQueue();
+    if(state.meta&&!state.failed&&state.sourceBuffer&&state.nextSample>=state.meta.samples.length){
+      maybeStart();
+      if(progressBox)progressBox.hidden=true;
+      return blob;
+    }
+    // Fallback: complete local blob, preserving position.
+    const resumeAt=Number(video.currentTime)||0;
+    const wasPlaying=state.playing&&!video.paused;
+    if(state.mseUrl){URL.revokeObjectURL(state.mseUrl);if(this._timelapseMseUrl===state.mseUrl)this._timelapseMseUrl="";}
+    video.src=this._timelapseBlobUrl;
+    if(resumeAt>0)video.addEventListener?.("loadedmetadata",()=>{try{video.currentTime=resumeAt;}catch(error){}},{once:true});
+    if(progressBox)progressBox.hidden=true;
+    if(wasPlaying||!state.playing)video.play?.().catch(()=>{});
     return blob;
   }
   bindTimelapseDetail(lang,item){
@@ -1687,8 +2036,10 @@ class SnapmakerU1Card extends HTMLElement {
       this._timelapseDownloadAbort?.abort?.();
       this._timelapseDownloadAbort=null;
       this._timelapseDownloadPercent=0;
+      this._timelapsePlayback=null;
       if(video){video.pause?.();video.removeAttribute("src");video.load?.();}
       if(this._timelapseBlobUrl){URL.revokeObjectURL(this._timelapseBlobUrl);this._timelapseBlobUrl="";}
+      if(this._timelapseMseUrl){URL.revokeObjectURL(this._timelapseMseUrl);this._timelapseMseUrl="";}
       this._timelapseBlob=null;
       if(overlay){overlay.innerHTML="";overlay.hidden=true;}
       root.querySelectorAll(".timelapse-item.selected").forEach(el=>el.classList.remove("selected"));
@@ -1707,21 +2058,11 @@ class SnapmakerU1Card extends HTMLElement {
     });
     if(!video||video.dataset.timelapseBound===item.path)return;
     video.dataset.timelapseBound=item.path;
-    // Beta.17: download the complete MP4 first (progress in the
-    // persistent popup), then play from the local blob. Streaming
-    // through hass_ingress could not sustain high-bitrate files.
+    // Beta.18: progressive MSE playback while downloading,
+    // complete-blob fallback (see streamTimelapse).
     (async()=>{
       try{
-        const blob=await this.downloadTimelapseBlob(item,lang,video,overlay);
-        if(this._timelapseSelected!==item.path)return;
-        if(this._timelapseBlobUrl)URL.revokeObjectURL(this._timelapseBlobUrl);
-        this._timelapseBlob=blob;
-        this._timelapseBlobUrl=URL.createObjectURL(blob);
-        video.src=this._timelapseBlobUrl;
-        const progress=overlay?.querySelector?.("[data-timelapse-progress]");
-        if(progress)progress.hidden=true;
-        if(downloadButton)downloadButton.disabled=false;
-        video.play?.().catch(()=>{});
+        await this.streamTimelapse(item,lang,video,overlay,downloadButton);
       }catch(error){
         if(this._timelapseSelected!==item.path||error?.name==="AbortError")return;
         const progress=overlay?.querySelector?.("[data-timelapse-progress]");
@@ -3233,7 +3574,7 @@ ${heads}
       .timelapse-panel{margin-top:14px}.timelapse-thumb{width:84px}.timelapse-thumb img{object-fit:cover}
       .timelapse-play{position:relative;z-index:1;width:26px;height:26px;border-radius:50%;background:#000a;color:#fff;display:grid;place-items:center;font-size:11px;padding-left:2px;box-sizing:border-box}
       .timelapse-detail{width:min(860px,100%)}.timelapse-video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;margin-top:12px}
-      .timelapse-progress{margin-top:10px}.timelapse-progress progress{display:block;width:100%;height:10px;accent-color:#38bdf8}.timelapse-download{margin-top:12px;display:inline-flex;gap:7px;align-items:center;border:1px solid #334a5b;background:#122636;color:#d7e8f3;border-radius:999px;padding:8px 16px;cursor:pointer;font:inherit;font-weight:700}
+      .timelapse-progress{margin-top:10px}.timelapse-progress-discreet{opacity:.75}.timelapse-progress-discreet progress{height:4px}.timelapse-progress-discreet .history-note{font-size:11px}.timelapse-progress progress{display:block;width:100%;height:10px;accent-color:#38bdf8}.timelapse-download{margin-top:12px;display:inline-flex;gap:7px;align-items:center;border:1px solid #334a5b;background:#122636;color:#d7e8f3;border-radius:999px;padding:8px 16px;cursor:pointer;font:inherit;font-weight:700}
       .timelapse-download:disabled{opacity:.55;cursor:default}
       @media(max-width:650px){.history-detail-overlay{padding:10px}.history-detail{width:100%;max-height:88dvh;border-radius:16px;padding:16px}}
       .history-detail-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.history-detail-head div{display:flex;flex-direction:column;min-width:0}
