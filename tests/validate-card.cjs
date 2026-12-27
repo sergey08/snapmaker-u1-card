@@ -171,14 +171,14 @@ console.log('Live camera and current-job thumbnail lightbox regression checks pa
 
 // Movable blocks must be stable, unique and backwards-compatible.
 const blockIds=vm.runInContext('SNAPMAKER_BLOCK_DEFINITIONS.map(b=>b.id)',context);
-assert.equal(blockIds.length,14,'Expected fourteen individually movable card blocks');
-assert.equal(new Set(blockIds).size,14,'Duplicate block identifiers');
+assert.equal(blockIds.length,15,'Expected fifteen individually movable card blocks');
+assert.equal(new Set(blockIds).size,15,'Duplicate block identifiers');
 assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(undefined)',context)], [...blockIds], 'Existing cards must keep current default order');
 const customOrder=vm.runInContext('snapmakerBlockOrder(["camera","progress","camera","unknown"])',context);
 assert.equal(customOrder[0],"camera",'Configured first block must be honored');
 assert.equal(customOrder[1],"progress",'Configured second block must be honored');
-assert.equal([...customOrder].length,14,'Missing blocks must be appended');
-assert.equal([...new Set(customOrder)].length,14,'Invalid and duplicate IDs must be removed');
+assert.equal([...customOrder].length,15,'Missing blocks must be appended');
+assert.equal([...new Set(customOrder)].length,15,'Invalid and duplicate IDs must be removed');
 assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(["summary","history","camera"])',context)].slice(0,2),['history','camera'],'Summary ignored; history is a real block in beta.9');
 assert(source.includes('cardSurface.replaceChildren(...blockElements)'), 'Visual blocks must reorder actual live DOM nodes');
 assert(source.includes('this.change("block_order",current)'), 'Editor must persist order in Lovelace configuration');
@@ -788,7 +788,7 @@ assert(source.includes('<select data-image-style>') &&
   'Beta.21 choice must be a visual editor menu, no YAML editing');
 assert(!blockIds.includes('printer'),
   'Beta.21 classic is a style of the image block, not a separate block');
-assert.equal(blockIds.length, 14, 'Beta.13 adds plate map as fourteenth block');
+assert.equal(blockIds.length, 15, 'Beta.15 adds timelapses as fifteenth block');
 for (const marker of ['class="scene-layout','filamentGuides','filamentPaths',
   'tool-active-label','head-printing','print-carriage moving',
   'querySelectorAll("[data-photo-tool],[data-spool-tool]")',
@@ -830,7 +830,7 @@ for (const [key, entry] of Object.entries(v020Dict))
 assert(!('imageStyle' in v020Dict) && !source.includes('"Completo":"Full","Compacto":"Compact",'),
   'Dead i18n keys must stay removed');
 const blockDefs = JSON.parse(vm.runInContext('JSON.stringify(SNAPMAKER_BLOCK_DEFINITIONS)', context));
-assert.equal(blockDefs.length, 14, 'Beta.13 adds plate map as fourteenth block');
+assert.equal(blockDefs.length, 15, 'Beta.15 adds timelapses as fifteenth block');
 for (const block of blockDefs)
   for (const locale of ['es', ...i18nLocales])
     assert(block[locale], 'Missing block name: ' + locale + '/' + block.id);
@@ -3467,6 +3467,64 @@ console.log('v0.3.4-beta.7 no-Spoolman Lava fallback verified.');
     context.fetch=savedFetch;
     console.log('v0.3.4-beta.14 cancel object verified.');
   })().catch(error=>{console.error(error);process.exitCode=1;});
+}
+
+
+// v0.3.4-beta.15: Timelapses block, laid out like History
+// (5 by default, 5/10/20 selector, Show more). Moonraker's
+// timelapse root pairs each video with *_cover.jpg/*.jpg; the
+// popup player streams same-origin via the Ingress panel and
+// offers download. No delete.
+{
+  const Card = registered.get('snapmaker-u1-card');
+  const el = new Card();
+  el.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/'};
+  const files=[];
+  for(let i=0;i<12;i++){
+    const base='Print_'+i+'_20260917174140';
+    files.push({path:base+'.mp4',modified:1789677865-i*3600,size:28009531-i});
+    files.push({path:base+'_cover.jpg',modified:1789677849,size:33561});
+    files.push({path:base+'.jpg',modified:1789677849,size:3269});
+  }
+  files.push({path:'notes.txt',modified:1,size:10});
+  el._timelapseData = el.normalizeTimelapses(files);
+  assert.equal(el._timelapseData.length,12,'Only videos are listed');
+  assert.equal(el._timelapseData[0].title,'Print 0','Timestamp suffix stripped from title');
+  assert.equal(el._timelapseData[0].cover,'Print_0_20260917174140_cover.jpg','Cover paired');
+  assert.equal(el.timelapseFormatSize(28009531),'26.7 MB','Size formatted');
+  const html = el.timelapsesHtml('es');
+  assert(html.includes('timelapse-panel'),'Timelapses panel renders');
+  assert.equal((html.match(/data-timelapse-index=/g)||[]).length,5,'Five shown by default');
+  assert(html.includes('data-timelapse-more')&&html.includes('Seguir'),'Show more offered');
+  assert(html.includes('5 de 12'),'Counter shown');
+  for(const size of [5,10,20])
+    assert(html.includes('<option value="'+size+'"'),'Page size '+size+' offered');
+  el._timelapsePageSize=10; el.timelapseResetPagination();
+  assert.equal((el.timelapseListHtml('es').match(/data-timelapse-index=/g)||[]).length,10,
+    'Selector widens the list to 10');
+  el._timelapsePageSize=5; el.timelapseResetPagination();
+  el._timelapseVisibleCount=el.timelapseVisibleCount(12)+el.timelapsePageSize();
+  assert.equal((el.timelapseListHtml('es').match(/data-timelapse-index=/g)||[]).length,10,
+    'Seguir adds another page');
+  const detail = el.timelapseDetailHtml(el._timelapseData[0],'es');
+  assert(detail.includes('role="dialog"')&&detail.includes('<video'),'Popup player renders');
+  assert(detail.includes('controls')&&detail.includes('playsinline'),'Native controls, inline play');
+  assert(detail.includes('/api/ingress/snapmaker_u1/server/files/timelapse/Print_0_20260917174140.mp4'),
+    'Video streams same-origin via Ingress: '+detail.slice(0,400));
+  assert(detail.includes('data-timelapse-download')&&detail.includes('Descargar'),'Download offered');
+  assert(!detail.includes('data-timelapse-delete'),'No delete in beta.15');
+  assert(!source.includes('server/files/delete'),'No file deletion anywhere');
+  el._timelapseData=[]; 
+  assert(el.timelapseListHtml('en').includes('No timelapses yet'),'Empty state honest');
+  assert(source.includes('["show_timelapses","Mostrar timelapses"]'),'Editor offers the toggle');
+  assert(source.includes('server/files/list?root=timelapse'),'Reads the timelapse root via Ingress');
+  assert(source.includes('data-timelapse-video')&&source.includes('_timelapseBlobUrl'),
+    'Blob fallback exists if the named stream fails');
+  const tlI18n = JSON.parse(vm.runInContext('JSON.stringify(SNAPMAKER_TIMELAPSE_I18N)',context));
+  for (const [key,entry] of Object.entries(tlI18n))
+    for (const locale of ['es','en','fr','de','it','pt','nl'])
+      assert(entry[locale] && entry[locale].trim(),'Missing timelapse text '+key+': '+locale);
+  console.log('v0.3.4-beta.15 timelapses verified.');
 }
 
 // v0.3.4-beta.1: print speed presets 50/75/100%.

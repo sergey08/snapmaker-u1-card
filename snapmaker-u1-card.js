@@ -74,6 +74,12 @@ const SNAPMAKER_SCREEN_I18N={
  path:{es:"Pantalla controlable (ruta Ingress, opcional)",en:"Controllable screen (Ingress path, optional)",fr:"Écran contrôlable (chemin Ingress, facultatif)",de:"Steuerbarer Bildschirm (Ingress-Pfad, optional)",it:"Schermo controllabile (percorso Ingress, facoltativo)",pt:"Ecrã controlável (caminho Ingress, opcional)",nl:"Bestuurbaar scherm (Ingress-pad, optioneel)"}
 };
 function snapmakerScreenText(key,lang){const e=SNAPMAKER_SCREEN_I18N[key]||{};return e[lang]||e.en||e.es||key;}
+// v0.3.4-beta.15: Timelapses block (Ivan's request, laid out
+// like History: 5 by default, 5/10/20 selector, Show more).
+// Moonraker's timelapse root lists each video beside its cover
+// and thumbnail images; the same hass_ingress panel serves the
+// list, covers and the video itself same-origin. Tapping one
+// opens a centred popup player with download. No delete.
 // v0.3.4-beta.14: cancel one object from the build-plate map.
 // Tapping an object while printing opens a centred popup; the
 // cancel button is admin-only, blocked for the current, only or
@@ -159,6 +165,17 @@ const SNAPMAKER_PLATE_I18N={
  cancelError:{es:"No se pudo cancelar el objeto. Revisa la impresora y el panel Ingress.",en:"The object could not be cancelled. Check the printer and Ingress panel.",fr:"Impossible d’annuler l’objet. Vérifie l’imprimante et le panneau Ingress.",de:"Objekt konnte nicht abgebrochen werden. Prüfe Drucker und Ingress-Panel.",it:"Impossibile annullare l’oggetto. Controlla stampante e pannello Ingress.",pt:"Não foi possível cancelar o objeto. Verifica a impressora e o painel Ingress.",nl:"Object kon niet worden geannuleerd. Controleer printer en Ingress-paneel."}
 };
 function snapmakerPlateText(key,lang){const e=SNAPMAKER_PLATE_I18N[key]||{};return e[lang]||e.en||e.es||key;}
+const SNAPMAKER_TIMELAPSE_I18N={
+ toggle:{es:"Mostrar timelapses",en:"Show timelapses",fr:"Afficher les timelapses",de:"Zeitraffer anzeigen",it:"Mostra timelapse",pt:"Mostrar timelapses",nl:"Timelapses tonen"},
+ loading:{es:"Cargando timelapses…",en:"Loading timelapses…",fr:"Chargement des timelapses…",de:"Zeitraffer werden geladen…",it:"Caricamento timelapse…",pt:"A carregar timelapses…",nl:"Timelapses laden…"},
+ error:{es:"No se pudieron cargar los timelapses. Revisa el panel Ingress y vuelve a intentarlo.",en:"Timelapses could not load. Check the Ingress panel and try again.",fr:"Impossible de charger les timelapses. Vérifie le panneau Ingress et réessaie.",de:"Zeitraffer konnten nicht laden. Prüfe das Ingress-Panel und versuche es erneut.",it:"Impossibile caricare i timelapse. Controlla il pannello Ingress e riprova.",pt:"Não foi possível carregar os timelapses. Verifica o painel Ingress e tenta novamente.",nl:"Timelapses konden niet laden. Controleer het Ingress-paneel en probeer opnieuw."},
+ unavailable:{es:"Timelapses no disponibles sin panel Ingress de la impresora.",en:"Timelapses are unavailable without a printer Ingress panel.",fr:"Timelapses indisponibles sans panneau Ingress de l’imprimante.",de:"Zeitraffer ohne Ingress-Panel des Druckers nicht verfügbar.",it:"Timelapse non disponibili senza pannello Ingress della stampante.",pt:"Timelapses indisponíveis sem painel Ingress da impressora.",nl:"Timelapses niet beschikbaar zonder Ingress-paneel van de printer."},
+ empty:{es:"Sin timelapses todavía",en:"No timelapses yet",fr:"Aucun timelapse pour l’instant",de:"Noch keine Zeitraffer",it:"Nessun timelapse per ora",pt:"Sem timelapses ainda",nl:"Nog geen timelapses"},
+ download:{es:"Descargar",en:"Download",fr:"Télécharger",de:"Herunterladen",it:"Scarica",pt:"Transferir",nl:"Downloaden"},
+ play:{es:"Ver timelapse",en:"Watch timelapse",fr:"Voir le timelapse",de:"Zeitraffer ansehen",it:"Guarda timelapse",pt:"Ver timelapse",nl:"Timelapse bekijken"},
+ videoError:{es:"No se pudo reproducir el vídeo. Revisa el panel Ingress.",en:"The video could not play. Check the Ingress panel.",fr:"Impossible de lire la vidéo. Vérifie le panneau Ingress.",de:"Video konnte nicht abgespielt werden. Prüfe das Ingress-Panel.",it:"Impossibile riprodurre il video. Controlla il pannello Ingress.",pt:"Não foi possível reproduzir o vídeo. Verifica o painel Ingress.",nl:"Video kon niet afspelen. Controleer het Ingress-paneel."}
+};
+function snapmakerTimelapseText(key,lang){const e=SNAPMAKER_TIMELAPSE_I18N[key]||{};return e[lang]||e.en||e.es||key;}
 
 
 function snapmakerUidTokens(value){
@@ -1426,6 +1443,223 @@ class SnapmakerU1Card extends HTMLElement {
       window.alert(snapmakerHistoryText("startError",lang));
       return false;
     }
+  }
+
+  // Timelapses (beta.15). Moonraker's timelapse root holds each
+  // video beside a *_cover.jpg and a small *.jpg; the list, the
+  // covers and the video are same-origin through the same
+  // hass_ingress panel as History. The player uses the named
+  // panel path with the session cookie (the internal token URL
+  // is never rendered); if that stream fails, it falls back to
+  // fetching the file as a blob through the guarded fetch.
+  timelapsesEnabled(){
+    return this.config?.show_timelapses!==false&&this.ingressTouchEnabled()&&Boolean(this.touchScreenUrl());
+  }
+  normalizeTimelapses(files){
+    const list=Array.isArray(files)?files:[];
+    const byPath=new Map(list.map(file=>[String(file?.path||file?.filename||""),file]));
+    return list
+      .filter(file=>/\.(mp4|webm|mov|m4v)$/i.test(String(file?.path||file?.filename||"")))
+      .map(file=>{
+        const path=String(file.path||file.filename);
+        const base=path.replace(/\.[^.]+$/,"");
+        const cover=[base+"_cover.jpg",base+"_cover.jpeg",base+"_cover.png",
+          base+".jpg",base+".jpeg",base+".png"].find(candidate=>byPath.has(candidate))||"";
+        const name=path.split("/").pop();
+        const title=name.replace(/\.[^.]+$/,"").replace(/_\d{14}$/,"").replace(/_+/g," ").trim()||name;
+        return {path,name,title,cover,
+          date:Number(file.modified)||null,size:Number(file.size)||null};
+      })
+      .sort((a,b)=>(b.date||0)-(a.date||0));
+  }
+  async loadTimelapseData(force=false){
+    if(this._timelapseLoading)return this._timelapseLoading;
+    if(this._timelapseData&&!force)return this._timelapseData;
+    this._timelapseError="";
+    this._timelapseLoading=(async()=>{
+      const delays=Array.isArray(this._timelapseRetryDelays)?this._timelapseRetryDelays:[0,500,1200,2500];
+      let lastError=null;
+      for(let attempt=0;attempt<delays.length;attempt++){
+        if(delays[attempt])await new Promise(resolve=>setTimeout(resolve,delays[attempt]));
+        try{
+          if(attempt)await this.ensureControlScreenSession(this.historyUrl("server/files/list"),true);
+          const files=await this.fetchIngressJson("server/files/list?root=timelapse");
+          this._timelapseData=this.normalizeTimelapses(files);
+          this._timelapseError="";this._timelapseLoadedAt=Date.now();
+          return this._timelapseData;
+        }catch(error){lastError=error;}
+      }
+      throw lastError||new Error("timelapse load failed");
+    })();
+    try{return await this._timelapseLoading;}
+    catch(error){this._timelapseError=String(error?.message||error);throw error;}
+    finally{this._timelapseLoading=null;}
+  }
+  timelapsePageSize(){
+    const size=Number(this._timelapsePageSize);
+    return [5,10,20].includes(size)?size:5;
+  }
+  timelapseVisibleCount(total){
+    const count=Number(this._timelapseVisibleCount);
+    return Math.min(total,Number.isFinite(count)&&count>0?count:this.timelapsePageSize());
+  }
+  timelapseResetPagination(){this._timelapseVisibleCount=this.timelapsePageSize();}
+  timelapseFileUrl(path){
+    const encoded=String(path||"").split("/").map(encodeURIComponent).join("/");
+    return this.historyUrl("server/files/timelapse/"+encoded);
+  }
+  timelapseFormatSize(bytes){
+    const n=Number(bytes);if(!Number.isFinite(n)||n<=0)return "";
+    if(n>=1024*1024)return (n/(1024*1024)).toFixed(n>=100*1024*1024?0:1)+" MB";
+    if(n>=1024)return Math.round(n/1024)+" KB";
+    return n+" B";
+  }
+  timelapseItemHtml(item,index,lang){
+    const meta=[this.historyFormatDate(item.date,lang),this.timelapseFormatSize(item.size)]
+      .filter(Boolean).join(" · ");
+    const cover=item.cover?this.timelapseFileUrl(item.cover):"";
+    return `<button type="button" class="history-item timelapse-item ${this._timelapseSelected===item.path?"selected":""}" data-timelapse-index="${index}" aria-label="${this.esc(snapmakerTimelapseText("play",lang)+": "+item.title)}">
+      <span class="history-thumb timelapse-thumb">${cover?`<img data-history-thumb="${this.esc(cover)}" alt="" loading="lazy" hidden>`:""}<span class="timelapse-play" aria-hidden="true">▶</span></span>
+      <span class="history-item-main"><b>${this.esc(item.title)}</b><small>${this.esc(meta)}</small></span></button>`;
+  }
+  timelapseDetailHtml(item,lang){
+    if(!item)return "";
+    const meta=[this.historyFormatDate(item.date,lang),this.timelapseFormatSize(item.size)]
+      .filter(Boolean).join(" · ");
+    const poster=item.cover?(this._historyThumbCache?.get(this.timelapseFileUrl(item.cover))||""):"";
+    return `<div class="history-detail timelapse-detail" role="dialog" aria-modal="true" aria-label="${this.esc(item.title)}">
+      <div class="history-detail-head"><div><b>${this.esc(item.title)}</b><small>${this.esc(meta)}</small></div>
+      <button type="button" data-timelapse-close aria-label="${this.esc(snapmakerHistoryText("close",lang))}">✕</button></div>
+      <video class="timelapse-video" data-timelapse-video controls autoplay playsinline preload="metadata"
+        src="${this.esc(this.timelapseFileUrl(item.path))}"${poster?` poster="${this.esc(poster)}"`:""}></video>
+      <p class="history-note" data-timelapse-error hidden>${this.esc(snapmakerTimelapseText("videoError",lang))}</p>
+      <button type="button" class="timelapse-download" data-timelapse-download>
+        <ha-icon icon="mdi:download"></ha-icon><span>${this.esc(snapmakerTimelapseText("download",lang))}</span></button>
+    </div>`;
+  }
+  timelapseListHtml(lang){
+    if(!this._timelapseData&&this._timelapseLoading)return `<p class="history-note">${this.esc(snapmakerTimelapseText("loading",lang))}</p>`;
+    if(this._timelapseError&&!this._timelapseData)return `<p class="history-note">${this.esc(snapmakerTimelapseText("error",lang))}</p>`;
+    if(!this._timelapseData)return `<p class="history-note">${this.esc(snapmakerTimelapseText("loading",lang))}</p>`;
+    const all=this._timelapseData;
+    if(!all.length)return `<p class="history-note">${this.esc(snapmakerTimelapseText("empty",lang))}</p>`;
+    const shown=this.timelapseVisibleCount(all.length);
+    const more=shown<all.length?`<div class="history-more"><span>${this.esc(snapmakerHistoryText("showing",lang).replace("{shown}",shown).replace("{total}",all.length))}</span><button type="button" data-timelapse-more>${this.esc(snapmakerHistoryText("more",lang))}</button></div>`:"";
+    return all.slice(0,shown).map((item,index)=>this.timelapseItemHtml(item,index,lang)).join("")+more;
+  }
+  timelapsesHtml(lang){
+    if(!this.timelapsesEnabled()){
+      return this.config?.show_timelapses===false?"":`<div class="timelapse-panel"><p class="history-note">${this.esc(snapmakerTimelapseText("unavailable",lang))}</p></div>`;
+    }
+    const selected=(this._timelapseData||[]).find(item=>item.path===this._timelapseSelected)||null;
+    return `<div class="timelapse-panel">
+      <div class="history-toolbar">
+        <label class="history-page-size"><span>${this.esc(snapmakerHistoryText("show",lang))}</span><select data-timelapse-page-size aria-label="${this.esc(snapmakerHistoryText("show",lang))}">${[5,10,20].map(size=>`<option value="${size}" ${this.timelapsePageSize()===size?"selected":""}>${size}</option>`).join("")}</select></label>
+      </div>
+      <div class="history-list" data-timelapse-list>${this.timelapseListHtml(lang)}</div>
+      <div class="history-detail-overlay" data-timelapse-detail ${selected?"":"hidden"}>${this.timelapseDetailHtml(selected,lang)}</div>
+    </div>`;
+  }
+  bindTimelapses(lang){
+    const root=this.shadowRoot;if(!root?.querySelector)return;
+    const panel=root.querySelector(".timelapse-panel");
+    if(!panel||!this.timelapsesEnabled())return;
+    this._timelapseLang=lang;
+    const section=panel.closest?.(".u1-block");
+    if(section?.classList?.contains("collapsed")||this.preview)return;
+    const refreshList=()=>{
+      const list=root.querySelector("[data-timelapse-list]");
+      if(list)list.innerHTML=this.timelapseListHtml(lang);
+      const all=this._timelapseData||[];
+      const items=all.slice(0,this.timelapseVisibleCount(all.length));
+      list?.querySelector("[data-timelapse-more]")?.addEventListener("click",()=>{this._timelapseVisibleCount=this.timelapseVisibleCount(all.length)+this.timelapsePageSize();refreshList();});
+      list?.querySelectorAll("[data-timelapse-index]").forEach(button=>{
+        button.addEventListener("click",async()=>{
+          const item=items[Number(button.dataset.timelapseIndex)];
+          if(!item)return;
+          this._timelapseSelected=item.path;
+          await this.ensureControlScreenSession(this.timelapseFileUrl(item.path)).catch(()=>{});
+          const detail=root.querySelector("[data-timelapse-detail]");
+          if(detail){detail.innerHTML=this.timelapseDetailHtml(item,lang);detail.hidden=false;}
+          this.bindTimelapseDetail(lang,item);
+          list.querySelectorAll(".timelapse-item").forEach(el=>el.classList.toggle("selected",el===button));
+        });
+      });
+      this.loadHistoryThumbs(panel);
+    };
+    panel.querySelector("[data-timelapse-page-size]")?.addEventListener("change",event=>{this._timelapsePageSize=Number(event.currentTarget.value);this.timelapseResetPagination();refreshList();});
+    const selected=(this._timelapseData||[]).find(item=>item.path===this._timelapseSelected)||null;
+    if(selected)this.bindTimelapseDetail(lang,selected);
+    const now=Date.now();
+    const stale=!this._timelapseLoadedAt||now-this._timelapseLoadedAt>60000;
+    const retry=this._timelapseRetryOnExpand===true;
+    this._timelapseRetryOnExpand=false;
+    if(!this._timelapseLoading&&(!this._timelapseData&&(retry||!this._timelapseError||now-(this._timelapseLastAttempt||0)>15000))){
+      this._timelapseLastAttempt=now;this._timelapseError="";
+      refreshList();
+      this.loadTimelapseData().then(()=>refreshList()).catch(()=>refreshList());
+    }else if(!this._timelapseLoading&&this._timelapseData&&(retry?stale:now-(this._timelapseLoadedAt||0)>120000)){
+      refreshList();
+      this.loadTimelapseData(true).then(()=>refreshList()).catch(()=>refreshList());
+    }else{
+      refreshList();
+      if(this._timelapseLoading)this._timelapseLoading.then(()=>refreshList()).catch(()=>refreshList());
+    }
+  }
+  bindTimelapseDetail(lang,item){
+    const root=this.shadowRoot;if(!root?.querySelector||!item)return;
+    const overlay=root.querySelector("[data-timelapse-detail]");
+    const video=root.querySelector("[data-timelapse-video]");
+    const closeDetail=()=>{
+      this._timelapseSelected="";
+      if(video){video.pause?.();video.removeAttribute("src");video.load?.();}
+      if(this._timelapseBlobUrl){URL.revokeObjectURL(this._timelapseBlobUrl);this._timelapseBlobUrl="";}
+      if(overlay){overlay.innerHTML="";overlay.hidden=true;}
+      root.querySelectorAll(".timelapse-item.selected").forEach(el=>el.classList.remove("selected"));
+    };
+    root.querySelector("[data-timelapse-close]")?.addEventListener("click",closeDetail);
+    overlay?.addEventListener("click",event=>{if(event.target===overlay)closeDetail();});
+    overlay?.addEventListener("keydown",event=>{if(event.key==="Escape")closeDetail();});
+    root.querySelector("[data-timelapse-close]")?.focus?.();
+    if(video&&!video.dataset.timelapseFallback){
+      video.dataset.timelapseFallback="1";
+      video.addEventListener("error",async()=>{
+        if(this._timelapseBlobUrl||this._timelapseSelected!==item.path)return;
+        try{
+          const url=this.timelapseFileUrl(item.path);
+          await this.ensureControlScreenSession(url,true);
+          const response=await this.fetchIngress(url);
+          if(!response.ok)throw new Error("timelapse HTTP "+response.status);
+          const blob=await response.blob();
+          if(!blob?.size)throw new Error("timelapse empty");
+          this._timelapseBlobUrl=URL.createObjectURL(blob);
+          video.src=this._timelapseBlobUrl;
+          video.play?.().catch(()=>{});
+        }catch(error){
+          const note=root.querySelector("[data-timelapse-error]");
+          if(note)note.hidden=false;
+        }
+      },true);
+    }
+    root.querySelector("[data-timelapse-download]")?.addEventListener("click",async event=>{
+      if(event.currentTarget.disabled)return;
+      event.currentTarget.disabled=true;
+      try{
+        const url=this.timelapseFileUrl(item.path);
+        await this.ensureControlScreenSession(url);
+        const response=await this.fetchIngress(url);
+        if(!response.ok)throw new Error("timelapse HTTP "+response.status);
+        const blob=await response.blob();
+        const objectUrl=URL.createObjectURL(blob);
+        const link=document.createElement("a");
+        link.href=objectUrl;link.download=item.name;
+        document.body.appendChild(link);link.click();link.remove();
+        setTimeout(()=>URL.revokeObjectURL(objectUrl),4000);
+      }catch(error){
+        const note=root.querySelector("[data-timelapse-error]");
+        if(note)note.hidden=false;
+      }finally{event.currentTarget.disabled=false;}
+    });
   }
 
   // Build-plate map (beta.13, cancel object beta.14). Klipper
@@ -2890,6 +3124,7 @@ ${heads}
     const cameraHtml=c.show_camera!==false&&liveCameras.some(cam=>cam.available)?`<div class="camera-panel"><div class="camera-grid${liveCameras.length>1?" multi":""}">${liveCameras.map(cam=>cam.available?`<figure class="camera-tile"><div class="native-camera-host" data-camera-entity="${this.esc(cam.entity)}" data-camera-name="${this.esc(cam.name)}"></div>${liveCameras.length>1?`<figcaption>${this.esc(cam.name)}</figcaption>`:""}</figure>`:`<figure class="camera-tile camera-unavailable"><div class="camera-unavailable-box"><span>${this.esc(cam.name)}</span><small>${this.esc(snapmakerV020Text("cameraUnavailable",lang))}</small></div></figure>`).join("")}</div></div>`:"";
     const guiHtml=powerState==="on"||(this.ingressTouchEnabled()&&this.touchScreenUrl())?this.touchScreenHtml(lang,powerState,powerState==="on"?guiCameraUrl:""):"";
     const historyHtml=this.historyHtml(lang,{printing,paused,offline,powerState,spoolData});
+    const timelapsesHtml=this.timelapsesHtml(lang);
     const plateMapHtml=this.plateMapHtml(lang,{printing,paused,offline,powerState});
     const inventoryHtml=showInventory&&inventory.length?`<div class="inventory"><div class="inventory-count"><span>${inventory.length} bobinas</span></div><div class="inventory-grid">${inventory.map(item=>`<div class="inventory-item"><span class="inventory-reel" style="--filament:${item.color}"></span><div class="inventory-info"><b>${this.esc(item.name)}</b><small>${this.esc(item.vendor)}</small><strong>${Math.round(item.grams)} g</strong></div></div>`).join("")}</div></div>`:"";
     this.shadowRoot.innerHTML=`<style>
@@ -2898,7 +3133,7 @@ ${heads}
       /* Powered-off minimalist view: keep only the power control, printer image and Spoolman inventory. */
       ha-card.power-off:not(.editor-preview) .top>:not(.power-toggle){display:none!important}
       ha-card.power-off:not(.editor-preview) .top{justify-content:flex-start}
-      ha-card.power-off:not(.editor-preview) .progress-top,ha-card.power-off:not(.editor-preview) .metrics,ha-card.power-off:not(.editor-preview) .job,ha-card.power-off:not(.editor-preview) .filament,ha-card.power-off:not(.editor-preview) .warnings,ha-card.power-off:not(.editor-preview) .electricity,ha-card.power-off:not(.editor-preview) .controls,ha-card.power-off:not(.editor-preview) .preview,ha-card.power-off:not(.editor-preview) .gui-screen,ha-card.power-off:not(.editor-preview) .led-control,ha-card.power-off:not(.editor-preview) .history-panel,ha-card.power-off:not(.editor-preview) .plate-map-panel{display:none!important}
+      ha-card.power-off:not(.editor-preview) .progress-top,ha-card.power-off:not(.editor-preview) .metrics,ha-card.power-off:not(.editor-preview) .job,ha-card.power-off:not(.editor-preview) .filament,ha-card.power-off:not(.editor-preview) .warnings,ha-card.power-off:not(.editor-preview) .electricity,ha-card.power-off:not(.editor-preview) .controls,ha-card.power-off:not(.editor-preview) .preview,ha-card.power-off:not(.editor-preview) .gui-screen,ha-card.power-off:not(.editor-preview) .led-control,ha-card.power-off:not(.editor-preview) .history-panel,ha-card.power-off:not(.editor-preview) .plate-map-panel,ha-card.power-off:not(.editor-preview) .timelapse-panel{display:none!important}
 
       .history-panel{margin-top:14px}.history-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
       .history-tabs{display:flex;gap:4px}.history-tabs button,.history-toolbar>button{border:1px solid #334a5b;background:#122636;color:#d7e8f3;border-radius:999px;padding:7px 12px;cursor:pointer;font:inherit}
@@ -2918,6 +3153,11 @@ ${heads}
       .history-detail-overlay[hidden]{display:none}
       .history-detail{width:min(520px,100%);max-height:min(88dvh,760px);overflow:auto;border:1px solid #334a5b;border-radius:18px;padding:18px;background:#0c1a27;box-shadow:0 24px 60px #000a;box-sizing:border-box}
       .history-missing{border:1px solid #ffb35c;color:#ffc88a;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700}
+      .timelapse-panel{margin-top:14px}.timelapse-thumb{width:84px}.timelapse-thumb img{object-fit:cover}
+      .timelapse-play{position:relative;z-index:1;width:26px;height:26px;border-radius:50%;background:#000a;color:#fff;display:grid;place-items:center;font-size:11px;padding-left:2px;box-sizing:border-box}
+      .timelapse-detail{width:min(860px,100%)}.timelapse-video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;margin-top:12px}
+      .timelapse-download{margin-top:12px;display:inline-flex;gap:7px;align-items:center;border:1px solid #334a5b;background:#122636;color:#d7e8f3;border-radius:999px;padding:8px 16px;cursor:pointer;font:inherit;font-weight:700}
+      .timelapse-download:disabled{opacity:.55;cursor:default}
       @media(max-width:650px){.history-detail-overlay{padding:10px}.history-detail{width:100%;max-height:88dvh;border-radius:16px;padding:16px}}
       .history-detail-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.history-detail-head div{display:flex;flex-direction:column;min-width:0}
       .history-detail-head b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.history-detail-head small{color:#9cb2c2}
@@ -3198,7 +3438,7 @@ ${heads}
       @media(max-width:380px){.photo-action-pill{font-size:9px;padding:2px 5px;gap:4px}.spool-action-spinner{width:8px;height:8px;border-width:1.5px}.photo-left .photo-action-pill{left:calc(100% + 6px)}.photo-right .photo-action-pill{right:calc(100% + 6px)}}
       @media(prefers-reduced-motion:reduce){.spool-action-spinner,.photo-action-process .photo-winding,.photo-action-process::after,.tool-action-process .spool-winding,.tool-action-process .spool-side::before{animation:none}.photo-action-process::after,.tool-action-process .spool-side::before{opacity:.9}}
 
-${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"?"compact":""} ${powerState==="off"?"power-off":""} ${editorPreview?"editor-preview":""}"><div class="top">${this.powerButtonVisible(powerEntity)?`<button class="power-toggle ${powerState==="on"?"on":""}" type="button" title="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" aria-label="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" ${!powerReady?"disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M5.6 5.6a9 9 0 1 0 12.8 0"/></svg></button>`:""}<div class="title-wrap">${c.title===undefined?`<div class="title">SNAPMAKER U1</div>`:String(c.title).trim()?`<div class="title">${this.esc(c.title)}</div>`:""}${firmwareHtml}</div>${updateAvailable?`<div class="update-notice" title="${snapmakerText("Actualización disponible",lang,"Update available")}">⬆ ${snapmakerText("Actualización disponible",lang,"Update available")}</div>`:""}<div class="status">${displayStatus}</div></div>${printerImageStyle==="classic"?classicHtml:photoHtml}${plateHtml}<div class="progress-top" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="bar"><div style="width:${progress}%"></div></div><div class="foot"><span>${(normalizedState==="standby"?"En espera":normalizedState==="ready"?"Disponible":statusMissing(state)?({es:"Conectando…",en:"Connecting…",fr:"Connexion…",de:"Verbindung wird hergestellt…",it:"Connessione in corso…",pt:"A ligar…",nl:"Verbinden…"}[lang]||"Connecting…"):this.esc(state))}</span><span>${progressValid?progress.toFixed(0)+"%":"—"}</span></div></div><div class="metrics" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="metric"><label>Capa</label><b>${layer} / ${total}</b></div><div class="metric"><label>Tiempo restante</label><b>${remaining}</b></div><div class="metric"><label>${snapmakerV020Text("adaptiveEta",lang)}</label><b>${adaptiveEtaText}</b></div><div class="metric"><label>Interior</label><b>${chamber}</b></div></div>${powerState==="off"?"":jobHtml+filamentHtml+warningsHtml+electricityHtml+chartsHtml+controlsHtml+previewHtml+cameraHtml+bedHtml}${guiHtml}${powerState!=="off"&&ledEntity?`<div class="led-control ${ledOn?"on":""}"><div class="led-header"><button class="led-toggle" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText(ledOn?"Apagar luz LED":"Encender luz LED",lang)}" title="${snapmakerText(ledOn?"Apagar":"Encender",lang)}">💡</button></div><input class="led-brightness" type="range" min="0" max="100" value="${ledBrightness}" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText("Brillo LED",lang,"LED brightness")}"></div>`:""}${plateMapHtml}${historyHtml}${inventoryHtml}</ha-card><dialog class="u1-media-dialog" aria-label="${snapmakerText("Ampliación de imagen",lang,"Image enlargement")}"><div class="u1-media-header"><strong class="u1-media-title"></strong><button class="u1-media-close" type="button" aria-label="${snapmakerText("Cerrar",lang,"Close")}">✕</button></div><div class="u1-media-content"></div></dialog>${Number.isInteger(this._spoolPropertiesTool)?this.spoolPropertiesHtml(this._spoolPropertiesTool,lang):""}`;
+${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"?"compact":""} ${powerState==="off"?"power-off":""} ${editorPreview?"editor-preview":""}"><div class="top">${this.powerButtonVisible(powerEntity)?`<button class="power-toggle ${powerState==="on"?"on":""}" type="button" title="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" aria-label="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" ${!powerReady?"disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M5.6 5.6a9 9 0 1 0 12.8 0"/></svg></button>`:""}<div class="title-wrap">${c.title===undefined?`<div class="title">SNAPMAKER U1</div>`:String(c.title).trim()?`<div class="title">${this.esc(c.title)}</div>`:""}${firmwareHtml}</div>${updateAvailable?`<div class="update-notice" title="${snapmakerText("Actualización disponible",lang,"Update available")}">⬆ ${snapmakerText("Actualización disponible",lang,"Update available")}</div>`:""}<div class="status">${displayStatus}</div></div>${printerImageStyle==="classic"?classicHtml:photoHtml}${plateHtml}<div class="progress-top" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="bar"><div style="width:${progress}%"></div></div><div class="foot"><span>${(normalizedState==="standby"?"En espera":normalizedState==="ready"?"Disponible":statusMissing(state)?({es:"Conectando…",en:"Connecting…",fr:"Connexion…",de:"Verbindung wird hergestellt…",it:"Connessione in corso…",pt:"A ligar…",nl:"Verbinden…"}[lang]||"Connecting…"):this.esc(state))}</span><span>${progressValid?progress.toFixed(0)+"%":"—"}</span></div></div><div class="metrics" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="metric"><label>Capa</label><b>${layer} / ${total}</b></div><div class="metric"><label>Tiempo restante</label><b>${remaining}</b></div><div class="metric"><label>${snapmakerV020Text("adaptiveEta",lang)}</label><b>${adaptiveEtaText}</b></div><div class="metric"><label>Interior</label><b>${chamber}</b></div></div>${powerState==="off"?"":jobHtml+filamentHtml+warningsHtml+electricityHtml+chartsHtml+controlsHtml+previewHtml+cameraHtml+bedHtml}${guiHtml}${powerState!=="off"&&ledEntity?`<div class="led-control ${ledOn?"on":""}"><div class="led-header"><button class="led-toggle" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText(ledOn?"Apagar luz LED":"Encender luz LED",lang)}" title="${snapmakerText(ledOn?"Apagar":"Encender",lang)}">💡</button></div><input class="led-brightness" type="range" min="0" max="100" value="${ledBrightness}" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText("Brillo LED",lang,"LED brightness")}"></div>`:""}${plateMapHtml}${historyHtml}${timelapsesHtml}${inventoryHtml}</ha-card><dialog class="u1-media-dialog" aria-label="${snapmakerText("Ampliación de imagen",lang,"Image enlargement")}"><div class="u1-media-header"><strong class="u1-media-title"></strong><button class="u1-media-close" type="button" aria-label="${snapmakerText("Cerrar",lang,"Close")}">✕</button></div><div class="u1-media-content"></div></dialog>${Number.isInteger(this._spoolPropertiesTool)?this.spoolPropertiesHtml(this._spoolPropertiesTool,lang):""}`;
     // Move existing card nodes (never clone them) into clearly identified,
     // individually reorderable visual blocks before attaching their listeners.
     const cardSurface=this.shadowRoot.querySelector("ha-card");
@@ -3230,6 +3470,14 @@ ${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"
           }
         }catch(e){if(c.history_open_default!==true)this._collapsedBlocks.add("history");}
         try{
+          const timelapseDefaultKey=collapsedKey+":timelapses-default-v1";
+          if(c.timelapses_open_default!==true&&!localStorage.getItem(timelapseDefaultKey)){
+            this._collapsedBlocks.add("timelapses");
+            localStorage.setItem(timelapseDefaultKey,"1");
+            localStorage.setItem(collapsedKey,JSON.stringify([...this._collapsedBlocks]));
+          }
+        }catch(e){if(c.timelapses_open_default!==true)this._collapsedBlocks.add("timelapses");}
+        try{
           const plateDefaultKey=collapsedKey+":plate-map-default-v1";
           if(c.plate_map_open_default!==true&&!localStorage.getItem(plateDefaultKey)){
             this._collapsedBlocks.add("plate_map");
@@ -3258,7 +3506,7 @@ ${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"
         chevron.className="u1-collapse-chevron";chevron.textContent="▾";chevron.setAttribute("aria-hidden","true");
         heading.append(headingText,chevron);
         heading.addEventListener("click",()=>{
-          if(this._collapsedBlocks.has(id)){this._collapsedBlocks.delete(id);if(id==="history")this._historyRetryOnExpand=true;}
+          if(this._collapsedBlocks.has(id)){this._collapsedBlocks.delete(id);if(id==="history")this._historyRetryOnExpand=true;if(id==="timelapses")this._timelapseRetryOnExpand=true;}
           else this._collapsedBlocks.add(id);
           try{localStorage.setItem(collapsedKey,JSON.stringify([...this._collapsedBlocks]));}catch(e){}
           this.render();
@@ -3282,6 +3530,7 @@ ${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"
       this._touchScreenOpen=Boolean(cardSurface.querySelector("[data-control-stage]")&&!editorPreview);
       this.bindControlScreen(lang);
       this.bindHistory(lang);
+      this.bindTimelapses(lang);
       this.bindPlateMap(lang);
       cardSurface.querySelectorAll("[data-screen-source]").forEach(button=>{
         button.addEventListener("click",()=>{this._screenSource=button.dataset.screenSource;this._touchScreenOpen=false;this.stopControlScreenPolling();this.disarmControlScreen();this.render();});
@@ -3832,6 +4081,7 @@ const SNAPMAKER_BLOCK_DEFINITIONS=[
   {id:"led",es:"Iluminación",en:"Lighting",fr:"Éclairage",de:"Beleuchtung",it:"Illuminazione",pt:"Iluminação",nl:"Verlichting",selectors:[".led-control"]},
   {id:"plate_map",es:"Mapa de placa",en:"Build-plate map",fr:"Carte du plateau",de:"Druckbett-Karte",it:"Mappa del piano",pt:"Mapa da mesa",nl:"Bouwplaatkaart",selectors:[".plate-map-panel"]},
   {id:"history",es:"Historial",en:"History",fr:"Historique",de:"Verlauf",it:"Cronologia",pt:"Histórico",nl:"Historie",selectors:[".history-panel"]},
+  {id:"timelapses",es:"Timelapses",en:"Timelapses",fr:"Timelapses",de:"Zeitraffer",it:"Timelapse",pt:"Timelapses",nl:"Timelapses",selectors:[".timelapse-panel"]},
   {id:"inventory",es:"Inventario Spoolman",en:"Spoolman inventory",fr:"Inventaire Spoolman",de:"Spoolman-Bestand",it:"Inventario Spoolman",pt:"Inventário Spoolman",nl:"Spoolman-voorraad",selectors:[".inventory"]}
 ];
 function snapmakerBlockOrder(order){
@@ -4067,12 +4317,12 @@ class SnapmakerU1CardEditor extends HTMLElement {
     const syncPriceFields=()=>{extra.querySelector("[data-sensor-row]").hidden=mode.value!=="sensor";extra.querySelector("[data-fixed-row]").hidden=mode.value!=="fixed";};
     mode.addEventListener("change",()=>{this.change("electricity_price_mode",mode.value);syncPriceFields();});syncPriceFields();
     const rateInput=extra.querySelector("[data-rate]");rateInput.value=this._config.electricity_price??"";rateInput.addEventListener("change",()=>this.change("electricity_price",rateInput.value===""?null:Number(rateInput.value)));
-    for(const [key,label] of [["show_unload_buttons","Acciones de bobina al tocarla (cargar/descargar)"],["show_bed_detection","Mostrar detección de bandeja"],["show_controllable_screen","Mostrar pantalla controlable vía Ingress (experimental)"],["led_full_on_power_on","Luz al 100% al encender la impresora"],["show_light_halo","Halo de luz en la imagen de la impresora"],["show_power_button","Mostrar botón de encendido/apagado"],["show_speed_controls","Mostrar controles de velocidad"],["show_plate_map","Mostrar mapa de placa"],["show_history","Mostrar historial y archivos"],["show_firmware","Mostrar versión de firmware"],["camera_open_default","Cámara abierta por defecto"],["gui_open_default","Mostrar pantalla al iniciar"],["show_energy","Mostrar potencia, energía y costes"],["show_print_charts","Mostrar gráficos de impresión"],["charts_open_default","Gráficos abiertos por defecto"],["chart_power","Gráfico: potencia (W)"],["chart_energy","Gráfico: energía (kWh)"],["chart_cost","Gráfico: coste eléctrico (€)"]]){
+    for(const [key,label] of [["show_unload_buttons","Acciones de bobina al tocarla (cargar/descargar)"],["show_bed_detection","Mostrar detección de bandeja"],["show_controllable_screen","Mostrar pantalla controlable vía Ingress (experimental)"],["led_full_on_power_on","Luz al 100% al encender la impresora"],["show_light_halo","Halo de luz en la imagen de la impresora"],["show_power_button","Mostrar botón de encendido/apagado"],["show_speed_controls","Mostrar controles de velocidad"],["show_plate_map","Mostrar mapa de placa"],["show_history","Mostrar historial y archivos"],["show_timelapses","Mostrar timelapses"],["show_firmware","Mostrar versión de firmware"],["camera_open_default","Cámara abierta por defecto"],["gui_open_default","Mostrar pantalla al iniciar"],["show_energy","Mostrar potencia, energía y costes"],["show_print_charts","Mostrar gráficos de impresión"],["charts_open_default","Gráficos abiertos por defecto"],["chart_power","Gráfico: potencia (W)"],["chart_energy","Gráfico: energía (kWh)"],["chart_cost","Gráfico: coste eléctrico (€)"]]){
       const row=document.createElement("label");
       row.style.cssText="display:flex;align-items:center;gap:10px;margin:10px 0;padding:12px;border:1px solid var(--divider-color);border-radius:10px";
-      const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.style.width="auto";checkbox.checked=key==="show_controllable_screen"?snapmakerControllableScreenEnabled(this._config,this._hass):["show_unload_buttons","show_power_button","show_speed_controls","show_plate_map","show_history","show_firmware","led_full_on_power_on","show_light_halo","show_energy","show_print_charts","charts_open_default","chart_power","chart_energy","chart_cost"].includes(key)?this._config[key]!==false:this._config[key]===true;
+      const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.style.width="auto";checkbox.checked=key==="show_controllable_screen"?snapmakerControllableScreenEnabled(this._config,this._hass):["show_unload_buttons","show_power_button","show_speed_controls","show_plate_map","show_history","show_timelapses","show_firmware","led_full_on_power_on","show_light_halo","show_energy","show_print_charts","charts_open_default","chart_power","chart_energy","chart_cost"].includes(key)?this._config[key]!==false:this._config[key]===true;
       checkbox.addEventListener("change",()=>this.change(key,checkbox.checked));
-      row.append(checkbox,document.createTextNode(key==="show_controllable_screen"?snapmakerScreenText("toggle",lang):key==="show_plate_map"?snapmakerPlateText("toggle",lang):key==="show_history"?snapmakerHistoryText("toggle",lang):snapmakerText(label,lang)));this.shadowRoot.appendChild(row);
+      row.append(checkbox,document.createTextNode(key==="show_controllable_screen"?snapmakerScreenText("toggle",lang):key==="show_plate_map"?snapmakerPlateText("toggle",lang):key==="show_history"?snapmakerHistoryText("toggle",lang):key==="show_timelapses"?snapmakerTimelapseText("toggle",lang):snapmakerText(label,lang)));this.shadowRoot.appendChild(row);
     }
     const chartEditor=document.createElement("details");
     chartEditor.className="group";
