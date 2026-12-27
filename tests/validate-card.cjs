@@ -3184,6 +3184,48 @@ console.log('v0.3.4-beta.7 no-Spoolman Lava fallback verified.');
   })().catch(error=>{console.error(error);process.exitCode=1;});
 }
 
+
+// v0.3.4-beta.10: history pagination 5/10/20 + Seguir, reprint popup.
+{
+  const Card = registered.get('snapmaker-u1-card');
+  const el = new Card();
+  el.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/',
+    printer_state:'sensor.printer', print_state:'sensor.print'};
+  el._hass = {user:{is_admin:true}, states:{
+    'sensor.printer':{state:'ready'}, 'sensor.print':{state:'standby'}},
+    panels:{snapmaker_u1:{url_path:'snapmaker_u1',config:{token:{value:'panel-token-test='}}}},
+    callWS: async () => ({session:'test-session'})};
+  el.read = id => el._hass.states[id]?.state || '';
+  el._historyData={recent:Array.from({length:23},(_,i)=>el.normalizeHistoryJob({
+    filename:'job-'+i+'.gcode',exists:true,status:'completed',end_time:1700000000-i,
+    print_duration:60,metadata:{filament_weight_total:10,filament_weights:[10,0,0,0],
+      filament_colors:['#f7d117'],filament_type:'PLA'}})),files:[]};
+  el._historyTab='recent'; el._historySearch='';
+  assert.equal(el.historyPageSize(),5,'History defaults to 5');
+  let list=el.historyListHtml('es');
+  assert.equal((list.match(/data-history-index=/g)||[]).length,5);
+  assert(list.includes('data-history-more')&&list.includes('Seguir')&&list.includes('5 de 23'));
+  el._historyVisibleCount=10;
+  list=el.historyListHtml('es');
+  assert.equal((list.match(/data-history-index=/g)||[]).length,10,'Seguir adds one page');
+  el._historyPageSize=20; el.historyResetPagination();
+  list=el.historyListHtml('es');
+  assert.equal((list.match(/data-history-index=/g)||[]).length,20);
+  assert(list.includes('20 de 23'));
+  el._historyVisibleCount=40;
+  assert(!el.historyListHtml('es').includes('data-history-more'),'No Seguir at end');
+  const html=el.historyHtml('es',{spoolData:[{empty:true},{empty:true},{empty:true},{empty:true}]});
+  assert(html.includes('data-history-page-size'));
+  assert(html.includes('<option value="5" selected>5</option>')===false || html.includes('value="20" selected'));
+  assert(html.includes('history-detail-overlay'));
+  el._historySelected='job-0.gcode';
+  const detail=el.historyDetailHtml(el._historyData.recent[0],'es');
+  assert(detail.includes('role="dialog"')&&detail.includes('history-missing')&&detail.includes('Falta'));
+  assert(source.includes('.history-detail-overlay{position:fixed'));
+  assert(source.includes('@media(max-width:650px){.history-detail-overlay'));
+  console.log('v0.3.4-beta.10 history pagination/popup verified.');
+}
+
 // v0.3.4-beta.1: print speed presets 50/75/100%.
 // Optional number speed-factor entity, visible only printing or
 // paused, current preset highlighted, two-tap guard so an

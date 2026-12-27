@@ -74,6 +74,7 @@ const SNAPMAKER_SCREEN_I18N={
  path:{es:"Pantalla controlable (ruta Ingress, opcional)",en:"Controllable screen (Ingress path, optional)",fr:"Écran contrôlable (chemin Ingress, facultatif)",de:"Steuerbarer Bildschirm (Ingress-Pfad, optional)",it:"Schermo controllabile (percorso Ingress, facoltativo)",pt:"Ecrã controlável (caminho Ingress, opcional)",nl:"Bestuurbaar scherm (Ingress-pad, optioneel)"}
 };
 function snapmakerScreenText(key,lang){const e=SNAPMAKER_SCREEN_I18N[key]||{};return e[lang]||e.en||e.es||key;}
+// v0.3.4-beta.10: history pagination and reprint popup.
 // v0.3.4-beta.9: print history, files and guarded reprint via
 // the same hass_ingress panel as the controllable screen. This
 // is Ivan's own layout, not a clone of another card: a folded
@@ -102,6 +103,10 @@ const SNAPMAKER_HISTORY_I18N={
  required:{es:"Necesita",en:"Needs",fr:"Requiert",de:"Benötigt",it:"Richiede",pt:"Precisa",nl:"Nodig"},
  current:{es:"Ahora",en:"Now",fr:"Actuel",de:"Aktuell",it:"Ora",pt:"Agora",nl:"Nu"},
  mismatch:{es:"Revisa el filamento: material, color o gramos pueden no coincidir.",en:"Check the filament: material, colour or grams may not match.",fr:"Vérifie le filament : matière, couleur ou grammes peuvent différer.",de:"Filament prüfen: Material, Farbe oder Gramm können abweichen.",it:"Controlla il filamento: materiale, colore o grammi possono non corrispondere.",pt:"Verifica o filamento: material, cor ou gramas podem não coincidir.",nl:"Controleer het filament: materiaal, kleur of gram kan afwijken."},
+ show:{es:"Mostrar",en:"Show",fr:"Afficher",de:"Anzeigen",it:"Mostra",pt:"Mostrar",nl:"Tonen"},
+ more:{es:"Seguir",en:"Show more",fr:"Voir plus",de:"Mehr anzeigen",it:"Mostra altro",pt:"Mostrar mais",nl:"Meer tonen"},
+ showing:{es:"{shown} de {total}",en:"{shown} of {total}",fr:"{shown} sur {total}",de:"{shown} von {total}",it:"{shown} di {total}",pt:"{shown} de {total}",nl:"{shown} van {total}"},
+ missingFilament:{es:"Falta",en:"Missing",fr:"Manquant",de:"Fehlt",it:"Mancante",pt:"Falta",nl:"Ontbreekt"},
  refresh:{es:"Actualizar",en:"Refresh",fr:"Actualiser",de:"Aktualisieren",it:"Aggiorna",pt:"Atualizar",nl:"Vernieuwen"},
  close:{es:"Cerrar",en:"Close",fr:"Fermer",de:"Schließen",it:"Chiudi",pt:"Fechar",nl:"Sluiten"}
 };
@@ -1210,6 +1215,15 @@ class SnapmakerU1Card extends HTMLElement {
     const query=String(this._historySearch||"").trim().toLowerCase();
     return (this._historyData?.[tab]||[]).filter(item=>!query||item.filename.toLowerCase().includes(query));
   }
+  historyPageSize(){
+    const size=Number(this._historyPageSize);
+    return [5,10,20].includes(size)?size:5;
+  }
+  historyVisibleCount(total){
+    const count=Number(this._historyVisibleCount);
+    return Math.min(total,Number.isFinite(count)&&count>0?count:this.historyPageSize());
+  }
+  historyResetPagination(){this._historyVisibleCount=this.historyPageSize();}
   historyItemHtml(item,index,lang){
     const name=item.filename.split("/").pop();
     const meta=[this.historyFormatDate(item.date,lang),this.historyStatusText(item.status,lang),
@@ -1241,13 +1255,13 @@ class SnapmakerU1Card extends HTMLElement {
       const mismatch=current.empty||(material&&current.material&&
         String(material).split(/\s+/)[0].toUpperCase()!==String(current.material).split(/\s+/)[0].toUpperCase())||
         (Number.isFinite(currentGrams)&&current.weight!==""&&currentGrams<needed);
-      return `<div class="history-filament ${mismatch?"warn":""}"><span class="history-dot" style="--filament:${this.esc(item.colors?.[i]||"#808080")}"></span><b>${i+1}</b><span>${this.esc(snapmakerHistoryText("required",lang))}: ${this.esc(material)} ${Math.round(needed)} g</span><span>${this.esc(snapmakerHistoryText("current",lang))}: ${this.esc(currentText)}</span></div>`;
+      return `<div class="history-filament ${mismatch?"warn":""}"><span class="history-dot" style="--filament:${this.esc(item.colors?.[i]||"#808080")}"></span><b>${i+1}</b><span>${this.esc(snapmakerHistoryText("required",lang))}: ${this.esc(material)} ${Math.round(needed)} g</span><span>${this.esc(snapmakerHistoryText("current",lang))}: ${this.esc(currentText)}</span>${mismatch?`<span class="history-missing">${this.esc(snapmakerHistoryText("missingFilament",lang))}</span>`:""}</div>`;
     }).join("");
     const guard=this.historyPrintGuard(item);
     const facts=[this.historyFormatDuration(item.duration),
       item.layers?item.layers+" "+snapmakerHistoryText("layers",lang):"",
       item.grams!==null&&item.grams!==undefined?Math.round(item.grams)+" g":""].filter(Boolean).join(" · ");
-    return `<div class="history-detail">
+    return `<div class="history-detail" role="dialog" aria-modal="true" aria-label="${this.esc(name)}">
       <div class="history-detail-head"><div><b>${this.esc(name)}</b><small>${this.esc(facts)}</small></div>
       <button type="button" data-history-close aria-label="${this.esc(snapmakerHistoryText("close",lang))}">✕</button></div>
       ${rows?`<div class="history-filaments">${rows}</div>`:""}
@@ -1260,9 +1274,12 @@ class SnapmakerU1Card extends HTMLElement {
   historyListHtml(lang){
     if(this._historyError)return `<p class="history-note">${this.esc(snapmakerHistoryText("error",lang))}</p>`;
     if(!this._historyData)return `<p class="history-note">${this.esc(snapmakerHistoryText("loading",lang))}</p>`;
-    const items=this.historyFilteredItems().slice(0,60);
-    if(!items.length)return `<p class="history-note">${this.esc(snapmakerHistoryText("empty",lang))}</p>`;
-    return items.map((item,index)=>this.historyItemHtml(item,index,lang)).join("");
+    const all=this.historyFilteredItems();
+    if(!all.length)return `<p class="history-note">${this.esc(snapmakerHistoryText("empty",lang))}</p>`;
+    const shown=this.historyVisibleCount(all.length);
+    const items=all.slice(0,shown);
+    const more=shown<all.length?`<div class="history-more"><span>${this.esc(snapmakerHistoryText("showing",lang).replace("{shown}",shown).replace("{total}",all.length))}</span><button type="button" data-history-more>${this.esc(snapmakerHistoryText("more",lang))}</button></div>`:"";
+    return items.map((item,index)=>this.historyItemHtml(item,index,lang)).join("")+more;
   }
   historyHtml(lang,context){
     this._historyContext=context;
@@ -1278,10 +1295,11 @@ class SnapmakerU1Card extends HTMLElement {
           <button type="button" data-history-tab="files" class="${tab==="files"?"active":""}" aria-selected="${tab==="files"}">${this.esc(snapmakerHistoryText("files",lang))}</button>
         </div>
         <input type="search" data-history-search value="${this.esc(this._historySearch||"")}" placeholder="${this.esc(snapmakerHistoryText("search",lang))}" aria-label="${this.esc(snapmakerHistoryText("search",lang))}">
+        <label class="history-page-size"><span>${this.esc(snapmakerHistoryText("show",lang))}</span><select data-history-page-size aria-label="${this.esc(snapmakerHistoryText("show",lang))}">${[5,10,20].map(size=>`<option value="${size}" ${this.historyPageSize()===size?"selected":""}>${size}</option>`).join("")}</select></label>
         <button type="button" data-history-refresh title="${this.esc(snapmakerHistoryText("refresh",lang))}" aria-label="${this.esc(snapmakerHistoryText("refresh",lang))}"><ha-icon icon="mdi:refresh"></ha-icon></button>
       </div>
       <div class="history-list" data-history-list>${this.historyListHtml(lang)}</div>
-      <div data-history-detail>${this.historyDetailHtml(selected,lang)}</div>
+      <div class="history-detail-overlay" data-history-detail ${selected?"":"hidden"}>${this.historyDetailHtml(selected,lang)}</div>
     </div>`;
   }
   historyPrintGuard(item,lang=this._historyLang||"es"){
@@ -1347,13 +1365,15 @@ class SnapmakerU1Card extends HTMLElement {
     const refreshList=async()=>{
       const list=root.querySelector("[data-history-list]");
       if(list)list.innerHTML=this.historyListHtml(lang);
-      const items=this.historyFilteredItems().slice(0,60);
+      const all=this.historyFilteredItems();
+      const items=all.slice(0,this.historyVisibleCount(all.length));
+      list?.querySelector("[data-history-more]")?.addEventListener("click",()=>{this._historyVisibleCount=this.historyVisibleCount(all.length)+this.historyPageSize();refreshList();});
       list?.querySelectorAll("[data-history-index]").forEach(button=>{
         button.addEventListener("click",()=>{
           const item=items[Number(button.dataset.historyIndex)];
           this._historySelected=item?.filename||"";
           const detail=root.querySelector("[data-history-detail]");
-          if(detail)detail.innerHTML=this.historyDetailHtml(item,lang);
+          if(detail){detail.innerHTML=this.historyDetailHtml(item,lang);detail.hidden=false;}
           this.bindHistoryDetail(lang,item);
           list.querySelectorAll(".history-item").forEach(el=>el.classList.toggle("selected",el===button));
         });
@@ -1366,18 +1386,19 @@ class SnapmakerU1Card extends HTMLElement {
     };
     panel.querySelectorAll("[data-history-tab]").forEach(button=>{
       button.addEventListener("click",()=>{
-        this._historyTab=button.dataset.historyTab;this._historySelected="";
+        this._historyTab=button.dataset.historyTab;this._historySelected="";this.historyResetPagination();
         panel.querySelectorAll("[data-history-tab]").forEach(el=>{
           el.classList.toggle("active",el===button);el.setAttribute("aria-selected",String(el===button));
         });
-        const detail=root.querySelector("[data-history-detail]");if(detail)detail.innerHTML="";
+        const detail=root.querySelector("[data-history-detail]");if(detail){detail.innerHTML="";detail.hidden=true;}
         refreshList();
       });
     });
     const search=panel.querySelector("[data-history-search]");
-    search?.addEventListener("input",()=>{this._historySearch=search.value;refreshList();});
+    search?.addEventListener("input",()=>{this._historySearch=search.value;this.historyResetPagination();refreshList();});
+    panel.querySelector("[data-history-page-size]")?.addEventListener("change",event=>{this._historyPageSize=Number(event.currentTarget.value);this.historyResetPagination();refreshList();});
     panel.querySelector("[data-history-refresh]")?.addEventListener("click",async()=>{
-      this._historyData=null;this._historyError="";refreshList();
+      this._historyData=null;this._historyError="";this.historyResetPagination();refreshList();
       try{await this.loadHistoryData(true);}catch(error){}
       refreshList();
     });
@@ -1389,11 +1410,16 @@ class SnapmakerU1Card extends HTMLElement {
   }
   bindHistoryDetail(lang,item){
     const root=this.shadowRoot;if(!root?.querySelector)return;
-    root.querySelector("[data-history-close]")?.addEventListener("click",()=>{
+    const closeDetail=()=>{
       this._historySelected="";
-      const detail=root.querySelector("[data-history-detail]");if(detail)detail.innerHTML="";
+      const detail=root.querySelector("[data-history-detail]");if(detail){detail.innerHTML="";detail.hidden=true;}
       root.querySelectorAll(".history-item.selected").forEach(el=>el.classList.remove("selected"));
-    });
+    };
+    root.querySelector("[data-history-close]")?.addEventListener("click",closeDetail);
+    const overlay=root.querySelector("[data-history-detail]");
+    overlay?.addEventListener("click",event=>{if(event.target===overlay)closeDetail();});
+    overlay?.addEventListener("keydown",event=>{if(event.key==="Escape")closeDetail();});
+    root.querySelector("[data-history-close]")?.focus?.();
     root.querySelector("[data-history-reprint]")?.addEventListener("click",async event=>{
       if(event.currentTarget.disabled||this._historyPrintPending)return;
       this._historyPrintPending=true;event.currentTarget.disabled=true;
@@ -2515,7 +2541,7 @@ ${heads}
       .history-tabs{display:flex;gap:4px}.history-tabs button,.history-toolbar>button{border:1px solid #334a5b;background:#122636;color:#d7e8f3;border-radius:999px;padding:7px 12px;cursor:pointer;font:inherit}
       .history-tabs button.active{background:#00a6d6;color:#04131d;border-color:#00a6d6;font-weight:700}
       .history-toolbar input{flex:1 1 180px;min-width:0;border:1px solid #334a5b;background:#0c1a27;color:#edf5ff;border-radius:999px;padding:8px 12px;font:inherit}
-      .history-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px;margin-top:12px;max-height:520px;overflow:auto;padding-right:2px}
+      .history-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px;margin-top:12px}
       .history-item{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid #334a5b;background:#122636;color:#edf5ff;border-radius:12px;padding:9px;cursor:pointer;font:inherit;min-width:0}
       .history-item.selected{border-color:#00a6d6;box-shadow:0 0 0 1px #00a6d6 inset}
       .history-thumb{position:relative;width:54px;height:54px;flex:none;border-radius:9px;background:#08131e;display:grid;place-items:center;overflow:hidden;color:#91afc1}
@@ -2523,7 +2549,13 @@ ${heads}
       .history-item-main{display:flex;flex-direction:column;min-width:0;flex:1}.history-item-main b{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       .history-item-main small{font-size:11px;color:#9cb2c2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       .history-dots{display:flex;gap:4px;flex:none}.history-dot{width:11px;height:11px;border-radius:50%;background:var(--filament);border:1px solid #ffffff55;box-shadow:0 0 0 1px #0006}
-      .history-detail{margin-top:12px;border:1px solid #334a5b;border-radius:12px;padding:12px;background:#0c1a27}
+      .history-page-size{display:inline-flex;gap:6px;align-items:center;color:#9cb2c2;font-size:12px}.history-page-size select{border:1px solid #334a5b;background:#122636;color:#d7e8f3;border-radius:999px;padding:7px 9px;font:inherit}
+      .history-more{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:10px;color:#9cb2c2;font-size:12px}.history-more button{border:1px solid #334a5b;background:#122636;color:#d7e8f3;border-radius:999px;padding:8px 16px;cursor:pointer;font:inherit;font-weight:700}
+      .history-detail-overlay{position:fixed;inset:0;z-index:1000;background:#000a;display:flex;justify-content:flex-end;align-items:stretch}
+      .history-detail-overlay[hidden]{display:none}
+      .history-detail{width:min(420px,100vw);max-height:100dvh;overflow:auto;border-left:1px solid #334a5b;padding:18px;background:#0c1a27;box-shadow:-18px 0 40px #0008}
+      .history-missing{border:1px solid #ffb35c;color:#ffc88a;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700}
+      @media(max-width:650px){.history-detail-overlay{justify-content:center;align-items:flex-end}.history-detail{width:100vw;max-height:88dvh;border-left:0;border-top:1px solid #334a5b;border-radius:18px 18px 0 0}}
       .history-detail-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.history-detail-head div{display:flex;flex-direction:column;min-width:0}
       .history-detail-head b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.history-detail-head small{color:#9cb2c2}
       .history-detail-head button{border:0;background:transparent;color:#d7e8f3;cursor:pointer;font-size:16px}
