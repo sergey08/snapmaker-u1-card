@@ -418,7 +418,7 @@ console.log('v0.2.0-beta.8 HA-theme background and carriage animation verified.'
 // have the spools erased; winding+flange+hub are drawn only when a
 // spool is loaded, and a slot with no spool data counts as empty.
 for (const marker of [
-  'const isEmpty=!actionProcess&&(data.empty||(!hasGrams&&!valid(data.material)))',
+  'const isEmpty=!actionProcess&&data.empty===true',
   'data-photo-empty="${isEmpty}"',
   '${isEmpty?"":`<span class="photo-winding"></span>`}',
   '.photo-winding::before{content:""',
@@ -2604,8 +2604,9 @@ console.log('v0.3.3-beta.17 Ingress parked, camera only verified.');
   el._hass.states['sensor.slot_0_tag_manufactured_lava'].attributes.card_uid=[1,2,3,4];
   assert.equal(el.resolveSpoolmanSpool(0), null,
     'Beta.22 unknown UID must not fall back to configured ID');
-  assert.equal(el.spoolPropertiesHtml(0,'es'), '',
-    'Beta.22 unknown UID must fall back to plain entity');
+  assert(el.spoolPropertiesHtml(0,'es').includes('data-printer-spool-properties="0"') &&
+    !el.spoolPropertiesHtml(0,'es').includes('data-spoolman-id'),
+    'Beta.22 unknown UID must show printer properties, not stale Spoolman');
   // No UID: configured ID remains the honest fallback.
   delete el._hass.states['sensor.slot_0_tag_manufactured_lava'];
   assert.equal(el.resolveSpoolmanSpool(0).id, 1,
@@ -2627,12 +2628,10 @@ console.log('v0.3.3-beta.17 Ingress parked, camera only verified.');
   console.log('v0.3.3-beta.22 advanced Spoolman properties verified.');
 }
 
-// v0.3.3-beta.23: no Spoolman means only the HA entity.
-// No detected/configured Spoolman, no unique record for the
-// spool, an ambiguous match or a sparse record must open the
-// plain entity directly: no empty/intermediate Spoolman panel
-// and no redundant secondary button. A valid record keeps the
-// advanced panel plus its entity button.
+// v0.3.3-beta.23, updated beta.7: no Spoolman record means
+// printer properties when at least two real fields exist, and
+// the plain HA entity when data is sparse. A valid record keeps
+// the advanced panel plus its entity button.
 {
   context.CustomEvent = class CustomEvent {
     constructor(type, init = {}) { this.type = type; this.detail = init.detail; }
@@ -2691,7 +2690,8 @@ console.log('v0.3.3-beta.17 Ingress parked, camera only verified.');
       'Beta.23 ambiguous UID must open only the entity');
   }
 
-  // Ambiguous exact-weight match without UID/config: entity only.
+  // Ambiguous exact-weight match without UID/config: no Spoolman
+  // record is guessed; material+colour open printer properties.
   {
     const el = new CardClass();
     el.config = {language:'es', tool0_weight:'sensor.u1_t0_peso',
@@ -2710,8 +2710,10 @@ console.log('v0.3.3-beta.17 Ingress parked, camera only verified.');
     const events = capture(el);
     assert.equal(el.resolveSpoolmanSpool(0), null,
       'Beta.23 ambiguous exact match must not identify a record');
-    assert.equal(el.openSpoolProperties(0,'es'), false);
-    assert.equal(events[0].detail.entityId, 'sensor.u1_t0_peso');
+    assert.equal(el.openSpoolProperties(0,'es'), true);
+    assert.equal(events.length, 0,
+      'Beta.7 ambiguous Spoolman must not open an entity over printer properties');
+    assert(el.spoolPropertiesHtml(0,'es').includes('data-printer-spool-properties="0"'));
   }
 
   // Sparse configured record (remaining grams alone): entity only,
@@ -2752,8 +2754,173 @@ console.log('v0.3.3-beta.17 Ingress parked, camera only verified.');
       .includes('Abrir entidad en Home Assistant'),
       'Beta.23 valid panel keeps the secondary entity button');
   }
-  console.log('v0.3.3-beta.23 entity-only without Spoolman verified.');
+  console.log('v0.3.3-beta.23 sparse entity / printer properties verified.');
 }
+
+
+// v0.3.4-beta.7: honest no-Spoolman fallback. Jason's case has
+// Lava slot data but no Spoolman/weight: material, brand and
+// colour show in photo/classic/mini with no invented grams, and
+// tapping opens printer properties. Ivan's configured Spoolman
+// data keeps priority and grams. Several Lava printers are never
+// guessed; a configured slot entity identifies its group. Online
+// unknown clears stale cache; cache only survives offline.
+{
+  const MiniCard = registered.get('snapmaker-u1-mini-card');
+  const lava = (i, material, vendor, color, extra = {}) => ({
+    ['binary_sensor.slot_' + i + '_filament_present_lava']: {state:'on'},
+    ['binary_sensor.slot_' + i + '_official_spool_lava']: {state: extra.official || 'off'},
+    ['sensor.slot_' + i + '_filament_lava']: {state: material},
+    ['sensor.slot_' + i + '_vendor_lava']: {state: vendor},
+    ['sensor.slot_' + i + '_color_lava']: {state: color},
+    ['sensor.slot_' + i + '_recommended_nozzle_temperature_lava']: {state: extra.nozzle || '210'},
+    ['sensor.slot_' + i + '_drying_temperature_lava']: {state: extra.drying || 'unknown'},
+    ['sensor.slot_' + i + '_spool_weight_lava']: {state: extra.weight || '500'},
+    ['sensor.slot_' + i + '_tag_manufactured_lava']:
+      {state:'unknown', attributes:{card_uid: extra.uid || ''}}
+  });
+  const jasonStates = {
+    'sensor.printer_state_snapmaker_u1': {state:'ready'},
+    'sensor.current_print_state_snapmaker_u1': {state:'standby'},
+    ...lava(0,'PLA+','Sunlu','#FFFFFF',{official:'on',uid:'044A352CCF2A81'}),
+    ...lava(1,'PETG','Bambu Lab','#00AA55',{drying:'65'}),
+    ...lava(2,'PLA','Generic','#FF0000'),
+    'binary_sensor.slot_3_filament_present_lava': {state:'off'}
+  };
+  const jasonCfg = {language:'en',
+    printer_state:'sensor.printer_state_snapmaker_u1',
+    print_state:'sensor.current_print_state_snapmaker_u1'};
+  const make = (Klass, cfg, states) => {
+    const el = new Klass();
+    el.shadowRoot = {innerHTML:'', querySelector: () => null, querySelectorAll: () => []};
+    el.config = cfg; el._hass = {language:cfg.language || 'en', states, themes:{}};
+    return el;
+  };
+  const render = (Klass, cfg, states) => {
+    const el = make(Klass, cfg, states); el.render();
+    return el.shadowRoot.innerHTML;
+  };
+  const dataEl = make(CardClass, jasonCfg, jasonStates);
+  const saved = {};
+  const data = dataEl.spoolDisplayData(0, false, saved);
+  assert.equal(data.material, 'PLA+', 'Beta.7 Lava material missing');
+  assert.equal(data.vendor, 'Sunlu', 'Beta.7 Lava brand missing');
+  assert.equal(data.color, '#FFFFFF', 'Beta.7 Lava colour missing');
+  assert.equal(data.weight, '', 'Beta.7 must not invent remaining grams from Lava');
+  assert.equal(data.empty, false, 'Beta.7 present spool without grams is not empty');
+  const photo = render(CardClass, jasonCfg, jasonStates);
+  assert(photo.includes('PLA+') && photo.includes('#FFFFFF'),
+    'Beta.7 photo must show Lava material/colour without Spoolman');
+  assert(!photo.includes('500 g'), 'Beta.7 photo must not show Lava spool_weight as remaining');
+  const classic = render(CardClass, {...jasonCfg, printer_image_style:'classic'}, jasonStates);
+  assert(classic.includes('PLA+') && classic.includes('PETG'),
+    'Beta.7 classic must show Lava materials without Spoolman');
+  assert(classic.includes('data-printer-image-style="classic"') &&
+    !classic.includes('500 g') && !classic.includes('<small>PLA+</small><span>'),
+    'Beta.7 classic must hide unknown grams, not dash or invent them');
+  const mini = render(MiniCard, jasonCfg, jasonStates);
+  assert(mini.includes('PLA+') && mini.includes('PETG'),
+    'Beta.7 mini must show Lava materials without Spoolman');
+  assert(!mini.includes('500 g'), 'Beta.7 mini must not invent grams');
+  const props = dataEl.spoolPropertiesHtml(0, 'en');
+  assert(props.includes('data-printer-spool-properties="0"') &&
+    props.includes('Sunlu') && props.includes('210 °C') &&
+    props.includes('Official spool') && props.includes('044A352CCF2A81'),
+    'Beta.7 printer properties must show real Lava fields');
+  assert(!props.includes('unknown') && !props.includes('500'),
+    'Beta.7 printer properties must hide unknown and spool_weight');
+
+  // Sparse printer data: straight to the entity, no panel.
+  {
+    const el = make(CardClass, {language:'en', tool0_material:'sensor.only_material'},
+      {'sensor.only_material':{state:'PLA'}});
+    assert.equal(el.spoolPropertiesHtml(0,'en'), '',
+      'Beta.7 sparse printer data must not open a panel');
+  }
+
+  // Ivan's configured Spoolman setup stays intact and wins.
+  {
+    const cfg = {language:'es', spoolman_spool_ids:[16,9,4,15],
+      tool0_present:'binary_sensor.slot_0_filament_present_lava',
+      tool0_color:'sensor.u1_t0_color_spoolman',
+      tool0_weight:'sensor.u1_t0_peso_spoolman',
+      tool0_material:'sensor.t0_filamento_display'};
+    const states = {...jasonStates,
+      'sensor.u1_t0_color_spoolman':{state:'#EEEEEE'},
+      'sensor.u1_t0_peso_spoolman':{state:'570'},
+      'sensor.t0_filamento_display':{state:'PLA+ blanco'},
+      'sensor.spoolman_spool_16':{state:'570',attributes:{id:16,archived:false,
+        filament_name:'PLA+ blanco',filament_material:'PLA+',vendor:'Sunlu',
+        remaining_weight:570,initial_weight:1000,
+        extra_card_uids:'044A352CCF2A81'}}};
+    const el = make(CardClass, cfg, states);
+    const ivan = el.spoolDisplayData(0, false, {});
+    assert.equal(ivan.weight, '570', 'Beta.7 must keep Ivan Spoolman grams');
+    assert.equal(ivan.color, '#EEEEEE', 'Beta.7 configured colour must win over Lava');
+    assert(el.spoolPropertiesHtml(0,'es').includes('data-spool-properties="0"') &&
+      !el.spoolPropertiesHtml(0,'es').includes('data-printer-spool-properties'),
+      'Beta.7 valid Spoolman record must keep advanced properties');
+  }
+
+  // Several Lava printers: no guessing; configured entity picks group.
+  {
+    const states = {
+      'binary_sensor.slot_0_filament_present_lava':{state:'on'},
+      'sensor.slot_0_filament_lava':{state:'PLA'},
+      'sensor.slot_0_color_lava':{state:'#FF0000'},
+      'binary_sensor.slot_0_filament_present_lava_taller':{state:'on'},
+      'sensor.slot_0_filament_lava_taller':{state:'PETG'},
+      'sensor.slot_0_color_lava_taller':{state:'#00FF00'}};
+    const ambiguous = make(CardClass, {language:'en'}, states);
+    assert.equal(ambiguous.spoolDisplayData(0,false,{}).material, '',
+      'Beta.7 must not guess between Lava printers');
+    const chosen = make(CardClass,
+      {language:'en', tool0_present:'binary_sensor.slot_0_filament_present_lava_taller'}, states);
+    assert.equal(chosen.spoolDisplayData(0,false,{}).material, 'PETG',
+      'Beta.7 configured Lava entity must identify its printer group');
+  }
+
+  // Online unknown clears stale cache; offline cache still works.
+  {
+    const cache = {0:{color:'#FF0000',weight:'123',material:'PLA',vendor:'Old'}};
+    const online = make(CardClass, {language:'en'}, {
+      'binary_sensor.slot_0_filament_present_lava':{state:'on'},
+      'sensor.slot_0_filament_lava':{state:'unknown'},
+      'sensor.slot_0_color_lava':{state:'unknown'}});
+    const cleared = online.spoolDisplayData(0,false,cache);
+    assert.equal(cleared.material, '', 'Beta.7 online unknown must not show stale cache');
+    assert.equal(cache[0], undefined, 'Beta.7 online unknown must clear stale cache');
+    const offlineCache = {0:{color:'#FF0000',weight:'123',material:'PLA',vendor:'Old'}};
+    const offline = make(CardClass, {language:'en'}, {});
+    assert.equal(offline.spoolDisplayData(0,true,offlineCache).material, 'PLA',
+      'Beta.7 offline cache must still show last known spool');
+  }
+
+  // Editor/YAML fields, autodetection and seven languages.
+  for (const key of ['vendor','nozzle_temp','drying_temp','official'])
+    assert(source.includes('"tool"+i+"_'+key+'"'),
+      'Beta.7 editor/autodetect missing tool field ' + key);
+  assert(source.includes('slot_"+i+"_vendor_lava') &&
+    source.includes('slot_"+i+"_color_lava') &&
+    source.includes('slot_"+i+"_filament_lava'),
+    'Beta.7 autodetection must include Lava spool entities');
+  for (const key of ['printer','dryingTemp','officialSpool']) {
+    const label = JSON.parse(vm.runInContext(
+      'JSON.stringify(SNAPMAKER_SPOOL_I18N.' + key + ')', context));
+    for (const locale of ['es','en','fr','de','it','pt','nl'])
+      assert(label[locale] && label[locale].trim(),
+        'Missing beta.7 spool label ' + key + ': ' + locale);
+  }
+  for (const key of ['Marca del filamento','Temperatura de secado','Bobina oficial']) {
+    for (const locale of ['en','fr','de','it','pt','nl']) {
+      const label = vm.runInContext(
+        'SNAPMAKER_V021_I18N[' + JSON.stringify(key) + '][' + JSON.stringify(locale) + ']', context);
+      assert(label && label.trim(),
+        'Missing beta.7 editor label ' + key + ': ' + locale);
+    }
+  }
+}
+console.log('v0.3.4-beta.7 no-Spoolman Lava fallback verified.');
 
 // v0.3.4-beta.2: unique sergey08 aliases so this card can coexist
 // with another Snapmaker U1 card that registers the legacy names
