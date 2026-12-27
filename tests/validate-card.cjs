@@ -1555,19 +1555,27 @@ console.log('v0.3.2-beta.5 camera buttons removed, legacy keys ignored.');
     show_ingress_touch_screen:true};
   const touchDefaultHtml = touch.touchScreenHtml('es','on','https://example.local/gui.png');
   assert(touchDefaultHtml.includes('data-control-stage') &&
-    touchDefaultHtml.includes('data-screen-source="camera"'),
-    'Unset source must prefer the Ingress touch screen');
+    !touchDefaultHtml.includes('screen-source-switch') &&
+    touchDefaultHtml.includes('aria-pressed="false"') &&
+    touchDefaultHtml.includes('Control bloqueado'),
+    'Beta.8 default controllable screen, locked, no camera selector');
   touch.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/',
     printer_screen_source:'camera', show_ingress_touch_screen:true};
   const cameraHtml = touch.touchScreenHtml('es','on','https://example.local/gui.png');
-  assert(cameraHtml.includes('<img') && cameraHtml.includes('data-screen-source="control"') &&
-    cameraHtml.includes('Pantalla controlable'),
-    'Explicit camera source with visible switch to Ingress touch');
-  assert(onHtml.includes('data-screen-source="camera"'),
-    'Touch source must offer switching back to camera');
+  assert(cameraHtml.includes('data-control-stage') &&
+    !cameraHtml.includes('Cámara (imagen)') &&
+    !cameraHtml.includes('screen-source-switch'),
+    'Saved camera choice migrates to controllable without selector');
+  touch.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/',
+    show_controllable_screen:false};
+  assert(touch.touchScreenHtml('es','on','https://example.local/gui.png').includes('Snapmaker U1 GUI'),
+    'Explicit false keeps GUI camera without selector');
+  touch.config = {};
+  assert(touch.touchScreenHtml('es','on','https://example.local/gui.png').includes('Snapmaker U1 GUI'),
+    'No Ingress keeps GUI camera');
   assert(source.includes('data-touch-screen-url') || source.includes('touchScreenUrl'),
     'Editor touch screen field missing');
-  assert(source.includes('data-printer-screen-source') || source.includes('printerScreenSource'), 'Editor screen source selector missing');
+  assert(!source.includes('data-printer-screen-source') && !source.includes('screenSourceSwitchHtml'), 'Beta.8 removes screen source selector');
   for (const key of ['Pantalla táctil','Pantalla táctil incrustada (ruta Ingress, opcional)',
       'La pantalla táctil no está disponible con la impresora apagada','Fuente de la pantalla de la impresora','Cámara (imagen)','Pantalla táctil Ingress']) {
     const entry = JSON.parse(vm.runInContext(
@@ -1599,8 +1607,11 @@ console.log('v0.3.2-beta.5 embedded touch screen verified.');
   assert.equal(el.printerScreenSource(), 'control',
     'Detected controllable screen is the default source when enabled');
   el.config = {printer_screen_source:'camera'};
+  assert.equal(el.printerScreenSource(), 'control',
+    'Saved camera choice migrates to controllable by default');
+  el.config = {show_controllable_screen:false};
   assert.equal(el.printerScreenSource(), 'camera',
-    'Explicit camera choice beats detection');
+    'Explicit false parks controllable screen');
   el.config = {};
   el._hass = {panels:{
     snapmaker_u1:{url_path:'snapmaker_u1',title:'Snapmaker U1',component_name:'ingress'},
@@ -1662,8 +1673,8 @@ console.log('v0.3.2-beta.6 printer screen section and detection verified.');
       config:{_panel_custom:{name:'my-panel'}}}}})`, context);
   assert.equal(noEvidence.length, 0,
     'Custom panel without ingress evidence is not a touch screen');
-  assert(source.includes('["control","touch"].includes(this._config.printer_screen_source)'),
-    'Editor selector must honour explicit control/legacy touch source');
+  assert(!source.includes('dataset.printerScreenSource'),
+    'Editor has no camera/control selector in beta.8');
 }
 console.log('v0.3.2-beta.7 real panel shapes verified.');
 
@@ -2357,10 +2368,10 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
   el._hass = {user:{is_admin:true}, states:{}};
   const migratedHtml = el.touchScreenHtml('es','on','https://example.local/gui.png');
   assert(migratedHtml.includes('data-control-stage') &&
-    migratedHtml.includes('data-screen-source="camera"') &&
+    !migratedHtml.includes('screen-source-switch') && migratedHtml.includes('aria-pressed="false"') &&
     migratedHtml.includes('Pantalla controlable') &&
     migratedHtml.includes('data-control-arm') && !migratedHtml.includes('<iframe'),
-    'Migrated legacy config shows switch, hand button and snapshot, no iframe');
+    'Migrated legacy config shows locked hand button and snapshot, no selector/iframe');
   el.config = {...el.config, show_controllable_screen:false};
   assert.equal(el.ingressTouchEnabled(), false, 'Explicit false parks controllable screen');
   assert.equal(el.printerScreenSource(), 'camera', 'Explicit false forces camera');
@@ -2380,7 +2391,7 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
   assert(reactivated.includes('data-control-stage') && !reactivated.includes('<iframe'),
     'Reactivated screen is snapshot+touch, never iframe');
   assert(source.includes('show_ingress_touch_screen') &&
-    source.includes('if(ingressEnabled)screenEditor.append(sourceLabel,sourceSelect)'),
+    !source.includes('dataset.printerScreenSource'),
     'Editor Ingress options follow migrated/explicit enablement');
   for (const key of ['Mostrar pantalla táctil Ingress (aparcada)']) {
     const entry = JSON.parse(vm.runInContext(

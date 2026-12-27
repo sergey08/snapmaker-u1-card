@@ -310,12 +310,9 @@ function snapmakerControllableScreenEnabled(config,hass){
   const c=config||{};
   if(c.show_controllable_screen===false||c.show_ingress_touch_screen===false)return false;
   if(c.show_controllable_screen===true||c.show_ingress_touch_screen===true)return true;
-  // Beta.4 migration: a saved pre-opt-in touch/control source with
-  // its Ingress route (or one detected panel) was already the
-  // user's explicit choice, so do not hide the new controllable
-  // screen behind a second switch they never had. Explicit false
-  // above still parks it.
-  if(!["control","touch"].includes(c.printer_screen_source))return false;
+  // Beta.8: controllable screen is the default whenever a saved
+  // Ingress route exists or exactly one printer panel is detected.
+  // Explicit false above still parks it and keeps the GUI camera.
   const raw=String(c.touch_screen_url||"").trim();
   if(/^\/[A-Za-z0-9._~!$&'()*+,;=:@%/-]*$/.test(raw)&&!raw.startsWith("//"))return true;
   return snapmakerIngressTouchCandidates(hass).length===1;
@@ -338,6 +335,8 @@ class SnapmakerU1Card extends HTMLElement {
   get preview(){return this._inEditorPreview===true;}
   setConfig(config) {
     this.config = { ...DEFAULTS, ...config };
+    this._controlArmedUntil=0;
+    this._screenSource=undefined;
     this._previewOpen=undefined;
     this._cameraZoomOpen=false;
     this.attachShadowOnce();
@@ -630,11 +629,10 @@ class SnapmakerU1Card extends HTMLElement {
   }
   controllableScreenEnabled(){return this.ingressTouchEnabled();}
   printerScreenSource(){
-    if(!this.ingressTouchEnabled())return "camera";
-    if(this._screenSource==="camera"||this._screenSource==="control")return this._screenSource;
-    if(this.config?.printer_screen_source==="camera")return "camera";
-    if(["control","touch"].includes(this.config?.printer_screen_source))return this.touchScreenUrl()?"control":"camera";
-    return this.touchScreenUrl()?"control":"camera";
+    if(!this.ingressTouchEnabled()||!this.touchScreenUrl())return "camera";
+    // Only the explicit error fallback can temporarily show GUI;
+    // saved camera/touch choices migrate to controllable by default.
+    return this._screenSource==="camera"?"camera":"control";
   }
   controlScreenBaseUrl(){
     const url=this.touchScreenUrl();
@@ -1037,21 +1035,17 @@ class SnapmakerU1Card extends HTMLElement {
     const showControl=source==="control"&&url;
     if(!url&&!guiCameraUrl)return "";
     if(powerState==="off"&&showControl){
-      return `<div class="gui-screen touch-screen touch-screen-off">${this.screenSourceSwitchHtml(lang,source,url,guiCameraUrl)}<p>${this.esc(snapmakerScreenText("off",lang))}</p></div>`;
+      return `<div class="gui-screen touch-screen touch-screen-off"><p>${this.esc(snapmakerScreenText("off",lang))}</p></div>`;
     }
     if(showControl){
       const admin=this.controlScreenIsAdmin();
       const armed=this.controlScreenArmed();
       const label=snapmakerScreenText("control",lang);
       const snapshot=this.controlScreenSnapshotUrl();
-      return `<div class="gui-screen touch-screen control-screen">${this.screenSourceSwitchHtml(lang,source,url,guiCameraUrl)}<div class="control-toolbar">${admin?`<button type="button" data-control-arm class="${armed?"active":""}" aria-pressed="${armed}" title="${this.esc(snapmakerScreenText("arm",lang))}"><ha-icon icon="mdi:gesture-tap"></ha-icon><span>${this.esc(snapmakerScreenText("arm",lang))}</span></button>`:""}<span data-control-status role="status">${this.esc(snapmakerScreenText(armed?"active":"locked",lang))}</span></div>${admin?"":`<p class="control-note">${this.esc(snapmakerScreenText("adminOnly",lang))}</p>`}<div class="control-stage ${armed?"armed":""}" data-control-stage data-control-snapshot-url="${this.esc(snapshot)}"><img data-control-screen-img alt="${this.esc(label)}" draggable="false" ${this._controlBlobUrl?`src="${this.esc(this._controlBlobUrl)}"`:"hidden"}></div><div class="control-error" data-control-error ${this._controlError?"":"hidden"}><p data-control-error-text>${this.esc(snapmakerScreenText("error",lang))}</p>${guiCameraUrl?`<button type="button" data-screen-source="camera">${this.esc(snapmakerScreenText("fallback",lang))}</button>`:""}</div></div>`;
+      return `<div class="gui-screen touch-screen control-screen"><div class="control-toolbar">${admin?`<button type="button" data-control-arm class="${armed?"active":""}" aria-pressed="${armed}" title="${this.esc(snapmakerScreenText("arm",lang))}"><ha-icon icon="mdi:gesture-tap"></ha-icon><span>${this.esc(snapmakerScreenText("arm",lang))}</span></button>`:""}<span data-control-status role="status">${this.esc(snapmakerScreenText(armed?"active":"locked",lang))}</span></div>${admin?"":`<p class="control-note">${this.esc(snapmakerScreenText("adminOnly",lang))}</p>`}<div class="control-stage ${armed?"armed":""}" data-control-stage data-control-snapshot-url="${this.esc(snapshot)}"><img data-control-screen-img alt="${this.esc(label)}" draggable="false" ${this._controlBlobUrl?`src="${this.esc(this._controlBlobUrl)}"`:"hidden"}></div><div class="control-error" data-control-error ${this._controlError?"":"hidden"}><p data-control-error-text>${this.esc(snapmakerScreenText("error",lang))}</p>${guiCameraUrl?`<button type="button" data-screen-source="camera">${this.esc(snapmakerScreenText("fallback",lang))}</button>`:""}</div></div>`;
     }
     if(!guiCameraUrl)return "";
-    return `<div class="gui-screen">${this.screenSourceSwitchHtml(lang,source,url,guiCameraUrl)}<img src="${this.esc(guiCameraUrl)}" alt="Snapmaker U1 GUI" loading="lazy" style="display:block;width:100%;height:auto;max-height:400px;object-fit:contain;margin-top:10px;border-radius:8px"></div>`;
-  }
-  screenSourceSwitchHtml(lang,source,url,guiCameraUrl){
-    if(!url||!guiCameraUrl)return "";
-    return `<div class="screen-source-switch" role="group"><button type="button" data-screen-source="camera" class="${source==="camera"?"active":""}" aria-pressed="${source==="camera"}">${this.esc(snapmakerScreenText("camera",lang))}</button><button type="button" data-screen-source="control" class="${source==="control"?"active":""}" aria-pressed="${source==="control"}">${this.esc(snapmakerScreenText("control",lang))}</button></div>`;
+    return `<div class="gui-screen"><img src="${this.esc(guiCameraUrl)}" alt="Snapmaker U1 GUI" loading="lazy" style="display:block;width:100%;height:auto;max-height:400px;object-fit:contain;margin-top:10px;border-radius:8px"></div>`;
   }
   touchScreenActive(hass){
     // Snapshot polling survives re-renders (blob URL and timers
@@ -3377,10 +3371,9 @@ class SnapmakerU1CardEditor extends HTMLElement {
       status.dataset.screenDetectedOptions="";
       const cameraState=this._config.gui_camera&&this._hass?.states?.[this._config.gui_camera]?this._config.gui_camera:(guiCandidates[0]?.entity||"");
       status.textContent=snapmakerText("Opciones detectadas",camLang,"Detected options")+": "+
-        snapmakerText("Cámara (imagen)",camLang,"Camera (image)")+" "+
-        (cameraState?cameraState+" · "+snapmakerText("detectada",camLang,"detected"):snapmakerText("no detectada",camLang,"not detected"))+
-        (ingressEnabled?" | "+snapmakerScreenText("control",camLang)+" "+
-        ((configuredTouch||detectedTouch)?(configuredTouch||detectedTouch)+" · "+snapmakerText("detectada",camLang,"detected"):snapmakerText("no detectada",camLang,"not detected")):"");
+        (ingressEnabled?snapmakerScreenText("control",camLang)+" "+
+        ((configuredTouch||detectedTouch)?(configuredTouch||detectedTouch)+" · "+snapmakerText("detectada",camLang,"detected"):snapmakerText("no detectada",camLang,"not detected")):
+        (cameraState?cameraState+" · "+snapmakerText("detectada",camLang,"detected"):snapmakerText("no detectada",camLang,"not detected")));
       screenEditor.appendChild(status);
       const chip=(text,fn)=>{
         const button=document.createElement("button");
@@ -3399,7 +3392,7 @@ class SnapmakerU1CardEditor extends HTMLElement {
           this.render();
         });
       }
-      for(const candidate of guiCandidates){
+      for(const candidate of ingressEnabled?[]:guiCandidates){
         if(candidate.entity===this._config.gui_camera)continue;
         chip(candidate.name+" · "+candidate.entity,()=>{
           const config={...this._config,gui_camera:candidate.entity,printer_screen_source:"camera"};
@@ -3408,25 +3401,13 @@ class SnapmakerU1CardEditor extends HTMLElement {
           this.render();
         });
       }
-      const sourceLabel=document.createElement("label");
-      sourceLabel.textContent=snapmakerText("Fuente de la pantalla de la impresora",camLang,"Printer screen source");
-      const sourceSelect=document.createElement("select");
-      sourceSelect.dataset.printerScreenSource="";
-      for(const value of ["camera","control"]){
-        const option=document.createElement("option");
-        option.value=value;option.textContent=snapmakerScreenText(value,camLang);
-        sourceSelect.appendChild(option);
-      }
-      sourceSelect.value=this._config.printer_screen_source==="camera"?"camera":(["control","touch"].includes(this._config.printer_screen_source)||configuredTouch||detectedTouch?"control":"camera");
-      sourceSelect.addEventListener("change",()=>this.change("printer_screen_source",sourceSelect.value));
-      if(ingressEnabled)screenEditor.append(sourceLabel,sourceSelect);
       const guiLabel=document.createElement("label");
       guiLabel.textContent=snapmakerText("Pantalla GUI de la impresora",camLang,"Printer GUI screen");
       const guiPicker=document.createElement("ha-entity-picker");
       guiPicker.dataset.key="gui_camera";
       guiPicker.includeDomains=["camera"];
       guiPicker.allowCustomEntity=true;
-      screenEditor.append(guiLabel,guiPicker);
+      if(!ingressEnabled)screenEditor.append(guiLabel,guiPicker);
       const touchLabel=document.createElement("label");
       touchLabel.textContent=snapmakerScreenText("path",camLang);
       const touchInput=document.createElement("input");
