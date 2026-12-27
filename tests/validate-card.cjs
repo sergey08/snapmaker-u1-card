@@ -3509,8 +3509,11 @@ console.log('v0.3.4-beta.7 no-Spoolman Lava fallback verified.');
   const detail = el.timelapseDetailHtml(el._timelapseData[0],'es');
   assert(detail.includes('role="dialog"')&&detail.includes('<video'),'Popup player renders');
   assert(detail.includes('controls')&&detail.includes('playsinline'),'Native controls, inline play');
-  assert(detail.includes('/api/ingress/snapmaker_u1/server/files/timelapse/Print_0_20260917174140.mp4'),
-    'Video streams same-origin via Ingress: '+detail.slice(0,400));
+  assert(!detail.includes('/server/files/timelapse/Print_0_20260917174140.mp4'),
+    'Beta.17 does not stream the MP4 through Ingress: '+detail.slice(0,400));
+  assert(detail.includes('data-timelapse-progress-bar')&&detail.includes('Descargando vídeo… 0%'),
+    'Download progress shown before playback');
+  assert(detail.includes('data-timelapse-download disabled'),'Download waits for the local blob');
   assert(detail.includes('data-timelapse-download')&&detail.includes('Descargar'),'Download offered');
   assert(!detail.includes('data-timelapse-delete'),'No delete in beta.15');
   assert(!source.includes('server/files/delete'),'No file deletion anywhere');
@@ -3519,7 +3522,7 @@ console.log('v0.3.4-beta.7 no-Spoolman Lava fallback verified.');
   assert(source.includes('["show_timelapses","Mostrar timelapses"]'),'Editor offers the toggle');
   assert(source.includes('server/files/list?root=timelapse'),'Reads the timelapse root via Ingress');
   assert(source.includes('data-timelapse-video')&&source.includes('_timelapseBlobUrl'),
-    'Blob fallback exists if the named stream fails');
+    'Local blob playback exists');
   const tlI18n = JSON.parse(vm.runInContext('JSON.stringify(SNAPMAKER_TIMELAPSE_I18N)',context));
   for (const [key,entry] of Object.entries(tlI18n))
     for (const locale of ['es','en','fr','de','it','pt','nl'])
@@ -3530,14 +3533,18 @@ console.log('v0.3.4-beta.7 no-Spoolman Lava fallback verified.');
   // Jumps came from DOM rebuilds recreating <video> plus
   // preload=metadata. Renders defer while popup open, preload
   // is auto, playback waits for buffer, blob only on real error.
-  assert(detail.includes('preload="auto"'),'Video preloads fully');
-  assert(!detail.includes('autoplay'),'No instant autoplay before buffering');
-  assert(detail.includes('data-timelapse-buffering')&&detail.includes('Cargando vídeo'),
-    'Buffering note shown while loading');
+  assert(detail.includes('preload="metadata"'),'No Ingress streaming preload in beta.17');
+  assert(!detail.includes('autoplay'),'No instant autoplay before download');
+  assert(detail.includes('data-timelapse-buffering')&&detail.includes('Descargando vídeo'),
+    'Download note shown while loading');
   assert(source.includes('if(this._timelapseSelected&&this.shadowRoot.querySelector("[data-timelapse-video]"))return;'),
     'Renders defer while timelapse popup open, video never recreated');
-  assert(source.includes('if(!video.error||this._timelapseBlobUrl'),
-    'Blob fallback only on a real media error');
+  assert(source.includes('downloadTimelapseBlob(item,lang,video,overlay)'),
+    'Complete MP4 downloads before playback');
+  assert(source.includes('this._timelapseDownloadAbort?.abort?.()')&&source.includes('URL.revokeObjectURL(this._timelapseBlobUrl)'),
+    'Close aborts download and revokes blob');
+  assert(source.includes('link.href=this._timelapseBlobUrl'),
+    'Download reuses the local blob');
   const fakeVideo=(readyState,duration,currentTime,ranges)=>({readyState,duration,currentTime,
     buffered:{length:ranges.length,start:i=>ranges[i][0],end:i=>ranges[i][1]}});
   assert.equal(el.timelapseBufferReady(fakeVideo(4,12.7,0,[])),true,'canplaythrough ready');
@@ -3546,6 +3553,25 @@ console.log('v0.3.4-beta.7 no-Spoolman Lava fallback verified.');
   assert.equal(el.timelapseBufferReady(fakeVideo(3,12.7,8,[[0,4],[8,12.7]])),true,'Seek range buffered');
   assert.equal(el.timelapseBufferReady(fakeVideo(3,NaN,0,[[0,9]])),false,'Unknown duration waits');
   console.log('v0.3.4-beta.16 timelapse smooth playback verified.');
+  // v0.3.4-beta.17: download-first. Ironoxx uses its companion
+  // integration signed range proxy; card-only downloads whole
+  // MP4 through Ingress with progress, then blob playback.
+  context.Blob = Blob; context.AbortController = AbortController;
+  const downloadItem={path:'Print_0.mp4',name:'Print_0.mp4',size:5}; el._timelapseSelected = downloadItem.path;
+  el.ensureControlScreenSession = async () => {};
+  const chunks=[new Uint8Array([1,2,3]),new Uint8Array([4,5])]; let chunkIndex=0;
+  el.fetchIngress = async () => ({ok:true,headers:{get:name=>name==='content-length'?'5':'video/mp4'},
+    body:{getReader:()=>({read:async()=>chunkIndex<chunks.length?{done:false,value:chunks[chunkIndex++]}:{done:true}})}});
+  const notes={textContent:''}, bars={value:0,setAttribute(){}};
+  const overlay={querySelector:sel=>sel.includes('progress-bar')?bars:notes};
+  (async()=>{
+    const blob=await el.downloadTimelapseBlob(downloadItem,'es',null,overlay);
+    assert.equal(blob.size,5,'Whole MP4 assembled locally');
+    assert.equal(el._timelapseDownloadPercent,100,'Progress reaches 100%');
+    assert.equal(bars.value,100,'Progress bar reaches 100%');
+    assert(notes.textContent.includes('100%'),'Progress text reaches 100%');
+    console.log('v0.3.4-beta.17 timelapse download-first verified.');
+  })();
 }
 
 // v0.3.4-beta.1: print speed presets 50/75/100%.

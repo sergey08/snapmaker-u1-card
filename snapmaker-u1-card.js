@@ -74,6 +74,15 @@ const SNAPMAKER_SCREEN_I18N={
  path:{es:"Pantalla controlable (ruta Ingress, opcional)",en:"Controllable screen (Ingress path, optional)",fr:"Écran contrôlable (chemin Ingress, facultatif)",de:"Steuerbarer Bildschirm (Ingress-Pfad, optional)",it:"Schermo controllabile (percorso Ingress, facoltativo)",pt:"Ecrã controlável (caminho Ingress, opcional)",nl:"Bestuurbaar scherm (Ingress-pad, optioneel)"}
 };
 function snapmakerScreenText(key,lang){const e=SNAPMAKER_SCREEN_I18N[key]||{};return e[lang]||e.en||e.es||key;}
+// v0.3.4-beta.17: timelapse download-first playback. Ivan still
+// saw jumps in beta.16: hass_ingress does not sustain the
+// Dragon's 17.7 Mbps. Ironoxx avoids this with its companion
+// integration's signed range proxy straight to Moonraker; a
+// card alone cannot register that proxy, so beta.17 downloads
+// the whole MP4 through Ingress with visible progress, plays
+// and downloads from the local blob, and revokes it on close.
+// The future companion integration can replace this with a
+// signed range proxy.
 // v0.3.4-beta.16: timelapse playback smoothness. Ivan's Dragon
 // MP4 is 12.7 s / 302 frames / 23.8 fps at 17.7 Mbps, and
 // Moonraker serves byte ranges (206) correctly, so the jumps
@@ -185,7 +194,8 @@ const SNAPMAKER_TIMELAPSE_I18N={
  download:{es:"Descargar",en:"Download",fr:"Télécharger",de:"Herunterladen",it:"Scarica",pt:"Transferir",nl:"Downloaden"},
  play:{es:"Ver timelapse",en:"Watch timelapse",fr:"Voir le timelapse",de:"Zeitraffer ansehen",it:"Guarda timelapse",pt:"Ver timelapse",nl:"Timelapse bekijken"},
  videoError:{es:"No se pudo reproducir el vídeo. Revisa el panel Ingress.",en:"The video could not play. Check the Ingress panel.",fr:"Impossible de lire la vidéo. Vérifie le panneau Ingress.",de:"Video konnte nicht abgespielt werden. Prüfe das Ingress-Panel.",it:"Impossibile riprodurre il video. Controlla il pannello Ingress.",pt:"Não foi possível reproduzir o vídeo. Verifica o painel Ingress.",nl:"Video kon niet afspelen. Controleer het Ingress-paneel."},
- buffering:{es:"Cargando vídeo…",en:"Buffering video…",fr:"Chargement de la vidéo…",de:"Video wird gepuffert…",it:"Caricamento video…",pt:"A carregar o vídeo…",nl:"Video bufferen…"}
+ buffering:{es:"Cargando vídeo…",en:"Buffering video…",fr:"Chargement de la vidéo…",de:"Video wird gepuffert…",it:"Caricamento video…",pt:"A carregar o vídeo…",nl:"Video bufferen…"},
+ downloading:{es:"Descargando vídeo… {percent}%",en:"Downloading video… {percent}%",fr:"Téléchargement de la vidéo… {percent} %",de:"Video wird heruntergeladen… {percent} %",it:"Download video… {percent}%",pt:"A transferir o vídeo… {percent}%",nl:"Video downloaden… {percent}%"}
 };
 function snapmakerTimelapseText(key,lang){const e=SNAPMAKER_TIMELAPSE_I18N[key]||{};return e[lang]||e.en||e.es||key;}
 
@@ -1462,7 +1472,7 @@ class SnapmakerU1Card extends HTMLElement {
   // covers and the video are same-origin through the same
   // hass_ingress panel as History. The player uses the named
   // panel path with the session cookie (the internal token URL
-  // is never rendered); if that stream fails, it falls back to
+  // is never rendered); beta.17 downloads it whole to a blob
   // fetching the file as a blob through the guarded fetch.
   timelapsesEnabled(){
     return this.config?.show_timelapses!==false&&this.ingressTouchEnabled()&&Boolean(this.touchScreenUrl());
@@ -1542,11 +1552,13 @@ class SnapmakerU1Card extends HTMLElement {
     return `<div class="history-detail timelapse-detail" role="dialog" aria-modal="true" aria-label="${this.esc(item.title)}">
       <div class="history-detail-head"><div><b>${this.esc(item.title)}</b><small>${this.esc(meta)}</small></div>
       <button type="button" data-timelapse-close aria-label="${this.esc(snapmakerHistoryText("close",lang))}">✕</button></div>
-      <video class="timelapse-video" data-timelapse-video data-timelapse-path="${this.esc(item.path)}" controls playsinline preload="auto"
-        src="${this.esc(this.timelapseFileUrl(item.path))}"${poster?` poster="${this.esc(poster)}"`:""}></video>
-      <p class="history-note" data-timelapse-buffering>${this.esc(snapmakerTimelapseText("buffering",lang))}</p>
+      <video class="timelapse-video" data-timelapse-video data-timelapse-path="${this.esc(item.path)}" controls playsinline preload="metadata"${poster?` poster="${this.esc(poster)}"`:""}></video>
+      <div class="timelapse-progress" data-timelapse-progress>
+        <p class="history-note" data-timelapse-buffering>${this.esc(snapmakerTimelapseText("downloading",lang).replace("{percent}",0))}</p>
+        <progress data-timelapse-progress-bar max="100" value="0" aria-label="${this.esc(snapmakerTimelapseText("downloading",lang).replace("{percent}",0))}"></progress>
+      </div>
       <p class="history-note" data-timelapse-error hidden>${this.esc(snapmakerTimelapseText("videoError",lang))}</p>
-      <button type="button" class="timelapse-download" data-timelapse-download>
+      <button type="button" class="timelapse-download" data-timelapse-download disabled>
         <ha-icon icon="mdi:download"></ha-icon><span>${this.esc(snapmakerTimelapseText("download",lang))}</span></button>
     </div>`;
   }
@@ -1630,86 +1642,96 @@ class SnapmakerU1Card extends HTMLElement {
     }
     return false;
   }
+  async downloadTimelapseBlob(item,lang,video,overlay){
+    const url=this.timelapseFileUrl(item.path);
+    await this.ensureControlScreenSession(url);
+    const controller=typeof AbortController!=="undefined"?new AbortController():null;
+    this._timelapseDownloadAbort=controller;
+    const response=await this.fetchIngress(url,controller?{signal:controller.signal}:{});
+    if(!response.ok)throw new Error("timelapse HTTP "+response.status);
+    const total=Number(response.headers?.get?.("content-length"))||Number(item.size)||0;
+    const note=overlay?.querySelector?.("[data-timelapse-buffering]");
+    const bar=overlay?.querySelector?.("[data-timelapse-progress-bar]");
+    const setProgress=received=>{
+      const percent=total>0?Math.min(100,Math.floor(received/total*100)):0;
+      if(bar){bar.value=percent;bar.setAttribute?.("aria-label",snapmakerTimelapseText("downloading",lang).replace("{percent}",percent));}
+      if(note)note.textContent=snapmakerTimelapseText("downloading",lang).replace("{percent}",percent);
+      this._timelapseDownloadPercent=percent;
+    };
+    setProgress(0);
+    let blob;
+    if(response.body?.getReader){
+      const reader=response.body.getReader(),chunks=[];let received=0;
+      for(;;){
+        const {done,value}=await reader.read();
+        if(done)break;
+        if(value){chunks.push(value);received+=value.byteLength||value.length||0;setProgress(received);}
+        if(this._timelapseSelected!==item.path)throw new Error("timelapse download cancelled");
+      }
+      blob=new Blob(chunks,{type:response.headers?.get?.("content-type")||"video/mp4"});
+    }else{
+      blob=await response.blob();
+      setProgress(blob?.size||total);
+    }
+    if(!blob?.size)throw new Error("timelapse empty");
+    if(this._timelapseSelected!==item.path)throw new Error("timelapse download cancelled");
+    setProgress(total||blob.size);
+    return blob;
+  }
   bindTimelapseDetail(lang,item){
     const root=this.shadowRoot;if(!root?.querySelector||!item)return;
     const overlay=root.querySelector("[data-timelapse-detail]");
     const video=root.querySelector("[data-timelapse-video]");
     const closeDetail=()=>{
       this._timelapseSelected="";
+      this._timelapseDownloadAbort?.abort?.();
+      this._timelapseDownloadAbort=null;
+      this._timelapseDownloadPercent=0;
       if(video){video.pause?.();video.removeAttribute("src");video.load?.();}
       if(this._timelapseBlobUrl){URL.revokeObjectURL(this._timelapseBlobUrl);this._timelapseBlobUrl="";}
+      this._timelapseBlob=null;
       if(overlay){overlay.innerHTML="";overlay.hidden=true;}
       root.querySelectorAll(".timelapse-item.selected").forEach(el=>el.classList.remove("selected"));
-      if(this._timelapseBufferTimer){clearTimeout(this._timelapseBufferTimer);this._timelapseBufferTimer=null;}
-      // Renders deferred while the popup was open; apply latest state.
       if(this.isConnected)this.render();
     };
     root.querySelector("[data-timelapse-close]")?.addEventListener("click",closeDetail);
     overlay?.addEventListener("click",event=>{if(event.target===overlay)closeDetail();});
     overlay?.addEventListener("keydown",event=>{if(event.key==="Escape")closeDetail();});
     root.querySelector("[data-timelapse-close]")?.focus?.();
-    if(video&&video.dataset.timelapseBound!==item.path){
-      video.dataset.timelapseBound=item.path;
-      const bufferingNote=root.querySelector("[data-timelapse-buffering]");
-      let started=false;
-      const startPlayback=()=>{
-        if(started||this._timelapseSelected!==item.path)return;
-        started=true;
-        if(bufferingNote)bufferingNote.hidden=true;
-        if(this._timelapseBufferTimer){clearTimeout(this._timelapseBufferTimer);this._timelapseBufferTimer=null;}
-        video.play?.().catch(()=>{});
-      };
-      const checkBuffer=()=>{if(this.timelapseBufferReady(video))startPlayback();};
-      video.addEventListener("progress",checkBuffer);
-      video.addEventListener("canplaythrough",startPlayback);
-      video.addEventListener("loadeddata",checkBuffer);
-      video.addEventListener("play",()=>{started=true;if(bufferingNote)bufferingNote.hidden=true;});
-      // Never wait forever on a slow link: start anyway and let
-      // native controls/buffering take over.
-      if(this._timelapseBufferTimer)clearTimeout(this._timelapseBufferTimer);
-      this._timelapseBufferTimer=setTimeout(startPlayback,12000);
-      checkBuffer();
-      video.addEventListener("error",async()=>{
-        // Blob fallback only on a real media error, never on a
-        // stray error event (poster, aborted range, re-render).
-        if(!video.error||this._timelapseBlobUrl||this._timelapseSelected!==item.path)return;
-        try{
-          const url=this.timelapseFileUrl(item.path);
-          await this.ensureControlScreenSession(url,true);
-          const response=await this.fetchIngress(url);
-          if(!response.ok)throw new Error("timelapse HTTP "+response.status);
-          const blob=await response.blob();
-          if(!blob?.size)throw new Error("timelapse empty");
-          this._timelapseBlobUrl=URL.createObjectURL(blob);
-          video.src=this._timelapseBlobUrl;
-          const note2=root.querySelector("[data-timelapse-buffering]");
-          if(note2)note2.hidden=true;
-          video.play?.().catch(()=>{});
-        }catch(error){
-          const note=root.querySelector("[data-timelapse-error]");
-          if(note)note.hidden=false;
-        }
-      },true);
-    }
-    root.querySelector("[data-timelapse-download]")?.addEventListener("click",async event=>{
-      if(event.currentTarget.disabled)return;
-      event.currentTarget.disabled=true;
-      try{
-        const url=this.timelapseFileUrl(item.path);
-        await this.ensureControlScreenSession(url);
-        const response=await this.fetchIngress(url);
-        if(!response.ok)throw new Error("timelapse HTTP "+response.status);
-        const blob=await response.blob();
-        const objectUrl=URL.createObjectURL(blob);
-        const link=document.createElement("a");
-        link.href=objectUrl;link.download=item.name;
-        document.body.appendChild(link);link.click();link.remove();
-        setTimeout(()=>URL.revokeObjectURL(objectUrl),4000);
-      }catch(error){
-        const note=root.querySelector("[data-timelapse-error]");
-        if(note)note.hidden=false;
-      }finally{event.currentTarget.disabled=false;}
+    const downloadButton=root.querySelector("[data-timelapse-download]");
+    downloadButton?.addEventListener("click",()=>{
+      if(!this._timelapseBlobUrl||downloadButton.disabled)return;
+      const link=document.createElement("a");
+      link.href=this._timelapseBlobUrl;link.download=item.name;
+      document.body.appendChild(link);link.click();link.remove();
     });
+    if(!video||video.dataset.timelapseBound===item.path)return;
+    video.dataset.timelapseBound=item.path;
+    // Beta.17: download the complete MP4 first (progress in the
+    // persistent popup), then play from the local blob. Streaming
+    // through hass_ingress could not sustain high-bitrate files.
+    (async()=>{
+      try{
+        const blob=await this.downloadTimelapseBlob(item,lang,video,overlay);
+        if(this._timelapseSelected!==item.path)return;
+        if(this._timelapseBlobUrl)URL.revokeObjectURL(this._timelapseBlobUrl);
+        this._timelapseBlob=blob;
+        this._timelapseBlobUrl=URL.createObjectURL(blob);
+        video.src=this._timelapseBlobUrl;
+        const progress=overlay?.querySelector?.("[data-timelapse-progress]");
+        if(progress)progress.hidden=true;
+        if(downloadButton)downloadButton.disabled=false;
+        video.play?.().catch(()=>{});
+      }catch(error){
+        if(this._timelapseSelected!==item.path||error?.name==="AbortError")return;
+        const progress=overlay?.querySelector?.("[data-timelapse-progress]");
+        if(progress)progress.hidden=true;
+        const note=overlay?.querySelector?.("[data-timelapse-error]");
+        if(note)note.hidden=false;
+      }finally{
+        if(this._timelapseSelected===item.path)this._timelapseDownloadAbort=null;
+      }
+    })();
   }
 
   // Build-plate map (beta.13, cancel object beta.14). Klipper
@@ -3211,7 +3233,7 @@ ${heads}
       .timelapse-panel{margin-top:14px}.timelapse-thumb{width:84px}.timelapse-thumb img{object-fit:cover}
       .timelapse-play{position:relative;z-index:1;width:26px;height:26px;border-radius:50%;background:#000a;color:#fff;display:grid;place-items:center;font-size:11px;padding-left:2px;box-sizing:border-box}
       .timelapse-detail{width:min(860px,100%)}.timelapse-video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;margin-top:12px}
-      .timelapse-download{margin-top:12px;display:inline-flex;gap:7px;align-items:center;border:1px solid #334a5b;background:#122636;color:#d7e8f3;border-radius:999px;padding:8px 16px;cursor:pointer;font:inherit;font-weight:700}
+      .timelapse-progress{margin-top:10px}.timelapse-progress progress{display:block;width:100%;height:10px;accent-color:#38bdf8}.timelapse-download{margin-top:12px;display:inline-flex;gap:7px;align-items:center;border:1px solid #334a5b;background:#122636;color:#d7e8f3;border-radius:999px;padding:8px 16px;cursor:pointer;font:inherit;font-weight:700}
       .timelapse-download:disabled{opacity:.55;cursor:default}
       @media(max-width:650px){.history-detail-overlay{padding:10px}.history-detail{width:100%;max-height:88dvh;border-radius:16px;padding:16px}}
       .history-detail-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.history-detail-head div{display:flex;flex-direction:column;min-width:0}
