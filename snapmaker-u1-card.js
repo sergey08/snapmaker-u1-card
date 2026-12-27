@@ -74,6 +74,39 @@ const SNAPMAKER_SCREEN_I18N={
  path:{es:"Pantalla controlable (ruta Ingress, opcional)",en:"Controllable screen (Ingress path, optional)",fr:"Écran contrôlable (chemin Ingress, facultatif)",de:"Steuerbarer Bildschirm (Ingress-Pfad, optional)",it:"Schermo controllabile (percorso Ingress, facoltativo)",pt:"Ecrã controlável (caminho Ingress, opcional)",nl:"Bestuurbaar scherm (Ingress-pad, optioneel)"}
 };
 function snapmakerScreenText(key,lang){const e=SNAPMAKER_SCREEN_I18N[key]||{};return e[lang]||e.en||e.es||key;}
+// v0.3.4-beta.9: print history, files and guarded reprint via
+// the same hass_ingress panel as the controllable screen. This
+// is Ivan's own layout, not a clone of another card: a folded
+// block, Recent/Files tabs, search, compact cards and a detail
+// view. No upload, delete, queue, scheduling or remapping.
+const SNAPMAKER_HISTORY_I18N={
+ toggle:{es:"Mostrar historial y archivos",en:"Show history and files",fr:"Afficher l’historique et les fichiers",de:"Verlauf und Dateien anzeigen",it:"Mostra cronologia e file",pt:"Mostrar histórico e ficheiros",nl:"Historie en bestanden tonen"},
+ recent:{es:"Recientes",en:"Recent",fr:"Récents",de:"Zuletzt",it:"Recenti",pt:"Recentes",nl:"Recent"},
+ files:{es:"Archivos",en:"Files",fr:"Fichiers",de:"Dateien",it:"File",pt:"Ficheiros",nl:"Bestanden"},
+ search:{es:"Buscar por nombre",en:"Search by name",fr:"Rechercher par nom",de:"Nach Name suchen",it:"Cerca per nome",pt:"Pesquisar por nome",nl:"Zoeken op naam"},
+ loading:{es:"Cargando historial…",en:"Loading history…",fr:"Chargement de l’historique…",de:"Verlauf wird geladen…",it:"Caricamento cronologia…",pt:"A carregar histórico…",nl:"Historie laden…"},
+ error:{es:"No se pudo cargar el historial. Revisa el panel Ingress y vuelve a intentarlo.",en:"History could not load. Check the Ingress panel and try again.",fr:"Impossible de charger l’historique. Vérifie le panneau Ingress et réessaie.",de:"Verlauf konnte nicht geladen werden. Prüfe das Ingress-Panel und versuche es erneut.",it:"Impossibile caricare la cronologia. Controlla il pannello Ingress e riprova.",pt:"Não foi possível carregar o histórico. Verifica o painel Ingress e tenta novamente.",nl:"Historie kon niet laden. Controleer het Ingress-paneel en probeer opnieuw."},
+ unavailable:{es:"Historial no disponible sin panel Ingress de la impresora.",en:"History is unavailable without a printer Ingress panel.",fr:"Historique indisponible sans panneau Ingress de l’imprimante.",de:"Verlauf ohne Ingress-Panel des Druckers nicht verfügbar.",it:"Cronologia non disponibile senza pannello Ingress della stampante.",pt:"Histórico indisponível sem painel Ingress da impressora.",nl:"Historie niet beschikbaar zonder Ingress-paneel van de printer."},
+ empty:{es:"Sin resultados",en:"No results",fr:"Aucun résultat",de:"Keine Ergebnisse",it:"Nessun risultato",pt:"Sem resultados",nl:"Geen resultaten"},
+ completed:{es:"Completado",en:"Completed",fr:"Terminé",de:"Abgeschlossen",it:"Completato",pt:"Concluído",nl:"Voltooid"},
+ cancelled:{es:"Cancelado",en:"Cancelled",fr:"Annulé",de:"Abgebrochen",it:"Annullato",pt:"Cancelado",nl:"Geannuleerd"},
+ errorStatus:{es:"Error",en:"Error",fr:"Erreur",de:"Fehler",it:"Errore",pt:"Erro",nl:"Fout"},
+ layers:{es:"capas",en:"layers",fr:"couches",de:"Schichten",it:"strati",pt:"camadas",nl:"lagen"},
+ reprint:{es:"Imprimir de nuevo",en:"Print again",fr:"Réimprimer",de:"Erneut drucken",it:"Stampa di nuovo",pt:"Imprimir novamente",nl:"Opnieuw printen"},
+ adminOnly:{es:"Solo un administrador puede volver a imprimir.",en:"Only an administrator can print again.",fr:"Seul un administrateur peut réimprimer.",de:"Nur ein Administrator kann erneut drucken.",it:"Solo un amministratore può stampare di nuovo.",pt:"Só um administrador pode imprimir novamente.",nl:"Alleen een beheerder kan opnieuw printen."},
+ notReady:{es:"La impresora no está lista para imprimir.",en:"The printer is not ready to print.",fr:"L’imprimante n’est pas prête à imprimer.",de:"Der Drucker ist nicht druckbereit.",it:"La stampante non è pronta a stampare.",pt:"A impressora não está pronta para imprimir.",nl:"De printer is niet klaar om te printen."},
+ missing:{es:"El archivo ya no existe en la impresora.",en:"The file no longer exists on the printer.",fr:"Le fichier n’existe plus sur l’imprimante.",de:"Die Datei existiert nicht mehr auf dem Drucker.",it:"Il file non esiste più sulla stampante.",pt:"O ficheiro já não existe na impressora.",nl:"Het bestand bestaat niet meer op de printer."},
+ confirm:{es:"¿Imprimir de nuevo «{name}»? Confirma solo si la cama está despejada y la placa está libre.",en:"Print “{name}” again? Confirm only if the bed is clear and the plate is free.",fr:"Réimprimer « {name} » ? Confirme seulement si le plateau est dégagé et libre.",de:"„{name}“ erneut drucken? Nur bestätigen, wenn das Druckbett frei und leer ist.",it:"Stampare di nuovo «{name}»? Conferma solo se il piano è libero e sgombro.",pt:"Imprimir novamente «{name}»? Confirma apenas se a mesa estiver livre e desimpedida.",nl:"“{name}” opnieuw printen? Bevestig alleen als het bed vrij en leeg is."},
+ started:{es:"Impresión enviada a la impresora.",en:"Print sent to the printer.",fr:"Impression envoyée à l’imprimante.",de:"Druck an den Drucker gesendet.",it:"Stampa inviata alla stampante.",pt:"Impressão enviada para a impressora.",nl:"Print naar de printer gestuurd."},
+ startError:{es:"No se pudo iniciar la impresión. Revisa la impresora y el panel Ingress.",en:"The print could not start. Check the printer and Ingress panel.",fr:"Impossible de démarrer l’impression. Vérifie l’imprimante et le panneau Ingress.",de:"Druck konnte nicht starten. Prüfe Drucker und Ingress-Panel.",it:"Impossibile avviare la stampa. Controlla stampante e pannello Ingress.",pt:"Não foi possível iniciar a impressão. Verifica a impressora e o painel Ingress.",nl:"Print kon niet starten. Controleer printer en Ingress-paneel."},
+ required:{es:"Necesita",en:"Needs",fr:"Requiert",de:"Benötigt",it:"Richiede",pt:"Precisa",nl:"Nodig"},
+ current:{es:"Ahora",en:"Now",fr:"Actuel",de:"Aktuell",it:"Ora",pt:"Agora",nl:"Nu"},
+ mismatch:{es:"Revisa el filamento: material, color o gramos pueden no coincidir.",en:"Check the filament: material, colour or grams may not match.",fr:"Vérifie le filament : matière, couleur ou grammes peuvent différer.",de:"Filament prüfen: Material, Farbe oder Gramm können abweichen.",it:"Controlla il filamento: materiale, colore o grammi possono non corrispondere.",pt:"Verifica o filamento: material, cor ou gramas podem não coincidir.",nl:"Controleer het filament: materiaal, kleur of gram kan afwijken."},
+ refresh:{es:"Actualizar",en:"Refresh",fr:"Actualiser",de:"Aktualisieren",it:"Aggiorna",pt:"Atualizar",nl:"Vernieuwen"},
+ close:{es:"Cerrar",en:"Close",fr:"Fermer",de:"Schließen",it:"Chiudi",pt:"Fechar",nl:"Sluiten"}
+};
+function snapmakerHistoryText(key,lang){const e=SNAPMAKER_HISTORY_I18N[key]||{};return e[lang]||e.en||e.es||key;}
+
 function snapmakerUidTokens(value){
   if(Array.isArray(value)&&value.length&&value.every(v=>Number.isInteger(Number(v))&&Number(v)>=0&&Number(v)<=255))
     return [value.map(v=>Number(v).toString(16).padStart(2,"0")).join("").toUpperCase()];
@@ -1046,6 +1079,327 @@ class SnapmakerU1Card extends HTMLElement {
     }
     if(!guiCameraUrl)return "";
     return `<div class="gui-screen"><img src="${this.esc(guiCameraUrl)}" alt="Snapmaker U1 GUI" loading="lazy" style="display:block;width:100%;height:auto;max-height:400px;object-fit:contain;margin-top:10px;border-radius:8px"></div>`;
+  }
+
+  // History/files/reprint (beta.9). The hass_ingress panel root
+  // proxies Moonraker itself, so history, files, metadata and
+  // thumbnails are same-origin fetches and no printer address or
+  // token is rendered. Reprint is the only write: admin only,
+  // printer ready, file re-checked, explicit clear-bed confirm.
+  historyEnabled(){
+    return this.config?.show_history!==false&&this.ingressTouchEnabled()&&Boolean(this.touchScreenUrl());
+  }
+  historyBaseUrl(){
+    const url=this.touchScreenUrl();
+    if(!url)return "";
+    return url.replace(/\/screen\/?$/,"/").replace(/\/?$/,"/");
+  }
+  historyUrl(path){const b=this.historyBaseUrl();return b?b+String(path).replace(/^\//,""):"";}
+  async fetchIngress(url,options={},retried=false){
+    if(this.ingressKind(url)==="ingress")this.clearLegacyHaIngressTokenCookie();
+    const response=await fetch(this.haIngressFetchUrl(url),{credentials:"same-origin",cache:"no-store",...options});
+    const type=String(response.headers?.get?.("content-type")||"");
+    const redirectedToPanel=response.redirected&&!/\/(?:server|printer)\//.test(new URL(response.url).pathname);
+    if((response.status===401||response.status===403||redirectedToPanel||type.includes("text/html"))&&!retried){
+      await this.ensureControlScreenSession(url);
+      return this.fetchIngress(url,options,true);
+    }
+    return response;
+  }
+  async fetchIngressJson(path){
+    const url=this.historyUrl(path);
+    if(!url)throw new Error("history ingress missing");
+    await this.ensureControlScreenSession(url);
+    const response=await this.fetchIngress(url);
+    if(!response.ok)throw new Error("history HTTP "+response.status);
+    const data=await response.json();
+    return data?.result??data;
+  }
+  historyArray(value){
+    if(Array.isArray(value))return value;
+    return String(value??"").split(/[;,]/).map(v=>v.trim()).filter(Boolean);
+  }
+  historyMetadata(raw={}){
+    const weights=this.historyArray(raw.filament_weights).map(Number);
+    const totalWeight=Number(raw.filament_weight_total);
+    const grams=weights.some(v=>Number.isFinite(v)&&v>0)?weights.reduce((a,v)=>a+(Number.isFinite(v)?v:0),0)
+      :Number.isFinite(totalWeight)&&totalWeight>0?totalWeight:null;
+    const thumbs=Array.isArray(raw.thumbnails)?raw.thumbnails:[];
+    const thumb=[...thumbs].sort((a,b)=>(Number(a.width)||0)-(Number(b.width)||0))
+      .find(t=>Number(t.width)>=48&&t.relative_path)||thumbs.find(t=>t.relative_path);
+    return {
+      duration:Number(raw.estimated_time)||null,
+      layers:Number(raw.layer_count)||null,
+      grams,weights,
+      colors:this.historyArray(raw.filament_colors).map(v=>snapmakerSpoolColour(v)||"#808080"),
+      materials:this.historyArray(raw.filament_type||raw.filament_name),
+      thumbPath:thumb?.relative_path||"",
+      size:Number(raw.size)||null,
+      modified:Number(raw.modified)||null
+    };
+  }
+  normalizeHistoryJob(job){
+    const meta=this.historyMetadata(job?.metadata||{});
+    return {kind:"recent",filename:String(job?.filename||""),exists:job?.exists!==false,
+      status:String(job?.status||"").toLowerCase(),
+      date:Number(job?.end_time||job?.start_time)||null,
+      duration:Number(job?.print_duration||job?.total_duration)||meta.duration,
+      ...meta};
+  }
+  normalizeHistoryFile(file){
+    return {kind:"file",filename:String(file?.path||file?.filename||""),exists:true,status:"",
+      date:Number(file?.modified)||null,duration:null,layers:null,grams:null,weights:[],
+      colors:[],materials:[],thumbPath:"",size:Number(file?.size)||null,
+      modified:Number(file?.modified)||null,metadataLoaded:false};
+  }
+  async loadHistoryData(force=false){
+    if(this._historyLoading)return this._historyLoading;
+    if(this._historyData&&!force)return this._historyData;
+    this._historyLoading=(async()=>{
+      const [history,files]=await Promise.all([
+        this.fetchIngressJson("server/history/list?limit=100&order=desc"),
+        this.fetchIngressJson("server/files/list?root=gcodes")
+      ]);
+      const jobs=Array.isArray(history?.jobs)?history.jobs:Array.isArray(history)?history:[];
+      const fileList=Array.isArray(files)?files:[];
+      this._historyData={
+        recent:jobs.map(job=>this.normalizeHistoryJob(job)).filter(item=>item.filename),
+        files:fileList.map(file=>this.normalizeHistoryFile(file)).filter(item=>item.filename)
+          .sort((a,b)=>(b.date||0)-(a.date||0))
+      };
+      this._historyError="";
+      return this._historyData;
+    })();
+    try{return await this._historyLoading;}
+    catch(error){this._historyError=String(error?.message||error);throw error;}
+    finally{this._historyLoading=null;}
+  }
+  async enrichHistoryFiles(items){
+    const pending=items.filter(item=>item.kind==="file"&&!item.metadataLoaded).slice(0,24);
+    await Promise.all(pending.map(async item=>{
+      try{
+        const raw=await this.fetchIngressJson("server/files/metadata?filename="+encodeURIComponent(item.filename));
+        Object.assign(item,this.historyMetadata(raw),{metadataLoaded:true,exists:true});
+      }catch(error){item.metadataLoaded=true;item.exists=false;}
+    }));
+    return pending.length;
+  }
+  historyThumbUrl(item){
+    if(!item?.thumbPath)return "";
+    const dir=item.filename.includes("/")?item.filename.slice(0,item.filename.lastIndexOf("/")+1):"";
+    const path=(dir+item.thumbPath).split("/").map(encodeURIComponent).join("/");
+    return this.historyUrl("server/files/gcodes/"+path);
+  }
+  historyFormatDuration(seconds){
+    const n=Number(seconds);if(!Number.isFinite(n)||n<=0)return "";
+    const minutes=Math.round(n/60);
+    return minutes>=60?Math.floor(minutes/60)+" h "+String(minutes%60).padStart(2,"0")+" min":minutes+" min";
+  }
+  historyFormatDate(seconds,lang){
+    const n=Number(seconds);if(!Number.isFinite(n)||n<=0)return "";
+    return new Intl.DateTimeFormat(snapmakerLocale(lang),{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(n*1000));
+  }
+  historyStatusText(status,lang){
+    if(status==="completed")return snapmakerHistoryText("completed",lang);
+    if(status==="cancelled"||status==="canceled")return snapmakerHistoryText("cancelled",lang);
+    if(status)return snapmakerHistoryText("errorStatus",lang);
+    return "";
+  }
+  historyFilteredItems(){
+    const tab=this._historyTab==="files"?"files":"recent";
+    const query=String(this._historySearch||"").trim().toLowerCase();
+    return (this._historyData?.[tab]||[]).filter(item=>!query||item.filename.toLowerCase().includes(query));
+  }
+  historyItemHtml(item,index,lang){
+    const name=item.filename.split("/").pop();
+    const meta=[this.historyFormatDate(item.date,lang),this.historyStatusText(item.status,lang),
+      this.historyFormatDuration(item.duration),
+      item.grams!==null&&item.grams!==undefined?Math.round(item.grams)+" g":""]
+      .filter(Boolean).join(" · ");
+    const dots=[0,1,2,3].map(i=>{
+      const needed=Number(item.weights?.[i]);
+      if(!Number.isFinite(needed)||needed<=0)return "";
+      return `<span class="history-dot" style="--filament:${this.esc(item.colors?.[i]||"#808080")}" title="${i+1}: ${Math.round(needed)} g"></span>`;
+    }).join("");
+    const thumb=this.historyThumbUrl(item);
+    return `<button type="button" class="history-item ${this._historySelected===item.filename?"selected":""}" data-history-index="${index}">
+      <span class="history-thumb">${thumb?`<img data-history-thumb="${this.esc(thumb)}" alt="" loading="lazy" hidden>`:""}<span class="history-thumb-fallback">▦</span></span>
+      <span class="history-item-main"><b>${this.esc(name)}</b><small>${this.esc(meta)}</small></span>
+      <span class="history-dots">${dots}</span></button>`;
+  }
+  historyDetailHtml(item,lang){
+    if(!item)return "";
+    const name=item.filename.split("/").pop();
+    const context=this._historyContext||{};
+    const rows=[0,1,2,3].map(i=>{
+      const needed=Number(item.weights?.[i]);
+      if(!Number.isFinite(needed)||needed<=0)return "";
+      const current=context.spoolData?.[i]||{};
+      const currentGrams=Number(current.weight);
+      const material=item.materials?.[i]||item.materials?.[0]||"";
+      const currentText=current.empty?"—":[current.material||"",Number.isFinite(currentGrams)&&current.weight!==""?Math.round(currentGrams)+" g":""].filter(Boolean).join(" · ")||"—";
+      const mismatch=current.empty||(material&&current.material&&
+        String(material).split(/\s+/)[0].toUpperCase()!==String(current.material).split(/\s+/)[0].toUpperCase())||
+        (Number.isFinite(currentGrams)&&current.weight!==""&&currentGrams<needed);
+      return `<div class="history-filament ${mismatch?"warn":""}"><span class="history-dot" style="--filament:${this.esc(item.colors?.[i]||"#808080")}"></span><b>${i+1}</b><span>${this.esc(snapmakerHistoryText("required",lang))}: ${this.esc(material)} ${Math.round(needed)} g</span><span>${this.esc(snapmakerHistoryText("current",lang))}: ${this.esc(currentText)}</span></div>`;
+    }).join("");
+    const guard=this.historyPrintGuard(item);
+    const facts=[this.historyFormatDuration(item.duration),
+      item.layers?item.layers+" "+snapmakerHistoryText("layers",lang):"",
+      item.grams!==null&&item.grams!==undefined?Math.round(item.grams)+" g":""].filter(Boolean).join(" · ");
+    return `<div class="history-detail">
+      <div class="history-detail-head"><div><b>${this.esc(name)}</b><small>${this.esc(facts)}</small></div>
+      <button type="button" data-history-close aria-label="${this.esc(snapmakerHistoryText("close",lang))}">✕</button></div>
+      ${rows?`<div class="history-filaments">${rows}</div>`:""}
+      ${rows.includes("warn")?`<p class="history-warn">${this.esc(snapmakerHistoryText("mismatch",lang))}</p>`:""}
+      ${guard.reason?`<p class="history-note">${this.esc(guard.reason)}</p>`:""}
+      <button type="button" class="history-reprint" data-history-reprint ${guard.ok?"":"disabled"}>
+        <ha-icon icon="mdi:printer-3d"></ha-icon><span>${this.esc(snapmakerHistoryText("reprint",lang))}</span></button>
+    </div>`;
+  }
+  historyListHtml(lang){
+    if(this._historyError)return `<p class="history-note">${this.esc(snapmakerHistoryText("error",lang))}</p>`;
+    if(!this._historyData)return `<p class="history-note">${this.esc(snapmakerHistoryText("loading",lang))}</p>`;
+    const items=this.historyFilteredItems().slice(0,60);
+    if(!items.length)return `<p class="history-note">${this.esc(snapmakerHistoryText("empty",lang))}</p>`;
+    return items.map((item,index)=>this.historyItemHtml(item,index,lang)).join("");
+  }
+  historyHtml(lang,context){
+    this._historyContext=context;
+    if(!this.historyEnabled()){
+      return this.config?.show_history===false?"":`<div class="history-panel"><p class="history-note">${this.esc(snapmakerHistoryText("unavailable",lang))}</p></div>`;
+    }
+    const tab=this._historyTab==="files"?"files":"recent";
+    const selected=this.historyFilteredItems().find(item=>item.filename===this._historySelected)||null;
+    return `<div class="history-panel">
+      <div class="history-toolbar">
+        <div class="history-tabs" role="tablist">
+          <button type="button" data-history-tab="recent" class="${tab==="recent"?"active":""}" aria-selected="${tab==="recent"}">${this.esc(snapmakerHistoryText("recent",lang))}</button>
+          <button type="button" data-history-tab="files" class="${tab==="files"?"active":""}" aria-selected="${tab==="files"}">${this.esc(snapmakerHistoryText("files",lang))}</button>
+        </div>
+        <input type="search" data-history-search value="${this.esc(this._historySearch||"")}" placeholder="${this.esc(snapmakerHistoryText("search",lang))}" aria-label="${this.esc(snapmakerHistoryText("search",lang))}">
+        <button type="button" data-history-refresh title="${this.esc(snapmakerHistoryText("refresh",lang))}" aria-label="${this.esc(snapmakerHistoryText("refresh",lang))}"><ha-icon icon="mdi:refresh"></ha-icon></button>
+      </div>
+      <div class="history-list" data-history-list>${this.historyListHtml(lang)}</div>
+      <div data-history-detail>${this.historyDetailHtml(selected,lang)}</div>
+    </div>`;
+  }
+  historyPrintGuard(item,lang=this._historyLang||"es"){
+    if(!item?.filename||item.exists===false)return {ok:false,reason:snapmakerHistoryText("missing",lang)};
+    if(!this.controlScreenIsAdmin())return {ok:false,reason:snapmakerHistoryText("adminOnly",lang)};
+    const c=this.config||{};
+    const printer=String(this.read(c.printer_state)||"").toLowerCase();
+    const state=String(this.read(c.print_state)||"").toLowerCase();
+    const powerEntity=this.resolvePowerSwitchEntity();
+    const power=powerEntity?this._hass?.states?.[powerEntity]?.state:"";
+    const ready=printer==="ready"&&["standby","complete","cancelled","canceled",""].includes(state)&&power!=="off";
+    return ready?{ok:true,reason:""}:{ok:false,reason:snapmakerHistoryText("notReady",lang)};
+  }
+  async reprintHistoryItem(item,lang){
+    const guard=this.historyPrintGuard(item,lang);
+    if(!guard.ok){window.alert(guard.reason);return false;}
+    // Re-check the file still exists; a stale history row must
+    // never start a print for a deleted file.
+    try{
+      await this.fetchIngressJson("server/files/metadata?filename="+encodeURIComponent(item.filename));
+    }catch(error){window.alert(snapmakerHistoryText("missing",lang));return false;}
+    const name=item.filename.split("/").pop();
+    if(!window.confirm(snapmakerHistoryText("confirm",lang).replace("{name}",name)))return false;
+    const freshGuard=this.historyPrintGuard(item,lang);
+    if(!freshGuard.ok){window.alert(freshGuard.reason);return false;}
+    const url=this.historyUrl("printer/print/start?filename="+encodeURIComponent(item.filename));
+    try{
+      await this.ensureControlScreenSession(url);
+      const response=await this.fetchIngress(url,{method:"POST"});
+      if(!response.ok)throw new Error("print start HTTP "+response.status);
+      window.alert(snapmakerHistoryText("started",lang));
+      return true;
+    }catch(error){
+      console.error("Snapmaker U1 reprint failed",error?.message||error);
+      window.alert(snapmakerHistoryText("startError",lang));
+      return false;
+    }
+  }
+  async loadHistoryThumbs(root){
+    if(!this._historyThumbCache)this._historyThumbCache=new Map();
+    for(const img of root.querySelectorAll("[data-history-thumb]")){
+      const url=img.dataset.historyThumb;
+      if(this._historyThumbCache.has(url)){img.src=this._historyThumbCache.get(url);img.hidden=false;continue;}
+      try{
+        await this.ensureControlScreenSession(url);
+        const response=await this.fetchIngress(url);
+        if(!response.ok)continue;
+        const blob=await response.blob();
+        if(!blob?.size)continue;
+        const objectUrl=URL.createObjectURL(blob);
+        this._historyThumbCache.set(url,objectUrl);
+        img.src=objectUrl;img.hidden=false;
+      }catch(error){}
+    }
+  }
+  bindHistory(lang){
+    const root=this.shadowRoot;if(!root?.querySelector)return;
+    const panel=root.querySelector(".history-panel");
+    if(!panel||!this.historyEnabled())return;
+    this._historyLang=lang;
+    const section=panel.closest?.(".u1-block");
+    if(section?.classList?.contains("collapsed")||this.preview)return;
+    const refreshList=async()=>{
+      const list=root.querySelector("[data-history-list]");
+      if(list)list.innerHTML=this.historyListHtml(lang);
+      const items=this.historyFilteredItems().slice(0,60);
+      list?.querySelectorAll("[data-history-index]").forEach(button=>{
+        button.addEventListener("click",()=>{
+          const item=items[Number(button.dataset.historyIndex)];
+          this._historySelected=item?.filename||"";
+          const detail=root.querySelector("[data-history-detail]");
+          if(detail)detail.innerHTML=this.historyDetailHtml(item,lang);
+          this.bindHistoryDetail(lang,item);
+          list.querySelectorAll(".history-item").forEach(el=>el.classList.toggle("selected",el===button));
+        });
+      });
+      this.loadHistoryThumbs(panel);
+      if(this._historyTab==="files"&&await this.enrichHistoryFiles(items)){
+        const listNow=root.querySelector("[data-history-list]");
+        if(listNow&&listNow.innerHTML!==this.historyListHtml(lang))refreshList();
+      }
+    };
+    panel.querySelectorAll("[data-history-tab]").forEach(button=>{
+      button.addEventListener("click",()=>{
+        this._historyTab=button.dataset.historyTab;this._historySelected="";
+        panel.querySelectorAll("[data-history-tab]").forEach(el=>{
+          el.classList.toggle("active",el===button);el.setAttribute("aria-selected",String(el===button));
+        });
+        const detail=root.querySelector("[data-history-detail]");if(detail)detail.innerHTML="";
+        refreshList();
+      });
+    });
+    const search=panel.querySelector("[data-history-search]");
+    search?.addEventListener("input",()=>{this._historySearch=search.value;refreshList();});
+    panel.querySelector("[data-history-refresh]")?.addEventListener("click",async()=>{
+      this._historyData=null;this._historyError="";refreshList();
+      try{await this.loadHistoryData(true);}catch(error){}
+      refreshList();
+    });
+    const selected=this.historyFilteredItems().find(item=>item.filename===this._historySelected)||null;
+    this.bindHistoryDetail(lang,selected);
+    if(!this._historyData&&!this._historyLoading){
+      this.loadHistoryData().then(()=>refreshList()).catch(()=>refreshList());
+    }else refreshList();
+  }
+  bindHistoryDetail(lang,item){
+    const root=this.shadowRoot;if(!root?.querySelector)return;
+    root.querySelector("[data-history-close]")?.addEventListener("click",()=>{
+      this._historySelected="";
+      const detail=root.querySelector("[data-history-detail]");if(detail)detail.innerHTML="";
+      root.querySelectorAll(".history-item.selected").forEach(el=>el.classList.remove("selected"));
+    });
+    root.querySelector("[data-history-reprint]")?.addEventListener("click",async event=>{
+      if(event.currentTarget.disabled||this._historyPrintPending)return;
+      this._historyPrintPending=true;event.currentTarget.disabled=true;
+      try{await this.reprintHistoryItem(item,lang);}
+      finally{this._historyPrintPending=false;}
+    });
   }
   touchScreenActive(hass){
     // Snapshot polling survives re-renders (blob URL and timers
@@ -2147,6 +2501,7 @@ ${heads}
     const bedHtml=bedStopped&&bedEnabled&&bedCheckScript?`<div class="bed-detection bed-${bedState}">${bedSure?`<span class="bed-dot" aria-hidden="true"></span><b>${snapmakerText("Bandeja",lang,"Bed")}:</b> ${bedState==="object"?snapmakerText("Objeto en la bandeja",lang,"Object on the bed"):snapmakerText("Bandeja vacía",lang,"Bed empty")}`:""}<button type="button" class="bed-check-button" data-bed-check-script="${this.esc(bedCheckScript)}" data-bed-inspection-camera="${this.esc(bedInspectionCamera)}" ${bedChecking?"disabled":""}>${bedChecking?snapmakerText("Comprobando…",lang,"Checking…"):snapmakerText("Comprobar bandeja",lang,"Check bed")}</button>${bedSure&&bedDetail&&bedDetail!=="unknown"&&bedDetail!=="unavailable"?`<small>${this.esc(bedDetail)}${bedChecked&&bedChecked!=="unknown"&&bedChecked!=="unavailable"?" · "+this.esc(bedChecked):""}</small>`:""}</div>`:"";
     const cameraHtml=c.show_camera!==false&&liveCameras.some(cam=>cam.available)?`<div class="camera-panel"><div class="camera-grid${liveCameras.length>1?" multi":""}">${liveCameras.map(cam=>cam.available?`<figure class="camera-tile"><div class="native-camera-host" data-camera-entity="${this.esc(cam.entity)}" data-camera-name="${this.esc(cam.name)}"></div>${liveCameras.length>1?`<figcaption>${this.esc(cam.name)}</figcaption>`:""}</figure>`:`<figure class="camera-tile camera-unavailable"><div class="camera-unavailable-box"><span>${this.esc(cam.name)}</span><small>${this.esc(snapmakerV020Text("cameraUnavailable",lang))}</small></div></figure>`).join("")}</div></div>`:"";
     const guiHtml=powerState==="on"||(this.ingressTouchEnabled()&&this.touchScreenUrl())?this.touchScreenHtml(lang,powerState,powerState==="on"?guiCameraUrl:""):"";
+    const historyHtml=this.historyHtml(lang,{printing,paused,offline,powerState,spoolData});
     const inventoryHtml=showInventory&&inventory.length?`<div class="inventory"><div class="inventory-count"><span>${inventory.length} bobinas</span></div><div class="inventory-grid">${inventory.map(item=>`<div class="inventory-item"><span class="inventory-reel" style="--filament:${item.color}"></span><div class="inventory-info"><b>${this.esc(item.name)}</b><small>${this.esc(item.vendor)}</small><strong>${Math.round(item.grams)} g</strong></div></div>`).join("")}</div></div>`:"";
     this.shadowRoot.innerHTML=`<style>
       :host{display:block;color:#edf5ff;font-family:system-ui,sans-serif}
@@ -2154,7 +2509,29 @@ ${heads}
       /* Powered-off minimalist view: keep only the power control, printer image and Spoolman inventory. */
       ha-card.power-off:not(.editor-preview) .top>:not(.power-toggle){display:none!important}
       ha-card.power-off:not(.editor-preview) .top{justify-content:flex-start}
-      ha-card.power-off:not(.editor-preview) .progress-top,ha-card.power-off:not(.editor-preview) .metrics,ha-card.power-off:not(.editor-preview) .job,ha-card.power-off:not(.editor-preview) .filament,ha-card.power-off:not(.editor-preview) .warnings,ha-card.power-off:not(.editor-preview) .electricity,ha-card.power-off:not(.editor-preview) .controls,ha-card.power-off:not(.editor-preview) .preview,ha-card.power-off:not(.editor-preview) .gui-screen,ha-card.power-off:not(.editor-preview) .led-control{display:none!important}
+      ha-card.power-off:not(.editor-preview) .progress-top,ha-card.power-off:not(.editor-preview) .metrics,ha-card.power-off:not(.editor-preview) .job,ha-card.power-off:not(.editor-preview) .filament,ha-card.power-off:not(.editor-preview) .warnings,ha-card.power-off:not(.editor-preview) .electricity,ha-card.power-off:not(.editor-preview) .controls,ha-card.power-off:not(.editor-preview) .preview,ha-card.power-off:not(.editor-preview) .gui-screen,ha-card.power-off:not(.editor-preview) .led-control,ha-card.power-off:not(.editor-preview) .history-panel{display:none!important}
+
+      .history-panel{margin-top:14px}.history-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+      .history-tabs{display:flex;gap:4px}.history-tabs button,.history-toolbar>button{border:1px solid #334a5b;background:#122636;color:#d7e8f3;border-radius:999px;padding:7px 12px;cursor:pointer;font:inherit}
+      .history-tabs button.active{background:#00a6d6;color:#04131d;border-color:#00a6d6;font-weight:700}
+      .history-toolbar input{flex:1 1 180px;min-width:0;border:1px solid #334a5b;background:#0c1a27;color:#edf5ff;border-radius:999px;padding:8px 12px;font:inherit}
+      .history-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px;margin-top:12px;max-height:520px;overflow:auto;padding-right:2px}
+      .history-item{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid #334a5b;background:#122636;color:#edf5ff;border-radius:12px;padding:9px;cursor:pointer;font:inherit;min-width:0}
+      .history-item.selected{border-color:#00a6d6;box-shadow:0 0 0 1px #00a6d6 inset}
+      .history-thumb{position:relative;width:54px;height:54px;flex:none;border-radius:9px;background:#08131e;display:grid;place-items:center;overflow:hidden;color:#91afc1}
+      .history-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+      .history-item-main{display:flex;flex-direction:column;min-width:0;flex:1}.history-item-main b{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .history-item-main small{font-size:11px;color:#9cb2c2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .history-dots{display:flex;gap:4px;flex:none}.history-dot{width:11px;height:11px;border-radius:50%;background:var(--filament);border:1px solid #ffffff55;box-shadow:0 0 0 1px #0006}
+      .history-detail{margin-top:12px;border:1px solid #334a5b;border-radius:12px;padding:12px;background:#0c1a27}
+      .history-detail-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.history-detail-head div{display:flex;flex-direction:column;min-width:0}
+      .history-detail-head b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.history-detail-head small{color:#9cb2c2}
+      .history-detail-head button{border:0;background:transparent;color:#d7e8f3;cursor:pointer;font-size:16px}
+      .history-filaments{display:grid;gap:7px;margin-top:10px}.history-filament{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px}
+      .history-filament.warn{color:#ffc88a}.history-warn{color:#ffc88a;font-size:12px}.history-note{color:#9cb2c2;font-size:12px}
+      .history-reprint{display:inline-flex;gap:8px;align-items:center;border:0;border-radius:999px;padding:9px 14px;background:#00a6d6;color:#04131d;font:inherit;font-weight:700;cursor:pointer}
+      .history-reprint:disabled{opacity:.45;cursor:not-allowed}
+      @media(max-width:550px){.history-list{grid-template-columns:1fr}.history-toolbar input{flex-basis:100%;order:3}}
       .inventory{margin-top:16px;border:1px solid #334a5b;border-radius:12px;padding:10px 12px;background:#0c1a27}.inventory-count{display:flex;justify-content:flex-end;margin-bottom:6px}.inventory-count span{color:#91afc1;font-size:11px}.inventory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px;margin-top:12px}.inventory-item{display:flex;align-items:center;gap:10px;padding:9px;background:#172a3a;border-radius:10px;min-width:0}.inventory-reel{width:34px;height:34px;flex:none;border-radius:50%;background:radial-gradient(circle at center,#152535 0 20%,#7c8790 22% 29%,var(--filament) 31% 70%,#647584 72% 78%,#1b2b38 80%);box-shadow:0 2px 8px #0007}.inventory-info{display:flex;flex-direction:column;min-width:0;gap:2px}.inventory-info b{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inventory-info small{font-size:10px;color:#9cb2c2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inventory-info strong{font-size:11px;color:#d7e8f3}
       .electricity{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:11px}.electricity-usage,.electricity-costs{display:flex;flex-wrap:wrap;gap:8px;width:100%}.electricity-costs span{flex:1 1 80px;min-width:0}@media(max-width:550px){.electricity-costs{flex-wrap:nowrap;gap:5px}.electricity-costs span{font-size:10px;padding:7px 5px;white-space:nowrap;text-align:center}}.electricity span{background:#162c3e;border:1px solid #33495c;border-radius:8px;padding:8px}.chart-toggle-row{margin-top:9px}.chart-visibility-toggle{padding:7px 11px;background:var(--u1-tile,#172a3a);border:1px solid var(--u1-line,#33495c);color:var(--u1-text,#edf5ff);border-radius:8px;font:inherit;font-size:11px;cursor:pointer}.chart-visibility-toggle:focus-visible{outline:2px solid var(--u1-accent,#65c9ff);outline-offset:2px}.filament-check{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:11px}.filament-check span{padding:6px 8px;border-radius:7px;background:#193b30}.filament-check .low{background:#603223;color:#ffe3bf}.compact{padding:11px!important}.compact .top{margin-bottom:2px}.compact .title{font-size:14px;letter-spacing:.055em}.compact .status{font-size:11px}.compact .metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:3px}.compact .metric{padding:5px 4px;border-radius:7px}.compact .metric label{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.compact .metric b{font-size:11px;white-space:nowrap}.compact .electricity{gap:4px;margin-top:5px;font-size:10px}.compact .electricity span{padding:5px}.compact .printer-controls{gap:4px;margin-top:6px}.compact .printer-action{padding:6px 2px;font-size:10px;gap:2px;border-radius:7px}.compact .printer-action span{font-size:16px}.compact .preview-panel,.compact .camera-panel,.compact .inventory{margin-top:5px;padding:7px;border-radius:8px}.compact .filament-check{margin-top:4px;gap:4px}.compact .bar{margin-top:7px}.compact .foot{font-size:10px}.compact .inventory[open]{padding:8px}@media(max-width:350px){.compact .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
       .preview-panel{margin-top:10px;border:1px solid #344b5e;border-radius:10px;padding:10px;background:#102131}.preview-panel summary{cursor:pointer;font-size:12px;font-weight:650}.preview-body{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px;color:#b5c7d8;font-size:12px}.preview-body img{width:100%;max-height:260px;object-fit:contain;border-radius:8px;background:#06121b}.preview-body strong{max-width:100%;overflow-wrap:anywhere}.preview-body small{color:#a7bece}.printer-warnings{margin-top:10px;padding:10px;border:1px solid #d48b50;border-radius:10px;background:#4b2b20;color:#ffe1c1;font-size:12px}.job-summary{display:flex;align-items:center;gap:10px;margin-top:10px;padding:9px;border:1px solid #304658;border-radius:10px;background:#132536;min-width:0}.job-summary img{width:70px;height:70px;object-fit:contain;border-radius:7px;background:#081522}.job-summary>div{display:flex;flex-direction:column;gap:4px;min-width:0}.job-summary small,.job-summary span{font-size:11px;color:#a7bece}.job-summary strong{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.camera-panel{margin-top:10px;border:1px solid #344b5e;border-radius:10px;padding:10px;background:#102131}.camera-panel summary{cursor:pointer;font-size:12px;font-weight:650}.energy-charts{margin:10px 0;padding:12px;border:1px solid var(--divider-color,#344b5e);border-radius:12px;background:var(--secondary-background-color,#1d2935);color:var(--primary-text-color,#edf5ff)}.energy-charts summary{cursor:pointer;font-weight:650;color:var(--primary-text-color,#edf5ff)}.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}.chart-grid>div{min-width:0}.chart-grid small{display:block;color:var(--primary-text-color,#b5cbd9)}.chart-with-axis{display:flex;align-items:stretch;gap:4px;margin-top:4px}.chart-y-axis{display:flex;flex-direction:column;justify-content:space-between;flex:0 0 auto;font-size:9px;line-height:1.1;color:var(--secondary-text-color,#93a8b8);text-align:right;min-width:24px}.chart-grid svg{width:100%;min-width:0;flex:1;height:75px;display:block;background:var(--card-background-color,#071723);border-radius:6px}.chart-note{color:var(--secondary-text-color,#93a8b8);display:block;margin-top:8px}
@@ -2403,7 +2780,7 @@ ${heads}
       @media(max-width:380px){.photo-action-pill{font-size:9px;padding:2px 5px;gap:4px}.spool-action-spinner{width:8px;height:8px;border-width:1.5px}.photo-left .photo-action-pill{left:calc(100% + 6px)}.photo-right .photo-action-pill{right:calc(100% + 6px)}}
       @media(prefers-reduced-motion:reduce){.spool-action-spinner,.photo-action-process .photo-winding,.photo-action-process::after,.tool-action-process .spool-winding,.tool-action-process .spool-side::before{animation:none}.photo-action-process::after,.tool-action-process .spool-side::before{opacity:.9}}
 
-${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"?"compact":""} ${powerState==="off"?"power-off":""} ${editorPreview?"editor-preview":""}"><div class="top">${this.powerButtonVisible(powerEntity)?`<button class="power-toggle ${powerState==="on"?"on":""}" type="button" title="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" aria-label="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" ${!powerReady?"disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M5.6 5.6a9 9 0 1 0 12.8 0"/></svg></button>`:""}<div class="title-wrap">${c.title===undefined?`<div class="title">SNAPMAKER U1</div>`:String(c.title).trim()?`<div class="title">${this.esc(c.title)}</div>`:""}${firmwareHtml}</div>${updateAvailable?`<div class="update-notice" title="${snapmakerText("Actualización disponible",lang,"Update available")}">⬆ ${snapmakerText("Actualización disponible",lang,"Update available")}</div>`:""}<div class="status">${displayStatus}</div></div>${printerImageStyle==="classic"?classicHtml:photoHtml}${plateHtml}<div class="progress-top" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="bar"><div style="width:${progress}%"></div></div><div class="foot"><span>${(normalizedState==="standby"?"En espera":normalizedState==="ready"?"Disponible":statusMissing(state)?({es:"Conectando…",en:"Connecting…",fr:"Connexion…",de:"Verbindung wird hergestellt…",it:"Connessione in corso…",pt:"A ligar…",nl:"Verbinden…"}[lang]||"Connecting…"):this.esc(state))}</span><span>${progressValid?progress.toFixed(0)+"%":"—"}</span></div></div><div class="metrics" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="metric"><label>Capa</label><b>${layer} / ${total}</b></div><div class="metric"><label>Tiempo restante</label><b>${remaining}</b></div><div class="metric"><label>${snapmakerV020Text("adaptiveEta",lang)}</label><b>${adaptiveEtaText}</b></div><div class="metric"><label>Interior</label><b>${chamber}</b></div></div>${powerState==="off"?"":jobHtml+filamentHtml+warningsHtml+electricityHtml+chartsHtml+controlsHtml+previewHtml+cameraHtml+bedHtml}${guiHtml}${powerState!=="off"&&ledEntity?`<div class="led-control ${ledOn?"on":""}"><div class="led-header"><button class="led-toggle" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText(ledOn?"Apagar luz LED":"Encender luz LED",lang)}" title="${snapmakerText(ledOn?"Apagar":"Encender",lang)}">💡</button></div><input class="led-brightness" type="range" min="0" max="100" value="${ledBrightness}" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText("Brillo LED",lang,"LED brightness")}"></div>`:""}${inventoryHtml}</ha-card><dialog class="u1-media-dialog" aria-label="${snapmakerText("Ampliación de imagen",lang,"Image enlargement")}"><div class="u1-media-header"><strong class="u1-media-title"></strong><button class="u1-media-close" type="button" aria-label="${snapmakerText("Cerrar",lang,"Close")}">✕</button></div><div class="u1-media-content"></div></dialog>${Number.isInteger(this._spoolPropertiesTool)?this.spoolPropertiesHtml(this._spoolPropertiesTool,lang):""}`;
+${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"?"compact":""} ${powerState==="off"?"power-off":""} ${editorPreview?"editor-preview":""}"><div class="top">${this.powerButtonVisible(powerEntity)?`<button class="power-toggle ${powerState==="on"?"on":""}" type="button" title="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" aria-label="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" ${!powerReady?"disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M5.6 5.6a9 9 0 1 0 12.8 0"/></svg></button>`:""}<div class="title-wrap">${c.title===undefined?`<div class="title">SNAPMAKER U1</div>`:String(c.title).trim()?`<div class="title">${this.esc(c.title)}</div>`:""}${firmwareHtml}</div>${updateAvailable?`<div class="update-notice" title="${snapmakerText("Actualización disponible",lang,"Update available")}">⬆ ${snapmakerText("Actualización disponible",lang,"Update available")}</div>`:""}<div class="status">${displayStatus}</div></div>${printerImageStyle==="classic"?classicHtml:photoHtml}${plateHtml}<div class="progress-top" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="bar"><div style="width:${progress}%"></div></div><div class="foot"><span>${(normalizedState==="standby"?"En espera":normalizedState==="ready"?"Disponible":statusMissing(state)?({es:"Conectando…",en:"Connecting…",fr:"Connexion…",de:"Verbindung wird hergestellt…",it:"Connessione in corso…",pt:"A ligar…",nl:"Verbinden…"}[lang]||"Connecting…"):this.esc(state))}</span><span>${progressValid?progress.toFixed(0)+"%":"—"}</span></div></div><div class="metrics" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="metric"><label>Capa</label><b>${layer} / ${total}</b></div><div class="metric"><label>Tiempo restante</label><b>${remaining}</b></div><div class="metric"><label>${snapmakerV020Text("adaptiveEta",lang)}</label><b>${adaptiveEtaText}</b></div><div class="metric"><label>Interior</label><b>${chamber}</b></div></div>${powerState==="off"?"":jobHtml+filamentHtml+warningsHtml+electricityHtml+chartsHtml+controlsHtml+previewHtml+cameraHtml+bedHtml}${guiHtml}${powerState!=="off"&&ledEntity?`<div class="led-control ${ledOn?"on":""}"><div class="led-header"><button class="led-toggle" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText(ledOn?"Apagar luz LED":"Encender luz LED",lang)}" title="${snapmakerText(ledOn?"Apagar":"Encender",lang)}">💡</button></div><input class="led-brightness" type="range" min="0" max="100" value="${ledBrightness}" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText("Brillo LED",lang,"LED brightness")}"></div>`:""}${historyHtml}${inventoryHtml}</ha-card><dialog class="u1-media-dialog" aria-label="${snapmakerText("Ampliación de imagen",lang,"Image enlargement")}"><div class="u1-media-header"><strong class="u1-media-title"></strong><button class="u1-media-close" type="button" aria-label="${snapmakerText("Cerrar",lang,"Close")}">✕</button></div><div class="u1-media-content"></div></dialog>${Number.isInteger(this._spoolPropertiesTool)?this.spoolPropertiesHtml(this._spoolPropertiesTool,lang):""}`;
     // Move existing card nodes (never clone them) into clearly identified,
     // individually reorderable visual blocks before attaching their listeners.
     const cardSurface=this.shadowRoot.querySelector("ha-card");
@@ -2424,6 +2801,16 @@ ${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"
       if(!this._collapsedBlocks){
         try{const savedCollapsed=JSON.parse(localStorage.getItem(collapsedKey)||"null");this._collapsedBlocks=new Set(Array.isArray(savedCollapsed)?savedCollapsed:(Array.isArray(c.collapsed_blocks)?c.collapsed_blocks:[]));}
         catch(e){this._collapsedBlocks=new Set(Array.isArray(c.collapsed_blocks)?c.collapsed_blocks:[]);}
+        // Beta.9: History starts folded. The marker makes this a
+        // one-time default, so expanding it later is respected.
+        try{
+          const historyDefaultKey=collapsedKey+":history-default-v1";
+          if(!Array.isArray(c.collapsed_blocks)&&c.history_open_default!==true&&!localStorage.getItem(historyDefaultKey)){
+            this._collapsedBlocks.add("history");
+            localStorage.setItem(historyDefaultKey,"1");
+            localStorage.setItem(collapsedKey,JSON.stringify([...this._collapsedBlocks]));
+          }
+        }catch(e){if(c.history_open_default!==true)this._collapsedBlocks.add("history");}
       }
       for(const id of snapmakerBlockOrder(c.block_order)){
         const children=nodes.get(id);
@@ -2464,9 +2851,10 @@ ${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"
       }
       cardSurface.replaceChildren(...blockElements);
       // The editing preview is for layout only, never for printer actions.
-      if(editorPreview)cardSurface.querySelectorAll(".power-toggle,.printer-action,.spool-option-button,.led-toggle,.led-brightness,.bed-check-button,[data-control-arm]").forEach(control=>{control.disabled=true;});
+      if(editorPreview)cardSurface.querySelectorAll(".power-toggle,.printer-action,.spool-option-button,.led-toggle,.led-brightness,.bed-check-button,[data-control-arm],[data-history-reprint],[data-history-refresh]").forEach(control=>{control.disabled=true;});
       this._touchScreenOpen=Boolean(cardSurface.querySelector("[data-control-stage]")&&!editorPreview);
       this.bindControlScreen(lang);
+      this.bindHistory(lang);
       cardSurface.querySelectorAll("[data-screen-source]").forEach(button=>{
         button.addEventListener("click",()=>{this._screenSource=button.dataset.screenSource;this._touchScreenOpen=false;this.stopControlScreenPolling();this.disarmControlScreen();this.render();});
       });
@@ -3014,6 +3402,7 @@ const SNAPMAKER_BLOCK_DEFINITIONS=[
   {id:"camera",es:"Cámara en directo",en:"Live camera",fr:"Caméra en direct",de:"Live-Kamera",it:"Telecamera live",pt:"Câmara ao vivo",nl:"Live camera",selectors:[".camera-panel",".bed-detection"]},
   {id:"gui",es:"Pantalla de la impresora",en:"Printer screen",fr:"Écran de l'imprimante",de:"Druckerbildschirm",it:"Schermo stampante",pt:"Ecrã da impressora",nl:"Printerscherm",selectors:[".gui-screen"]},
   {id:"led",es:"Iluminación",en:"Lighting",fr:"Éclairage",de:"Beleuchtung",it:"Illuminazione",pt:"Iluminação",nl:"Verlichting",selectors:[".led-control"]},
+  {id:"history",es:"Historial",en:"History",fr:"Historique",de:"Verlauf",it:"Cronologia",pt:"Histórico",nl:"Historie",selectors:[".history-panel"]},
   {id:"inventory",es:"Inventario Spoolman",en:"Spoolman inventory",fr:"Inventaire Spoolman",de:"Spoolman-Bestand",it:"Inventario Spoolman",pt:"Inventário Spoolman",nl:"Spoolman-voorraad",selectors:[".inventory"]}
 ];
 function snapmakerBlockOrder(order){
@@ -3249,12 +3638,12 @@ class SnapmakerU1CardEditor extends HTMLElement {
     const syncPriceFields=()=>{extra.querySelector("[data-sensor-row]").hidden=mode.value!=="sensor";extra.querySelector("[data-fixed-row]").hidden=mode.value!=="fixed";};
     mode.addEventListener("change",()=>{this.change("electricity_price_mode",mode.value);syncPriceFields();});syncPriceFields();
     const rateInput=extra.querySelector("[data-rate]");rateInput.value=this._config.electricity_price??"";rateInput.addEventListener("change",()=>this.change("electricity_price",rateInput.value===""?null:Number(rateInput.value)));
-    for(const [key,label] of [["show_unload_buttons","Acciones de bobina al tocarla (cargar/descargar)"],["show_bed_detection","Mostrar detección de bandeja"],["show_controllable_screen","Mostrar pantalla controlable vía Ingress (experimental)"],["led_full_on_power_on","Luz al 100% al encender la impresora"],["show_light_halo","Halo de luz en la imagen de la impresora"],["show_power_button","Mostrar botón de encendido/apagado"],["show_speed_controls","Mostrar controles de velocidad"],["show_firmware","Mostrar versión de firmware"],["camera_open_default","Cámara abierta por defecto"],["gui_open_default","Mostrar pantalla al iniciar"],["show_energy","Mostrar potencia, energía y costes"],["show_print_charts","Mostrar gráficos de impresión"],["charts_open_default","Gráficos abiertos por defecto"],["chart_power","Gráfico: potencia (W)"],["chart_energy","Gráfico: energía (kWh)"],["chart_cost","Gráfico: coste eléctrico (€)"]]){
+    for(const [key,label] of [["show_unload_buttons","Acciones de bobina al tocarla (cargar/descargar)"],["show_bed_detection","Mostrar detección de bandeja"],["show_controllable_screen","Mostrar pantalla controlable vía Ingress (experimental)"],["led_full_on_power_on","Luz al 100% al encender la impresora"],["show_light_halo","Halo de luz en la imagen de la impresora"],["show_power_button","Mostrar botón de encendido/apagado"],["show_speed_controls","Mostrar controles de velocidad"],["show_history","Mostrar historial y archivos"],["show_firmware","Mostrar versión de firmware"],["camera_open_default","Cámara abierta por defecto"],["gui_open_default","Mostrar pantalla al iniciar"],["show_energy","Mostrar potencia, energía y costes"],["show_print_charts","Mostrar gráficos de impresión"],["charts_open_default","Gráficos abiertos por defecto"],["chart_power","Gráfico: potencia (W)"],["chart_energy","Gráfico: energía (kWh)"],["chart_cost","Gráfico: coste eléctrico (€)"]]){
       const row=document.createElement("label");
       row.style.cssText="display:flex;align-items:center;gap:10px;margin:10px 0;padding:12px;border:1px solid var(--divider-color);border-radius:10px";
-      const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.style.width="auto";checkbox.checked=key==="show_controllable_screen"?snapmakerControllableScreenEnabled(this._config,this._hass):["show_unload_buttons","show_power_button","show_speed_controls","show_firmware","led_full_on_power_on","show_light_halo","show_energy","show_print_charts","charts_open_default","chart_power","chart_energy","chart_cost"].includes(key)?this._config[key]!==false:this._config[key]===true;
+      const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.style.width="auto";checkbox.checked=key==="show_controllable_screen"?snapmakerControllableScreenEnabled(this._config,this._hass):["show_unload_buttons","show_power_button","show_speed_controls","show_history","show_firmware","led_full_on_power_on","show_light_halo","show_energy","show_print_charts","charts_open_default","chart_power","chart_energy","chart_cost"].includes(key)?this._config[key]!==false:this._config[key]===true;
       checkbox.addEventListener("change",()=>this.change(key,checkbox.checked));
-      row.append(checkbox,document.createTextNode(key==="show_controllable_screen"?snapmakerScreenText("toggle",lang):snapmakerText(label,lang)));this.shadowRoot.appendChild(row);
+      row.append(checkbox,document.createTextNode(key==="show_controllable_screen"?snapmakerScreenText("toggle",lang):key==="show_history"?snapmakerHistoryText("toggle",lang):snapmakerText(label,lang)));this.shadowRoot.appendChild(row);
     }
     const chartEditor=document.createElement("details");
     chartEditor.className="group";

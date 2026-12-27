@@ -171,15 +171,15 @@ console.log('Live camera and current-job thumbnail lightbox regression checks pa
 
 // Movable blocks must be stable, unique and backwards-compatible.
 const blockIds=vm.runInContext('SNAPMAKER_BLOCK_DEFINITIONS.map(b=>b.id)',context);
-assert.equal(blockIds.length,12,'Expected thirteen individually movable card blocks');
-assert.equal(new Set(blockIds).size,12,'Duplicate block identifiers');
+assert.equal(blockIds.length,13,'Expected thirteen individually movable card blocks');
+assert.equal(new Set(blockIds).size,13,'Duplicate block identifiers');
 assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(undefined)',context)], [...blockIds], 'Existing cards must keep current default order');
 const customOrder=vm.runInContext('snapmakerBlockOrder(["camera","progress","camera","unknown"])',context);
 assert.equal(customOrder[0],"camera",'Configured first block must be honored');
 assert.equal(customOrder[1],"progress",'Configured second block must be honored');
-assert.equal([...customOrder].length,12,'Missing blocks must be appended');
-assert.equal([...new Set(customOrder)].length,12,'Invalid and duplicate IDs must be removed');
-assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(["summary","history","camera"])',context)].slice(0,1),['camera'],'Removed summary/history block IDs in old configs must be ignored');
+assert.equal([...customOrder].length,13,'Missing blocks must be appended');
+assert.equal([...new Set(customOrder)].length,13,'Invalid and duplicate IDs must be removed');
+assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(["summary","history","camera"])',context)].slice(0,2),['history','camera'],'Summary ignored; history is a real block in beta.9');
 assert(source.includes('cardSurface.replaceChildren(...blockElements)'), 'Visual blocks must reorder actual live DOM nodes');
 assert(source.includes('this.change("block_order",current)'), 'Editor must persist order in Lovelace configuration');
 assert(source.includes('handle.draggable=true'), 'Six-dot drag handle missing');
@@ -198,7 +198,7 @@ assert(source.includes('powerState==="off"&&!editorPreview'), 'Progress metrics 
 assert(source.includes('if(editorPreview)cardSurface.querySelectorAll'), 'Printer controls must be disabled in editor preview');
 assert(!source.includes('ha-card.power-off .'), 'Unscoped powered-off CSS hides editor preview content');
 console.log('Powered-off visual-editor preview and safe printer controls verified.');
-console.log('Twelve draggable, persistent card blocks verified.');
+console.log('Thirteen draggable, persistent card blocks verified.');
 
 // Prevent obsolete preview settings and missing job-label translations from returning.
 assert(!source.includes('["preview_open_default","Miniatura abierta por defecto"]'), 'Removed preview toggle must not reappear in the editor');
@@ -276,10 +276,10 @@ for (const forbidden of [
   'snapmaker_u1_history','custom_components','snapmakerSummary',
   'summaryBlock','historyBlock','historyUnavailable','show_print_history',
   'history_limit','summary_days','show_summary','data-summary-days',
-  'summary-panel','history-panel'
+  'summary-panel'
 ]) assert(!source.includes(forbidden), 'Visual-only card must not reference: ' + forbidden);
-assert(!blockIds.includes('summary') && !blockIds.includes('history'),
-  'Summary/history blocks must not exist');
+assert(!blockIds.includes('summary') && blockIds.includes('history'),
+  'Summary must not exist; beta.9 history block must exist');
 for (const locale of ['es','en','fr','de','it','pt','nl']) {
   for (const key of ['pausedLong','finishedOn','etaPassed','searchEditor','collapse','hideBlock']) {
     const text = vm.runInContext('snapmakerV020Text(' + JSON.stringify(key) + ',' + JSON.stringify(locale) + ')', context);
@@ -702,8 +702,8 @@ for (const back of ['scene-layout','tools-side','spool-side','filament-overlay',
   assert(source.includes(back), 'Beta.21 classic diagram piece missing: ' + back);
 assert.deepEqual(
   [...vm.runInContext('snapmakerBlockOrder(["printer","photo","summary","history"])', context)].slice(0, 2),
-  ['photo', 'header'],
-  'Beta.20 old printer/summary/history IDs in block_order must be ignored');
+  ['photo', 'history'],
+  'Old printer/summary IDs ignored; beta.9 history ID honored');
 assert(source.includes('querySelectorAll("[data-photo-tool],[data-spool-tool]")'),
   'Beta.21 spool properties click lives on photo and classic spools');
 assert(source.includes('el.dataset.photoEmpty==="true")continue'),
@@ -788,7 +788,7 @@ assert(source.includes('<select data-image-style>') &&
   'Beta.21 choice must be a visual editor menu, no YAML editing');
 assert(!blockIds.includes('printer'),
   'Beta.21 classic is a style of the image block, not a separate block');
-assert.equal(blockIds.length, 12, 'Still 12 blocks');
+assert.equal(blockIds.length, 13, 'Beta.9 adds History as thirteenth block');
 for (const marker of ['class="scene-layout','filamentGuides','filamentPaths',
   'tool-active-label','head-printing','print-carriage moving',
   'querySelectorAll("[data-photo-tool],[data-spool-tool]")',
@@ -830,7 +830,7 @@ for (const [key, entry] of Object.entries(v020Dict))
 assert(!('imageStyle' in v020Dict) && !source.includes('"Completo":"Full","Compacto":"Compact",'),
   'Dead i18n keys must stay removed');
 const blockDefs = JSON.parse(vm.runInContext('JSON.stringify(SNAPMAKER_BLOCK_DEFINITIONS)', context));
-assert.equal(blockDefs.length, 12, 'Still 12 blocks');
+assert.equal(blockDefs.length, 13, 'Beta.9 adds History as thirteenth block');
 for (const block of blockDefs)
   for (const locale of ['es', ...i18nLocales])
     assert(block[locale], 'Missing block name: ' + locale + '/' + block.id);
@@ -3116,6 +3116,74 @@ console.log('v0.3.4-beta.7 no-Spoolman Lava fallback verified.');
   })().catch(error=>{console.error(error);process.exitCode=1;});
 }
 
+// v0.3.4-beta.9: history/files/reprint via hass_ingress.
+{
+  const Card = registered.get('snapmaker-u1-card');
+  const el = new Card();
+  el.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/',
+    printer_state:'sensor.printer', print_state:'sensor.print'};
+  el._hass = {user:{is_admin:true}, states:{
+    'sensor.printer':{state:'ready'}, 'sensor.print':{state:'standby'}},
+    panels:{snapmaker_u1:{url_path:'snapmaker_u1',config:{token:{value:'panel-token-test='}}}},
+    callWS: async () => ({session:'test-session'})};
+  el.read = id => el._hass.states[id]?.state || '';
+  assert.equal(el.historyBaseUrl(), '/api/ingress/snapmaker_u1/');
+  assert.equal(el.historyUrl('server/history/list?limit=100&order=desc'),
+    '/api/ingress/snapmaker_u1/server/history/list?limit=100&order=desc');
+  const job = el.normalizeHistoryJob({filename:'Montaje_PLA_30m34s.gcode',exists:true,
+    status:'completed',end_time:1700000000,print_duration:1834,
+    metadata:{estimated_time:1834,layer_count:20,filament_weight_total:14,
+      filament_weights:[0,0,14,0],filament_colors:['#000','#fff','#f7d117','#fff'],
+      filament_type:'PLA',thumbnails:[{width:300,height:300,relative_path:'.thumbs/Montaje.png'}]}});
+  assert.equal(job.grams,14); assert.equal(job.layers,20);
+  assert.equal(el.historyThumbUrl(job),
+    '/api/ingress/snapmaker_u1/server/files/gcodes/.thumbs/Montaje.png');
+  el._historyData={recent:[job],files:[el.normalizeHistoryFile({path:'a b.gcode',modified:1700000000,size:10})]};
+  el._historyTab='recent'; el._historySearch='montaje';
+  assert.equal(el.historyFilteredItems().length,1,'History search must filter');
+  const html=el.historyHtml('es',{spoolData:[{empty:true},{empty:true},
+    {empty:false,material:'PLA',weight:'246',color:'#f7d117'},{empty:true}]});
+  assert(html.includes('Recientes')&&html.includes('Archivos')&&html.includes('data-history-search'));
+  assert(!html.includes('panel-token-test='),'History must never render panel token');
+  el._historySelected=job.filename;
+  const detail=el.historyDetailHtml(job,'es');
+  assert(detail.includes('Imprimir de nuevo')&&detail.includes('Necesita')&&detail.includes('246 g'));
+  for (const key of Object.keys(vm.runInContext('SNAPMAKER_HISTORY_I18N', context))) {
+    const entry = vm.runInContext('SNAPMAKER_HISTORY_I18N[' + JSON.stringify(key) + ']', context);
+    for (const locale of ['es','en','fr','de','it','pt','nl'])
+      assert(entry[locale] && entry[locale].trim(), 'Missing history translation ' + locale + '/' + key);
+  }
+  // Guards: non-admin, printing and missing file never POST.
+  const calls=[]; const savedFetch=context.fetch;
+  const savedConfirm=context.window.confirm, savedAlert=context.window.alert;
+  
+  el._hass.user.is_admin=false;
+  assert.equal(el.historyPrintGuard(job,'es').ok,false,'Non-admin reprint must block');
+  el._hass.user.is_admin=true; el._hass.states['sensor.print'].state='printing';
+  assert.equal(el.historyPrintGuard(job,'es').ok,false,'Printing reprint must block');
+  el._hass.states['sensor.print'].state='standby';
+  assert.equal(el.historyPrintGuard({...job,exists:false},'es').ok,false,'Missing file must block');
+  (async()=>{
+    // Let earlier async screen tests finish before replacing fetch.
+    await new Promise(resolve=>setTimeout(resolve,400));
+    context.window.confirm=()=>false; context.window.alert=()=>{};
+    context.fetch=async(url,options={})=>{calls.push([url,options]);
+      return {ok:true,status:200,headers:{get:()=>'application/json'},
+        json:async()=>({result:{}})};};
+    assert.equal(await el.reprintHistoryItem(job,'es'),false,'No clear-bed confirm, no print');
+    assert(!calls.some(([url,options])=>String(url).includes('/printer/print/start')),
+      'Unconfirmed reprint must never POST print/start');
+    context.window.confirm=()=>true;
+    assert.equal(await el.reprintHistoryItem(job,'es'),true);
+    const start=calls.find(([url])=>String(url).includes('/printer/print/start'));
+    assert(start,'Confirmed reprint must POST print/start');
+    assert.equal(start[0],'/api/ingress/panel-token-test=/printer/print/start?filename=Montaje_PLA_30m34s.gcode');
+    assert.equal(start[1].method,'POST');
+    context.window.confirm=savedConfirm; context.window.alert=savedAlert; context.fetch=savedFetch;
+    console.log('v0.3.4-beta.9 history/files/guarded reprint verified.');
+  })().catch(error=>{console.error(error);process.exitCode=1;});
+}
+
 // v0.3.4-beta.1: print speed presets 50/75/100%.
 // Optional number speed-factor entity, visible only printing or
 // paused, current preset highlighted, two-tap guard so an
@@ -3232,4 +3300,5 @@ console.log('v0.3.4-beta.7 no-Spoolman Lava fallback verified.');
     })();
   }
 }
+
 
