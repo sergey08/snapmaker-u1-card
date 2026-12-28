@@ -21,7 +21,13 @@ from homeassistant.core import HomeAssistant
 
 from .api import MoonrakerConnectionError
 from .const import DOMAIN
-from .parsing import match_proxy_route, validate_exclude_script, validate_touch
+from .parsing import (
+    match_proxy_route,
+    parse_range_header,
+    validate_console_script,
+    validate_exclude_script,
+    validate_touch,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -106,6 +112,54 @@ class SnapmakerU1ProxyView(HomeAssistantView):
             _LOGGER.debug("Proxy upstream unreachable: %s", err)
             return _json_error(502, "printer unreachable")
 
+        # Moonraker's G-code download may ignore Range and return the
+        # whole 18 MB file; slice it here so the card only receives
+        # the bounded layer window it asked for.
+        byte_range = parse_range_header(request.headers.get("Range"))
+        if (
+            request.method == "GET"
+            and route.path.startswith("server/files/gcodes/")
+            and byte_range is not None
+            and upstream.status == 200
+        ):
+            start, end = byte_range
+            total_header = upstream.headers.get("Content-Length")
+            total = int(total_header) if total_header and total_header.isdigit() else None
+            if total is not None and start >= total:
+                upstream.release()
+                return web.Response(status=416, headers={"Content-Range": f"bytes */{total}"})
+            last = min(end, total - 1) if end is not None and total is not None else end
+            response = web.StreamResponse(status=206)
+            response.headers["Accept-Ranges"] = "bytes"
+            if total is not None and last is not None:
+                response.headers["Content-Range"] = f"bytes {start}-{last}/{total}"
+                response.headers["Content-Length"] = str(last - start + 1)
+            if "Content-Type" in upstream.headers:
+                response.headers["Content-Type"] = upstream.headers["Content-Type"]
+            position = 0
+            try:
+                await response.prepare(request)
+                async for chunk in upstream.content.iter_chunked(65536):
+                    chunk_start, chunk_end = position, position + len(chunk)
+                    position = chunk_end
+                    if chunk_end <= start:
+                        continue
+                    if last is not None and chunk_start > last:
+                        break
+                    piece = chunk[max(0, start - chunk_start):]
+                    if last is not None:
+                        piece = piece[: last - max(start, chunk_start) + 1]
+                    if piece:
+                        await response.write(piece)
+                    if last is not None and chunk_end > last:
+                        break
+                await response.write_eof()
+            except (ConnectionResetError, ConnectionError):
+                _LOGGER.debug("Proxy client disconnected mid-stream")
+            finally:
+                upstream.release()
+            return response
+
         response = web.StreamResponse(status=upstream.status)
         for name in _FORWARD_RESPONSE_HEADERS:
             if name in upstream.headers:
@@ -165,6 +219,11 @@ class SnapmakerU1ProxyView(HomeAssistantView):
             if script is None:
                 values = parse_qs(request.query_string).get("script")
                 script = values[0] if values else None
-            if not validate_exclude_script(script):
+            # JSON body = admin console (one bounded command);
+            # query string stays EXCLUDE_OBJECT-only for cancel.
+            if isinstance(payload, dict):
+                if not validate_console_script(script):
+                    return _json_error(400, "invalid console command")
+            elif not validate_exclude_script(script):
                 return _json_error(400, "only EXCLUDE_OBJECT is allowed")
         return None

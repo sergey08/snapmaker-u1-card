@@ -25,6 +25,8 @@ _EXACT_ROUTES: dict[tuple[str, str], bool] = {
     ("GET", "server/files/list"): False,
     ("GET", "server/files/metadata"): False,
     ("GET", "printer/objects/query"): False,
+    ("GET", "server/gcode_store"): False,
+    ("GET", "printer/gcode/help"): False,
     ("POST", "printer/print/start"): True,
     ("POST", "printer/gcode/script"): True,
 }
@@ -82,6 +84,30 @@ def validate_exclude_script(script: Any) -> bool:
     if not isinstance(script, str):
         return False
     return _EXCLUDE_RE.match(script.strip()) is not None
+
+
+def validate_console_script(script: Any) -> bool:
+    """One admin console command: single line, bounded, no chaining."""
+    if not isinstance(script, str):
+        return False
+    text = script.strip()
+    return bool(text) and len(text) <= 500 and not any(
+        char in text for char in "\r\n\x00;"
+    )
+
+
+def parse_range_header(value: Any) -> tuple[int, int | None] | None:
+    """Parse one HTTP byte range; suffix/multi ranges are refused."""
+    if not isinstance(value, str):
+        return None
+    match = re.fullmatch(r"bytes=(\d+)-(\d*)", value.strip())
+    if not match:
+        return None
+    start = int(match.group(1))
+    end = int(match.group(2)) if match.group(2) else None
+    if end is not None and end < start:
+        return None
+    return start, end
 
 
 def validate_touch(payload: Any) -> bool:

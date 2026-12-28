@@ -173,14 +173,14 @@ console.log('Live camera and current-job thumbnail lightbox regression checks pa
 
 // Movable blocks must be stable, unique and backwards-compatible.
 const blockIds=vm.runInContext('SNAPMAKER_BLOCK_DEFINITIONS.map(b=>b.id)',context);
-assert.equal(blockIds.length,15,'Expected fifteen individually movable card blocks');
-assert.equal(new Set(blockIds).size,15,'Duplicate block identifiers');
+assert.equal(blockIds.length,16,'Expected sixteen individually movable card blocks');
+assert.equal(new Set(blockIds).size,16,'Duplicate block identifiers');
 assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(undefined)',context)], [...blockIds], 'Existing cards must keep current default order');
 const customOrder=vm.runInContext('snapmakerBlockOrder(["camera","progress","camera","unknown"])',context);
 assert.equal(customOrder[0],"camera",'Configured first block must be honored');
 assert.equal(customOrder[1],"progress",'Configured second block must be honored');
-assert.equal([...customOrder].length,15,'Missing blocks must be appended');
-assert.equal([...new Set(customOrder)].length,15,'Invalid and duplicate IDs must be removed');
+assert.equal([...customOrder].length,16,'Missing blocks must be appended');
+assert.equal([...new Set(customOrder)].length,16,'Invalid and duplicate IDs must be removed');
 assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(["summary","history","camera"])',context)].slice(0,2),['history','camera'],'Summary ignored; history is a real block in beta.9');
 assert(source.includes('cardSurface.replaceChildren(...blockElements)'), 'Visual blocks must reorder actual live DOM nodes');
 assert(source.includes('this.change("block_order",current)'), 'Editor must persist order in Lovelace configuration');
@@ -790,7 +790,7 @@ assert(source.includes('<select data-image-style>') &&
   'Beta.21 choice must be a visual editor menu, no YAML editing');
 assert(!blockIds.includes('printer'),
   'Beta.21 classic is a style of the image block, not a separate block');
-assert.equal(blockIds.length, 15, 'Beta.15 adds timelapses as fifteenth block');
+assert.equal(blockIds.length, 16, 'Beta.15 adds timelapses as sixteenth block');
 for (const marker of ['class="scene-layout','filamentGuides','filamentPaths',
   'tool-active-label','head-printing','print-carriage moving',
   'querySelectorAll("[data-photo-tool],[data-spool-tool]")',
@@ -832,7 +832,7 @@ for (const [key, entry] of Object.entries(v020Dict))
 assert(!('imageStyle' in v020Dict) && !source.includes('"Completo":"Full","Compacto":"Compact",'),
   'Dead i18n keys must stay removed');
 const blockDefs = JSON.parse(vm.runInContext('JSON.stringify(SNAPMAKER_BLOCK_DEFINITIONS)', context));
-assert.equal(blockDefs.length, 15, 'Beta.15 adds timelapses as fifteenth block');
+assert.equal(blockDefs.length, 16, 'Beta.15 adds timelapses as sixteenth block');
 for (const block of blockDefs)
   for (const locale of ['es', ...i18nLocales])
     assert(block[locale], 'Missing block name: ' + locale + '/' + block.id);
@@ -4321,4 +4321,62 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   assert(source.includes('plate-nozzle-halo'),'Small haloed nozzle');
   assert(source.includes('failedAt:Date.now()'),'Failed layer fetch retries instead of sticking');
   console.log('v0.4.0-beta.6 polished layer view verified.');
+}
+
+// v0.4.0-beta.8: Moonraker console + richer plate info + layer
+// path from a whole-file (Range-ignored) G-code download.
+{
+  const Card = registered.get('snapmaker-u1-card');
+  const el = new Card();
+  el.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/'};
+  el._hass = {user:{is_admin:true},states:{}};
+  el._consoleData = [
+    {message:'// probe at x: 135.000',time:1000,type:'response'},
+    {message:'$ M220 S50.0',time:1001,type:'command'},
+    {message:'$ M220 S100.0',time:1002,type:'command'}
+  ];
+  const html = el.consoleHtml('es');
+  assert(html.includes('data-console-log'),'Console log rendered');
+  assert(html.includes('M220 S100.0'),'Console shows gcode_store commands');
+  assert(html.includes('data-console-input')&&html.includes('snapmaker-console-commands'),
+    'Console input with autocomplete');
+  assert(html.includes('data-console-clear'),'Console clear view');
+  assert(!html.includes('data-console-send disabled'),'Admin can send');
+  el._hass = {user:{is_admin:false},states:{}};
+  assert(el.consoleHtml('es').includes('Solo un administrador'),
+    'Non-admin console note');
+  assert.equal(vm.runInContext('snapmakerConsoleDangerous("M112")',context),true);
+  assert.equal(vm.runInContext('snapmakerConsoleDangerous("M220 S100")',context),false);
+  assert(source.includes('server/gcode_store?count=120'),'Console polls gcode_store');
+  assert(source.includes('printer/gcode/help'),'Console autocomplete from Moonraker help');
+  assert(source.includes('{id:"console"'),'Console is a reorderable block');
+  assert(source.includes('["show_console","Mostrar consola Moonraker"]'),
+    'Editor offers console toggle');
+  const consoleI18n = JSON.parse(vm.runInContext('JSON.stringify(SNAPMAKER_CONSOLE_I18N)',context));
+  for (const [key,entry] of Object.entries(consoleI18n))
+    for (const locale of ['es','en','fr','de','it','pt','nl'])
+      assert(entry[locale] && entry[locale].trim(),'Missing console text '+key+': '+locale);
+  // Richer map info from the same Moonraker query.
+  el._plateMapData = el.normalizePlateMap({status:{
+    exclude_object:{objects:[{name:'PART_A',center:[80,100],
+      polygon:[[62,82],[98,82],[98,118],[62,118]]}],
+      excluded_objects:[],current_object:'PART_A'},
+    toolhead:{axis_minimum:[0,0],axis_maximum:[271,335],
+      position:[80,100,49.01],extruder:'extruder2'},
+    print_stats:{state:'printing',filename:'Lampara Charizard V2_PLA_3h37m.gcode',
+      print_duration:11238,filament_used:26077,
+      info:{current_layer:275,total_layer:350}},
+    virtual_sdcard:{file_position:15182965,file_size:18591718,progress:.817},
+    gcode_move:{speed_factor:1}}});
+  const map = el.plateMapHtml('es',{printing:true,active:2,
+    headColors:['#fff','#fff','#c0272d','#fff']});
+  assert(map.includes('plate-info-grid'),'Plate info grid');
+  assert(map.includes('81.7 %')&&map.includes('275 / 350'),'Progress and layer info');
+  assert(map.includes('Lampara Charizard'),'File info');
+  assert(map.includes('26.1 m'),'Filament used info');
+  // Whole-file range fallback streams and slices, never size-fails.
+  assert(source.includes('response.body?.getReader')&&source.includes('reader.cancel'),
+    'G-code range streamed slice');
+  assert(!source.includes('gcode too large'),'No whole-file size failure');
+  console.log('v0.4.0-beta.8 console and plate info verified.');
 }

@@ -33,6 +33,8 @@ class TestProxyAllowlist(unittest.TestCase):
             ("GET", "server/files/gcodes/sub/model.gcode", False),
             ("GET", "server/files/timelapse/print.mp4", False),
             ("GET", "printer/objects/query", False),
+            ("GET", "server/gcode_store", False),
+            ("GET", "printer/gcode/help", False),
             ("POST", "printer/print/start", True),
             ("POST", "printer/gcode/script", True),
         ]
@@ -254,3 +256,14 @@ class TestParseStatus(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestConsoleValidation(unittest.TestCase):
+    def test_console_and_range(self) -> None:
+        self.assertTrue(parsing.validate_console_script("M220 S100"))
+        for script in ("M220 S100; M112", "M220 S100\nM112", "", None, "x" * 501):
+            self.assertFalse(parsing.validate_console_script(script), script)
+        self.assertEqual(parsing.parse_range_header("bytes=10-19"), (10, 19))
+        self.assertEqual(parsing.parse_range_header("bytes=10-"), (10, None))
+        for value in ("bytes=-10", "bytes=19-10", "items=0-1", None):
+            self.assertIsNone(parsing.parse_range_header(value), value)
