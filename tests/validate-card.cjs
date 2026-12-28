@@ -3460,7 +3460,7 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
     'Empty state is honest in English');
   assert(source.includes('["show_plate_map","Mostrar mapa de placa"]'),
     'Editor offers the plate-map toggle');
-  assert(source.includes('printer/objects/query?exclude_object&toolhead&print_stats'),
+  assert(source.includes('printer/objects/query?exclude_object&toolhead&print_stats&virtual_sdcard'),
     'Plate map reads exclude_object via Ingress');
   const plateI18n = JSON.parse(vm.runInContext('JSON.stringify(SNAPMAKER_PLATE_I18N)',context));
   for (const [key,entry] of Object.entries(plateI18n))
@@ -4193,4 +4193,77 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
     } finally { context.fetch = savedFetch; }
     console.log('v0.4.0 companion integration proxy verified.');
   })().catch(error=>{console.error(error);process.exitCode=1;});
+}
+
+// v0.4.0-beta.4: layer view in the build-plate map. Spool chips
+// 1-4 with the active one dashed, gantry + nozzle marker that
+// glides with the toolhead, live polling while printing, and the
+// real layer extrusion path split printed/pending at
+// virtual_sdcard.file_position. No path data -> contour only,
+// never an invented printed/pending legend.
+{
+  const Card = registered.get('snapmaker-u1-card');
+  const el = new Card();
+  el.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/'};
+  const gcode = [
+    ';LAYER_CHANGE',';Z:39.25','G90','M83','G92 E0',
+    'G1 X60 Y80 F3000','G1 X80 Y80 E1.2','G1 X80 Y100 E1.2',
+    'G1 X60 Y100 E1.2','G1 X60 Y80 E1.2','G1 X65 Y85 E0.4',
+    ';LAYER_CHANGE','G1 X10 Y10 E1'
+  ].join('\n');
+  const splitAt = gcode.indexOf('G1 X60 Y100');
+  const raw = {status:{
+    exclude_object:{objects:[{name:'PART_A',center:[70,90],
+      polygon:[[55,75],[85,75],[85,105],[55,105]]}],
+      excluded_objects:[],current_object:'PART_A'},
+    toolhead:{axis_minimum:[0,0],axis_maximum:[271,335],
+      position:[80,100,39.25],extruder:'extruder2'},
+    print_stats:{state:'printing',filename:'job.gcode',
+      info:{current_layer:196,total_layer:350}},
+    virtual_sdcard:{file_position:splitAt,file_size:gcode.length,progress:.56}
+  }};
+  el._plateMapData = el.normalizePlateMap(raw);
+  assert.equal(el._plateMapData.activeTool,2,'Active toolhead from Moonraker');
+  assert.equal(el._plateMapData.filePosition,splitAt,'File position kept');
+  el._plateLayerPath = {key:el.plateLayerKey(el._plateMapData),
+    text:gcode.slice(0,gcode.indexOf(';LAYER_CHANGE',10)),startOffset:0};
+  const ctx = {printing:true,active:2,
+    headColors:['#ffffff','#ffffff','#c0272d','#ffffff']};
+  const html = el.plateMapHtml('es',ctx);
+  assert(html.includes('Vista de capas'),'Layer view title ES');
+  assert(html.includes('Capa 196 / 350'),'Layer facts in header');
+  assert(html.includes('Z 39.25 mm'),'Z in header');
+  assert(html.includes('plate-spool-chip active" data-plate-spool="2"'),
+    'Spool 3 chip active dashed');
+  assert(html.includes('background:#c0272d'),'Active filament colour on chip');
+  assert(html.includes('data-plate-gantry'),'Gantry bar drawn');
+  assert(html.includes('data-plate-nozzle'),'Nozzle marker drawn');
+  assert(html.includes('plate-layer-printed'),'Printed path drawn');
+  assert(html.includes('plate-layer-pending'),'Pending path drawn');
+  assert(html.includes('Filamento 3 → Cabezal 3'),'Filament to toolhead legend');
+  assert(html.includes('>impreso<')&&html.includes('>pendiente<'),
+    'Printed/pending legend with real path');
+  const en = el.plateMapHtml('en',ctx);
+  assert(en.includes('Layer view')&&en.includes('Filament 3 → Toolhead 3'),
+    'Layer view EN');
+  // Parser split is honest: printed ends at the file position.
+  const parsed = vm.runInContext(
+    'snapmakerParseLayerPath('+JSON.stringify(gcode)+',0,'+splitAt+')',context);
+  assert(parsed.printed.length>=1&&parsed.pending.length>=1,
+    'Path split into printed and pending');
+  assert.equal(vm.runInContext(
+    'snapmakerParseLayerPath("G1 X1 Y1 E1",0,10)',context),null,
+    'No layer path without real moves');
+  // No cached path: contour only, no printed/pending legend.
+  el._plateLayerPath = {key:el.plateLayerKey(el._plateMapData),text:'',startOffset:0};
+  const contour = el.plateMapHtml('es',ctx);
+  assert(!contour.includes('>impreso<'),'No invented printed legend');
+  assert(contour.includes('Contorno del objeto'),'Honest contour note');
+  assert(source.includes('printer/objects/query?exclude_object&toolhead&print_stats&virtual_sdcard'),
+    'Map query carries virtual_sdcard');
+  assert(source.includes('_platePollTimer')&&source.includes('},700)'),
+    'Live polling while printing');
+  assert(source.includes('.plate-gantry,.plate-nozzle{transition:transform .65s linear}'),
+    'Nozzle glides like the toolhead');
+  console.log('v0.4.0-beta.4 layer view verified.');
 }
