@@ -4240,11 +4240,11 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   assert(html.includes('data-plate-nozzle'),'Nozzle marker drawn');
   assert(html.includes('plate-layer-printed'),'Printed path drawn');
   assert(html.includes('plate-layer-pending'),'Pending path drawn');
-  assert(html.includes('Filamento 3 → Cabezal 3'),'Filament to toolhead legend');
+  assert(!html.includes('Filamento 3 → Cabezal 3'),'Clean legend without duplicate filament entry');
   assert(html.includes('>impreso<')&&html.includes('>pendiente<'),
     'Printed/pending legend with real path');
   const en = el.plateMapHtml('en',ctx);
-  assert(en.includes('Layer view')&&en.includes('Filament 3 → Toolhead 3'),
+  assert(en.includes('Layer view')&&en.includes('>printed<'),
     'Layer view EN');
   // Parser split is honest: printed ends at the file position.
   const parsed = vm.runInContext(
@@ -4307,4 +4307,18 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   assert(source.includes('vector-effect:non-scaling-stroke'),'Strokes stay readable at any zoom');
   assert(source.includes('maxScan=8388608'),'Layer scan widened for dense layers');
   console.log('v0.4.0-beta.5 full layer figure with supports verified.');
+}
+
+// v0.4.0-beta.6: polished layer view. No amber fill even
+// contour-only, fine strokes, faint pending, dashed orange
+// supports, small haloed nozzle, clean line legend.
+{
+  assert(!source.includes('#ffb02088')&&!source.includes('#ffb02014'),'No amber fill anywhere in plate map');
+  assert(source.includes('.plate-object.current{fill:none'),'Current object contour only');
+  assert(source.includes('.plate-layer-printed{fill:none;stroke-width:1.55'),'Fine printed strokes');
+  assert(source.includes('opacity:.38'),'Pending path faint');
+  assert(source.includes('stroke-dasharray:3.2 2.1'),'Supports dashed orange');
+  assert(source.includes('plate-nozzle-halo'),'Small haloed nozzle');
+  assert(source.includes('failedAt:Date.now()'),'Failed layer fetch retries instead of sticking');
+  console.log('v0.4.0-beta.6 polished layer view verified.');
 }

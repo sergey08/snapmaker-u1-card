@@ -2384,11 +2384,12 @@ class SnapmakerU1Card extends HTMLElement {
   async loadPlateLayerPath(data){
     const key=this.plateLayerKey(data);
     if(!key||!data.filePosition||!["printing","paused"].includes(data.state))return null;
-    if(this._plateLayerPath?.key===key)return this._plateLayerPath;
+    if(this._plateLayerPath?.key===key&&this._plateLayerPath.text)return this._plateLayerPath;
+    if(this._plateLayerPath?.key===key&&Date.now()-(this._plateLayerPath.failedAt||0)<15000)return null;
     if(this._plateLayerLoadingKey===key)return null;
     this._plateLayerLoadingKey=key;
     try{
-      const marker=/(^|\n);(?:LAYER_CHANGE|LAYER:|layer \d+\/|LAYER \d+\b)/g;
+      const marker=/(^|\n);\s*(?:LAYER_CHANGE|CHANGE_LAYER|LAYER:|layer \d+\/|LAYER \d+\b|layer_change\b)/gi;
       const chunk=1048576,maxScan=8388608;
       let start=Math.max(0,data.filePosition-chunk),text="",startOffset=start,found=-1;
       while(true){
@@ -2418,7 +2419,7 @@ class SnapmakerU1Card extends HTMLElement {
       this._plateLayerPath={key,text:layerText,startOffset:layerTextStart,layerStart};
       return this._plateLayerPath;
     }catch(error){
-      this._plateLayerPath={key,text:"",startOffset:0,layerStart:0};
+      this._plateLayerPath={key,text:"",startOffset:0,layerStart:0,failedAt:Date.now()};
       return null;
     }finally{this._plateLayerLoadingKey="";}
   }
@@ -2489,8 +2490,8 @@ class SnapmakerU1Card extends HTMLElement {
     const pathD=list=>(list||[]).map(seg=>seg.map(([x,y],i)=>(i?"L":"M")+X(x).toFixed(1)+" "+Y(y).toFixed(1)).join("")).join("");
     const hasSupports=Boolean(segments&&(segments.supportPrinted.length||segments.supportPending.length));
     const layerPaths=segments?`<path class="plate-layer-support-pending" d="${pathD(segments.supportPending)}"/><path class="plate-layer-support-printed" d="${pathD(segments.supportPrinted)}"/><path class="plate-layer-pending" d="${pathD(segments.pending)}"/><path class="plate-layer-printed" style="stroke:${activeColor}" d="${pathD(segments.printed)}"/>`:"";
-    const nozzleR=Math.max(2.4,Math.min(6,viewW*0.022));
-    const nozzle=data.nozzle?`<g class="plate-gantry" data-plate-gantry transform="translate(0 ${Y(data.nozzle[1]).toFixed(1)})"><rect x="${viewX1}" y="${(-nozzleR*0.55).toFixed(1)}" width="${viewW}" height="${(nozzleR*1.1).toFixed(1)}" rx="${(nozzleR*0.55).toFixed(1)}"/></g><g class="plate-nozzle" data-plate-nozzle transform="translate(${X(data.nozzle[0]).toFixed(1)} ${Y(data.nozzle[1]).toFixed(1)})"><circle r="${nozzleR.toFixed(1)}"/><circle class="plate-nozzle-dot" r="${(nozzleR*0.36).toFixed(1)}"/><line x1="${(-nozzleR*1.7).toFixed(1)}" y1="0" x2="${(nozzleR*1.7).toFixed(1)}" y2="0"/><line x1="0" y1="${(-nozzleR*1.7).toFixed(1)}" x2="0" y2="${(nozzleR*1.7).toFixed(1)}"/><title>${this.esc(snapmakerPlateText("nozzle",lang))}</title></g>`:"";
+    const nozzleR=Math.max(1.7,Math.min(3.6,viewW*0.014));
+    const nozzle=data.nozzle?`<g class="plate-gantry" data-plate-gantry transform="translate(0 ${Y(data.nozzle[1]).toFixed(1)})"><rect x="${viewX1}" y="${(-nozzleR*0.55).toFixed(1)}" width="${viewW}" height="${(nozzleR*1.1).toFixed(1)}" rx="${(nozzleR*0.55).toFixed(1)}"/></g><g class="plate-nozzle" data-plate-nozzle transform="translate(${X(data.nozzle[0]).toFixed(1)} ${Y(data.nozzle[1]).toFixed(1)})"><circle class="plate-nozzle-halo" r="${(nozzleR*2.15).toFixed(1)}"/><circle r="${nozzleR.toFixed(1)}"/><circle class="plate-nozzle-dot" r="${(nozzleR*0.36).toFixed(1)}"/><line x1="${(-nozzleR*1.7).toFixed(1)}" y1="0" x2="${(nozzleR*1.7).toFixed(1)}" y2="0"/><line x1="0" y1="${(-nozzleR*1.7).toFixed(1)}" x2="0" y2="${(nozzleR*1.7).toFixed(1)}"/><title>${this.esc(snapmakerPlateText("nozzle",lang))}</title></g>`:"";
     const layerFacts=[
       data.layer&&data.totalLayers?snapmakerPlateText("layer",lang)+" "+data.layer+" / "+data.totalLayers:"",
       data.z!==null?"Z "+data.z.toFixed(2)+" mm":""
@@ -2509,7 +2510,6 @@ class SnapmakerU1Card extends HTMLElement {
       </svg>
       <div class="plate-map-head"><span data-plate-facts>${this.esc(facts)}</span>${currentName?`<b>${this.esc(currentName)}</b>`:""}</div>
       <div class="plate-map-legend">
-        ${active!==null?`<span><i class="plate-key filament" style="background:${activeColor}"></i>${this.esc(snapmakerPlateText("filamentToToolhead",lang).replaceAll("{spool}",String(active+1)))}</span>`:""}
         ${segments?`<span><i class="plate-key printed" style="background:${activeColor}"></i>${this.esc(snapmakerPlateText("printed",lang))}</span><span><i class="plate-key pending"></i>${this.esc(snapmakerPlateText("pending",lang))}</span>${hasSupports?`<span><i class="plate-key supports"></i>${this.esc(snapmakerPlateText("supports",lang))}</span>`:""}`:""}
         <span><i class="plate-key excluded"></i>${this.esc(snapmakerPlateText("excluded",lang))}</span>
         <span class="plate-map-front">${this.esc(snapmakerPlateText("front",lang))} ↓</span>
@@ -2661,7 +2661,7 @@ class SnapmakerU1Card extends HTMLElement {
       try{
         const data=await this.loadPlateMapData();
         if(["printing","paused"].includes(data.state)
-          &&this._plateLayerPath?.key!==this.plateLayerKey(data))
+          &&(this._plateLayerPath?.key!==this.plateLayerKey(data)||!this._plateLayerPath?.text))
           this.loadPlateLayerPath(data).then(refresh);
       }catch(error){}
       refresh();
@@ -3966,24 +3966,25 @@ ${heads}
       @media(max-width:550px){.history-list{grid-template-columns:1fr}.history-toolbar input{flex-basis:100%;order:3}}
 
       .plate-map-panel{margin-top:14px}.plate-map-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#9cb2c2;font-size:12px;margin-bottom:8px}.plate-map-head b{color:#edf5ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-      .plate-map-svg{display:block;width:100%;max-height:430px;background:#08131e;border-radius:12px}
-      .plate-map-bed{fill:#0c1a27;stroke:#47637a;stroke-width:1.4}
-      .plate-map-grid line{stroke:#ffffff14;stroke-width:.7}
-      .plate-object{fill:#00a6d655;stroke:#65c9ff;stroke-width:1.6;cursor:pointer}
-      .plate-object:focus{outline:none;stroke:#fff;stroke-width:2.6}
-      .plate-object.selected{stroke:#fff;stroke-width:2.8}
-      g.plate-object.selected rect{stroke:#fff;stroke-width:2.8}
+      .plate-map-svg{display:block;width:100%;max-height:430px;background:radial-gradient(120% 120% at 50% 42%,#0d1b29 0%,#08131e 62%,#060f18 100%);border:1px solid #ffffff14;border-radius:12px}
+      .plate-map-bed{fill:#0a1724;stroke:#33475c;stroke-width:1;vector-effect:non-scaling-stroke}
+      .plate-map-grid line{stroke:#ffffff0d;stroke-width:.6;vector-effect:non-scaling-stroke}
+      .plate-object{fill:#65c9ff14;stroke:#65c9ff99;stroke-width:1.1;vector-effect:non-scaling-stroke;cursor:pointer}
+      .plate-object:focus{outline:none;stroke:#fff;stroke-width:1.8}
+      .plate-object.selected{stroke:#fff;stroke-width:1.8}
+      g.plate-object.selected rect{stroke:#fff;stroke-width:1.8}
       .plate-cancel-object{display:inline-flex;gap:8px;align-items:center;border:0;border-radius:999px;padding:9px 14px;background:#e5484d;color:#fff;font:inherit;font-weight:700;cursor:pointer;margin-top:10px}
       .plate-cancel-object:disabled{opacity:.45;cursor:not-allowed}
-      .plate-object.current{fill:#ffb02088;stroke:#ffb020;stroke-width:2.4}
-      .plate-object.has-layer-path{fill:transparent}
-      .plate-object.current.has-layer-path{fill:#ffb02014}
-      .plate-object.excluded{fill:#80808033;stroke:#9aa7b1;stroke-dasharray:5 4}
-      g.plate-object rect{fill:#00a6d655;stroke:#65c9ff;stroke-width:1.6}
-      g.plate-object.current rect{fill:#ffb02088;stroke:#ffb020;stroke-width:2.4}
-      g.plate-object.excluded rect{fill:#80808033;stroke:#9aa7b1;stroke-dasharray:5 4}
+      .plate-object.current{fill:none;stroke-width:1.25}
+      .plate-object.has-layer-path{fill:none}
+      .plate-object.current.has-layer-path{fill:none}
+      .plate-object.excluded{fill:none;stroke:#9aa7b1;stroke-dasharray:5 4}
+      g.plate-object rect{fill:#65c9ff14;stroke:#65c9ff99;stroke-width:1.1;vector-effect:non-scaling-stroke}
+      g.plate-object.current rect{fill:none;stroke-width:1.25}
+      g.plate-object.excluded rect{fill:none;stroke:#9aa7b1;stroke-dasharray:5 4}
       g.plate-object circle{fill:#edf5ff}
-      .plate-nozzle circle{fill:none;stroke:#fff;stroke-width:1.8}.plate-nozzle line{stroke:#fff;stroke-width:1.4}
+      .plate-nozzle circle{fill:#08131ecc;stroke:#fff;stroke-width:1.3;vector-effect:non-scaling-stroke}.plate-nozzle line{stroke:#ffffffcc;stroke-width:1;vector-effect:non-scaling-stroke}
+      .plate-nozzle .plate-nozzle-halo{fill:#65c9ff26;stroke:#65c9ff66;stroke-width:1}
       .plate-map-legend{display:flex;gap:12px;flex-wrap:wrap;color:#9cb2c2;font-size:11px;margin-top:8px}
       .plate-layer-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
       .plate-layer-title{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:#edf5ff}
@@ -3993,20 +3994,20 @@ ${heads}
       .plate-spool-chip{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 4px;border:1px solid #334a5b;border-radius:10px;background:#122636;color:#9cb2c2;font-size:12px}
       .plate-spool-chip i{display:block;width:70%;height:5px;border-radius:999px;border:1px solid #ffffff33}
       .plate-spool-chip.active{border:1.5px dashed #65c9ff;color:#edf5ff}
-      .plate-gantry rect{fill:#ffffff2b}
+      .plate-gantry rect{fill:#ffffff14}
       .plate-gantry,.plate-nozzle{transition:transform .65s linear}
       @media(prefers-reduced-motion:reduce){.plate-gantry,.plate-nozzle{transition:none}}
       .plate-nozzle-dot{fill:#65c9ff;stroke:none}
-      .plate-layer-printed{fill:none;stroke-width:2.4;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;opacity:.98}
-      .plate-layer-pending{fill:none;stroke:#a9c2d4;stroke-width:1.7;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
-      .plate-layer-support-printed{fill:none;stroke:#e8a33d;stroke-width:1.7;vector-effect:non-scaling-stroke;stroke-linecap:round;opacity:.9}
-      .plate-layer-support-pending{fill:none;stroke:#e8a33d;stroke-width:1.4;vector-effect:non-scaling-stroke;stroke-linecap:round;opacity:.45}
-      .plate-key.supports{background:#e8a33d}
+      .plate-layer-printed{fill:none;stroke-width:1.55;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;opacity:.95}
+      .plate-layer-pending{fill:none;stroke:#8fb3cc;stroke-width:1.05;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;opacity:.38}
+      .plate-layer-support-printed{fill:none;stroke:#f0a13c;stroke-width:1.15;stroke-dasharray:3.2 2.1;vector-effect:non-scaling-stroke;stroke-linecap:round;opacity:.92}
+      .plate-layer-support-pending{fill:none;stroke:#f0a13c;stroke-width:1;stroke-dasharray:3.2 2.1;vector-effect:non-scaling-stroke;stroke-linecap:round;opacity:.34}
+      .plate-key.supports{border-top:2px dashed #f0a13c;background:none}
       .plate-key.filament,.plate-key.printed{border-color:#ffffff44}
-      .plate-key.pending{border-color:#8fa6b8;background:#8fa6b866}
+      .plate-key.pending{border-top-color:#8fb3cc99;background:none}
       .plate-map-legend span{display:inline-flex;align-items:center;gap:5px}.plate-map-front{margin-left:auto}
-      .plate-key{width:11px;height:11px;border-radius:3px;display:inline-block;border:1px solid #65c9ff;background:#00a6d655}
-      .plate-key.current{border-color:#ffb020;background:#ffb02088}.plate-key.excluded{border-color:#9aa7b1;background:#80808033}
+      .plate-key{width:16px;height:0;border-radius:999px;border-top:2px solid #65c9ff;display:inline-block;border:1px solid #65c9ff;background:#00a6d655}
+      .plate-key.excluded{border-top:2px dashed #9aa7b1;background:none}
       .plate-key.nozzle{border-radius:50%;border-color:#fff;background:transparent}
       .inventory{margin-top:16px;border:1px solid #334a5b;border-radius:12px;padding:10px 12px;background:#0c1a27}.inventory-count{display:flex;justify-content:flex-end;margin-bottom:6px}.inventory-count span{color:#91afc1;font-size:11px}.inventory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px;margin-top:12px}.inventory-item{display:flex;align-items:center;gap:10px;padding:9px;background:#172a3a;border-radius:10px;min-width:0}.inventory-reel{width:34px;height:34px;flex:none;border-radius:50%;background:radial-gradient(circle at center,#152535 0 20%,#7c8790 22% 29%,var(--filament) 31% 70%,#647584 72% 78%,#1b2b38 80%);box-shadow:0 2px 8px #0007}.inventory-info{display:flex;flex-direction:column;min-width:0;gap:2px}.inventory-info b{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inventory-info small{font-size:10px;color:#9cb2c2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inventory-info strong{font-size:11px;color:#d7e8f3}
       .electricity{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:11px}.electricity-usage,.electricity-costs{display:flex;flex-wrap:wrap;gap:8px;width:100%}.electricity-costs span{flex:1 1 80px;min-width:0}@media(max-width:550px){.electricity-costs{flex-wrap:nowrap;gap:5px}.electricity-costs span{font-size:10px;padding:7px 5px;white-space:nowrap;text-align:center}}.electricity span{background:#162c3e;border:1px solid #33495c;border-radius:8px;padding:8px}.chart-toggle-row{margin-top:9px}.chart-visibility-toggle{padding:7px 11px;background:var(--u1-tile,#172a3a);border:1px solid var(--u1-line,#33495c);color:var(--u1-text,#edf5ff);border-radius:8px;font:inherit;font-size:11px;cursor:pointer}.chart-visibility-toggle:focus-visible{outline:2px solid var(--u1-accent,#65c9ff);outline-offset:2px}.filament-check{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:11px}.filament-check span{padding:6px 8px;border-radius:7px;background:#193b30}.filament-check .low{background:#603223;color:#ffe3bf}.compact{padding:11px!important}.compact .top{margin-bottom:2px}.compact .title{font-size:14px;letter-spacing:.055em}.compact .status{font-size:11px}.compact .metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:3px}.compact .metric{padding:5px 4px;border-radius:7px}.compact .metric label{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.compact .metric b{font-size:11px;white-space:nowrap}.compact .electricity{gap:4px;margin-top:5px;font-size:10px}.compact .electricity span{padding:5px}.compact .printer-controls{gap:4px;margin-top:6px}.compact .printer-action{padding:6px 2px;font-size:10px;gap:2px;border-radius:7px}.compact .printer-action span{font-size:16px}.compact .preview-panel,.compact .camera-panel,.compact .inventory{margin-top:5px;padding:7px;border-radius:8px}.compact .filament-check{margin-top:4px;gap:4px}.compact .bar{margin-top:7px}.compact .foot{font-size:10px}.compact .inventory[open]{padding:8px}@media(max-width:350px){.compact .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
