@@ -85,14 +85,23 @@ def validate_exclude_script(script: Any) -> bool:
 
 
 def validate_touch(payload: Any) -> bool:
-    """Validate a screen/touch body: numeric a/x/y within sane bounds."""
+    """Validate a screen/touch payload.
+
+    The card (and the printer endpoint) use a=down|move|up with
+    numeric x/y. Numeric a from earlier clients stays accepted.
+    """
     if not isinstance(payload, dict):
         return False
     a, x, y = payload.get("a"), payload.get("x"), payload.get("y")
-    for value in (a, x, y):
+    if isinstance(a, str):
+        if a not in ("down", "move", "up"):
+            return False
+    elif isinstance(a, bool) or not isinstance(a, (int, float)) or not 0 <= a <= 10:
+        return False
+    for value in (x, y):
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             return False
-    return 0 <= a <= 10 and 0 <= x <= 100000 and 0 <= y <= 100000
+    return 0 <= x <= 100000 and 0 <= y <= 100000
 
 
 # ---------------------------------------------------------------------------

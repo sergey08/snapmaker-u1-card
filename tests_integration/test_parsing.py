@@ -90,9 +90,16 @@ class TestExcludeValidation(unittest.TestCase):
 class TestTouchValidation(unittest.TestCase):
     def test_valid_and_invalid(self) -> None:
         self.assertTrue(parsing.validate_touch({"a": 1, "x": 100, "y": 200}))
+        # Exact card payload: a=down|move|up (beta.6 rejected these
+        # with 400 and the card disarmed on the first click).
+        for action in ("down", "move", "up"):
+            self.assertTrue(
+                parsing.validate_touch({"a": action, "x": 240.0, "y": 160.0})
+            )
         for payload in (
             {"a": 1, "x": -1, "y": 0},
             {"a": "1", "x": 0, "y": 0},
+            {"a": "tap", "x": 0, "y": 0},
             {"x": 0, "y": 0},
             {"a": True, "x": 0, "y": 0},
             "nope",

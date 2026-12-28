@@ -140,7 +140,11 @@ class SnapmakerU1ProxyView(HomeAssistantView):
             if not isinstance(payload, dict):
                 query = parse_qs(request.query_string)
                 payload = {}
-                for key in ("a", "x", "y"):
+                # a is the action word (down/move/up); x/y numeric.
+                action = query.get("a")
+                if action:
+                    payload["a"] = action[0]
+                for key in ("x", "y"):
                     values = query.get(key)
                     if values:
                         try:
