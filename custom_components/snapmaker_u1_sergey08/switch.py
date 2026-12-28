@@ -1,4 +1,4 @@
-"""Switch platform: cavity LED (led cavity_led)."""
+"""Switch platform: cavity LED and persistent timelapse default."""
 
 from __future__ import annotations
 
@@ -28,7 +28,12 @@ async def async_setup_entry(
     if not coordinator.available_objects or (
         "led cavity_led" in coordinator.available_objects
     ):
-        async_add_entities([SnapmakerU1CavityLight(coordinator, entry)])
+        async_add_entities([
+            SnapmakerU1CavityLight(coordinator, entry),
+            SnapmakerU1TimelapseDefault(coordinator, entry),
+        ])
+    else:
+        async_add_entities([SnapmakerU1TimelapseDefault(coordinator, entry)])
 
 
 class SnapmakerU1CavityLight(SnapmakerU1Entity, SwitchEntity):
@@ -59,3 +64,32 @@ class SnapmakerU1CavityLight(SnapmakerU1Entity, SwitchEntity):
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         await self._async_set(0)
+
+
+class SnapmakerU1TimelapseDefault(SnapmakerU1Entity, SwitchEntity):
+    """Record a timelapse by default; stored in config-entry options."""
+
+    _attr_icon = "mdi:movie-open-play-outline"
+
+    def __init__(self, coordinator, entry):
+        super().__init__(coordinator, entry, "timelapse_default")
+
+    @property
+    def is_on(self) -> bool:
+        return bool(self.coordinator.timelapse_default)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {
+            "proxy_base": f"/api/snapmaker_u1_sergey08/{self._entry.entry_id}/",
+            "snapmaker_u1_timelapse_default": True,
+            "moonraker_settings_supported": self._data.get(
+                "timelapse_settings_supported"
+            ),
+        }
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        await self.coordinator.async_set_timelapse_default(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        await self.coordinator.async_set_timelapse_default(False)

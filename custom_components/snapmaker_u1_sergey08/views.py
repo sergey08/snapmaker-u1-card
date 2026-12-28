@@ -27,6 +27,8 @@ from .parsing import (
     validate_console_script,
     validate_exclude_script,
     validate_history_delete_query,
+    validate_timelapse_delete_path,
+    validate_timelapse_settings,
     validate_touch,
 )
 
@@ -94,10 +96,12 @@ class SnapmakerU1ProxyView(HomeAssistantView):
             if user is None or not user.is_admin:
                 return _json_error(403, "admin required")
 
-        if request.method == "DELETE" and not validate_history_delete_query(
-            request.query_string
-        ):
-            return _json_error(400, "exact history uid required")
+        if request.method == "DELETE":
+            if route.path == "server/history/job":
+                if not validate_history_delete_query(request.query_string):
+                    return _json_error(400, "exact history uid required")
+            elif not validate_timelapse_delete_path(route.path):
+                return _json_error(400, "exact timelapse file required")
 
         body: bytes | None = None
         if request.method == "POST":
@@ -223,6 +227,9 @@ class SnapmakerU1ProxyView(HomeAssistantView):
                 # Moonraker also accepts ?filename=... in the query.
                 if not parse_qs(request.query_string).get("filename"):
                     return _json_error(400, "filename required")
+        elif path == "machine/timelapse/settings":
+            if not validate_timelapse_settings(payload):
+                return _json_error(400, "only enabled boolean is allowed")
         elif path == "printer/gcode/script":
             script = None
             if isinstance(payload, dict):

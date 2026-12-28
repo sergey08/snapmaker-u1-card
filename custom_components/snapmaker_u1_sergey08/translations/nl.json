@@ -24,7 +24,8 @@
           "spoolman": "Spoolman",
           "energy_entity": "Energiesensor (optioneel)",
           "notify_service": "Meldingsdienst (optioneel)",
-          "maintenance_hours": "Onderhoudsinterval (printuren)"
+          "maintenance_hours": "Onderhoudsinterval (printuren)",
+          "timelapse_default": "Timelapse standaard opnemen"
         },
         "data_description": {
           "power_entity": "Een vermogenssensor van een slimme stekker naast de printer",
@@ -74,7 +75,8 @@
           "spoolman": "Spoolman",
           "energy_entity": "Energiesensor (optioneel)",
           "notify_service": "Meldingsdienst (optioneel)",
-          "maintenance_hours": "Onderhoudsinterval (printuren)"
+          "maintenance_hours": "Onderhoudsinterval (printuren)",
+          "timelapse_default": "Timelapse standaard opnemen"
         },
         "data_description": {
           "power_entity": "Een vermogenssensor van een slimme stekker naast de printer",
@@ -275,6 +277,9 @@
     "switch": {
       "cavity_light": {
         "name": "Kamerverlichting"
+      },
+      "timelapse_default": {
+        "name": "Timelapse standaard"
       }
     },
     "number": {

@@ -38,6 +38,10 @@ class TestProxyAllowlist(unittest.TestCase):
             ("GET", "printer/gcode/help", False),
             ("POST", "printer/print/start", True),
             ("POST", "printer/gcode/script", True),
+            ("DELETE", "server/files/timelapse/print.mp4", True),
+            ("DELETE", "server/files/timelapse/print_cover.jpg", True),
+            ("GET", "machine/timelapse/settings", False),
+            ("POST", "machine/timelapse/settings", True),
         ]
         for method, path, admin in allowed:
             route = parsing.match_proxy_route(method, path)
@@ -59,6 +63,8 @@ class TestProxyAllowlist(unittest.TestCase):
             ("GET", ""),
             ("GET", "machine/shutdown"),
             ("POST", "server/files/upload"),
+            ("DELETE", "server/files/timelapse/../gcodes/model.gcode"),
+            ("POST", "machine/timelapse/render"),
         ]
         for method, path in rejected:
             self.assertIsNone(
@@ -298,3 +304,32 @@ class TestBeta12HistoryDelete(unittest.TestCase):
         self.assertTrue(parsing.validate_history_delete_query("uid=000001"))
         for query in ("", "all=true", "uid=", "uid=1&uid=2", "uid=1&all=true", "uid=a/b"):
             self.assertFalse(parsing.validate_history_delete_query(query), query)
+
+
+class TestTimelapseValidation(unittest.TestCase):
+    def test_delete_path(self) -> None:
+        self.assertTrue(parsing.validate_timelapse_delete_path(
+            "server/files/timelapse/Dragon_20261228120000.mp4"))
+        self.assertTrue(parsing.validate_timelapse_delete_path(
+            "server/files/timelapse/Dragon_cover.jpg"))
+        for path in (
+            "server/files/timelapse/model.gcode",
+            "server/files/gcodes/model.gcode",
+            "server/files/timelapse/../config/printer.cfg",
+            "server/files/timelapse/",
+        ):
+            self.assertFalse(parsing.validate_timelapse_delete_path(path), path)
+
+    def test_settings(self) -> None:
+        self.assertTrue(parsing.validate_timelapse_settings({"enabled": True}))
+        self.assertTrue(parsing.validate_timelapse_settings({"enabled": False}))
+        for payload in ({"enabled": "true"}, {"enabled": True, "mode": "x"}, {}, None):
+            self.assertFalse(parsing.validate_timelapse_settings(payload), payload)
+
+    def test_auxiliary_settings(self) -> None:
+        data = parsing.parse_auxiliary(timelapse_settings={"enabled": False})
+        self.assertTrue(data["timelapse_settings_supported"])
+        self.assertFalse(data["timelapse_enabled"])
+        stub = parsing.parse_auxiliary(timelapse_settings=None)
+        self.assertFalse(stub["timelapse_settings_supported"])
+        self.assertIsNone(stub["timelapse_enabled"])

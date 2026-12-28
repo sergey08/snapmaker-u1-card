@@ -5,7 +5,7 @@ from __future__ import annotations
 from .naming import DEFAULT_NAME
 
 DOMAIN = "snapmaker_u1_sergey08"
-VERSION = "0.4.0-beta.15"
+VERSION = "0.4.0-beta.16"
 
 CONF_API_KEY = "api_key"
 CONF_CONFIRM_NON_U1 = "confirm_non_u1"
@@ -16,6 +16,7 @@ CONF_ENERGY_ENTITY = "energy_entity"
 CONF_NOTIFY_SERVICE = "notify_service"
 CONF_MAINTENANCE_HOURS = "maintenance_hours"
 CONF_MAINTENANCE_BASELINE = "maintenance_baseline_hours"
+CONF_TIMELAPSE_DEFAULT = "timelapse_default"
 
 DEFAULT_PORT = 80
 

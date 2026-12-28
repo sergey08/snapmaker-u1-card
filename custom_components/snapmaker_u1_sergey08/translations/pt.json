@@ -24,7 +24,8 @@
           "spoolman": "Spoolman",
           "energy_entity": "Sensor de energia (opcional)",
           "notify_service": "Serviço de notificação (opcional)",
-          "maintenance_hours": "Intervalo de manutenção (horas)"
+          "maintenance_hours": "Intervalo de manutenção (horas)",
+          "timelapse_default": "Gravar timelapse por predefinição"
         },
         "data_description": {
           "power_entity": "Um sensor de tomada inteligente para mostrar junto à impressora",
@@ -74,7 +75,8 @@
           "spoolman": "Spoolman",
           "energy_entity": "Sensor de energia (opcional)",
           "notify_service": "Serviço de notificação (opcional)",
-          "maintenance_hours": "Intervalo de manutenção (horas)"
+          "maintenance_hours": "Intervalo de manutenção (horas)",
+          "timelapse_default": "Gravar timelapse por predefinição"
         },
         "data_description": {
           "power_entity": "Um sensor de tomada inteligente para mostrar junto à impressora",
@@ -275,6 +277,9 @@
     "switch": {
       "cavity_light": {
         "name": "Luz da câmara"
+      },
+      "timelapse_default": {
+        "name": "Timelapse por predefinição"
       }
     },
     "number": {

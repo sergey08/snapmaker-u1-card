@@ -310,6 +310,11 @@ const SNAPMAKER_TIMELAPSE_I18N={
  play:{es:"Ver timelapse",en:"Watch timelapse",fr:"Voir le timelapse",de:"Zeitraffer ansehen",it:"Guarda timelapse",pt:"Ver timelapse",nl:"Timelapse bekijken"},
  videoError:{es:"No se pudo reproducir el vídeo. Revisa el panel Ingress.",en:"The video could not play. Check the Ingress panel.",fr:"Impossible de lire la vidéo. Vérifie le panneau Ingress.",de:"Video konnte nicht abgespielt werden. Prüfe das Ingress-Panel.",it:"Impossibile riprodurre il video. Controlla il pannello Ingress.",pt:"Não foi possível reproduzir o vídeo. Verifica o painel Ingress.",nl:"Video kon niet afspelen. Controleer het Ingress-paneel."},
  videoErrorIntegration:{es:"No se pudo reproducir el vídeo. Revisa la conexión con Moonraker.",en:"The video could not play. Check the Moonraker connection.",fr:"Impossible de lire la vidéo. Vérifie la connexion à Moonraker.",de:"Video konnte nicht abgespielt werden. Prüfe die Moonraker-Verbindung.",it:"Impossibile riprodurre il video. Controlla la connessione a Moonraker.",pt:"Não foi possível reproduzir o vídeo. Verifica a ligação ao Moonraker.",nl:"Video kon niet afspelen. Controleer de Moonraker-verbinding."},
+ recordDefault:{es:"Grabar timelapse por defecto",en:"Record timelapse by default",fr:"Enregistrer le timelapse par défaut",de:"Zeitraffer standardmäßig aufnehmen",it:"Registra timelapse per impostazione predefinita",pt:"Gravar timelapse por predefinição",nl:"Timelapse standaard opnemen"},
+ recordDefaultNote:{es:"Se guarda en la integración y se aplica a la impresora cuando está libre. El G-code inicial del laminador puede cambiarlo para un trabajo.",en:"Saved in the integration and applied to the printer while idle. The slicer start G-code can override it for one job.",fr:"Enregistré dans l’intégration et appliqué à l’imprimante au repos. Le G-code de démarrage du trancheur peut le modifier pour un travail.",de:"In der Integration gespeichert und im Leerlauf auf den Drucker angewendet. Der Start-G-Code des Slicers kann es für einen Auftrag überschreiben.",it:"Salvato nell’integrazione e applicato alla stampante da ferma. Il G-code iniziale dello slicer può modificarlo per un lavoro.",pt:"Guardado na integração e aplicado à impressora em repouso. O G-code inicial do laminador pode alterá-lo para um trabalho.",nl:"Opgeslagen in de integratie en toegepast wanneer de printer vrij is. De start-G-code van de slicer kan dit voor één taak overschrijven."},
+ deleteTimelapse:{es:"Borrar timelapse",en:"Delete timelapse",fr:"Supprimer le timelapse",de:"Zeitraffer löschen",it:"Elimina timelapse",pt:"Apagar timelapse",nl:"Timelapse verwijderen"},
+ deleteConfirm:{es:"¿Borrar de la impresora «{name}» ({date} · {size})? El vídeo y su portada se eliminarán de Moonraker.",en:"Delete “{name}” ({date} · {size}) from the printer? The video and its cover will be removed from Moonraker.",fr:"Supprimer « {name} » ({date} · {size}) de l’imprimante ? La vidéo et sa couverture seront retirées de Moonraker.",de:"„{name}“ ({date} · {size}) vom Drucker löschen? Video und Cover werden aus Moonraker entfernt.",it:"Eliminare «{name}» ({date} · {size}) dalla stampante? Video e copertina saranno rimossi da Moonraker.",pt:"Apagar «{name}» ({date} · {size}) da impressora? O vídeo e a capa serão removidos do Moonraker.",nl:"“{name}” ({date} · {size}) van de printer verwijderen? Video en cover worden uit Moonraker verwijderd."},
+ deleteError:{es:"No se pudo borrar el timelapse de la impresora.",en:"The timelapse could not be deleted from the printer.",fr:"Impossible de supprimer le timelapse de l’imprimante.",de:"Der Zeitraffer konnte nicht vom Drucker gelöscht werden.",it:"Impossibile eliminare il timelapse dalla stampante.",pt:"Não foi possível apagar o timelapse da impressora.",nl:"De timelapse kon niet van de printer worden verwijderd."},
  buffering:{es:"Cargando vídeo…",en:"Buffering video…",fr:"Chargement de la vidéo…",de:"Video wird gepuffert…",it:"Caricamento video…",pt:"A carregar o vídeo…",nl:"Video bufferen…"}
 };
 function snapmakerTimelapseText(key,lang){const e=SNAPMAKER_TIMELAPSE_I18N[key]||{};return e[lang]||e.en||e.es||key;}
@@ -897,7 +902,8 @@ class SnapmakerU1Card extends HTMLElement {
     // previous hass; appearing, changing or vanishing re-renders.
     for(const source of [hass,this._lastHass])
       for(const [id,state] of Object.entries(source?.states||{}))
-        if(SNAPMAKER_INTEGRATION_PROXY_RE.test(String(state?.attributes?.proxy_base||"")))ids.add(id);
+        if(SNAPMAKER_INTEGRATION_PROXY_RE.test(String(state?.attributes?.proxy_base||""))
+          ||state?.attributes?.snapmaker_u1_timelapse_default===true)ids.add(id);
     const language=cardLanguage(c,hass);
     const themeSignature=JSON.stringify([hass.themes?.darkMode,hass.themes?.theme,hass.themes?.themes?.[hass.themes?.theme]]);
     const changed=!this._lastHass||this._lastLanguage!==language||this._lastThemeSignature!==themeSignature||[...ids].some(id=>this._lastHass.states?.[id]!==hass.states?.[id]);
@@ -2086,8 +2092,11 @@ class SnapmakerU1Card extends HTMLElement {
       <video class="timelapse-video" data-timelapse-video data-timelapse-path="${this.esc(item.path)}" controls playsinline preload="metadata"${poster?` poster="${this.esc(poster)}"`:""}></video>
       <p class="history-note timelapse-buffering" data-timelapse-buffering role="status"><span class="timelapse-spinner" aria-hidden="true"></span><span>${this.esc(snapmakerTimelapseText("buffering",lang))}</span></p>
       <p class="history-note" data-timelapse-error hidden>${this.esc(snapmakerTimelapseText(this.integrationProxyInUse()?"videoErrorIntegration":"videoError",lang))}</p>
-      <button type="button" class="timelapse-download" data-timelapse-download disabled>
-        <ha-icon icon="mdi:download"></ha-icon><span>${this.esc(snapmakerTimelapseText("download",lang))}</span></button>
+      <div class="history-actions timelapse-actions">
+        <button type="button" class="timelapse-download" data-timelapse-download disabled>
+          <ha-icon icon="mdi:download"></ha-icon><span>${this.esc(snapmakerTimelapseText("download",lang))}</span></button>
+        ${this.controlScreenIsAdmin()?`<button type="button" class="history-delete" data-timelapse-delete><ha-icon icon="mdi:delete-outline"></ha-icon><span>${this.esc(snapmakerTimelapseText("deleteTimelapse",lang))}</span></button>`:""}
+      </div>
     </div>`;
   }
   timelapseListHtml(lang){
@@ -2106,7 +2115,8 @@ class SnapmakerU1Card extends HTMLElement {
     }
     const selected=(this._timelapseData||[]).find(item=>item.path===this._timelapseSelected)||null;
     return `<div class="timelapse-panel">
-      <div class="history-toolbar">
+      <div class="history-toolbar timelapse-toolbar">
+        ${this.timelapseDefaultHtml(lang)}
         <label class="history-page-size"><span>${this.esc(snapmakerHistoryText("show",lang))}</span><select data-timelapse-page-size aria-label="${this.esc(snapmakerHistoryText("show",lang))}">${[5,10,20].map(size=>`<option value="${size}" ${this.timelapsePageSize()===size?"selected":""}>${size}</option>`).join("")}</select></label>
       </div>
       <div class="history-list" data-timelapse-list>${this.timelapseListHtml(lang)}</div>
@@ -2141,6 +2151,13 @@ class SnapmakerU1Card extends HTMLElement {
       this.loadHistoryThumbs(panel);
     };
     panel.querySelector("[data-timelapse-page-size]")?.addEventListener("change",event=>{this._timelapsePageSize=Number(event.currentTarget.value);this.timelapseResetPagination();refreshList();});
+    panel.querySelector("[data-timelapse-default]")?.addEventListener("change",async event=>{
+      const enabled=event.currentTarget.checked;
+      event.currentTarget.disabled=true;
+      const ok=await this.setTimelapseDefault(enabled);
+      if(!ok)event.currentTarget.checked=!enabled;
+      event.currentTarget.disabled=!this.controlScreenIsAdmin();
+    });
     const selected=(this._timelapseData||[]).find(item=>item.path===this._timelapseSelected)||null;
     if(selected)this.bindTimelapseDetail(lang,selected);
     const now=Date.now();
@@ -2157,6 +2174,87 @@ class SnapmakerU1Card extends HTMLElement {
     }else{
       refreshList();
       if(this._timelapseLoading)this._timelapseLoading.then(()=>refreshList()).catch(()=>refreshList());
+    }
+  }
+  timelapseDefaultEntity(){
+    const proxy=this.integrationProxyBase();
+    if(!proxy)return "";
+    const matches=Object.entries(this._hass?.states||{})
+      .filter(([id,state])=>id.startsWith("switch.")
+        &&state?.attributes?.snapmaker_u1_timelapse_default===true
+        &&state?.attributes?.proxy_base===proxy)
+      .map(([id])=>id);
+    return matches.length===1?matches[0]:"";
+  }
+  timelapseDefaultHtml(lang){
+    const entity=this.timelapseDefaultEntity();
+    if(!entity)return "";
+    const on=this._hass?.states?.[entity]?.state==="on";
+    const disabled=!this.controlScreenIsAdmin()||this._timelapseDefaultPending;
+    return `<label class="timelapse-default" title="${this.esc(snapmakerTimelapseText("recordDefaultNote",lang))}">
+      <span>${this.esc(snapmakerTimelapseText("recordDefault",lang))}</span>
+      <input type="checkbox" data-timelapse-default ${on?"checked":""} ${disabled?"disabled":""} aria-label="${this.esc(snapmakerTimelapseText("recordDefault",lang))}">
+      <span class="timelapse-default-track" aria-hidden="true"></span>
+    </label>`;
+  }
+  async setTimelapseDefault(enabled){
+    const entity=this.timelapseDefaultEntity();
+    if(!entity||!this.controlScreenIsAdmin()||this._timelapseDefaultPending)return false;
+    this._timelapseDefaultPending=true;
+    try{
+      await this._hass.callService("switch",enabled?"turn_on":"turn_off",{entity_id:entity});
+      return true;
+    }catch(error){
+      console.error("Snapmaker U1 timelapse default failed",error?.message||error);
+      return false;
+    }finally{this._timelapseDefaultPending=false;}
+  }
+  async deleteTimelapseItem(item,lang,callbacks={}){
+    if(!this.controlScreenIsAdmin()){window.alert(snapmakerHistoryText("deleteAdminOnly",lang));return false;}
+    if(!item?.path)return false;
+    const message=snapmakerTimelapseText("deleteConfirm",lang)
+      .replace("{name}",item.name)
+      .replace("{date}",this.historyFormatDate(item.date,lang)||"—")
+      .replace("{size}",this.timelapseFormatSize(item.size)||"—");
+    if(!window.confirm(message))return false;
+    const encoded=String(item.path).split("/").map(encodeURIComponent).join("/");
+    const url=this.historyUrl("server/files/timelapse/"+encoded);
+    try{
+      await this.ensureControlScreenSession(url);
+      const response=await this.fetchIngress(url,{method:"DELETE"});
+      if(!response.ok)throw new Error("timelapse delete HTTP "+response.status);
+      const index=(this._timelapseData||[]).findIndex(video=>video.path===item.path);
+      if(index>=0)this._timelapseData.splice(index,1);
+      this._timelapseSelected="";
+      callbacks.onAccepted?.();
+      this._timelapseDeleteVerification=(async()=>{
+        if(item.cover){
+          const coverEncoded=String(item.cover).split("/").map(encodeURIComponent).join("/");
+          await this.fetchIngress(this.historyUrl("server/files/timelapse/"+coverEncoded),{method:"DELETE"}).catch(()=>{});
+        }
+        let gone=false;
+        for(let attempt=0;attempt<3&&!gone;attempt++){
+          if(attempt)await new Promise(resolve=>setTimeout(resolve,350));
+          await this.loadTimelapseData(true);
+          gone=!(this._timelapseData||[]).some(video=>video.path===item.path);
+          if(!gone&&attempt<2&&this._timelapseData)
+            this._timelapseData=this._timelapseData.filter(video=>video.path!==item.path);
+        }
+        if(!gone)throw new Error("timelapse still present after delete");
+        callbacks.onVerified?.();
+      })().catch(error=>{
+        console.error("Snapmaker U1 timelapse delete verification failed",error?.message||error);
+        if(this._timelapseData&&!this._timelapseData.some(video=>video.path===item.path))
+          this._timelapseData.splice(Math.min(Math.max(index,0),this._timelapseData.length),0,item);
+        this._timelapseSelected=item.path;
+        callbacks.onError?.(item,error);
+        window.alert(snapmakerTimelapseText("deleteError",lang));
+      });
+      return true;
+    }catch(error){
+      console.error("Snapmaker U1 timelapse delete failed",error?.message||error);
+      window.alert(snapmakerTimelapseText("deleteError",lang));
+      return false;
     }
   }
   timelapseBufferReady(video){
@@ -2361,6 +2459,21 @@ class SnapmakerU1Card extends HTMLElement {
     overlay?.addEventListener("click",event=>{if(event.target===overlay)closeDetail();});
     overlay?.addEventListener("keydown",event=>{if(event.key==="Escape")closeDetail();});
     root.querySelector("[data-timelapse-close]")?.focus?.();
+    root.querySelector("[data-timelapse-delete]")?.addEventListener("click",async event=>{
+      if(event.currentTarget.disabled||this._timelapseDeletePending)return;
+      this._timelapseDeletePending=true;event.currentTarget.disabled=true;
+      try{
+        await this.deleteTimelapseItem(item,lang,{
+          onAccepted:()=>{closeDetail();this.bindTimelapses(lang);},
+          onVerified:()=>{this.bindTimelapses(lang);},
+          onError:failed=>{
+            const detail=root.querySelector("[data-timelapse-detail]");
+            if(detail){detail.innerHTML=this.timelapseDetailHtml(failed,lang);detail.hidden=false;}
+            this.bindTimelapseDetail(lang,failed);
+          }
+        });
+      }finally{this._timelapseDeletePending=false;}
+    });
     const downloadButton=root.querySelector("[data-timelapse-download]");
     downloadButton?.addEventListener("click",()=>{
       if(!this._timelapseBlobUrl||downloadButton.disabled)return;
@@ -4282,6 +4395,7 @@ ${heads}
       .timelapse-detail{width:min(860px,100%)}.timelapse-video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;margin-top:12px}
       .timelapse-buffering{display:flex;align-items:center;gap:8px;margin:10px 0 0}.timelapse-buffering[hidden]{display:none}.timelapse-spinner{width:12px;height:12px;flex:none;border-radius:50%;border:2px solid #9cb2c255;border-top-color:#38bdf8;animation:timelapse-spin .8s linear infinite}@keyframes timelapse-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.timelapse-spinner{animation:none}}.timelapse-download{margin-top:12px;display:inline-flex;gap:7px;align-items:center;border:1px solid #334a5b;background:#122636;color:#d7e8f3;border-radius:999px;padding:8px 16px;cursor:pointer;font:inherit;font-weight:700}
       .timelapse-download:disabled{opacity:.55;cursor:default}
+      .timelapse-toolbar{align-items:center;gap:12px;flex-wrap:wrap}.timelapse-default{display:inline-flex;align-items:center;gap:9px;font-weight:700;cursor:pointer}.timelapse-default input{position:absolute;opacity:0;width:1px;height:1px}.timelapse-default-track{width:44px;height:24px;border-radius:999px;background:var(--disabled-color,#667);position:relative;transition:background .18s;flex:none}.timelapse-default-track::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .18s}.timelapse-default input:checked+.timelapse-default-track{background:var(--primary-color,#03a9f4)}.timelapse-default input:checked+.timelapse-default-track::after{transform:translateX(20px)}.timelapse-default input:focus-visible+.timelapse-default-track{outline:2px solid var(--primary-color,#03a9f4);outline-offset:2px}.timelapse-default input:disabled+.timelapse-default-track{opacity:.5}.timelapse-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.timelapse-actions .timelapse-download{margin-top:0}@media(max-width:560px){.timelapse-actions{flex-direction:column}.timelapse-actions button{width:100%;justify-content:center}}
       @media(max-width:650px){.history-detail-overlay{padding:10px}.history-detail{width:100%;max-width:100%;max-height:88dvh;border-radius:16px;padding:16px}.history-actions{flex-direction:column;align-items:stretch}.history-reprint,.history-delete{width:100%;justify-content:center;box-sizing:border-box;white-space:normal;text-align:center}}
       .history-detail-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.history-detail-head div{display:flex;flex-direction:column;min-width:0}
       .history-detail-head b{color:var(--primary-text-color,#edf5ff);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.history-detail-head small{color:var(--secondary-text-color,#9cb2c2)}

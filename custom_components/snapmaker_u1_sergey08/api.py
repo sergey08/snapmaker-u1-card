@@ -118,6 +118,14 @@ class MoonrakerClient:
     async def async_announcements(self) -> dict[str, Any]:
         return await self._request_json("GET", "server/announcements/list")
 
+    async def async_timelapse_settings(self) -> dict[str, Any]:
+        return await self._request_json("GET", "machine/timelapse/settings")
+
+    async def async_set_timelapse_enabled(self, enabled: bool) -> dict[str, Any]:
+        return await self._request_json(
+            "POST", "machine/timelapse/settings", json_body={"enabled": enabled}
+        )
+
     async def async_snapshot(self, path: str) -> bytes:
         url = path if path.startswith(("http://", "https://")) else f"{self.base_url}/{path.lstrip('/')}"
         try:

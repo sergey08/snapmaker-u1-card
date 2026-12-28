@@ -24,7 +24,8 @@
           "spoolman": "Spoolman",
           "energy_entity": "Energy sensor (optional)",
           "notify_service": "Notification service (optional)",
-          "maintenance_hours": "Maintenance interval (print hours)"
+          "maintenance_hours": "Maintenance interval (print hours)",
+          "timelapse_default": "Record timelapse by default"
         },
         "data_description": {
           "power_entity": "A smart-plug power sensor to show next to the printer",
@@ -74,7 +75,8 @@
           "spoolman": "Spoolman",
           "energy_entity": "Energy sensor (optional)",
           "notify_service": "Notification service (optional)",
-          "maintenance_hours": "Maintenance interval (print hours)"
+          "maintenance_hours": "Maintenance interval (print hours)",
+          "timelapse_default": "Record timelapse by default"
         },
         "data_description": {
           "power_entity": "A smart-plug power sensor to show next to the printer",
@@ -275,6 +277,9 @@
     "switch": {
       "cavity_light": {
         "name": "Chamber light"
+      },
+      "timelapse_default": {
+        "name": "Timelapse by default"
       }
     },
     "number": {

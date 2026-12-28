@@ -24,7 +24,8 @@
           "spoolman": "Spoolman",
           "energy_entity": "Energiesensor (optional)",
           "notify_service": "Benachrichtigungsdienst (optional)",
-          "maintenance_hours": "Wartungsintervall (Druckstunden)"
+          "maintenance_hours": "Wartungsintervall (Druckstunden)",
+          "timelapse_default": "Zeitraffer standardmäßig aufnehmen"
         },
         "data_description": {
           "power_entity": "Ein Leistungsensor einer Schaltsteckdose neben dem Drucker",
@@ -74,7 +75,8 @@
           "spoolman": "Spoolman",
           "energy_entity": "Energiesensor (optional)",
           "notify_service": "Benachrichtigungsdienst (optional)",
-          "maintenance_hours": "Wartungsintervall (Druckstunden)"
+          "maintenance_hours": "Wartungsintervall (Druckstunden)",
+          "timelapse_default": "Zeitraffer standardmäßig aufnehmen"
         },
         "data_description": {
           "power_entity": "Ein Leistungsensor einer Schaltsteckdose neben dem Drucker",
@@ -275,6 +277,9 @@
     "switch": {
       "cavity_light": {
         "name": "Kammerlicht"
+      },
+      "timelapse_default": {
+        "name": "Zeitraffer standardmäßig"
       }
     },
     "number": {

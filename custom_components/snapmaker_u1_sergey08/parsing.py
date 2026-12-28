@@ -33,6 +33,8 @@ _EXACT_ROUTES: dict[tuple[str, str], bool] = {
     ("GET", "server/spoolman/status"): False,
     ("GET", "server/spoolman/spool_id"): False,
     ("GET", "server/announcements/list"): False,
+    ("GET", "machine/timelapse/settings"): False,
+    ("POST", "machine/timelapse/settings"): True,
     ("POST", "printer/print/start"): True,
     ("POST", "printer/gcode/script"): True,
 }
@@ -41,6 +43,7 @@ _EXACT_ROUTES: dict[tuple[str, str], bool] = {
 _PREFIX_ROUTES: dict[tuple[str, str], bool] = {
     ("GET", "server/files/gcodes/"): False,
     ("GET", "server/files/timelapse/"): False,
+    ("DELETE", "server/files/timelapse/"): True,
 }
 
 
@@ -91,6 +94,26 @@ def validate_history_delete_query(query_string: str) -> bool:
     uid = query["uid"][0].strip()
     return bool(uid) and len(uid) <= 128 and not any(
         char in uid for char in "\r\n\x00/\\"
+    )
+
+
+def validate_timelapse_delete_path(path: str) -> bool:
+    """Only one timelapse video or its cover image may be deleted."""
+    prefix = "server/files/timelapse/"
+    if not path.startswith(prefix):
+        return False
+    tail = path[len(prefix):]
+    return _safe_tail(tail) and tail.lower().endswith(
+        (".mp4", ".webm", ".mov", ".m4v", ".jpg", ".jpeg", ".png")
+    )
+
+
+def validate_timelapse_settings(payload: Any) -> bool:
+    """Only the persistent enabled flag may be changed from the card."""
+    return (
+        isinstance(payload, dict)
+        and set(payload) == {"enabled"}
+        and isinstance(payload["enabled"], bool)
     )
 
 
@@ -355,7 +378,7 @@ def parse_status(
     }
 
 
-def parse_auxiliary(queue=None, webcams=None, spoolman=None, announcements=None, totals=None, *, maintenance_hours=500, maintenance_baseline=None):
+def parse_auxiliary(queue=None, webcams=None, spoolman=None, announcements=None, totals=None, timelapse_settings=None, *, maintenance_hours=500, maintenance_baseline=None):
     """Flatten optional Moonraker components; absent components stay None."""
     jobs = (queue or {}).get("queued_jobs") if isinstance(queue, dict) else None
     cams = (webcams or {}).get("webcams") if isinstance(webcams, dict) else None
@@ -378,6 +401,8 @@ def parse_auxiliary(queue=None, webcams=None, spoolman=None, announcements=None,
         "spoolman_spool_id": (spoolman or {}).get("spool_id") if isinstance(spoolman, dict) else None,
         "spoolman_pending": len((spoolman or {}).get("pending_reports") or []) if isinstance(spoolman, dict) else None,
         "announcement_count": len(ann) if isinstance(ann, list) else None,
+        "timelapse_settings_supported": isinstance(timelapse_settings, dict) and isinstance(timelapse_settings.get("enabled"), bool),
+        "timelapse_enabled": timelapse_settings.get("enabled") if isinstance(timelapse_settings, dict) and isinstance(timelapse_settings.get("enabled"), bool) else None,
         "longest_job_hours": round((_num(job_totals.get("longest_job")) or 0)/3600,2) if job_totals else None,
         "longest_print_hours": round((_num(job_totals.get("longest_print")) or 0)/3600,2) if job_totals else None,
         "maintenance_used_hours": round(used,2),

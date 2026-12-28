@@ -128,6 +128,10 @@ def _options_schema(defaults: dict[str, Any]) -> vol.Schema:
             vol.Optional(
                 CONF_SPOOLMAN, default=defaults.get(CONF_SPOOLMAN, False)
             ): bool,
+            vol.Optional(
+                CONF_TIMELAPSE_DEFAULT,
+                default=defaults.get(CONF_TIMELAPSE_DEFAULT, True),
+            ): bool,
         }
     )
 
@@ -136,6 +140,7 @@ def _clean_options(user_input: dict[str, Any]) -> dict[str, Any]:
     options = {
         CONF_NOTIFICATIONS: bool(user_input.get(CONF_NOTIFICATIONS, True)),
         CONF_SPOOLMAN: bool(user_input.get(CONF_SPOOLMAN, False)),
+        CONF_TIMELAPSE_DEFAULT: bool(user_input.get(CONF_TIMELAPSE_DEFAULT, True)),
         CONF_MAINTENANCE_HOURS: float(user_input.get(CONF_MAINTENANCE_HOURS, 500)),
     }
     for key in (CONF_POWER_ENTITY, CONF_ENERGY_ENTITY, CONF_NOTIFY_SERVICE):

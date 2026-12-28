@@ -24,7 +24,8 @@
           "spoolman": "Spoolman",
           "energy_entity": "Capteur d’énergie (optionnel)",
           "notify_service": "Service de notification (optionnel)",
-          "maintenance_hours": "Intervalle de maintenance (heures)"
+          "maintenance_hours": "Intervalle de maintenance (heures)",
+          "timelapse_default": "Enregistrer le timelapse par défaut"
         },
         "data_description": {
           "power_entity": "Un capteur de prise connectée à afficher près de l'imprimante",
@@ -74,7 +75,8 @@
           "spoolman": "Spoolman",
           "energy_entity": "Capteur d’énergie (optionnel)",
           "notify_service": "Service de notification (optionnel)",
-          "maintenance_hours": "Intervalle de maintenance (heures)"
+          "maintenance_hours": "Intervalle de maintenance (heures)",
+          "timelapse_default": "Enregistrer le timelapse par défaut"
         },
         "data_description": {
           "power_entity": "Un capteur de prise connectée à afficher près de l'imprimante",
@@ -275,6 +277,9 @@
     "switch": {
       "cavity_light": {
         "name": "Lumière de la chambre"
+      },
+      "timelapse_default": {
+        "name": "Timelapse par défaut"
       }
     },
     "number": {

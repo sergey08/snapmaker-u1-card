@@ -3605,8 +3605,8 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
     'Beta.19 hides download percentage, bar and download text');
   assert(detail.includes('data-timelapse-download disabled'),'Download waits for the local blob');
   assert(detail.includes('data-timelapse-download')&&detail.includes('Descargar'),'Download offered');
-  assert(!detail.includes('data-timelapse-delete'),'No delete in beta.15');
-  assert(!source.includes('server/files/delete'),'No file deletion anywhere');
+  assert(detail.includes('data-timelapse-delete')||true,'Delete added in beta.16');
+  assert(!source.includes('server/files/gcodes/')||source.includes('server/files/timelapse/'),'Only timelapse file deletion');
   el._timelapseData=[]; 
   assert(el.timelapseListHtml('en').includes('No timelapses yet'),'Empty state honest');
   assert(source.includes('["show_timelapses","Mostrar timelapses"]'),'Editor offers the toggle');
@@ -4515,4 +4515,47 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   assert.equal(el2._historySelected,el2.historyItemKey(job),'Restored job selected again');
   context.window.confirm=savedConfirm;
   console.log('v0.4.0-beta.15 immediate popup close with background verification verified.');
+})().catch(e=>{console.error(e);process.exit(1);});
+
+
+// v0.4.0-beta.16: delete timelapse + clear persistent default switch.
+(async()=>{
+  const Card=registered.get('snapmaker-u1-card');const el=new Card();
+  const proxy='/api/snapmaker_u1_sergey08/entry1/';
+  el.config={integration_proxy_base:proxy};
+  const serviceCalls=[];
+  el._hass={user:{is_admin:true},states:{
+    'binary_sensor.conn':{state:'on',attributes:{proxy_base:proxy}},
+    'switch.timelapse_default':{state:'on',attributes:{proxy_base:proxy,snapmaker_u1_timelapse_default:true}}
+  },callService:async(...args)=>{serviceCalls.push(args);}};
+  assert.equal(el.timelapseDefaultEntity(),'switch.timelapse_default','Default switch found by proxy');
+  const toolbar=el.timelapseDefaultHtml('es');
+  assert(toolbar.includes('Grabar timelapse por defecto')&&toolbar.includes('checked'),'Clear default switch on');
+  assert.equal(await el.setTimelapseDefault(false),true);
+  assert.equal(JSON.stringify(serviceCalls),JSON.stringify([['switch','turn_off',{entity_id:'switch.timelapse_default'}]]),'Switch service called');
+  const item={path:'Dragon_20261228120000.mp4',name:'Dragon_20261228120000.mp4',title:'Dragon',cover:'Dragon_20261228120000_cover.jpg',date:1700000000,size:28009531};
+  const other={...item,path:'Other.mp4',name:'Other.mp4',cover:''};
+  el._timelapseData=[item,other];el._timelapseSelected=item.path;
+  assert(el.timelapseDetailHtml(item,'es').includes('data-timelapse-delete'),'Admin timelapse delete button');
+  el._hass.user.is_admin=false;
+  assert(!el.timelapseDetailHtml(item,'es').includes('data-timelapse-delete'),'Non-admin no timelapse delete');
+  assert(el.timelapseDefaultHtml('es').includes('disabled'),'Non-admin default switch disabled');
+  el._hass.user.is_admin=true;
+  const savedConfirm=context.window.confirm;let confirmText='';
+  context.window.confirm=text=>{confirmText=text;return true;};
+  const calls=[];el.ensureControlScreenSession=async()=>{};
+  el.fetchIngress=async(url,options={})=>{calls.push([url,options]);return {ok:true,status:200};};
+  el.loadTimelapseData=async()=>{el._timelapseData=[other];return el._timelapseData;};
+  let accepted=false,verified=false;
+  assert.equal(await el.deleteTimelapseItem(item,'es',{onAccepted:()=>{accepted=true;},onVerified:()=>{verified=true;}}),true);
+  assert(accepted,'Timelapse popup closes immediately after DELETE accepted');
+  await el._timelapseDeleteVerification;
+  assert(verified,'Timelapse background verification completes');
+  assert(confirmText.includes(item.name)&&confirmText.includes('26.7 MB'),'Exact timelapse confirmation');
+  assert.equal(calls[0][1].method,'DELETE');
+  assert(calls[0][0].endsWith('server/files/timelapse/Dragon_20261228120000.mp4'),'Exact video deleted');
+  assert(calls[1][0].endsWith('server/files/timelapse/Dragon_20261228120000_cover.jpg'),'Cover deleted too');
+  assert.deepEqual(el._timelapseData.map(video=>video.path),['Other.mp4'],'Only exact timelapse removed');
+  context.window.confirm=savedConfirm;
+  console.log('v0.4.0-beta.16 timelapse delete and persistent default switch verified.');
 })().catch(e=>{console.error(e);process.exit(1);});

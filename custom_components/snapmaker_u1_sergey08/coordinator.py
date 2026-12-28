@@ -15,7 +15,7 @@ from homeassistant.helpers.update_coordinator import (
 )
 
 from .api import MoonrakerClient, MoonrakerError
-from .const import CONF_MAINTENANCE_BASELINE, CONF_MAINTENANCE_HOURS, CONF_NOTIFICATIONS, CONF_NOTIFY_SERVICE, CONF_SPOOLMAN, DOMAIN, QUERY_OBJECTS
+from .const import CONF_MAINTENANCE_BASELINE, CONF_MAINTENANCE_HOURS, CONF_NOTIFICATIONS, CONF_NOTIFY_SERVICE, CONF_SPOOLMAN, CONF_TIMELAPSE_DEFAULT, DOMAIN, QUERY_OBJECTS
 from .parsing import notification_event, parse_auxiliary, parse_status
 
 _LOGGER = logging.getLogger(__name__)
@@ -50,6 +50,8 @@ class SnapmakerU1Coordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._totals: dict[str, Any] = {}
         self._aux: dict[str, Any] = {}
         self._last_state: str | None = None
+        self.timelapse_default = bool(entry.options.get(CONF_TIMELAPSE_DEFAULT, True))
+        self._timelapse_applied: bool | None = None
 
     @property
     def available_objects(self) -> list[str]:
@@ -98,6 +100,8 @@ class SnapmakerU1Coordinator(DataUpdateCoordinator[dict[str, Any]]):
             now=time.time(),
         )
         data.update(self._aux)
+        data["timelapse_default"] = self.timelapse_default
+        await self._async_apply_timelapse_default(data)
         await self._async_notify_transition(data)
         return data
 
@@ -110,11 +114,13 @@ class SnapmakerU1Coordinator(DataUpdateCoordinator[dict[str, Any]]):
         queue = await optional(self.client.async_queue_status())
         webcams = await optional(self.client.async_webcams())
         announcements = await optional(self.client.async_announcements())
+        timelapse_settings = await optional(self.client.async_timelapse_settings())
         spoolman = None
         if self.entry.options.get(CONF_SPOOLMAN):
             spoolman = await optional(self.client.async_spoolman_status())
         return parse_auxiliary(
             queue, webcams, spoolman, announcements, self._totals,
+            timelapse_settings,
             maintenance_hours=self.entry.options.get(CONF_MAINTENANCE_HOURS, 500),
             maintenance_baseline=self.entry.options.get(CONF_MAINTENANCE_BASELINE),
         )
@@ -146,3 +152,46 @@ class SnapmakerU1Coordinator(DataUpdateCoordinator[dict[str, Any]]):
                 await self.hass.services.async_call(
                     domain, name, {"title": title, "message": message}, blocking=False
                 )
+
+
+    async def async_set_timelapse_default(self, enabled: bool) -> None:
+        """Persist the clear default in entry options and apply it now if idle."""
+        self.timelapse_default = bool(enabled)
+        self._timelapse_applied = None
+        options = {**self.entry.options, CONF_TIMELAPSE_DEFAULT: self.timelapse_default}
+        # Updating options normally reloads the entry through the update
+        # listener; that is intentional here so the choice survives HA
+        # restarts and the switch/card read one source of truth.
+        self.hass.config_entries.async_update_entry(self.entry, options=options)
+        if self.data:
+            await self._async_apply_timelapse_default(self.data)
+
+    async def _async_apply_timelapse_default(self, data: dict[str, Any]) -> None:
+        """Apply the stored default without disturbing a running print.
+
+        Full moonraker-timelapse exposes persistent settings. The U1
+        firmware ships a stub without settings support, so also set the
+        Snapmaker print preference while idle. A slicer's start G-code
+        can still override that preference for one job; the card says so.
+        """
+        if self._timelapse_applied == self.timelapse_default:
+            return
+        state = str(data.get("state") or "").lower()
+        if state in ("printing", "paused"):
+            return
+        applied = False
+        if data.get("timelapse_settings_supported"):
+            try:
+                await self.client.async_set_timelapse_enabled(self.timelapse_default)
+                applied = True
+            except MoonrakerError as err:
+                _LOGGER.debug("Timelapse settings update failed: %s", err)
+        try:
+            await self.client.async_gcode(
+                f"SET_TIME_LAPSE_CAMERA ENABLE={1 if self.timelapse_default else 0}"
+            )
+            applied = True
+        except MoonrakerError as err:
+            _LOGGER.debug("Timelapse print preference update failed: %s", err)
+        if applied:
+            self._timelapse_applied = self.timelapse_default
