@@ -261,7 +261,7 @@ function snapmakerParseLayerPath(text,startOffset,filePosition,layerStartOffset)
     if(code==="G91"){absolute=false;eAbsolute=false;continue;}
     if(code==="M82"){eAbsolute=true;continue;}
     if(code==="M83"){eAbsolute=false;continue;}
-    const param=letter=>{const m=line.match(new RegExp("(?:^|\\s|\\d)"+letter+"(-?\\d+(?:\\.\\d+)?)"));return m?Number(m[1]):null;};
+    const param=letter=>{const m=line.match(new RegExp("(?:^|\\s|\\d)"+letter+"(-?(?:\\d+(?:\\.\\d*)?|\\.\\d+))"));return m?Number(m[1]):null;};
     if(code==="G92"){const ne=param("E");if(ne!==null)e=ne;continue;}
     if(code!=="G0"&&code!=="G1"&&code!=="G2"&&code!=="G3")continue;
     const nx=param("X"),ny=param("Y"),ne=param("E");
@@ -4371,7 +4371,7 @@ ${heads}
       /* Powered-off minimalist view: keep only the power control, printer image and Spoolman inventory. */
       ha-card.power-off:not(.editor-preview) .top>:not(.power-toggle){display:none!important}
       ha-card.power-off:not(.editor-preview) .top{justify-content:flex-start}
-      ha-card.power-off:not(.editor-preview) .progress-top,ha-card.power-off:not(.editor-preview) .metrics,ha-card.power-off:not(.editor-preview) .job,ha-card.power-off:not(.editor-preview) .filament,ha-card.power-off:not(.editor-preview) .warnings,ha-card.power-off:not(.editor-preview) .electricity,ha-card.power-off:not(.editor-preview) .controls,ha-card.power-off:not(.editor-preview) .preview,ha-card.power-off:not(.editor-preview) .gui-screen,ha-card.power-off:not(.editor-preview) .led-control,ha-card.power-off:not(.editor-preview) .history-panel,ha-card.power-off:not(.editor-preview) .plate-map-panel,ha-card.power-off:not(.editor-preview) .timelapse-panel,.console-panel{display:none!important}
+      ha-card.power-off:not(.editor-preview) .progress-top,ha-card.power-off:not(.editor-preview) .metrics,ha-card.power-off:not(.editor-preview) .job,ha-card.power-off:not(.editor-preview) .filament,ha-card.power-off:not(.editor-preview) .warnings,ha-card.power-off:not(.editor-preview) .electricity,ha-card.power-off:not(.editor-preview) .controls,ha-card.power-off:not(.editor-preview) .preview,ha-card.power-off:not(.editor-preview) .gui-screen,ha-card.power-off:not(.editor-preview) .led-control,ha-card.power-off:not(.editor-preview) .history-panel,ha-card.power-off:not(.editor-preview) .plate-map-panel,ha-card.power-off:not(.editor-preview) .timelapse-panel,ha-card.power-off:not(.editor-preview) .console-panel{display:none!important}
 
       .history-panel{margin-top:14px}.history-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
       .history-tabs{display:flex;gap:4px}.history-tabs button,.history-toolbar>button{border:1px solid #334a5b;background:#122636;color:#d7e8f3;border-radius:999px;padding:7px 12px;cursor:pointer;font:inherit}

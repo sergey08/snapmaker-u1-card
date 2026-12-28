@@ -4627,3 +4627,31 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   assert(sw.includes('data-timelapse-default')&&sw.includes('checked'),'Switch stays visible checked');
   console.log('v0.4.0-beta.18 timelapse toggle and clean layer header verified.');
 }
+
+// v0.4.0-beta.19: console was hidden by an unscoped CSS selector
+// (,.console-panel in the power-off rule), and Charizard layer
+// path failed because Snapmaker Orca writes E.04666 without a
+// leading zero, which the parameter parser rejected.
+{
+  assert(!source.includes('.timelapse-panel,.console-panel{display:none'),
+    'Console not hidden unscoped');
+  assert(source.includes('ha-card.power-off:not(.editor-preview) .console-panel{display:none'),
+    'Console hidden only when powered off');
+  const gcode=[';LAYER_CHANGE','G90','M83','G1 X168.073 Y84.417 F9000',
+    'G1 X166.559 Y82.858 E.07209','G1 X167.329 Y82.088 E.03612',
+    ';TYPE:Support','G1 X160 Y80 E.1','G1 X150 Y80 E.2'].join('\n');
+  const splitAt=gcode.indexOf(';TYPE:Support');
+  const parsed=vm.runInContext(
+    'snapmakerParseLayerPath('+JSON.stringify(gcode)+',0,'+splitAt+',0)',context);
+  assert(parsed&&parsed.printed.length>=1,'E.04666 printed path parsed');
+  assert(parsed.supportPending.length>=1,'Support pending parsed');
+  const Card=registered.get('snapmaker-u1-card');const el=new Card();
+  el.config={touch_screen_url:'/api/ingress/snapmaker_u1/screen/'};
+  el._hass={user:{is_admin:true},states:{}};
+  el._consoleData=[{message:'B:65.4 /65.0 T0:214.4 /220.0',time:1798488377,type:'response'}];
+  el._consoleCommands=['M105','STATUS'];
+  const html=el.consoleHtml('es');
+  assert(html.includes('data-console-log')&&html.includes('B:65.4'),'Console history rendered');
+  assert(html.includes('data-console-input')&&html.includes('data-console-send'),'Console input rendered');
+  console.log('v0.4.0-beta.19 console visible and E.04666 layer path verified.');
+}
