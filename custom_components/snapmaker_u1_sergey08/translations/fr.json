@@ -21,10 +21,16 @@
         "data": {
           "power_entity": "Capteur de puissance (facultatif)",
           "notifications": "Notifications",
-          "spoolman": "Spoolman"
+          "spoolman": "Spoolman",
+          "energy_entity": "Capteur d’énergie (optionnel)",
+          "notify_service": "Service de notification (optionnel)",
+          "maintenance_hours": "Intervalle de maintenance (heures)"
         },
         "data_description": {
-          "power_entity": "Un capteur de prise connectée à afficher près de l'imprimante"
+          "power_entity": "Un capteur de prise connectée à afficher près de l'imprimante",
+          "energy_entity": "Capteur d’énergie (optionnel)",
+          "notify_service": "Service de notification (optionnel)",
+          "maintenance_hours": "Intervalle de maintenance (heures)"
         }
       },
       "zeroconf_confirm": {
@@ -65,10 +71,16 @@
         "data": {
           "power_entity": "Capteur de puissance (facultatif)",
           "notifications": "Notifications",
-          "spoolman": "Spoolman"
+          "spoolman": "Spoolman",
+          "energy_entity": "Capteur d’énergie (optionnel)",
+          "notify_service": "Service de notification (optionnel)",
+          "maintenance_hours": "Intervalle de maintenance (heures)"
         },
         "data_description": {
-          "power_entity": "Un capteur de prise connectée à afficher près de l'imprimante"
+          "power_entity": "Un capteur de prise connectée à afficher près de l'imprimante",
+          "energy_entity": "Capteur d’énergie (optionnel)",
+          "notify_service": "Service de notification (optionnel)",
+          "maintenance_hours": "Intervalle de maintenance (heures)"
         }
       }
     }
@@ -179,6 +191,42 @@
       },
       "extruder4_target": {
         "name": "Cible tête 4"
+      },
+      "queue_state": {
+        "name": "État de la file"
+      },
+      "queue_count": {
+        "name": "Travaux en file"
+      },
+      "queue_next_file": {
+        "name": "Prochain fichier en file"
+      },
+      "longest_job": {
+        "name": "Travail le plus long"
+      },
+      "longest_print": {
+        "name": "Impression la plus longue"
+      },
+      "maintenance_remaining": {
+        "name": "Maintenance restante"
+      },
+      "webcam_count": {
+        "name": "Webcams"
+      },
+      "spoolman_spool_id": {
+        "name": "ID bobine Spoolman"
+      },
+      "spoolman_pending": {
+        "name": "Rapports Spoolman en attente"
+      },
+      "announcement_count": {
+        "name": "Annonces"
+      },
+      "energy": {
+        "name": "Énergie"
+      },
+      "job_energy": {
+        "name": "Énergie du travail"
       }
     },
     "binary_sensor": {
@@ -202,6 +250,12 @@
       },
       "filament_4": {
         "name": "Filament bobine 4"
+      },
+      "maintenance_due": {
+        "name": "Maintenance due"
+      },
+      "spoolman_connected": {
+        "name": "Spoolman connecté"
       }
     },
     "button": {
@@ -213,6 +267,9 @@
       },
       "cancel": {
         "name": "Annuler l'impression"
+      },
+      "maintenance_reset": {
+        "name": "Marquer la maintenance faite"
       }
     },
     "switch": {
@@ -226,6 +283,16 @@
       },
       "flow_factor_set": {
         "name": "Régler le débit"
+      }
+    },
+    "camera": {
+      "camera": {
+        "name": "Caméra"
+      }
+    },
+    "event": {
+      "print_event": {
+        "name": "Événement d’impression"
       }
     }
   }

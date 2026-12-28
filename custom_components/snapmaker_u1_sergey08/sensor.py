@@ -23,7 +23,7 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import CONF_POWER_ENTITY, DOMAIN
+from .const import CONF_ENERGY_ENTITY, CONF_POWER_ENTITY, DOMAIN
 from .coordinator import SnapmakerU1Coordinator
 from .entity import SnapmakerU1Entity
 
@@ -195,6 +195,16 @@ SENSORS: tuple[U1SensorDescription, ...] = (
         key="moonraker_version", icon="mdi:moon-waning-crescent",
         value_fn=lambda d: d.get("moonraker_version"),
     ),
+    U1SensorDescription(key="queue_state", icon="mdi:playlist-play", value_fn=lambda d: d.get("queue_state")),
+    U1SensorDescription(key="queue_count", icon="mdi:playlist-check", state_class=SensorStateClass.MEASUREMENT, value_fn=lambda d: d.get("queue_count")),
+    U1SensorDescription(key="queue_next_file", icon="mdi:file-clock-outline", value_fn=lambda d: d.get("queue_next_file")),
+    U1SensorDescription(key="longest_job", icon="mdi:timer-outline", device_class=SensorDeviceClass.DURATION, native_unit_of_measurement=UnitOfTime.HOURS, value_fn=lambda d: d.get("longest_job_hours")),
+    U1SensorDescription(key="longest_print", icon="mdi:timer-check-outline", device_class=SensorDeviceClass.DURATION, native_unit_of_measurement=UnitOfTime.HOURS, value_fn=lambda d: d.get("longest_print_hours")),
+    U1SensorDescription(key="maintenance_remaining", icon="mdi:wrench-clock", device_class=SensorDeviceClass.DURATION, native_unit_of_measurement=UnitOfTime.HOURS, value_fn=lambda d: d.get("maintenance_remaining_hours")),
+    U1SensorDescription(key="webcam_count", icon="mdi:cctv", value_fn=lambda d: d.get("webcam_count")),
+    U1SensorDescription(key="spoolman_spool_id", icon="mdi:circle-double", value_fn=lambda d: d.get("spoolman_spool_id")),
+    U1SensorDescription(key="spoolman_pending", icon="mdi:cloud-upload-outline", value_fn=lambda d: d.get("spoolman_pending")),
+    U1SensorDescription(key="announcement_count", icon="mdi:bullhorn-outline", value_fn=lambda d: d.get("announcement_count")),
 ) + tuple(
     U1SensorDescription(
         key=f"extruder{index + 1}_{field}",
@@ -226,6 +236,10 @@ async def async_setup_entry(
         entities.append(
             SnapmakerU1PowerSensor(coordinator, entry, power_entity)
         )
+    energy_entity = entry.options.get(CONF_ENERGY_ENTITY)
+    if energy_entity:
+        entities.append(SnapmakerU1EnergySensor(coordinator, entry, energy_entity))
+        entities.append(SnapmakerU1JobEnergySensor(coordinator, entry, energy_entity))
     async_add_entities(entities)
 
 
@@ -283,3 +297,38 @@ class SnapmakerU1PowerSensor(SnapmakerU1Entity, SensorEntity):
     def native_unit_of_measurement(self) -> str | None:
         state = self.hass.states.get(self._source)
         return state.attributes.get("unit_of_measurement") if state else None
+
+
+class SnapmakerU1EnergySensor(SnapmakerU1Entity, SensorEntity):
+    """Mirror of optional cumulative energy sensor."""
+    _attr_icon = "mdi:lightning-bolt"
+    _attr_device_class = SensorDeviceClass.ENERGY
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
+    def __init__(self, coordinator, entry, source):
+        super().__init__(coordinator, entry, "energy"); self._source = source
+    @property
+    def native_value(self):
+        state = self.hass.states.get(self._source)
+        try: return float(state.state) if state else None
+        except (TypeError, ValueError): return None
+    @property
+    def native_unit_of_measurement(self):
+        state = self.hass.states.get(self._source)
+        return state.attributes.get("unit_of_measurement") if state else None
+
+
+class SnapmakerU1JobEnergySensor(SnapmakerU1EnergySensor):
+    """Energy used since current print started (in-memory baseline)."""
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    def __init__(self, coordinator, entry, source):
+        SnapmakerU1Entity.__init__(self, coordinator, entry, "job_energy")
+        self._source = source; self._baseline = None; self._file = None
+    @property
+    def native_value(self):
+        total = super().native_value
+        if total is None: return None
+        state, file = self._data.get("state"), self._data.get("current_file")
+        if state == "printing" and (self._baseline is None or file != self._file):
+            self._baseline, self._file = total, file
+        if self._baseline is None: return None
+        return round(max(0.0, total - self._baseline), 4)

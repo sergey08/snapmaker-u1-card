@@ -21,10 +21,16 @@
         "data": {
           "power_entity": "Leistungssensor (optional)",
           "notifications": "Benachrichtigungen",
-          "spoolman": "Spoolman"
+          "spoolman": "Spoolman",
+          "energy_entity": "Energiesensor (optional)",
+          "notify_service": "Benachrichtigungsdienst (optional)",
+          "maintenance_hours": "Wartungsintervall (Druckstunden)"
         },
         "data_description": {
-          "power_entity": "Ein Leistungsensor einer Schaltsteckdose neben dem Drucker"
+          "power_entity": "Ein Leistungsensor einer Schaltsteckdose neben dem Drucker",
+          "energy_entity": "Energiesensor (optional)",
+          "notify_service": "Benachrichtigungsdienst (optional)",
+          "maintenance_hours": "Wartungsintervall (Druckstunden)"
         }
       },
       "zeroconf_confirm": {
@@ -65,10 +71,16 @@
         "data": {
           "power_entity": "Leistungssensor (optional)",
           "notifications": "Benachrichtigungen",
-          "spoolman": "Spoolman"
+          "spoolman": "Spoolman",
+          "energy_entity": "Energiesensor (optional)",
+          "notify_service": "Benachrichtigungsdienst (optional)",
+          "maintenance_hours": "Wartungsintervall (Druckstunden)"
         },
         "data_description": {
-          "power_entity": "Ein Leistungsensor einer Schaltsteckdose neben dem Drucker"
+          "power_entity": "Ein Leistungsensor einer Schaltsteckdose neben dem Drucker",
+          "energy_entity": "Energiesensor (optional)",
+          "notify_service": "Benachrichtigungsdienst (optional)",
+          "maintenance_hours": "Wartungsintervall (Druckstunden)"
         }
       }
     }
@@ -179,6 +191,42 @@
       },
       "extruder4_target": {
         "name": "Druckkopf 4 Sollwert"
+      },
+      "queue_state": {
+        "name": "Warteschlangenstatus"
+      },
+      "queue_count": {
+        "name": "Aufträge in Warteschlange"
+      },
+      "queue_next_file": {
+        "name": "Nächste Datei"
+      },
+      "longest_job": {
+        "name": "Längster Auftrag"
+      },
+      "longest_print": {
+        "name": "Längster Druck"
+      },
+      "maintenance_remaining": {
+        "name": "Wartung verbleibend"
+      },
+      "webcam_count": {
+        "name": "Webcams"
+      },
+      "spoolman_spool_id": {
+        "name": "Spoolman-Spulen-ID"
+      },
+      "spoolman_pending": {
+        "name": "Ausstehende Spoolman-Berichte"
+      },
+      "announcement_count": {
+        "name": "Ankündigungen"
+      },
+      "energy": {
+        "name": "Energie"
+      },
+      "job_energy": {
+        "name": "Auftragsenergie"
       }
     },
     "binary_sensor": {
@@ -202,6 +250,12 @@
       },
       "filament_4": {
         "name": "Filament Spule 4"
+      },
+      "maintenance_due": {
+        "name": "Wartung fällig"
+      },
+      "spoolman_connected": {
+        "name": "Spoolman verbunden"
       }
     },
     "button": {
@@ -213,6 +267,9 @@
       },
       "cancel": {
         "name": "Druck abbrechen"
+      },
+      "maintenance_reset": {
+        "name": "Wartung erledigt markieren"
       }
     },
     "switch": {
@@ -226,6 +283,16 @@
       },
       "flow_factor_set": {
         "name": "Fluss setzen"
+      }
+    },
+    "camera": {
+      "camera": {
+        "name": "Kamera"
+      }
+    },
+    "event": {
+      "print_event": {
+        "name": "Druckereignis"
       }
     }
   }

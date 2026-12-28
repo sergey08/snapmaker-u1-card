@@ -106,6 +106,29 @@ class MoonrakerClient:
     async def async_history_totals(self) -> dict[str, Any]:
         return await self._request_json("GET", "server/history/totals")
 
+    async def async_queue_status(self) -> dict[str, Any]:
+        return await self._request_json("GET", "server/job_queue/status")
+
+    async def async_webcams(self) -> dict[str, Any]:
+        return await self._request_json("GET", "server/webcams/list")
+
+    async def async_spoolman_status(self) -> dict[str, Any]:
+        return await self._request_json("GET", "server/spoolman/status")
+
+    async def async_announcements(self) -> dict[str, Any]:
+        return await self._request_json("GET", "server/announcements/list")
+
+    async def async_snapshot(self, path: str) -> bytes:
+        url = path if path.startswith(("http://", "https://")) else f"{self.base_url}/{path.lstrip('/')}"
+        try:
+            async with asyncio.timeout(10):
+                async with self._session.get(url, headers=self._headers) as response:
+                    if response.status >= 400:
+                        raise MoonrakerResponseError(response.status, await response.text())
+                    return await response.read()
+        except (aiohttp.ClientError, TimeoutError) as err:
+            raise MoonrakerConnectionError(str(err)) from err
+
     # -- write endpoints (entity actions only; the card goes via proxy) --
     async def async_print_pause(self) -> None:
         await self._request_json("POST", "printer/print/pause")

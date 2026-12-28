@@ -27,6 +27,11 @@ _EXACT_ROUTES: dict[tuple[str, str], bool] = {
     ("GET", "printer/objects/query"): False,
     ("GET", "server/gcode_store"): False,
     ("GET", "printer/gcode/help"): False,
+    ("GET", "server/job_queue/status"): False,
+    ("GET", "server/webcams/list"): False,
+    ("GET", "server/spoolman/status"): False,
+    ("GET", "server/spoolman/spool_id"): False,
+    ("GET", "server/announcements/list"): False,
     ("POST", "printer/print/start"): True,
     ("POST", "printer/gcode/script"): True,
 }
@@ -334,3 +339,48 @@ def parse_status(
             round(total_filament / 1000, 1) if total_filament is not None else None
         ),
     }
+
+
+def parse_auxiliary(queue=None, webcams=None, spoolman=None, announcements=None, totals=None, *, maintenance_hours=500, maintenance_baseline=None):
+    """Flatten optional Moonraker components; absent components stay None."""
+    jobs = (queue or {}).get("queued_jobs") if isinstance(queue, dict) else None
+    cams = (webcams or {}).get("webcams") if isinstance(webcams, dict) else None
+    ann = (announcements or {}).get("entries") if isinstance(announcements, dict) else None
+    job_totals = (totals or {}).get("job_totals") or {}
+    print_hours = (_num(job_totals.get("total_print_time")) or 0) / 3600
+    baseline = _num(maintenance_baseline)
+    if baseline is None:
+        baseline = print_hours
+    interval = _num(maintenance_hours) or 500
+    used = max(0.0, print_hours - baseline)
+    return {
+        "queue_state": (queue or {}).get("queue_state") if isinstance(queue, dict) else None,
+        "queue_count": len(jobs) if isinstance(jobs, list) else None,
+        "queue_next_file": jobs[0].get("filename") if isinstance(jobs, list) and jobs else None,
+        "queue_jobs": jobs if isinstance(jobs, list) else [],
+        "webcam_count": len(cams) if isinstance(cams, list) else None,
+        "webcams": cams if isinstance(cams, list) else [],
+        "spoolman_connected": (spoolman or {}).get("spoolman_connected") if isinstance(spoolman, dict) else None,
+        "spoolman_spool_id": (spoolman or {}).get("spool_id") if isinstance(spoolman, dict) else None,
+        "spoolman_pending": len((spoolman or {}).get("pending_reports") or []) if isinstance(spoolman, dict) else None,
+        "announcement_count": len(ann) if isinstance(ann, list) else None,
+        "longest_job_hours": round((_num(job_totals.get("longest_job")) or 0)/3600,2) if job_totals else None,
+        "longest_print_hours": round((_num(job_totals.get("longest_print")) or 0)/3600,2) if job_totals else None,
+        "maintenance_used_hours": round(used,2),
+        "maintenance_remaining_hours": round(max(0.0, interval-used),2),
+        "maintenance_due": used >= interval,
+        "maintenance_baseline_hours": baseline,
+    }
+
+
+def notification_event(previous, current):
+    """Return a stable event name for meaningful print transitions."""
+    if not previous or previous == current:
+        return None
+    if current == "paused" and previous == "printing":
+        return "paused"
+    if previous in ("printing", "paused") and current in ("complete", "cancelled", "error"):
+        return current
+    if current == "printing" and previous in ("standby", "complete", "cancelled", "error"):
+        return "started"
+    return None

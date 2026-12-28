@@ -5,17 +5,21 @@ from __future__ import annotations
 from .naming import DEFAULT_NAME
 
 DOMAIN = "snapmaker_u1_sergey08"
-VERSION = "0.4.0-beta.7"
+VERSION = "0.4.0-beta.10"
 
 CONF_API_KEY = "api_key"
 CONF_CONFIRM_NON_U1 = "confirm_non_u1"
 CONF_NOTIFICATIONS = "notifications"
 CONF_POWER_ENTITY = "power_entity"
 CONF_SPOOLMAN = "spoolman"
+CONF_ENERGY_ENTITY = "energy_entity"
+CONF_NOTIFY_SERVICE = "notify_service"
+CONF_MAINTENANCE_HOURS = "maintenance_hours"
+CONF_MAINTENANCE_BASELINE = "maintenance_baseline_hours"
 
 DEFAULT_PORT = 80
 
-PLATFORMS = ["sensor", "binary_sensor", "button", "switch", "number"]
+PLATFORMS = ["sensor", "binary_sensor", "button", "switch", "number", "camera", "event"]
 
 # The card JavaScript is copied into www/ by the release packaging step
 # (the coordinator owns snapmaker-u1-card.js in the repository root).

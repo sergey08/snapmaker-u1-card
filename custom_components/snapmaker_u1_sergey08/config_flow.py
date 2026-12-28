@@ -34,6 +34,10 @@ from .api import (
 from .const import (
     CONF_API_KEY,
     CONF_CONFIRM_NON_U1,
+    CONF_ENERGY_ENTITY,
+    CONF_MAINTENANCE_BASELINE,
+    CONF_MAINTENANCE_HOURS,
+    CONF_NOTIFY_SERVICE,
     CONF_NOTIFICATIONS,
     CONF_POWER_ENTITY,
     CONF_SPOOLMAN,
@@ -92,6 +96,11 @@ def _options_schema(defaults: dict[str, Any]) -> vol.Schema:
         if power_default
         else vol.Optional(CONF_POWER_ENTITY)
     )
+    energy_default = defaults.get(CONF_ENERGY_ENTITY)
+    energy_field = (
+        vol.Optional(CONF_ENERGY_ENTITY, default=energy_default)
+        if energy_default else vol.Optional(CONF_ENERGY_ENTITY)
+    )
     return vol.Schema(
         {
             power_field: selector.EntitySelector(
@@ -99,6 +108,19 @@ def _options_schema(defaults: dict[str, Any]) -> vol.Schema:
                     domain="sensor", device_class="power"
                 )
             ),
+            energy_field: selector.EntitySelector(
+                selector.EntitySelectorConfig(
+                    domain="sensor", device_class="energy"
+                )
+            ),
+            vol.Optional(
+                CONF_NOTIFY_SERVICE,
+                default=defaults.get(CONF_NOTIFY_SERVICE, ""),
+            ): str,
+            vol.Optional(
+                CONF_MAINTENANCE_HOURS,
+                default=defaults.get(CONF_MAINTENANCE_HOURS, 500),
+            ): vol.All(vol.Coerce(float), vol.Range(min=1, max=10000)),
             vol.Optional(
                 CONF_NOTIFICATIONS,
                 default=defaults.get(CONF_NOTIFICATIONS, True),
@@ -108,6 +130,18 @@ def _options_schema(defaults: dict[str, Any]) -> vol.Schema:
             ): bool,
         }
     )
+
+
+def _clean_options(user_input: dict[str, Any]) -> dict[str, Any]:
+    options = {
+        CONF_NOTIFICATIONS: bool(user_input.get(CONF_NOTIFICATIONS, True)),
+        CONF_SPOOLMAN: bool(user_input.get(CONF_SPOOLMAN, False)),
+        CONF_MAINTENANCE_HOURS: float(user_input.get(CONF_MAINTENANCE_HOURS, 500)),
+    }
+    for key in (CONF_POWER_ENTITY, CONF_ENERGY_ENTITY, CONF_NOTIFY_SERVICE):
+        if user_input.get(key):
+            options[key] = str(user_input[key]).strip()
+    return options
 
 
 class SnapmakerU1ConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -168,12 +202,7 @@ class SnapmakerU1ConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Optional extras; submitting the defaults skips everything."""
         if user_input is not None:
-            options = {
-                CONF_NOTIFICATIONS: bool(user_input.get(CONF_NOTIFICATIONS, True)),
-                CONF_SPOOLMAN: bool(user_input.get(CONF_SPOOLMAN, False)),
-            }
-            if user_input.get(CONF_POWER_ENTITY):
-                options[CONF_POWER_ENTITY] = user_input[CONF_POWER_ENTITY]
+            options = _clean_options(user_input)
             return self.async_create_entry(
                 title=self._connection[CONF_NAME],
                 data=self._connection,
@@ -188,11 +217,19 @@ class SnapmakerU1ConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         host = discovery_info.host
         port = discovery_info.port or DEFAULT_PORT
-        await self.async_set_unique_id(f"{host.lower()}:{port}")
+        properties = discovery_info.properties or {}
+        uuid = properties.get("uuid") or properties.get(b"uuid")
+        if isinstance(uuid, bytes):
+            uuid = uuid.decode(errors="ignore")
+        unique_id = f"zeroconf:{uuid}" if uuid else f"{host.lower()}:{port}"
+        await self.async_set_unique_id(unique_id)
         self._abort_if_unique_id_configured(
             updates={CONF_HOST: host, CONF_PORT: port}
         )
         self._discovery = {CONF_HOST: host, CONF_PORT: port}
+        name = str(discovery_info.name or "")
+        if "U1" in name.upper():
+            self._discovery[CONF_NAME] = DEFAULT_NAME
         self.context["title_placeholders"] = {"host": host}
         return await self.async_step_zeroconf_confirm()
 
@@ -247,12 +284,7 @@ class SnapmakerU1OptionsFlow(OptionsFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         if user_input is not None:
-            options = {
-                CONF_NOTIFICATIONS: bool(user_input.get(CONF_NOTIFICATIONS, True)),
-                CONF_SPOOLMAN: bool(user_input.get(CONF_SPOOLMAN, False)),
-            }
-            if user_input.get(CONF_POWER_ENTITY):
-                options[CONF_POWER_ENTITY] = user_input[CONF_POWER_ENTITY]
+            options = _clean_options(user_input)
             return self.async_create_entry(title="", data=options)
         return self.async_show_form(
             step_id="init",

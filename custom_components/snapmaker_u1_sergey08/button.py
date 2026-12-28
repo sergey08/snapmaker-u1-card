@@ -11,7 +11,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .api import MoonrakerClient, MoonrakerError
-from .const import DOMAIN
+from .const import CONF_MAINTENANCE_BASELINE, DOMAIN
 from .coordinator import SnapmakerU1Coordinator
 from .entity import SnapmakerU1Entity
 
@@ -35,7 +35,8 @@ async def async_setup_entry(
 ) -> None:
     coordinator: SnapmakerU1Coordinator = hass.data[DOMAIN][entry.entry_id]
     async_add_entities(
-        SnapmakerU1Button(coordinator, entry, key) for key in BUTTONS
+        [SnapmakerU1Button(coordinator, entry, key) for key in BUTTONS]
+        + [SnapmakerU1MaintenanceReset(coordinator, entry)]
     )
 
 
@@ -60,3 +61,16 @@ class SnapmakerU1Button(SnapmakerU1Entity, ButtonEntity):
         except MoonrakerError as err:
             raise HomeAssistantError(str(err)) from err
         await self.coordinator.async_request_refresh()
+
+
+class SnapmakerU1MaintenanceReset(SnapmakerU1Entity, ButtonEntity):
+    """Mark maintenance done at current total print hours."""
+    _attr_icon = "mdi:wrench-check"
+    def __init__(self, coordinator, entry):
+        super().__init__(coordinator, entry, "maintenance_reset")
+    async def async_press(self):
+        baseline = self._data.get("total_print_time_hours")
+        if baseline is None:
+            raise HomeAssistantError("Total print time unavailable")
+        options = {**self._entry.options, CONF_MAINTENANCE_BASELINE: baseline}
+        self.hass.config_entries.async_update_entry(self._entry, options=options)

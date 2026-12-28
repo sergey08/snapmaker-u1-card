@@ -267,3 +267,26 @@ class TestConsoleValidation(unittest.TestCase):
         self.assertEqual(parsing.parse_range_header("bytes=10-"), (10, None))
         for value in ("bytes=-10", "bytes=19-10", "items=0-1", None):
             self.assertIsNone(parsing.parse_range_header(value), value)
+
+class TestBeta10Auxiliary(unittest.TestCase):
+    def test_queue_camera_spoolman_maintenance(self):
+        notification_event, parse_auxiliary = parsing.notification_event, parsing.parse_auxiliary
+        data = parse_auxiliary(
+            {"queue_state": "ready", "queued_jobs": [{"filename": "next.gcode"}]},
+            {"webcams": [{"name": "case", "snapshot_url": "/webcam/snapshot.jpg"}]},
+            {"spoolman_connected": True, "spool_id": 7, "pending_reports": [{}]},
+            {"entries": [{}]},
+            {"job_totals": {"total_print_time": 600 * 3600, "longest_job": 7200, "longest_print": 3600}},
+            maintenance_hours=500, maintenance_baseline=50,
+        )
+        self.assertEqual(data["queue_count"], 1)
+        self.assertEqual(data["queue_next_file"], "next.gcode")
+        self.assertEqual(data["webcam_count"], 1)
+        self.assertTrue(data["spoolman_connected"])
+        self.assertTrue(data["maintenance_due"])
+        self.assertEqual(notification_event("printing", "complete"), "complete")
+        self.assertIsNone(notification_event(None, "printing"))
+
+    def test_aux_routes_allowlisted(self):
+        for path in ("server/job_queue/status", "server/webcams/list", "server/spoolman/status"):
+            self.assertIsNotNone(parsing.match_proxy_route("GET", path))

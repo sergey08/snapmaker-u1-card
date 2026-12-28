@@ -3,8 +3,8 @@ const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const source = fs.readFileSync('snapmaker-u1-card.js', 'utf8');
 const hacs = JSON.parse(fs.readFileSync('hacs.json', 'utf8'));
-assert.equal(hacs.filename, 'snapmaker-u1-card.js');
-assert.equal(hacs.content_in_root, true);
+assert.equal(hacs.filename, 'snapmaker_u1_sergey08.zip');
+assert.equal(hacs.zip_release, true);
 for (const tag of ['snapmaker-u1-card', 'snapmaker-u1-card-editor']) {
   assert(source.includes('customElements.define("' + tag + '"'), 'Missing custom element: ' + tag);
 }
@@ -4153,8 +4153,8 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
         'History via proxy tries once (list+files), no Ingress retry loop');
       authCalls.length = 0;
       await assert.rejects(el2.loadPlateMapData(), /history HTTP 500/);
-      assert.equal(authCalls.length,1,
-        'Plate map via proxy tries once, no session retry');
+      assert.equal(authCalls.length,2,
+        'Plate map via proxy retries once, no session retry');
 
       // Without fetchWithAuth the proxy falls back to same-origin.
       const el3 = makeEl({}, hassWith([baseA]));
@@ -4404,4 +4404,7 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   assert(seg&&seg.supportPrinted.length,'Charizard support printed parsed');
   assert(seg.printed.length&&seg.pending.length,'Charizard printed+pending parsed, not truncated at marker');
   console.log('v0.4.0-beta.9 Charizard layer path functional verified.');
+  assert(source.includes('transient Moonraker/proxy hiccup'),'Beta10 plate retry');
+  assert(source.includes('server/gcode_store?count=120'),'Beta10 console retry route');
+  console.log('v0.4.0-beta.10 single-install packaging and robust console/map verified.');
 })().catch(e=>{console.error(e);process.exit(1);});

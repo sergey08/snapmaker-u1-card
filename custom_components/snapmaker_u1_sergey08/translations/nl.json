@@ -21,10 +21,16 @@
         "data": {
           "power_entity": "Vermogenssensor (optioneel)",
           "notifications": "Meldingen",
-          "spoolman": "Spoolman"
+          "spoolman": "Spoolman",
+          "energy_entity": "Energiesensor (optioneel)",
+          "notify_service": "Meldingsdienst (optioneel)",
+          "maintenance_hours": "Onderhoudsinterval (printuren)"
         },
         "data_description": {
-          "power_entity": "Een vermogenssensor van een slimme stekker naast de printer"
+          "power_entity": "Een vermogenssensor van een slimme stekker naast de printer",
+          "energy_entity": "Energiesensor (optioneel)",
+          "notify_service": "Meldingsdienst (optioneel)",
+          "maintenance_hours": "Onderhoudsinterval (printuren)"
         }
       },
       "zeroconf_confirm": {
@@ -65,10 +71,16 @@
         "data": {
           "power_entity": "Vermogenssensor (optioneel)",
           "notifications": "Meldingen",
-          "spoolman": "Spoolman"
+          "spoolman": "Spoolman",
+          "energy_entity": "Energiesensor (optioneel)",
+          "notify_service": "Meldingsdienst (optioneel)",
+          "maintenance_hours": "Onderhoudsinterval (printuren)"
         },
         "data_description": {
-          "power_entity": "Een vermogenssensor van een slimme stekker naast de printer"
+          "power_entity": "Een vermogenssensor van een slimme stekker naast de printer",
+          "energy_entity": "Energiesensor (optioneel)",
+          "notify_service": "Meldingsdienst (optioneel)",
+          "maintenance_hours": "Onderhoudsinterval (printuren)"
         }
       }
     }
@@ -179,6 +191,42 @@
       },
       "extruder4_target": {
         "name": "Printkop 4 doel"
+      },
+      "queue_state": {
+        "name": "Wachtrijstatus"
+      },
+      "queue_count": {
+        "name": "Taken in wachtrij"
+      },
+      "queue_next_file": {
+        "name": "Volgend bestand in wachtrij"
+      },
+      "longest_job": {
+        "name": "Langste taak"
+      },
+      "longest_print": {
+        "name": "Langste print"
+      },
+      "maintenance_remaining": {
+        "name": "Onderhoud resterend"
+      },
+      "webcam_count": {
+        "name": "Webcams"
+      },
+      "spoolman_spool_id": {
+        "name": "Spoolman-spoel-ID"
+      },
+      "spoolman_pending": {
+        "name": "Spoolman-rapporten in behandeling"
+      },
+      "announcement_count": {
+        "name": "Aankondigingen"
+      },
+      "energy": {
+        "name": "Energie"
+      },
+      "job_energy": {
+        "name": "Taakenergie"
       }
     },
     "binary_sensor": {
@@ -202,6 +250,12 @@
       },
       "filament_4": {
         "name": "Filament spoel 4"
+      },
+      "maintenance_due": {
+        "name": "Onderhoud nodig"
+      },
+      "spoolman_connected": {
+        "name": "Spoolman verbonden"
       }
     },
     "button": {
@@ -213,6 +267,9 @@
       },
       "cancel": {
         "name": "Print annuleren"
+      },
+      "maintenance_reset": {
+        "name": "Onderhoud als gedaan markeren"
       }
     },
     "switch": {
@@ -226,6 +283,16 @@
       },
       "flow_factor_set": {
         "name": "Flow instellen"
+      }
+    },
+    "camera": {
+      "camera": {
+        "name": "Camera"
+      }
+    },
+    "event": {
+      "print_event": {
+        "name": "Printevenement"
       }
     }
   }

@@ -2375,9 +2375,11 @@ class SnapmakerU1Card extends HTMLElement {
       try{
         return this.normalizePlateMap(await this.fetchIngressJson(path));
       }catch(error){
-        // The retry covers the Ingress session race only.
-        if(this.integrationProxyInUse())throw error;
-        await this.ensureControlScreenSession(this.historyUrl(path),true);
+        // One bounded retry covers Ingress session races and a
+        // transient Moonraker/proxy hiccup; stale map data stays.
+        if(!this.integrationProxyInUse())
+          await this.ensureControlScreenSession(this.historyUrl(path),true);
+        await new Promise(resolve=>setTimeout(resolve,650));
         return this.normalizePlateMap(await this.fetchIngressJson(path));
       }
     })();
@@ -2821,7 +2823,12 @@ class SnapmakerU1Card extends HTMLElement {
   async loadConsoleData(){
     if(this._consoleLoading)return this._consoleLoading;
     this._consoleLoading=(async()=>{
-      const data=await this.fetchIngressJson("server/gcode_store?count=120");
+      let data;
+      try{data=await this.fetchIngressJson("server/gcode_store?count=120");}
+      catch(error){
+        await new Promise(resolve=>setTimeout(resolve,650));
+        data=await this.fetchIngressJson("server/gcode_store?count=120");
+      }
       this._consoleData=Array.isArray(data?.gcode_store)?data.gcode_store:Array.isArray(data?.result?.gcode_store)?data.result.gcode_store:Array.isArray(data)?data:[];
       this._consoleError="";
       if(!this._consoleCommands){

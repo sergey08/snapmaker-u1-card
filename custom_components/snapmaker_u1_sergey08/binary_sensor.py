@@ -32,6 +32,10 @@ async def async_setup_entry(
         SnapmakerU1FilamentSensor(coordinator, entry, index)
         for index in range(4)
     )
+    entities.extend([
+        SnapmakerU1DataSensor(coordinator, entry, "maintenance_due", "mdi:wrench"),
+        SnapmakerU1DataSensor(coordinator, entry, "spoolman_connected", "mdi:cloud-check-outline"),
+    ])
     async_add_entities(entities)
 
 
@@ -112,3 +116,13 @@ class SnapmakerU1FilamentSensor(SnapmakerU1Entity, BinarySensorEntity):
         if self._index < len(present):
             return present[self._index]
         return None
+
+
+class SnapmakerU1DataSensor(SnapmakerU1Entity, BinarySensorEntity):
+    """Boolean parsed-data sensor; unknown when component absent."""
+    def __init__(self, coordinator, entry, key, icon):
+        super().__init__(coordinator, entry, key); self._attr_icon = icon
+    @property
+    def is_on(self):
+        value = self._data.get(self._key)
+        return bool(value) if value is not None else None

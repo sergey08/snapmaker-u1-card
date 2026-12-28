@@ -20,7 +20,7 @@ jobs:
         run: node --check snapmaker-u1-card.js
       - name: Validate HACS metadata
         run: |
-          node -e 'const fs=require("fs");const h=JSON.parse(fs.readFileSync("hacs.json","utf8"));if(h.filename!=="snapmaker-u1-card.js"||!h.content_in_root)process.exit(1);console.log("HACS metadata OK")'
+          node -e 'const fs=require("fs");const h=JSON.parse(fs.readFileSync("hacs.json","utf8"));if(h.filename!=="snapmaker_u1_sergey08.zip"||!h.zip_release)process.exit(1);console.log("HACS metadata OK")'
       - name: Run pre-release checks
         run: node tests/validate-card.cjs
       - name: Verify required files

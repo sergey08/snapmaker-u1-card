@@ -1,6 +1,6 @@
 {
-  "name": "Snapmaker U1 Card (sergey08)",
-  "content_in_root": true,
-  "filename": "snapmaker-u1-card.js",
+  "name": "Snapmaker U1 (sergey08)",
+  "zip_release": true,
+  "filename": "snapmaker_u1_sergey08.zip",
   "render_readme": true
 }

@@ -15,8 +15,8 @@ from homeassistant.helpers.update_coordinator import (
 )
 
 from .api import MoonrakerClient, MoonrakerError
-from .const import DOMAIN, QUERY_OBJECTS
-from .parsing import parse_status
+from .const import CONF_MAINTENANCE_BASELINE, CONF_MAINTENANCE_HOURS, CONF_NOTIFICATIONS, CONF_NOTIFY_SERVICE, CONF_SPOOLMAN, DOMAIN, QUERY_OBJECTS
+from .parsing import notification_event, parse_auxiliary, parse_status
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -48,6 +48,8 @@ class SnapmakerU1Coordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._server_info: dict[str, Any] = {}
         self._printer_info: dict[str, Any] = {}
         self._totals: dict[str, Any] = {}
+        self._aux: dict[str, Any] = {}
+        self._last_state: str | None = None
 
     @property
     def available_objects(self) -> list[str]:
@@ -85,12 +87,62 @@ class SnapmakerU1Coordinator(DataUpdateCoordinator[dict[str, Any]]):
                     self._totals = await self.client.async_history_totals()
                 except MoonrakerError as err:
                     _LOGGER.debug("History totals unavailable: %s", err)
+                self._aux = await self._async_auxiliary()
         except MoonrakerError as err:
             raise UpdateFailed(str(err)) from err
-        return parse_status(
+        data = parse_status(
             status,
             self._server_info,
             self._printer_info,
             self._totals,
             now=time.time(),
         )
+        data.update(self._aux)
+        await self._async_notify_transition(data)
+        return data
+
+    async def _async_auxiliary(self) -> dict[str, Any]:
+        async def optional(coro):
+            try:
+                return await coro
+            except MoonrakerError:
+                return None
+        queue = await optional(self.client.async_queue_status())
+        webcams = await optional(self.client.async_webcams())
+        announcements = await optional(self.client.async_announcements())
+        spoolman = None
+        if self.entry.options.get(CONF_SPOOLMAN):
+            spoolman = await optional(self.client.async_spoolman_status())
+        return parse_auxiliary(
+            queue, webcams, spoolman, announcements, self._totals,
+            maintenance_hours=self.entry.options.get(CONF_MAINTENANCE_HOURS, 500),
+            maintenance_baseline=self.entry.options.get(CONF_MAINTENANCE_BASELINE),
+        )
+
+    async def _async_notify_transition(self, data: dict[str, Any]) -> None:
+        current = data.get("state")
+        event = notification_event(self._last_state, current)
+        self._last_state = current
+        if not event:
+            return
+        self.hass.bus.async_fire(f"{DOMAIN}_print_event", {
+            "entry_id": self.entry.entry_id, "event": event,
+            "file": data.get("current_file"), "progress": data.get("progress"),
+        })
+        if not self.entry.options.get(CONF_NOTIFICATIONS, True):
+            return
+        title = self.entry.title
+        message = f"{event}: {data.get('current_file') or title}"
+        await self.hass.services.async_call(
+            "persistent_notification", "create",
+            {"title": title, "message": message,
+             "notification_id": f"{DOMAIN}_{self.entry.entry_id}_{event}"},
+            blocking=False,
+        )
+        service = str(self.entry.options.get(CONF_NOTIFY_SERVICE) or "").strip()
+        if "." in service:
+            domain, name = service.split(".", 1)
+            if self.hass.services.has_service(domain, name):
+                await self.hass.services.async_call(
+                    domain, name, {"title": title, "message": message}, blocking=False
+                )
