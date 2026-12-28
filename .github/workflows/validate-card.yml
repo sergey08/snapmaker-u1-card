@@ -35,7 +35,7 @@ jobs:
           from pathlib import Path
           manifest=json.loads(Path('hacs.json').read_text())
           assert manifest['filename']=='snapmaker_u1_sergey08.zip' and manifest['zip_release'] is True
-          assert Path(manifest['filename']).stat().st_size>0
+          # zip_release asset is built by the release workflow, not stored in git.
           for name in ('card-full.png','card-compact.png','setup-wizard.png','spoolman-inventory.png'):
               assert (Path('assets/screenshots')/name).stat().st_size>0, name
           PY
