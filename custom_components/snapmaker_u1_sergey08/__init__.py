@@ -15,13 +15,14 @@ from pathlib import Path
 from homeassistant.components import frontend
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_HOST, CONF_PORT
+from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import MoonrakerClient
 from .const import CONF_API_KEY, DOMAIN, PLATFORMS, STATIC_URL_PATH, VERSION
 from .coordinator import SnapmakerU1Coordinator
+from .naming import migrated_default_name
 from .views import SnapmakerU1ProxyView
 
 _LOGGER = logging.getLogger(__name__)
@@ -56,6 +57,16 @@ async def _async_register_frontend(hass: HomeAssistant) -> None:
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up one printer from a config entry."""
+    # Beta.1/beta.2 used the generic printer name for the entry and device,
+    # which is easily confused with Moonraker/Ironoxx entries. Rename only
+    # that untouched default; custom names, entity IDs and unique IDs stay.
+    migrated_name = migrated_default_name(entry.data, entry.title)
+    if migrated_name:
+        hass.config_entries.async_update_entry(
+            entry,
+            data={**entry.data, CONF_NAME: migrated_name},
+            title=migrated_name,
+        )
     await _async_register_frontend(hass)
 
     client = MoonrakerClient(

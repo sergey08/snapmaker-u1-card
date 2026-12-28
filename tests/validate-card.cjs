@@ -57,6 +57,8 @@ vm.runInNewContext(source, {
 }, { filename: 'snapmaker-u1-card.js', timeout: 3000 });
 assert.equal(context.window.customCards.filter(c => c.type === 'snapmaker-u1-card').length, 1, 'Duplicate card picker registration');
 const picker = context.window.customCards.find(c => c.type === 'snapmaker-u1-card');
+assert.equal(picker.name, 'Snapmaker U1 Card (sergey08)',
+  'Card picker name must not coincide with another Snapmaker card');
 assert.equal(picker.preview, true, 'Live card picker preview must be enabled');
 assert.deepEqual(Object.keys(registered.get('snapmaker-u1-card').getStubConfig()), [], 'Stub must not persist preview flags or a duplicate type');
 assert(source.includes('<svg class="machine"'), 'Classic diagram recovered as optional style in beta.21');
@@ -857,6 +859,8 @@ assert(registered.has('snapmaker-u1-mini-card'), 'Mini card did not register');
 assert.equal(context.window.customCards.filter(c => c.type === 'snapmaker-u1-mini-card').length, 1,
   'Mini card picker registration missing or duplicated');
 const miniPicker = context.window.customCards.find(c => c.type === 'snapmaker-u1-mini-card');
+assert.equal(miniPicker.name, 'Snapmaker U1 Mini Card (sergey08)',
+  'Mini card picker name must not coincide with another Snapmaker card');
 assert.equal(miniPicker.preview, true, 'Mini card picker preview must be enabled');
 assert.deepEqual(Object.keys(registered.get('snapmaker-u1-mini-card').getStubConfig()), [],
   'Mini stub must not persist preview flags or a duplicate type');

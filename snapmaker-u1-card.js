@@ -5280,7 +5280,7 @@ const snapmakerOwnsLegacyCard = customElements.get("snapmaker-u1-card") === Snap
 const snapmakerOwnsLegacyMiniCard = customElements.get("snapmaker-u1-mini-card") === SnapmakerU1MiniCard;
 const snapmakerPickerInfo = {
   type: "snapmaker-u1-card",
-  name: "Snapmaker U1 Card",
+  name: "Snapmaker U1 Card (sergey08)",
   description: SNAPMAKER_PICKER_DESCRIPTIONS[snapmakerPickerLanguage()],
   preview: true,
   documentationURL: "https://github.com/sergey08/snapmaker-u1-card"
@@ -5292,7 +5292,7 @@ if (snapmakerOwnsLegacyCard) {
 }
 const snapmakerMiniPickerInfo = {
   type: "snapmaker-u1-mini-card",
-  name: "Snapmaker U1 Mini Card",
+  name: "Snapmaker U1 Mini Card (sergey08)",
   description: SNAPMAKER_MINI_PICKER_DESCRIPTIONS[snapmakerPickerLanguage()],
   preview: true,
   documentationURL: "https://github.com/sergey08/snapmaker-u1-card"

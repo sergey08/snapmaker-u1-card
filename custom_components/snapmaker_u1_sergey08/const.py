@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from .naming import DEFAULT_NAME
+
 DOMAIN = "snapmaker_u1_sergey08"
-VERSION = "0.4.0-beta.2"
+VERSION = "0.4.0-beta.3"
 
 CONF_API_KEY = "api_key"
 CONF_CONFIRM_NON_U1 = "confirm_non_u1"
@@ -11,7 +13,6 @@ CONF_NOTIFICATIONS = "notifications"
 CONF_POWER_ENTITY = "power_entity"
 CONF_SPOOLMAN = "spoolman"
 
-DEFAULT_NAME = "Snapmaker U1"
 DEFAULT_PORT = 80
 
 PLATFORMS = ["sensor", "binary_sensor", "button", "switch", "number"]
