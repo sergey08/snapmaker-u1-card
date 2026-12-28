@@ -4370,15 +4370,17 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
     gcode_move:{speed_factor:1}}});
   const map = el.plateMapHtml('es',{printing:true,active:2,
     headColors:['#fff','#fff','#c0272d','#fff']});
-  assert(map.includes('plate-info-grid'),'Plate info grid');
-  assert(map.includes('81.7 %')&&map.includes('275 / 350'),'Progress and layer info');
-  assert(map.includes('Lampara Charizard'),'File info');
-  assert(map.includes('26.1 m'),'Filament used info');
+  // beta.17 removed the redundant info grid below the map; the
+  // header keeps layer/Z and the status line keeps the object.
+  assert(!map.includes('plate-info-grid'),'No redundant plate info grid');
+  assert(map.includes('275 / 350'),'Layer kept in header');
+  assert(!map.includes('81.7 %')&&!map.includes('26.1 m'),
+    'Progress/filament tiles removed');
   // Whole-file range fallback streams and slices, never size-fails.
   assert(source.includes('response.body?.getReader')&&source.includes('reader.cancel'),
     'G-code range streamed slice');
   assert(!source.includes('gcode too large'),'No whole-file size failure');
-  console.log('v0.4.0-beta.8 console and plate info verified.');
+  console.log('v0.4.0-beta.8 console verified (plate info grid removed in beta.17).');
 }
 
 // v0.4.0-beta.9: console actually bound on render; layer marker
@@ -4559,3 +4561,38 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   context.window.confirm=savedConfirm;
   console.log('v0.4.0-beta.16 timelapse delete and persistent default switch verified.');
 })().catch(e=>{console.error(e);process.exit(1);});
+
+
+// v0.4.0-beta.17: redundant data grid below the layer view removed
+// (progress/layer/Z/toolhead/position/speed/filament/elapsed/object/
+// file duplicated the rest of the card). Status/object line and
+// legend stay; cancel-object flow untouched.
+{
+  const Card=registered.get('snapmaker-u1-card');const el=new Card();
+  el.config={touch_screen_url:'/api/ingress/snapmaker_u1/screen/'};
+  el._hass={user:{is_admin:true},states:{}};
+  el._plateMapData=el.normalizePlateMap({status:{
+    exclude_object:{objects:[{name:'LAMPARA_CHARIZARD_V2',center:[135,167],
+      polygon:[[60,92],[210,92],[210,242],[60,242]]}],
+      excluded_objects:[],current_object:'LAMPARA_CHARIZARD_V2'},
+    toolhead:{axis_minimum:[0,0],axis_maximum:[271,335],
+      position:[210,167,22.8],extruder:'extruder2'},
+    print_stats:{state:'printing',filename:'Lampara Charizard V2_PLA_3h5m.gcode',
+      print_duration:4740,filament_used:14500,
+      info:{current_layer:113,total_layer:350}},
+    virtual_sdcard:{file_position:4000000,file_size:18591718,progress:.212},
+    gcode_move:{speed_factor:1}}});
+  for(const lang of ['es','en']){
+    const html=el.plateMapBodyHtml(lang);
+    assert(!html.includes('plate-info-grid')&&!html.includes('plate-info-wide'),
+      'No info grid '+lang);
+    assert(html.includes('113 / 350'),'Layer in header '+lang);
+    assert(html.includes('LAMPARA CHARIZARD V2'),'Object in status line '+lang);
+    assert(html.includes('plate-map-legend'),'Legend kept '+lang);
+    assert(html.includes('data-plate-object="0"'),'Object still tappable '+lang);
+    assert(!html.includes('21.2 %')&&!html.includes('14.5 m'),
+      'Redundant tiles gone '+lang);
+  }
+  assert(!source.includes('.plate-info-grid'),'Info grid CSS removed');
+  console.log('v0.4.0-beta.17 redundant layer-view grid removed verified.');
+}

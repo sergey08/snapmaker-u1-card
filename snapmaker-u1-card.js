@@ -2774,18 +2774,6 @@ class SnapmakerU1Card extends HTMLElement {
         <g class="plate-map-grid">${grid}</g>${shapes}${layerPaths}${nozzle}
       </svg>
       <div class="plate-map-head"><span data-plate-facts>${this.esc(facts)}</span>${currentName?`<b>${this.esc(currentName)}</b>`:""}</div>
-      <div class="plate-info-grid">
-        ${data.progress!==null?`<span><small>${this.esc(snapmakerPlateText("progress",lang))}</small><b>${(data.progress*100).toFixed(1)} %</b></span>`:""}
-        ${data.layer?`<span><small>${this.esc(snapmakerPlateText("layer",lang))}</small><b>${data.layer}${data.totalLayers?" / "+data.totalLayers:""}</b></span>`:""}
-        ${data.z!==null?`<span><small>Z</small><b>${data.z.toFixed(2)} mm</b></span>`:""}
-        ${active!==null?`<span><small>${this.esc(snapmakerPlateText("toolhead",lang))}</small><b>${active+1}</b></span>`:""}
-        ${data.nozzle?`<span><small>${this.esc(snapmakerPlateText("position",lang))}</small><b>X ${data.nozzle[0].toFixed(1)} · Y ${data.nozzle[1].toFixed(1)}</b></span>`:""}
-        ${data.speedFactor!==null?`<span><small>${this.esc(snapmakerPlateText("speed",lang))}</small><b>${Math.round(data.speedFactor*100)} %</b></span>`:""}
-        ${data.filamentUsed!==null?`<span><small>${this.esc(snapmakerPlateText("filamentUsed",lang))}</small><b>${(data.filamentUsed/1000).toFixed(1)} m</b></span>`:""}
-        ${data.printDuration!==null?`<span><small>${this.esc(snapmakerPlateText("elapsed",lang))}</small><b>${this.historyFormatDuration(data.printDuration)}</b></span>`:""}
-        ${currentName?`<span class="plate-info-wide"><small>${this.esc(snapmakerPlateText("object",lang))}</small><b>${this.esc(currentName)}</b></span>`:""}
-        ${data.filename?`<span class="plate-info-wide"><small>${this.esc(snapmakerPlateText("file",lang))}</small><b>${this.esc(data.filename)}</b></span>`:""}
-      </div>
       <div class="plate-map-legend">
         ${segments?`<span><i class="plate-key printed" style="background:${activeColor}"></i>${this.esc(snapmakerPlateText("printed",lang))}</span><span><i class="plate-key pending"></i>${this.esc(snapmakerPlateText("pending",lang))}</span>${hasSupports?`<span><i class="plate-key supports"></i>${this.esc(snapmakerPlateText("supports",lang))}</span>`:""}`:""}
         <span><i class="plate-key excluded"></i>${this.esc(snapmakerPlateText("excluded",lang))}</span>
@@ -4409,10 +4397,6 @@ ${heads}
       .history-delete:disabled{opacity:.45;cursor:not-allowed}
       @media(max-width:550px){.history-list{grid-template-columns:1fr}.history-toolbar input{flex-basis:100%;order:3}}
 
-      .plate-info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:7px;margin-top:9px}
-      .plate-info-grid span{display:flex;flex-direction:column;gap:2px;min-width:0;padding:7px 9px;border:1px solid #334a5b;border-radius:10px;background:#122636}
-      .plate-info-grid small{color:#9cb2c2;font-size:10px}.plate-info-grid b{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-      .plate-info-grid .plate-info-wide{grid-column:span 2}
       .console-panel{margin-top:14px}.console-log{height:260px;overflow:auto;border:1px solid #334a5b;border-radius:12px;background:#07131e;padding:10px;font-size:12px}
       .console-line{display:flex;gap:9px;padding:2px 0;align-items:flex-start}.console-line span{color:#7f9db2;flex:none;font-variant-numeric:tabular-nums}
       .console-line code{white-space:pre-wrap;overflow-wrap:anywhere;color:#d7e8f3;font-family:ui-monospace,monospace}
