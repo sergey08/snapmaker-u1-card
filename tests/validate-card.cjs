@@ -4431,7 +4431,7 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   const calls=[];el.ensureControlScreenSession=async()=>{};
   el.fetchIngress=async(url,options={})=>{calls.push([url,options]);return {ok:true,status:200,json:async()=>({result:{deleted_jobs:['job-b']}})};};
   let refreshed=false;el.loadHistoryData=async()=>{refreshed=true;el._historyData.recent=[a];return el._historyData;};
-  assert.equal(await el.deleteHistoryItem(b,'es'),true);
+  assert.equal(await el.deleteHistoryItem(b,'es'),true);await el._historyDeleteVerification;
   assert(confirmText.includes('same.gcode')&&confirmText.includes('Cancelado')&&confirmText.includes('archivo G-code se conserva'),'Exact job confirmation and file kept');
   assert.equal(calls.length,1);assert.equal(calls[0][1].method,'DELETE');
   assert(calls[0][0].includes('server/history/job?uid=job-b'),'Exact uid deleted');
@@ -4463,7 +4463,7 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   const savedConfirm=context.window.confirm;context.window.confirm=()=>true;
   el.ensureControlScreenSession=async()=>{};
   el.fetchIngress=async()=>({ok:true,status:200,json:async()=>({result:{deleted_jobs:['0000C5']}})});
-  assert.equal(await el.deleteHistoryItem(job,'es'),true,'Delete verified against fresh list, popup can close');
+  assert.equal(await el.deleteHistoryItem(job,'es'),true,'Delete accepted, popup can close');await el._historyDeleteVerification;
   await stale;
   assert(!el._historyData.recent.some(j=>j.jobId==='0000C5'),'Deleted job gone after refresh');
   context.window.confirm=savedConfirm;
@@ -4481,3 +4481,38 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   assert(!source.includes('background:#0c1a27;box-shadow:0 24px 60px'),'No fixed dark popup background left');
   console.log('v0.4.0-beta.14 history popup theme contrast verified.');
 }
+
+
+// v0.4.0-beta.15: popup closes as soon as Moonraker accepts the
+// DELETE; fresh-list verification runs in the background.
+(async()=>{
+  const Card=registered.get('snapmaker-u1-card');
+  const savedConfirm=context.window.confirm;context.window.confirm=()=>true;
+  const job={kind:'recent',jobId:'job-slow',filename:'slow.gcode',status:'completed',date:1700000000};
+  const el=new Card();el.config={touch_screen_url:'/api/ingress/snapmaker_u1/screen/'};
+  el._hass={user:{is_admin:true},states:{}};el._historyData={recent:[job],files:[]};el._historySelected=el.historyItemKey(job);
+  el.ensureControlScreenSession=async()=>{};
+  el.fetchIngress=async()=>({ok:true,status:200,json:async()=>({result:{deleted_jobs:['job-slow']}})});
+  let releaseLoad;el.loadHistoryData=()=>new Promise(resolve=>{releaseLoad=()=>{el._historyData.recent=[];resolve(el._historyData);};});
+  let accepted=false,verified=false;
+  assert.equal(await el.deleteHistoryItem(job,'es',{onAccepted:()=>{accepted=true;},onVerified:()=>{verified=true;}}),true);
+  assert(accepted,'Popup closes immediately after DELETE accepted');
+  assert(!verified,'Verification still running in background');
+  assert.equal(el._historyData.recent.length,0,'Row removed optimistically');
+  assert.equal(el._historySelected,'','Selection cleared immediately');
+  releaseLoad();await el._historyDeleteVerification;
+  assert(verified,'Background verification completes');
+  // Failure: job still present after retries -> restore, reopen, warn.
+  const el2=new Card();el2.config=el.config;el2._hass=el._hass;
+  el2._historyData={recent:[job],files:[]};el2.ensureControlScreenSession=async()=>{};
+  el2.fetchIngress=el.fetchIngress;
+  el2.loadHistoryData=async()=>{el2._historyData.recent=[job];return el2._historyData;};
+  let reopened=false;
+  assert.equal(await el2.deleteHistoryItem(job,'es',{onError:()=>{reopened=true;}}),true);
+  await el2._historyDeleteVerification;
+  assert(reopened,'Popup reopened on verification failure');
+  assert(el2._historyData.recent.some(j=>j.jobId==='job-slow'),'Job restored on verification failure');
+  assert.equal(el2._historySelected,el2.historyItemKey(job),'Restored job selected again');
+  context.window.confirm=savedConfirm;
+  console.log('v0.4.0-beta.15 immediate popup close with background verification verified.');
+})().catch(e=>{console.error(e);process.exit(1);});

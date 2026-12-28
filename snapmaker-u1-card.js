@@ -1915,7 +1915,7 @@ class SnapmakerU1Card extends HTMLElement {
     const ready=printer==="ready"&&["standby","complete","cancelled","canceled",""].includes(state)&&power!=="off";
     return ready?{ok:true,reason:""}:{ok:false,reason:snapmakerHistoryText("notReady",lang)};
   }
-  async deleteHistoryItem(item,lang){
+  async deleteHistoryItem(item,lang,callbacks={}){
     if(!this.controlScreenIsAdmin()){window.alert(snapmakerHistoryText("deleteAdminOnly",lang));return false;}
     if(item?.kind!=="recent"||!item.jobId)return false;
     const name=item.filename.split("/").pop();
@@ -1936,14 +1936,34 @@ class SnapmakerU1Card extends HTMLElement {
       try{const data=await response.json();ack=data?.result?.deleted_jobs||data?.deleted_jobs||null;}catch(error){}
       if(Array.isArray(ack)&&!ack.map(String).includes(String(item.jobId)))
         throw new Error("history delete not acknowledged");
-      let gone=false;
-      for(let attempt=0;attempt<3&&!gone;attempt++){
-        if(attempt)await new Promise(resolve=>setTimeout(resolve,350));
-        await this.loadHistoryData(true);
-        gone=!this._historyData?.recent?.some(job=>job.jobId===item.jobId);
-      }
-      if(!gone)throw new Error("history job still present after delete");
+      // Beta.15: Moonraker accepted the DELETE, so close the popup
+      // and drop the row optimistically right away. Verification
+      // against a fresh list continues in the background; if the
+      // job is still there, restore it, reopen the popup and warn.
+      const recent=this._historyData?.recent||[];
+      const index=recent.findIndex(job=>job.jobId===item.jobId);
+      if(index>=0)recent.splice(index,1);
       this._historySelected="";
+      callbacks.onAccepted?.();
+      this._historyDeleteVerification=(async()=>{
+        let gone=false;
+        for(let attempt=0;attempt<3&&!gone;attempt++){
+          if(attempt)await new Promise(resolve=>setTimeout(resolve,350));
+          await this.loadHistoryData(true);
+          gone=!this._historyData?.recent?.some(job=>job.jobId===item.jobId);
+          if(!gone&&attempt<2&&this._historyData?.recent)
+            this._historyData.recent=this._historyData.recent.filter(job=>job.jobId!==item.jobId);
+        }
+        if(!gone)throw new Error("history job still present after delete");
+        callbacks.onVerified?.();
+      })().catch(error=>{
+        console.error("Snapmaker U1 history delete verification failed",error?.message||error);
+        if(this._historyData?.recent&&!this._historyData.recent.some(job=>job.jobId===item.jobId))
+          this._historyData.recent.splice(Math.min(Math.max(index,0),this._historyData.recent.length),0,item);
+        this._historySelected=this.historyItemKey(item);
+        callbacks.onError?.(item,error);
+        window.alert(snapmakerHistoryText("deleteError",lang));
+      });
       return true;
     }catch(error){
       console.error("Snapmaker U1 history delete failed",error?.message||error);
@@ -3092,7 +3112,18 @@ class SnapmakerU1Card extends HTMLElement {
     root.querySelector("[data-history-delete]")?.addEventListener("click",async event=>{
       if(event.currentTarget.disabled||this._historyDeletePending)return;
       this._historyDeletePending=true;event.currentTarget.disabled=true;
-      try{if(await this.deleteHistoryItem(item,lang)){closeDetail();await onDeleted?.();}}
+      try{
+        await this.deleteHistoryItem(item,lang,{
+          onAccepted:()=>{closeDetail();onDeleted?.();},
+          onVerified:()=>{onDeleted?.();},
+          onError:failed=>{
+            const detail=root.querySelector("[data-history-detail]");
+            if(detail){detail.innerHTML=this.historyDetailHtml(failed,lang);detail.hidden=false;}
+            onDeleted?.();
+            this.bindHistoryDetail(lang,failed,onDeleted);
+          }
+        });
+      }
       finally{this._historyDeletePending=false;}
     });
     root.querySelector("[data-history-reprint],[data-history-delete]")?.addEventListener("click",async event=>{
