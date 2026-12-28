@@ -1,0 +1,232 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Snapmaker U1 verbinden",
+        "description": "Geben Sie die Adresse des Druckers in Ihrem Netzwerk ein. Der Port ist 80, sofern Sie ihn nicht geändert haben. Der API-Schlüssel ist nur nötig, wenn Sie einen in Moonraker gesetzt haben.",
+        "data": {
+          "host": "Druckeradresse",
+          "port": "Port",
+          "api_key": "Moonraker-API-Schlüssel (optional)",
+          "name": "Name",
+          "confirm_non_u1": "Trotzdem fortfahren, das ist keine U1"
+        },
+        "data_description": {
+          "host": "Hostname oder IP-Adresse des Druckers"
+        }
+      },
+      "extras": {
+        "title": "Optionale Extras",
+        "description": "Alles optional. Lassen Sie es wie es ist und fahren Sie fort.",
+        "data": {
+          "power_entity": "Leistungssensor (optional)",
+          "notifications": "Benachrichtigungen",
+          "spoolman": "Spoolman"
+        },
+        "data_description": {
+          "power_entity": "Ein Leistungsensor einer Schaltsteckdose neben dem Drucker"
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "Snapmaker U1 gefunden",
+        "description": "Ein Drucker wurde unter {host}, Port {port}, gefunden. Fahren Sie mit der Einrichtung fort."
+      },
+      "reconfigure": {
+        "title": "Druckerverbindung ändern",
+        "description": "Geben Sie die Adresse des Druckers in Ihrem Netzwerk ein. Der Port ist 80, sofern Sie ihn nicht geändert haben. Der API-Schlüssel ist nur nötig, wenn Sie einen in Moonraker gesetzt haben.",
+        "data": {
+          "host": "Druckeradresse",
+          "port": "Port",
+          "api_key": "Moonraker-API-Schlüssel (optional)",
+          "name": "Name",
+          "confirm_non_u1": "Trotzdem fortfahren, das ist keine U1"
+        },
+        "data_description": {
+          "host": "Hostname oder IP-Adresse des Druckers"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung zum Drucker fehlgeschlagen. Prüfen Sie Adresse, Port und ob er eingeschaltet ist.",
+      "invalid_auth": "Moonraker hat den API-Schlüssel abgelehnt.",
+      "not_u1": "Das sieht nicht nach einer Snapmaker U1 aus. Prüfen Sie die Adresse oder setzen Sie das Häkchen, um trotzdem fortzufahren."
+    },
+    "abort": {
+      "already_configured": "Dieser Drucker ist bereits eingerichtet.",
+      "unique_id_mismatch": "Das ist ein anderer Drucker als der neu konfigurierte.",
+      "reconfigure_successful": "Druckerverbindung aktualisiert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Optionale Extras",
+        "description": "Alles optional. Lassen Sie es wie es ist und fahren Sie fort.",
+        "data": {
+          "power_entity": "Leistungssensor (optional)",
+          "notifications": "Benachrichtigungen",
+          "spoolman": "Spoolman"
+        },
+        "data_description": {
+          "power_entity": "Ein Leistungsensor einer Schaltsteckdose neben dem Drucker"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "state": {
+        "name": "Status"
+      },
+      "current_file": {
+        "name": "Aktuelle Datei"
+      },
+      "progress": {
+        "name": "Fortschritt"
+      },
+      "current_layer": {
+        "name": "Aktuelle Schicht"
+      },
+      "total_layer": {
+        "name": "Schichten gesamt"
+      },
+      "elapsed": {
+        "name": "Vergangene Zeit"
+      },
+      "remaining": {
+        "name": "Restzeit"
+      },
+      "eta": {
+        "name": "Voraussichtliches Ende"
+      },
+      "message": {
+        "name": "Meldung"
+      },
+      "active_extruder": {
+        "name": "Aktiver Druckkopf"
+      },
+      "bed_temperature": {
+        "name": "Betttemperatur"
+      },
+      "bed_target": {
+        "name": "Bett-Sollwert"
+      },
+      "cavity_temperature": {
+        "name": "Kammertemperatur"
+      },
+      "fan_speed": {
+        "name": "Bauteillüfter"
+      },
+      "cavity_fan_speed": {
+        "name": "Kammerlüfter"
+      },
+      "exhaust_fan_speed": {
+        "name": "Abluftlüfter"
+      },
+      "circulation_fan_speed": {
+        "name": "Umluftlüfter"
+      },
+      "speed_factor": {
+        "name": "Geschwindigkeitsfaktor"
+      },
+      "flow_factor": {
+        "name": "Flussfaktor"
+      },
+      "filament_used": {
+        "name": "Verbrauchtes Filament"
+      },
+      "total_jobs": {
+        "name": "Aufträge gesamt"
+      },
+      "total_print_time": {
+        "name": "Gesamtdruckzeit"
+      },
+      "total_time": {
+        "name": "Gesamtzeit"
+      },
+      "total_filament": {
+        "name": "Filament gesamt"
+      },
+      "firmware": {
+        "name": "Firmware"
+      },
+      "moonraker_version": {
+        "name": "Moonraker-Version"
+      },
+      "power": {
+        "name": "Leistung"
+      },
+      "extruder1_temperature": {
+        "name": "Druckkopf 1 Temperatur"
+      },
+      "extruder1_target": {
+        "name": "Druckkopf 1 Sollwert"
+      },
+      "extruder2_temperature": {
+        "name": "Druckkopf 2 Temperatur"
+      },
+      "extruder2_target": {
+        "name": "Druckkopf 2 Sollwert"
+      },
+      "extruder3_temperature": {
+        "name": "Druckkopf 3 Temperatur"
+      },
+      "extruder3_target": {
+        "name": "Druckkopf 3 Sollwert"
+      },
+      "extruder4_temperature": {
+        "name": "Druckkopf 4 Temperatur"
+      },
+      "extruder4_target": {
+        "name": "Druckkopf 4 Sollwert"
+      }
+    },
+    "binary_sensor": {
+      "connection": {
+        "name": "Verbindung"
+      },
+      "printing": {
+        "name": "Druckt"
+      },
+      "paused": {
+        "name": "Pausiert"
+      },
+      "filament_1": {
+        "name": "Filament Spule 1"
+      },
+      "filament_2": {
+        "name": "Filament Spule 2"
+      },
+      "filament_3": {
+        "name": "Filament Spule 3"
+      },
+      "filament_4": {
+        "name": "Filament Spule 4"
+      }
+    },
+    "button": {
+      "pause": {
+        "name": "Pause"
+      },
+      "resume": {
+        "name": "Fortsetzen"
+      },
+      "cancel": {
+        "name": "Druck abbrechen"
+      }
+    },
+    "switch": {
+      "cavity_light": {
+        "name": "Kammerlicht"
+      }
+    },
+    "number": {
+      "speed_factor_set": {
+        "name": "Geschwindigkeit setzen"
+      },
+      "flow_factor_set": {
+        "name": "Fluss setzen"
+      }
+    }
+  }
+}

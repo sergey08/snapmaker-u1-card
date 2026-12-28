@@ -264,8 +264,8 @@ console.log('Release-candidate copy and translation checks passed.');
 }
 
 // v0.2.0: collapsible/hideable blocks, editor search/detection,
-// adaptive ETA and smart alerts. Visual card only: no companion
-// integration, no print-history or summary blocks.
+// adaptive ETA and smart alerts. Visual card only at the time;
+// the optional companion integration arrived in v0.4.0 (below).
 for (const marker of [
   'hidden_blocks','collapsed_blocks','snapmaker-u1-card-collapsed-v1',
   'aria-expanded','data-editor-search','detectEmpty','applyDetection(false)',
@@ -293,7 +293,7 @@ for (const locale of ['es','en','fr','de','it','pt','nl']) {
   assert.equal(remaining, 50, 'Adaptive ETA: 1%/min at 50% must mean 50 min left');
   assert.equal(vm.runInContext('snapmakerAdaptiveRemaining([],50,' + now + ')', context), null);
 }
-console.log('v0.2.0 visual-only blocks, editor, adaptive ETA and alerts verified; no companion integration references.');
+console.log('v0.2.0 visual-only blocks, editor, adaptive ETA and alerts verified.');
 
 // v0.2.0-beta.3: dynamic realistic printer photo. Spool overlays reuse
 // spoolData/active/plannedTools; grams come from the same Spoolman-backed
@@ -3877,7 +3877,7 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
       addEventListener:(type, fn) => { button.click = fn; }};
     el.shadowRoot = {querySelectorAll: () => [button]};
     el.bindSpeedControls('es');
-    return (async () => {
+    (async () => {
       await button.click();
       assert.equal(calls.length, 0, 'First tap must only arm, never apply');
       assert.equal(el._speedArm.value, 50);
@@ -3899,3 +3899,267 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
 
 
 
+
+
+// v0.4.0: companion integration proxy (snapmaker_u1_sergey08).
+// Its connection entity exposes attributes.proxy_base and the
+// proxy mirrors the Moonraker routes used through Ingress.
+// Detection, URL priority, authenticated fetch without Ingress
+// sessions/retries, generic Moonraker error texts and the editor
+// field are verified with mocks; no real printer or HA involved.
+{
+  const Card = registered.get('snapmaker-u1-card');
+  const baseA = '/api/snapmaker_u1_sergey08/entry-a/';
+  const baseB = '/api/snapmaker_u1_sergey08/entry_b2/';
+  const hassWith = bases => ({user:{is_admin:true}, states:Object.fromEntries(
+    bases.map((base,i)=>['sensor.u1_connection_'+i,
+      {state:'connected',attributes:{proxy_base:base}}]))});
+  const detect = hass => vm.runInContext(
+    'snapmakerIntegrationProxyBase(' + JSON.stringify(hass) + ')', context);
+  const enabled = (config,hass) => vm.runInContext(
+    'snapmakerControllableScreenEnabled(' + JSON.stringify(config) + ',' +
+    JSON.stringify(hass) + ')', context);
+
+  // Detection: unique, duplicated same base, ambiguous, none, junk.
+  assert.equal(detect(hassWith([baseA])), baseA, 'Unique proxy base detected');
+  assert.equal(detect(hassWith([baseA,baseA])), baseA,
+    'Same base on two entities is still one distinct base');
+  assert.equal(detect(hassWith([baseA,baseB])), '',
+    'Ambiguous proxy bases must not auto-pick');
+  assert.equal(detect(hassWith([])), '', 'No integration, no base');
+  assert.equal(detect({states:{}}), '', 'Empty states, no base');
+  assert.equal(detect(null), '', 'Missing hass, no base');
+  for (const junk of ['/api/snapmaker_u1_sergey08/entry-a',
+      '/api/snapmaker_u1_sergey08/entry-a/screen/',
+      '/api/snapmaker_u1_sergey08//',
+      'https://ha.example/api/snapmaker_u1_sergey08/entry-a/',
+      '/api/other/entry-a/', '', 42, null])
+    assert.equal(detect(hassWith([junk])), '',
+      'Invalid proxy_base rejected: ' + junk);
+
+  // Enabled: integration alone enables, explicit false parks it,
+  // ambiguous without Ingress stays off, pinning fixes ambiguity.
+  assert.equal(enabled({}, hassWith([baseA])), true,
+    'Detected integration enables controllable screen by default');
+  assert.equal(enabled({integration_proxy_base:baseB}, hassWith([])), true,
+    'Pinned integration base enables without detection');
+  assert.equal(enabled({integration_proxy_base:baseB}, hassWith([baseA,baseB])), true,
+    'Pinned base resolves ambiguity');
+  assert.equal(enabled({}, hassWith([baseA,baseB])), false,
+    'Ambiguous integration alone does not enable');
+  assert.equal(enabled({show_controllable_screen:false}, hassWith([baseA])), false,
+    'Explicit false parks the integration route too');
+  assert.equal(enabled({show_ingress_touch_screen:false}, hassWith([baseA])), false,
+    'Legacy explicit false parks the integration route too');
+  assert.equal(enabled({integration_proxy_base:'not-a-path'}, hassWith([])), false,
+    'Invalid pinned base does not enable');
+
+  // URL priority: explicit touch > integration > detected Ingress.
+  const ingressPanels = {snapmaker_u1:{url_path:'snapmaker_u1',
+    title:'Snapmaker U1',component_name:'ingress'}};
+  const makeEl = (config,hass) => {
+    const el = new Card(); el.config = config; el._hass = hass; return el;
+  };
+  let el = makeEl({}, {...hassWith([baseA]), panels:ingressPanels});
+  assert.equal(el.touchScreenUrl(), baseA + 'screen/',
+    'Integration beats detected Ingress panel');
+  assert.equal(el.historyBaseUrl(), baseA, 'History base is the proxy base');
+  assert.equal(el.historyUrl('server/history/list?limit=100'),
+    baseA + 'server/history/list?limit=100', 'History route via proxy');
+  assert.equal(el.controlScreenBaseUrl(), baseA + 'screen/');
+  assert.equal(el.controlScreenSnapshotUrl(), baseA + 'screen/snapshot');
+  assert.equal(el.controlScreenTouchUrl('down',10,20),
+    baseA + 'screen/touch?a=down&x=10&y=20');
+  assert.equal(el.integrationProxyInUse(), true);
+  assert.equal(el.historyEnabled(), true, 'History enabled via integration');
+  assert.equal(el.timelapsesEnabled(), true, 'Timelapses enabled via integration');
+  assert.equal(el.plateMapEnabled(), true, 'Plate map enabled via integration');
+
+  el = makeEl({touch_screen_url:'/api/ingress/snapmaker_u1/screen/'},
+    {...hassWith([baseA]), panels:ingressPanels});
+  assert.equal(el.touchScreenUrl(), '/api/ingress/snapmaker_u1/screen/',
+    'Explicit touch_screen_url beats integration');
+  assert.equal(el.integrationProxyInUse(), false);
+
+  el = makeEl({integration_proxy_base:baseB}, hassWith([baseA,baseB]));
+  assert.equal(el.touchScreenUrl(), baseB + 'screen/',
+    'Pinned base wins over ambiguous detection');
+  el = makeEl({integration_proxy_base:'junk'}, hassWith([baseA,baseB]));
+  assert.equal(el.touchScreenUrl(), '',
+    'Invalid pin plus ambiguity means no route, never a guess');
+  el = makeEl({}, {...hassWith([baseA,baseB]), panels:ingressPanels});
+  assert.equal(el.touchScreenUrl(), '/api/ingress/snapmaker_u1/screen/',
+    'Ambiguous integration falls back to the single Ingress panel');
+  el = makeEl({}, {user:{is_admin:true}, states:{}, panels:ingressPanels});
+  assert.equal(el.touchScreenUrl(), '/api/ingress/snapmaker_u1/screen/',
+    'Without integration the Ingress behaviour is unchanged');
+  el = makeEl({}, {user:{is_admin:true}, states:{}});
+  assert.equal(el.touchScreenUrl(), '', 'No route at all stays empty');
+  assert.equal(el.historyEnabled(), false);
+
+  // A proxy entity appearing re-renders even though it is not in
+  // the card config; vanishing does too.
+  {
+    const watch = new Card();
+    watch.config = {};
+    let renders = 0; watch.render = () => { renders++; };
+    watch.hass = {language:'es', states:{}};
+    const afterFirst = renders;
+    watch.hass = {language:'es', states:{
+      'sensor.u1_connection':{state:'connected',attributes:{proxy_base:baseA}}}};
+    assert(renders > afterFirst, 'Integration appearing must re-render');
+    const afterAppear = renders;
+    watch.hass = {language:'es', states:{}};
+    assert(renders > afterAppear, 'Integration vanishing must re-render');
+  }
+
+  // Error texts follow the route in use, in every language.
+  for (const dict of ['SNAPMAKER_SCREEN_I18N','SNAPMAKER_HISTORY_I18N',
+      'SNAPMAKER_PLATE_I18N','SNAPMAKER_TIMELAPSE_I18N'])
+    for (const key of Object.keys(vm.runInContext(dict, context))) {
+      const entry = vm.runInContext(dict + '[' + JSON.stringify(key) + ']', context);
+      for (const locale of ['es','en','fr','de','it','pt','nl'])
+        assert(entry[locale] && entry[locale].trim(),
+          'Missing translation ' + dict + '/' + key + ': ' + locale);
+    }
+  el = makeEl({}, hassWith([baseA]));
+  el._historyError = 'x'; el._timelapseError = 'x'; el._plateMapError = 'x';
+  el._controlError = 'x';
+  for (const [html,label] of [
+      [el.historyListHtml('es'),'history'],
+      [el.timelapseListHtml('es'),'timelapses'],
+      [el.plateMapBodyHtml('es'),'plate map'],
+      [el.touchScreenHtml('es','on',''),'screen']]) {
+    assert(html.includes('conexión con Moonraker'),
+      label + ' error must name the Moonraker connection via integration');
+    assert(!html.includes('panel Ingress'),
+      label + ' error must not blame Ingress via integration');
+  }
+  assert(el.historyListHtml('en').includes('Moonraker connection'),
+    'English generic history error');
+  el = makeEl({touch_screen_url:'/api/ingress/snapmaker_u1/screen/'},
+    {user:{is_admin:true}, states:{}});
+  el._historyError = 'x';
+  assert(el.historyListHtml('es').includes('panel Ingress'),
+    'Ingress route keeps the Ingress error text');
+
+  // Editor exposes the optional pin next to the Ingress path.
+  assert(source.includes('dataset.integrationProxyBase'),
+    'Editor integration proxy field missing');
+  assert(source.includes('this.change("integration_proxy_base"'),
+    'Editor must persist integration_proxy_base');
+  assert(source.includes('snapmakerScreenText("integrationPath"'),
+    'Editor integration label must be translated');
+
+  // Authenticated fetch: fetchWithAuth for the proxy, plain fetch
+  // for Ingress, no Ingress session or retry on the proxy.
+  (async () => {
+    // Let earlier async fetch-mocking tests finish first.
+    await new Promise(resolve=>setTimeout(resolve,2200));
+    const savedFetch = context.fetch;
+    const plainFetches = [];
+    context.fetch = async (url,options={}) => {
+      plainFetches.push([String(url),options]);
+      return {ok:true,status:200,redirected:false,
+        url:'https://ha.example'+url,
+        headers:{get:()=>'application/json'},json:async()=>({result:{}})};
+    };
+    try {
+      const authCalls = []; let wsCalls = 0;
+      const el2 = makeEl({}, {...hassWith([baseA]),
+        callWS: async () => { wsCalls++; return {session:'s'}; },
+        fetchWithAuth: async (url,options={}) => {
+          authCalls.push([String(url),options]);
+          if (String(url).includes('screen/snapshot'))
+            return {ok:true,status:200,headers:{get:h=>
+              h==='content-type'?'image/png':''},
+              blob:async()=>new Blob(['png'],{type:'image/png'})};
+          return {ok:true,status:206,headers:{get:()=>'video/mp4'}};
+        }});
+      const ranged = await el2.fetchIngress(
+        el2.historyUrl('server/files/timelapse/a.mp4'),
+        {headers:{Range:'bytes=10-'}});
+      assert.equal(ranged.status,206,'Range response passes through');
+      assert.equal(authCalls.length,1,'Proxy fetch uses fetchWithAuth');
+      assert.equal(authCalls[0][0], baseA + 'server/files/timelapse/a.mp4');
+      assert.equal(authCalls[0][1].headers.Range,'bytes=10-',
+        'Range header preserved for timelapse proxying');
+      assert.equal(plainFetches.length,0,'Proxy fetch must not use plain fetch');
+      const snap = await el2.fetchControlScreenSnapshot(
+        el2.controlScreenSnapshotUrl());
+      assert(snap.blob,'Integration snapshot loads via fetchWithAuth');
+      await el2.ensureControlScreenSession(el2.historyUrl('server/history/list'),true);
+      assert.equal(wsCalls,0,'No Ingress session for the integration proxy');
+
+      // 401/403 on the proxy is a real error: one call, no retry.
+      authCalls.length = 0;
+      el2._hass.fetchWithAuth = async (url,options={}) => {
+        authCalls.push([String(url),options]);
+        return {ok:false,status:401,headers:{get:()=>'text/html'}};
+      };
+      const denied = await el2.fetchIngress(el2.historyUrl('server/history/list'));
+      assert.equal(denied.status,401,'Proxy 401 returned as-is');
+      assert.equal(authCalls.length,1,'Proxy 401 must not retry');
+      await assert.rejects(
+        el2.fetchControlScreenSnapshot(el2.controlScreenSnapshotUrl()),
+        /snapshot HTTP 401/, 'Proxy snapshot 401 is a real error');
+      assert.equal(authCalls.length,2,'Proxy snapshot 401 must not retry');
+      el2._controlArmedUntil = Date.now() + 60000;
+      assert.equal(await el2.sendControlTouch('down',{x:1,y:2},'es'), false,
+        'Proxy touch 401 fails');
+      assert.equal(authCalls.length,3,'Proxy touch 401 must not retry');
+      assert.equal(authCalls[2][1].method,'POST');
+      assert.equal(wsCalls,0,'Still no Ingress session after proxy errors');
+
+      // History load through the proxy: one round, no retry loop.
+      authCalls.length = 0;
+      el2._hass.fetchWithAuth = async (url,options={}) => {
+        authCalls.push([String(url),options]);
+        return {ok:false,status:500,headers:{get:()=>'application/json'}};
+      };
+      await assert.rejects(el2.loadHistoryData(), /history HTTP 500/);
+      assert.equal(authCalls.length,2,
+        'History via proxy tries once (list+files), no Ingress retry loop');
+      authCalls.length = 0;
+      await assert.rejects(el2.loadPlateMapData(), /history HTTP 500/);
+      assert.equal(authCalls.length,1,
+        'Plate map via proxy tries once, no session retry');
+
+      // Without fetchWithAuth the proxy falls back to same-origin.
+      const el3 = makeEl({}, hassWith([baseA]));
+      plainFetches.length = 0;
+      await el3.fetchIngress(el3.historyUrl('server/history/list'));
+      assert.equal(plainFetches.length,1,'Fallback plain fetch for proxy');
+      assert.equal(plainFetches[0][1].credentials,'same-origin');
+
+      // Ingress route: plain fetch with panel token, session retry
+      // on 401, and fetchWithAuth is never touched.
+      let ingressAuth = 0; wsCalls = 0; plainFetches.length = 0;
+      let firstIngress = true;
+      context.fetch = async (url,options={}) => {
+        plainFetches.push([String(url),options]);
+        if (firstIngress) { firstIngress = false;
+          return {ok:false,status:401,headers:{get:()=>'text/html'}}; }
+        return {ok:true,status:200,redirected:false,
+          url:'https://ha.example'+url,
+          headers:{get:()=>'application/json'},json:async()=>({result:{}})};
+      };
+      const el4 = makeEl(
+        {touch_screen_url:'/api/ingress/snapmaker_u1/screen/'},
+        {user:{is_admin:true}, states:{...hassWith([baseA]).states},
+         panels:{snapmaker_u1:{url_path:'snapmaker_u1',
+           config:{token:{value:'panel-token-test='}}}},
+         callWS: async () => { wsCalls++; return {session:'s'}; },
+         fetchWithAuth: async () => { ingressAuth++;
+           throw new Error('fetchWithAuth must not serve Ingress'); }});
+      const ok = await el4.fetchIngress(el4.historyUrl('server/history/list'));
+      assert.equal(ok.status,200,'Ingress 401 still recovers via session');
+      assert.equal(plainFetches.length,2,'Ingress retry preserved');
+      assert(plainFetches[0][0].startsWith('/api/ingress/panel-token-test=/'),
+        'Ingress fetch keeps panel-token rewriting');
+      assert(wsCalls>=1,'Ingress session still created');
+      assert.equal(ingressAuth,0,'fetchWithAuth unused for Ingress');
+    } finally { context.fetch = savedFetch; }
+    console.log('v0.4.0 companion integration proxy verified.');
+  })().catch(error=>{console.error(error);process.exitCode=1;});
+}

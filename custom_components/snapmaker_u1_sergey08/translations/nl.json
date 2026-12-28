@@ -1,0 +1,232 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Verbind je Snapmaker U1",
+        "description": "Voer het adres van de printer op je netwerk in. De poort is 80, tenzij je die hebt gewijzigd. De API-sleutel is alleen nodig als je er een in Moonraker hebt ingesteld.",
+        "data": {
+          "host": "Printeradres",
+          "port": "Poort",
+          "api_key": "Moonraker API-sleutel (optioneel)",
+          "name": "Naam",
+          "confirm_non_u1": "Toch doorgaan, dit is geen U1"
+        },
+        "data_description": {
+          "host": "Hostnaam of IP-adres van de printer"
+        }
+      },
+      "extras": {
+        "title": "Optionele extra's",
+        "description": "Alles is optioneel. Laat het zo en ga verder om af te ronden.",
+        "data": {
+          "power_entity": "Vermogenssensor (optioneel)",
+          "notifications": "Meldingen",
+          "spoolman": "Spoolman"
+        },
+        "data_description": {
+          "power_entity": "Een vermogenssensor van een slimme stekker naast de printer"
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "Snapmaker U1 gevonden",
+        "description": "Printer gevonden op {host}, poort {port}. Ga verder om hem in te stellen."
+      },
+      "reconfigure": {
+        "title": "Printerverbinding wijzigen",
+        "description": "Voer het adres van de printer op je netwerk in. De poort is 80, tenzij je die hebt gewijzigd. De API-sleutel is alleen nodig als je er een in Moonraker hebt ingesteld.",
+        "data": {
+          "host": "Printeradres",
+          "port": "Poort",
+          "api_key": "Moonraker API-sleutel (optioneel)",
+          "name": "Naam",
+          "confirm_non_u1": "Toch doorgaan, dit is geen U1"
+        },
+        "data_description": {
+          "host": "Hostnaam of IP-adres van de printer"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Kan geen verbinding maken met de printer. Controleer adres, poort en of hij aan staat.",
+      "invalid_auth": "Moonraker heeft de API-sleutel geweigerd.",
+      "not_u1": "Dit lijkt geen Snapmaker U1. Controleer het adres of vink het vakje aan om toch door te gaan."
+    },
+    "abort": {
+      "already_configured": "Deze printer is al geconfigureerd.",
+      "unique_id_mismatch": "Dit is een andere printer dan die opnieuw wordt geconfigureerd.",
+      "reconfigure_successful": "Printerverbinding bijgewerkt."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Optionele extra's",
+        "description": "Alles is optioneel. Laat het zo en ga verder om af te ronden.",
+        "data": {
+          "power_entity": "Vermogenssensor (optioneel)",
+          "notifications": "Meldingen",
+          "spoolman": "Spoolman"
+        },
+        "data_description": {
+          "power_entity": "Een vermogenssensor van een slimme stekker naast de printer"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "state": {
+        "name": "Status"
+      },
+      "current_file": {
+        "name": "Huidig bestand"
+      },
+      "progress": {
+        "name": "Voortgang"
+      },
+      "current_layer": {
+        "name": "Huidige laag"
+      },
+      "total_layer": {
+        "name": "Totaal aantal lagen"
+      },
+      "elapsed": {
+        "name": "Verstreken tijd"
+      },
+      "remaining": {
+        "name": "Resterende tijd"
+      },
+      "eta": {
+        "name": "Geschatte eindtijd"
+      },
+      "message": {
+        "name": "Bericht"
+      },
+      "active_extruder": {
+        "name": "Actieve printkop"
+      },
+      "bed_temperature": {
+        "name": "Bedtemperatuur"
+      },
+      "bed_target": {
+        "name": "Beddoel"
+      },
+      "cavity_temperature": {
+        "name": "Kamertemperatuur"
+      },
+      "fan_speed": {
+        "name": "Onderdeelventilator"
+      },
+      "cavity_fan_speed": {
+        "name": "Kamerventilator"
+      },
+      "exhaust_fan_speed": {
+        "name": "Afzuigventilator"
+      },
+      "circulation_fan_speed": {
+        "name": "Circulatieventilator"
+      },
+      "speed_factor": {
+        "name": "Snelheidsfactor"
+      },
+      "flow_factor": {
+        "name": "Flowfactor"
+      },
+      "filament_used": {
+        "name": "Gebruikt filament"
+      },
+      "total_jobs": {
+        "name": "Totaal aantal opdrachten"
+      },
+      "total_print_time": {
+        "name": "Totale printtijd"
+      },
+      "total_time": {
+        "name": "Totale tijd"
+      },
+      "total_filament": {
+        "name": "Totaal filament"
+      },
+      "firmware": {
+        "name": "Firmware"
+      },
+      "moonraker_version": {
+        "name": "Moonraker-versie"
+      },
+      "power": {
+        "name": "Vermogen"
+      },
+      "extruder1_temperature": {
+        "name": "Printkop 1 temperatuur"
+      },
+      "extruder1_target": {
+        "name": "Printkop 1 doel"
+      },
+      "extruder2_temperature": {
+        "name": "Printkop 2 temperatuur"
+      },
+      "extruder2_target": {
+        "name": "Printkop 2 doel"
+      },
+      "extruder3_temperature": {
+        "name": "Printkop 3 temperatuur"
+      },
+      "extruder3_target": {
+        "name": "Printkop 3 doel"
+      },
+      "extruder4_temperature": {
+        "name": "Printkop 4 temperatuur"
+      },
+      "extruder4_target": {
+        "name": "Printkop 4 doel"
+      }
+    },
+    "binary_sensor": {
+      "connection": {
+        "name": "Verbinding"
+      },
+      "printing": {
+        "name": "Aan het printen"
+      },
+      "paused": {
+        "name": "Gepauzeerd"
+      },
+      "filament_1": {
+        "name": "Filament spoel 1"
+      },
+      "filament_2": {
+        "name": "Filament spoel 2"
+      },
+      "filament_3": {
+        "name": "Filament spoel 3"
+      },
+      "filament_4": {
+        "name": "Filament spoel 4"
+      }
+    },
+    "button": {
+      "pause": {
+        "name": "Pauzeren"
+      },
+      "resume": {
+        "name": "Hervatten"
+      },
+      "cancel": {
+        "name": "Print annuleren"
+      }
+    },
+    "switch": {
+      "cavity_light": {
+        "name": "Kamerverlichting"
+      }
+    },
+    "number": {
+      "speed_factor_set": {
+        "name": "Snelheid instellen"
+      },
+      "flow_factor_set": {
+        "name": "Flow instellen"
+      }
+    }
+  }
+}

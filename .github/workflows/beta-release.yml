@@ -29,6 +29,36 @@ jobs:
         run: |
           node --check snapmaker-u1-card.js
           node tests/validate-card.cjs
+      - name: Validate companion integration
+        run: |
+          python3 -m compileall -q custom_components/snapmaker_u1_sergey08 tests_integration
+          python3 -m unittest discover -s tests_integration -v
+          python3 - <<'PYEOF'
+          import json
+          from pathlib import Path
+          base=Path('custom_components/snapmaker_u1_sergey08')
+          manifest=json.loads((base/'manifest.json').read_text())
+          assert manifest['domain']=='snapmaker_u1_sergey08'
+          assert manifest['config_flow'] is True
+          keys=None
+          for lang in ('en','es','fr','de','it','pt','nl'):
+              data=json.loads((base/'translations'/f'{lang}.json').read_text())
+              flat=set()
+              def walk(node,prefix=''):
+                  if isinstance(node,dict):
+                      for k,v in node.items(): walk(v,prefix+'/'+k)
+                  else: flat.add(prefix)
+              walk(data)
+              if keys is None: keys=flat
+              assert flat==keys, lang
+          print('integration manifest and 7 languages OK')
+          PYEOF
+      - name: Build companion integration zip
+        run: |
+          cp snapmaker-u1-card.js custom_components/snapmaker_u1_sergey08/www/snapmaker-u1-card.js
+          (cd custom_components/snapmaker_u1_sergey08 && zip -r ../../snapmaker_u1_sergey08.zip . -x 'www/.gitkeep' '__pycache__/*' '*/__pycache__/*')
+          sha256sum snapmaker-u1-card.js snapmaker_u1_sergey08.zip > SHA256SUMS.txt
+          unzip -l snapmaker_u1_sergey08.zip | head -40
       - name: Require real screenshots for public beta
         run: |
           for file in card-full.png card-compact.png setup-wizard.png spoolman-inventory.png; do
@@ -81,9 +111,9 @@ jobs:
           fi
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release edit "$TAG" --title "Snapmaker U1 Card $TAG" --prerelease --notes-file /tmp/snapmaker-u1-release-notes.md
-            gh release upload "$TAG" snapmaker-u1-card.js --clobber
+            gh release upload "$TAG" snapmaker-u1-card.js snapmaker_u1_sergey08.zip SHA256SUMS.txt --clobber
           else
-            gh release create "$TAG" snapmaker-u1-card.js \
+            gh release create "$TAG" snapmaker-u1-card.js snapmaker_u1_sergey08.zip SHA256SUMS.txt \
               --title "Snapmaker U1 Card $TAG" \
               --prerelease \
               --notes-file /tmp/snapmaker-u1-release-notes.md

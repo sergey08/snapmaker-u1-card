@@ -1,0 +1,249 @@
+"""Pure-Python tests for the integration backend (no Home Assistant).
+
+Run: python3 -m unittest discover -s tests_integration -v
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import pathlib
+import sys
+import unittest
+
+_PARSING = (
+    pathlib.Path(__file__).resolve().parent.parent
+    / "custom_components"
+    / "snapmaker_u1_sergey08"
+    / "parsing.py"
+)
+_spec = importlib.util.spec_from_file_location("u1_parsing", _PARSING)
+parsing = importlib.util.module_from_spec(_spec)
+sys.modules[_spec.name] = parsing
+_spec.loader.exec_module(parsing)
+
+
+class TestProxyAllowlist(unittest.TestCase):
+    def test_allowed_routes(self) -> None:
+        allowed = [
+            ("GET", "screen/snapshot", False),
+            ("POST", "screen/touch", True),
+            ("GET", "server/history/list", False),
+            ("GET", "server/files/list", False),
+            ("GET", "server/files/metadata", False),
+            ("GET", "server/files/gcodes/sub/model.gcode", False),
+            ("GET", "server/files/timelapse/print.mp4", False),
+            ("GET", "printer/objects/query", False),
+            ("POST", "printer/print/start", True),
+            ("POST", "printer/gcode/script", True),
+        ]
+        for method, path, admin in allowed:
+            route = parsing.match_proxy_route(method, path)
+            self.assertIsNotNone(route, (method, path))
+            self.assertEqual(route.admin_only, admin, (method, path))
+
+    def test_rejected_routes(self) -> None:
+        rejected = [
+            ("GET", "printer/print/pause"),
+            ("POST", "printer/print/pause"),
+            ("POST", "printer/print/cancel"),
+            ("GET", "server/files/gcodes/"),
+            ("GET", "server/files/gcodes/../config/printer.cfg"),
+            ("GET", "server/files/gcodes//etc/passwd"),
+            ("GET", "server/files/config/printer.cfg"),
+            ("DELETE", "server/files/gcodes/model.gcode"),
+            ("POST", "screen/snapshot"),
+            ("GET", "screen/touch"),
+            ("GET", ""),
+            ("GET", "machine/shutdown"),
+            ("POST", "server/files/upload"),
+        ]
+        for method, path in rejected:
+            self.assertIsNone(
+                parsing.match_proxy_route(method, path), (method, path)
+            )
+
+
+class TestExcludeValidation(unittest.TestCase):
+    def test_valid(self) -> None:
+        self.assertTrue(
+            parsing.validate_exclude_script(
+                "EXCLUDE_OBJECT NAME=LAMPARA_ID_0_COPY_0"
+            )
+        )
+
+    def test_invalid(self) -> None:
+        for script in (
+            "EXCLUDE_OBJECT NAME=X; M112",
+            "EXCLUDE_OBJECT NAME=X\nM112",
+            "M112",
+            "EXCLUDE_OBJECT",
+            "EXCLUDE_OBJECT NAME=",
+            "EXCLUDE_OBJECT NAME='X Y'",
+            "EXCLUDE_OBJECT NAME=X RESET=1",
+            "",
+            None,
+            42,
+        ):
+            self.assertFalse(parsing.validate_exclude_script(script), script)
+
+
+class TestTouchValidation(unittest.TestCase):
+    def test_valid_and_invalid(self) -> None:
+        self.assertTrue(parsing.validate_touch({"a": 1, "x": 100, "y": 200}))
+        for payload in (
+            {"a": 1, "x": -1, "y": 0},
+            {"a": "1", "x": 0, "y": 0},
+            {"x": 0, "y": 0},
+            {"a": True, "x": 0, "y": 0},
+            "nope",
+            None,
+        ):
+            self.assertFalse(parsing.validate_touch(payload), payload)
+
+
+class TestU1Detection(unittest.TestCase):
+    def test_real_u1_signals(self) -> None:
+        self.assertTrue(
+            parsing.looks_like_u1(
+                {"components": ["snapmakercloud", "timelapse"]}, {}, []
+            )
+        )
+        self.assertTrue(
+            parsing.looks_like_u1(
+                {},
+                {"hostname": "lava", "klipper_path": "/home/lava/klipper"},
+                [],
+            )
+        )
+        self.assertTrue(
+            parsing.looks_like_u1(
+                {}, {}, ["print_task_config", "filament_detect"]
+            )
+        )
+
+    def test_generic_klipper(self) -> None:
+        self.assertFalse(
+            parsing.looks_like_u1(
+                {"components": ["history"]},
+                {"hostname": "mainsailos", "klipper_path": "/home/pi/klipper"},
+                ["print_stats", "extruder"],
+            )
+        )
+
+
+# Trimmed copy of a real U1 query (Charizard print, 2026-12-28).
+REAL_STATUS = {
+    "print_stats": {
+        "filename": "Lampara Charizard V2_PLA_3h37m.gcode",
+        "total_duration": 432.18,
+        "print_duration": 312.10,
+        "filament_used": 278.30,
+        "state": "printing",
+        "message": "",
+        "info": {"total_layer": 350, "current_layer": 1},
+    },
+    "display_status": {"progress": 0.0, "message": None},
+    "virtual_sdcard": {"progress": 0.0037, "is_active": True},
+    "toolhead": {"extruder": "extruder2"},
+    "extruder": {"temperature": 29.0, "target": 0.0, "state": "PARKED"},
+    "extruder1": {"temperature": 29.0, "target": 0.0, "state": "PARKED"},
+    "extruder2": {"temperature": 220.0, "target": 220.0, "state": "ACTIVATE"},
+    "extruder3": {"temperature": 31.0, "target": 0.0, "state": "PARKED"},
+    "heater_bed": {"temperature": 65.0, "target": 65.0},
+    "fan": {"speed": 0.5},
+    "fan_generic cavity_fan": {"speed": 0.0},
+    "gcode_move": {"speed_factor": 1.0, "extrude_factor": 0.95},
+    "temperature_sensor cavity": {"temperature": 40.0},
+    "led cavity_led": {"color_data": [[0.0, 0.0, 0.0, 1.0]]},
+    "print_task_config": {"filament_exist": [True, True, True, False]},
+    "filament_motion_sensor e3_filament": {"filament_detected": True},
+}
+SERVER_INFO = {
+    "klippy_state": "ready",
+    "klippy_connected": True,
+    "moonraker_version": "2.1.2",
+    "components": ["snapmakercloud"],
+}
+PRINTER_INFO = {
+    "hostname": "lava",
+    "software_version": "2.1.2-paxx12-25",
+    "state_message": "Printer is ready",
+}
+TOTALS = {
+    "job_totals": {
+        "total_jobs": 194.0,
+        "total_time": 856714.2,
+        "total_print_time": 757805.9,
+        "total_filament_used": 1611889.3,
+    }
+}
+
+
+class TestParseStatus(unittest.TestCase):
+    def test_real_payload(self) -> None:
+        data = parsing.parse_status(
+            REAL_STATUS, SERVER_INFO, PRINTER_INFO, TOTALS, now=1000.0
+        )
+        self.assertEqual(data["state"], "printing")
+        self.assertTrue(data["printing"])
+        self.assertFalse(data["paused"])
+        # display_status is 0 early on: virtual_sdcard wins.
+        self.assertAlmostEqual(data["progress"], 0.4, places=1)
+        # Too early for a sane remaining estimate.
+        self.assertIsNone(data["remaining"])
+        self.assertIsNone(data["eta"])
+        self.assertEqual(data["current_layer"], 1)
+        self.assertEqual(data["total_layer"], 350)
+        self.assertEqual(data["bed_temperature"], 65.0)
+        self.assertEqual(data["extruders"][2]["temperature"], 220.0)
+        self.assertEqual(data["cavity_temperature"], 40.0)
+        self.assertEqual(data["fans"]["fan"], 50.0)
+        self.assertEqual(data["speed_factor"], 100.0)
+        self.assertEqual(data["flow_factor"], 95.0)
+        self.assertEqual(
+            data["filament_present"], [True, True, True, False]
+        )
+        self.assertTrue(data["led_on"])
+        self.assertEqual(data["active_extruder"], 3)
+        self.assertEqual(data["firmware"], "2.1.2-paxx12-25")
+        self.assertEqual(data["total_jobs"], 194.0)
+        self.assertAlmostEqual(data["total_filament_m"], 1611.9, places=1)
+
+    def test_remaining_and_eta(self) -> None:
+        status = {
+            "print_stats": {
+                "state": "printing",
+                "print_duration": 1800.0,
+                "total_duration": 1900.0,
+                "filename": "x.gcode",
+                "info": {},
+            },
+            "display_status": {"progress": 0.5},
+            "virtual_sdcard": {"progress": 0.5},
+        }
+        data = parsing.parse_status(status, {}, {}, {}, now=10000.0)
+        self.assertEqual(data["progress"], 50.0)
+        self.assertEqual(data["remaining"], 1800.0)
+        self.assertEqual(data["eta"], 11800.0)
+
+    def test_empty_and_missing_objects(self) -> None:
+        data = parsing.parse_status(None, None, None, None)
+        self.assertEqual(data["state"], "standby")
+        self.assertIsNone(data["progress"])
+        self.assertEqual(data["filament_present"], [None] * 4)
+        self.assertIsNone(data["led_on"])
+        self.assertEqual(len(data["extruders"]), 4)
+
+    def test_filament_fallback_to_motion_sensor(self) -> None:
+        status = {
+            "filament_motion_sensor e0_filament": {"filament_detected": True},
+            "filament_motion_sensor e1_filament": {"filament_detected": False},
+        }
+        data = parsing.parse_status(status)
+        self.assertEqual(
+            data["filament_present"], [True, False, None, None]
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

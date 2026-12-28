@@ -1,0 +1,301 @@
+"""Pure helpers: Moonraker payload parsing and proxy allowlist.
+
+This module intentionally has no Home Assistant imports so it can be
+unit-tested with plain Python (see tests_integration/).
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Any
+
+# ---------------------------------------------------------------------------
+# Proxy allowlist
+# ---------------------------------------------------------------------------
+
+# Exact (method, path) pairs the card is allowed to reach through the
+# authenticated proxy. Anything else is a 404. Paths are relative to the
+# Moonraker root, without a leading slash.
+_EXACT_ROUTES: dict[tuple[str, str], bool] = {
+    # (method, path) -> admin_only
+    ("GET", "screen/snapshot"): False,
+    ("POST", "screen/touch"): True,
+    ("GET", "server/history/list"): False,
+    ("GET", "server/files/list"): False,
+    ("GET", "server/files/metadata"): False,
+    ("GET", "printer/objects/query"): False,
+    ("POST", "printer/print/start"): True,
+    ("POST", "printer/gcode/script"): True,
+}
+
+# Prefix routes with a free-form file path tail (gcodes / timelapses).
+_PREFIX_ROUTES: dict[tuple[str, str], bool] = {
+    ("GET", "server/files/gcodes/"): False,
+    ("GET", "server/files/timelapse/"): False,
+}
+
+
+@dataclass(frozen=True)
+class ProxyRoute:
+    """An allowed proxy route."""
+
+    method: str
+    path: str  # upstream Moonraker path, no leading slash
+    admin_only: bool
+
+
+def _safe_tail(tail: str) -> bool:
+    """A file path tail must be non-empty and contain no traversal."""
+    if not tail or tail.startswith("/") or "\\" in tail:
+        return False
+    segments = tail.split("/")
+    return all(seg not in ("", ".", "..") for seg in segments)
+
+
+def match_proxy_route(method: str, path: str) -> ProxyRoute | None:
+    """Return the allowed route for method+path, or None (caller 404s)."""
+    method = method.upper()
+    path = path.strip("/")
+    if not path or "\\" in path or ".." in path.split("/"):
+        return None
+    admin = _EXACT_ROUTES.get((method, path))
+    if admin is not None:
+        return ProxyRoute(method, path, admin)
+    for (route_method, prefix), prefix_admin in _PREFIX_ROUTES.items():
+        if method == route_method and path.startswith(prefix):
+            if _safe_tail(path[len(prefix):]):
+                return ProxyRoute(method, path, prefix_admin)
+            return None
+    return None
+
+
+_EXCLUDE_RE = re.compile(r"^EXCLUDE_OBJECT\s+NAME=([A-Za-z0-9_.\-]+)$")
+
+
+def validate_exclude_script(script: Any) -> bool:
+    """Only a single EXCLUDE_OBJECT NAME=<token> command may pass.
+
+    Rejects semicolons, newlines, extra parameters and quoting tricks:
+    the whole script must match the one allowed shape.
+    """
+    if not isinstance(script, str):
+        return False
+    return _EXCLUDE_RE.match(script.strip()) is not None
+
+
+def validate_touch(payload: Any) -> bool:
+    """Validate a screen/touch body: numeric a/x/y within sane bounds."""
+    if not isinstance(payload, dict):
+        return False
+    a, x, y = payload.get("a"), payload.get("x"), payload.get("y")
+    for value in (a, x, y):
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return False
+    return 0 <= a <= 10 and 0 <= x <= 100000 and 0 <= y <= 100000
+
+
+# ---------------------------------------------------------------------------
+# U1 detection (config flow)
+# ---------------------------------------------------------------------------
+
+def looks_like_u1(
+    server_info: dict[str, Any] | None,
+    printer_info: dict[str, Any] | None,
+    objects: list[str] | None = None,
+) -> bool:
+    """Heuristic: is this Moonraker instance a Snapmaker U1?
+
+    Real U1 evidence (firmware 2.1.2-paxx12-25): server components
+    include "snapmakercloud" and "spoollink", hostname is "lava",
+    klipper_path is /home/lava/klipper and Klipper exposes the
+    print_task_config / filament_detect objects.
+    """
+    components = set((server_info or {}).get("components") or [])
+    if "snapmakercloud" in components:
+        return True
+    info = printer_info or {}
+    if info.get("hostname") == "lava" and "lava" in str(
+        info.get("klipper_path", "")
+    ):
+        return True
+    objs = set(objects or [])
+    return "print_task_config" in objs and "filament_detect" in objs
+
+
+# ---------------------------------------------------------------------------
+# Status parsing
+# ---------------------------------------------------------------------------
+
+def _num(value: Any) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return float(value)
+
+
+def _get(status: dict[str, Any], obj: str, key: str) -> Any:
+    section = status.get(obj)
+    if isinstance(section, dict):
+        return section.get(key)
+    return None
+
+
+EXTRUDERS = ["extruder", "extruder1", "extruder2", "extruder3"]
+FANS = {
+    "fan": "fan",
+    "cavity_fan": "fan_generic cavity_fan",
+    "exhaust_fan": "fan_generic exhaust_fan",
+    "circulation_fan": "fan_generic circulation_fan",
+}
+
+
+def parse_status(
+    status: dict[str, Any] | None,
+    server_info: dict[str, Any] | None = None,
+    printer_info: dict[str, Any] | None = None,
+    totals: dict[str, Any] | None = None,
+    *,
+    now: float | None = None,
+) -> dict[str, Any]:
+    """Flatten a printer/objects/query status dict into entity values.
+
+    Tolerates any missing object. ``now`` is a Unix timestamp used for
+    the ETA; pass it in so tests stay deterministic.
+    """
+    status = status or {}
+    server_info = server_info or {}
+    printer_info = printer_info or {}
+    job_totals = (totals or {}).get("job_totals") or {}
+
+    state = _get(status, "print_stats", "state")
+    state = str(state).lower() if state else None
+    if state not in ("standby", "printing", "paused", "complete",
+                     "cancelled", "error"):
+        state = "standby" if state is None else state
+
+    # display_status.progress stays 0 early in a print on the U1 while
+    # virtual_sdcard already advances; prefer display once it moves.
+    display_progress = _num(_get(status, "display_status", "progress"))
+    sd_progress = _num(_get(status, "virtual_sdcard", "progress"))
+    if display_progress:
+        progress = display_progress
+    else:
+        progress = sd_progress
+    progress_pct = round(progress * 100, 1) if progress is not None else None
+
+    total_duration = _num(_get(status, "print_stats", "total_duration"))
+    print_duration = _num(_get(status, "print_stats", "print_duration"))
+    # Remaining-time estimate from elapsed/progress is meaningless in
+    # the first percent (heating, tool changes), so report None there.
+    remaining = None
+    if (
+        state in ("printing", "paused")
+        and progress is not None
+        and progress >= 0.02
+        and print_duration
+    ):
+        remaining = max(0.0, print_duration / progress - print_duration)
+    eta = (now + remaining) if (now is not None and remaining is not None) else None
+
+    layer_info = _get(status, "print_stats", "info") or {}
+    message = (
+        _get(status, "print_stats", "message")
+        or _get(status, "display_status", "message")
+        or printer_info.get("state_message")
+        or None
+    )
+
+    extruders = []
+    for name in EXTRUDERS:
+        section = status.get(name)
+        if isinstance(section, dict):
+            extruders.append(
+                {
+                    "temperature": _num(section.get("temperature")),
+                    "target": _num(section.get("target")),
+                    "state": section.get("state"),
+                }
+            )
+        else:
+            extruders.append({"temperature": None, "target": None, "state": None})
+
+    fans = {}
+    for key, obj in FANS.items():
+        speed = _num(_get(status, obj, "speed"))
+        fans[key] = round(speed * 100, 1) if speed is not None else None
+
+    # Filament presence: print_task_config.filament_exist is the U1's
+    # own per-spool flag; fall back to the motion sensors.
+    filament_exist = _get(status, "print_task_config", "filament_exist")
+    filament = []
+    for index in range(4):
+        present = None
+        if isinstance(filament_exist, list) and index < len(filament_exist):
+            present = bool(filament_exist[index])
+        else:
+            detected = _get(
+                status, f"filament_motion_sensor e{index}_filament",
+                "filament_detected",
+            )
+            if detected is not None:
+                present = bool(detected)
+        filament.append(present)
+
+    led = _get(status, "led cavity_led", "color_data")
+    led_on = None
+    if isinstance(led, list) and led and isinstance(led[0], list):
+        led_on = any((_num(channel) or 0) > 0 for channel in led[0])
+
+    active = _get(status, "toolhead", "extruder")
+    active_index = EXTRUDERS.index(active) + 1 if active in EXTRUDERS else None
+
+    speed_factor = _num(_get(status, "gcode_move", "speed_factor"))
+    flow_factor = _num(_get(status, "gcode_move", "extrude_factor"))
+    filament_used = _num(_get(status, "print_stats", "filament_used"))
+    total_filament = _num(job_totals.get("total_filament_used"))
+
+    return {
+        "state": state,
+        "printing": state == "printing",
+        "paused": state == "paused",
+        "current_file": _get(status, "print_stats", "filename") or None,
+        "progress": progress_pct,
+        "current_layer": layer_info.get("current_layer"),
+        "total_layer": layer_info.get("total_layer"),
+        "elapsed": total_duration,
+        "remaining": remaining,
+        "eta": eta,
+        "message": message,
+        "bed_temperature": _num(_get(status, "heater_bed", "temperature")),
+        "bed_target": _num(_get(status, "heater_bed", "target")),
+        "extruders": extruders,
+        "cavity_temperature": _num(
+            _get(status, "temperature_sensor cavity", "temperature")
+        ),
+        "fans": fans,
+        "speed_factor": round(speed_factor * 100, 1)
+        if speed_factor is not None else None,
+        "flow_factor": round(flow_factor * 100, 1)
+        if flow_factor is not None else None,
+        "filament_used": filament_used,
+        "filament_present": filament,
+        "led_on": led_on,
+        "active_extruder": active_index,
+        "klippy_state": server_info.get("klippy_state"),
+        "klippy_connected": server_info.get("klippy_connected"),
+        "moonraker_version": server_info.get("moonraker_version"),
+        "firmware": printer_info.get("software_version"),
+        "hostname": printer_info.get("hostname"),
+        "total_jobs": _num(job_totals.get("total_jobs")),
+        "total_time_hours": (
+            round(_num(job_totals.get("total_time")) / 3600, 2)
+            if _num(job_totals.get("total_time")) is not None else None
+        ),
+        "total_print_time_hours": (
+            round(_num(job_totals.get("total_print_time")) / 3600, 2)
+            if _num(job_totals.get("total_print_time")) is not None else None
+        ),
+        "total_filament_m": (
+            round(total_filament / 1000, 1) if total_filament is not None else None
+        ),
+    }

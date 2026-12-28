@@ -61,18 +61,22 @@ function snapmakerSpoolText(key,lang){const e=SNAPMAKER_SPOOL_I18N[key]||{};retu
 const SNAPMAKER_SCREEN_I18N={
  camera:{es:"Cámara (imagen)",en:"Camera (image)",fr:"Caméra (image)",de:"Kamera (Bild)",it:"Fotocamera (immagine)",pt:"Câmara (imagem)",nl:"Camera (afbeelding)"},
  control:{es:"Pantalla controlable",en:"Controllable screen",fr:"Écran contrôlable",de:"Steuerbarer Bildschirm",it:"Schermo controllabile",pt:"Ecrã controlável",nl:"Bestuurbaar scherm"},
- toggle:{es:"Mostrar pantalla controlable vía Ingress (experimental)",en:"Show controllable screen via Ingress (experimental)",fr:"Afficher l’écran contrôlable via Ingress (expérimental)",de:"Steuerbaren Bildschirm über Ingress anzeigen (experimentell)",it:"Mostra schermo controllabile via Ingress (sperimentale)",pt:"Mostrar ecrã controlável via Ingress (experimental)",nl:"Bestuurbaar scherm via Ingress tonen (experimenteel)"},
+ toggle:{es:"Mostrar pantalla controlable (experimental)",en:"Show controllable screen (experimental)",fr:"Afficher l’écran contrôlable (expérimental)",de:"Steuerbaren Bildschirm anzeigen (experimentell)",it:"Mostra schermo controllabile (sperimentale)",pt:"Mostrar ecrã controlável (experimental)",nl:"Bestuurbaar scherm tonen (experimenteel)"},
  arm:{es:"Controlar pantalla",en:"Control screen",fr:"Contrôler l’écran",de:"Bildschirm steuern",it:"Controlla schermo",pt:"Controlar ecrã",nl:"Scherm bedienen"},
  locked:{es:"Control bloqueado",en:"Control locked",fr:"Contrôle verrouillé",de:"Steuerung gesperrt",it:"Controllo bloccato",pt:"Controlo bloqueado",nl:"Bediening vergrendeld"},
  active:{es:"Control activo",en:"Control active",fr:"Contrôle actif",de:"Steuerung aktiv",it:"Controllo attivo",pt:"Controlo ativo",nl:"Bediening actief"},
  adminOnly:{es:"Solo un administrador puede controlar la pantalla.",en:"Only an administrator can control the screen.",fr:"Seul un administrateur peut contrôler l’écran.",de:"Nur ein Administrator kann den Bildschirm steuern.",it:"Solo un amministratore può controllare lo schermo.",pt:"Só um administrador pode controlar o ecrã.",nl:"Alleen een beheerder kan het scherm bedienen."},
  error:{es:"No se pudo cargar la pantalla controlable. Revisa el panel Ingress, que el firmware paxx12 tenga Remote Screen activado y vuelve a intentarlo.",en:"The controllable screen could not load. Check the Ingress panel, that paxx12 firmware has Remote Screen enabled, and try again.",fr:"Impossible de charger l’écran contrôlable. Vérifie le panneau Ingress, que le firmware paxx12 a Remote Screen activé, puis réessaie.",de:"Der steuerbare Bildschirm konnte nicht geladen werden. Prüfe das Ingress-Panel, ob Remote Screen in der paxx12-Firmware aktiviert ist, und versuche es erneut.",it:"Impossibile caricare lo schermo controllabile. Controlla il pannello Ingress, che il firmware paxx12 abbia Remote Screen attivo, e riprova.",pt:"Não foi possível carregar o ecrã controlável. Verifica o painel Ingress, se o firmware paxx12 tem Remote Screen ativado, e tenta novamente.",nl:"Het bestuurbaar scherm kon niet laden. Controleer het Ingress-paneel, of Remote Screen in de paxx12-firmware aanstaat, en probeer opnieuw."},
+ errorIntegration:{es:"No se pudo cargar la pantalla controlable. Revisa la conexión con Moonraker, que el firmware paxx12 tenga Remote Screen activado y vuelve a intentarlo.",en:"The controllable screen could not load. Check the Moonraker connection, that paxx12 firmware has Remote Screen enabled, and try again.",fr:"Impossible de charger l’écran contrôlable. Vérifie la connexion à Moonraker, que le firmware paxx12 a Remote Screen activé, puis réessaie.",de:"Der steuerbare Bildschirm konnte nicht geladen werden. Prüfe die Moonraker-Verbindung, ob Remote Screen in der paxx12-Firmware aktiviert ist, und versuche es erneut.",it:"Impossibile caricare lo schermo controllabile. Controlla la connessione a Moonraker, che il firmware paxx12 abbia Remote Screen attivo, e riprova.",pt:"Não foi possível carregar o ecrã controlável. Verifica a ligação ao Moonraker, se o firmware paxx12 tem Remote Screen ativado, e tenta novamente.",nl:"Het bestuurbaar scherm kon niet laden. Controleer de Moonraker-verbinding, of Remote Screen in de paxx12-firmware aanstaat, en probeer opnieuw."},
  touchError:{es:"No se pudo enviar el toque a la pantalla.",en:"The touch could not be sent to the screen.",fr:"Impossible d’envoyer le toucher à l’écran.",de:"Die Berührung konnte nicht an den Bildschirm gesendet werden.",it:"Impossibile inviare il tocco allo schermo.",pt:"Não foi possível enviar o toque para o ecrã.",nl:"De aanraking kon niet naar het scherm worden gestuurd."},
  fallback:{es:"Usar cámara GUI",en:"Use GUI camera",fr:"Utiliser la caméra GUI",de:"GUI-Kamera verwenden",it:"Usa fotocamera GUI",pt:"Usar câmara GUI",nl:"GUI-camera gebruiken"},
  off:{es:"La pantalla controlable no está disponible con la impresora apagada",en:"The controllable screen is not available while the printer is powered off",fr:"L’écran contrôlable n’est pas disponible imprimante éteinte",de:"Der steuerbare Bildschirm ist bei ausgeschaltetem Drucker nicht verfügbar",it:"Lo schermo controllabile non è disponibile a stampante spenta",pt:"O ecrã controlável não está disponível com a impressora desligada",nl:"Het bestuurbaar scherm is niet beschikbaar als de printer uit staat"},
  help:{es:"Elige la cámara GUI o la pantalla controlable detectada. Requiere firmware paxx12 con Remote Screen y un panel hass_ingress con require_admin: true; sin eso, ocultar el botón no es seguridad.",en:"Choose the GUI camera or the detected controllable screen. Requires paxx12 firmware with Remote Screen and a hass_ingress panel with require_admin: true; without that, hiding the button is not security.",fr:"Choisis la caméra GUI ou l’écran contrôlable détecté. Nécessite le firmware paxx12 avec Remote Screen et un panneau hass_ingress avec require_admin: true ; sans cela, masquer le bouton n’est pas une sécurité.",de:"Wähle die GUI-Kamera oder den erkannten steuerbaren Bildschirm. Erfordert paxx12-Firmware mit Remote Screen und ein hass_ingress-Panel mit require_admin: true; ohne das ist ein versteckter Button keine Sicherheit.",it:"Scegli la fotocamera GUI o lo schermo controllabile rilevato. Richiede firmware paxx12 con Remote Screen e un pannello hass_ingress con require_admin: true; senza, nascondere il pulsante non è sicurezza.",pt:"Escolhe a câmara GUI ou o ecrã controlável detetado. Requer firmware paxx12 com Remote Screen e um painel hass_ingress com require_admin: true; sem isso, esconder o botão não é segurança.",nl:"Kies de GUI-camera of het gedetecteerde bestuurbaar scherm. Vereist paxx12-firmware met Remote Screen en een hass_ingress-paneel met require_admin: true; zonder dat is een verborgen knop geen beveiliging."},
- parkedHelp:{es:"Pantalla de la impresora como cámara. La pantalla controlable es experimental y está desactivada; actívala en Mostrar pantalla controlable vía Ingress (experimental).",en:"Printer screen as camera. The controllable screen is experimental and off; enable it under Show controllable screen via Ingress (experimental).",fr:"Écran de l’imprimante en caméra. L’écran contrôlable est expérimental et désactivé ; active-le dans Afficher l’écran contrôlable via Ingress (expérimental).",de:"Druckerbildschirm als Kamera. Der steuerbare Bildschirm ist experimentell und aus; aktiviere ihn unter Steuerbaren Bildschirm über Ingress anzeigen (experimentell).",it:"Schermo stampante come fotocamera. Lo schermo controllabile è sperimentale e disattivato; attivalo in Mostra schermo controllabile via Ingress (sperimentale).",pt:"Ecrã da impressora como câmara. O ecrã controlável é experimental e está desligado; ativa-o em Mostrar ecrã controlável via Ingress (experimental).",nl:"Printerscherm als camera. Het bestuurbaar scherm is experimenteel en uit; zet het aan bij Bestuurbaar scherm via Ingress tonen (experimenteel)."},
+ parkedHelp:{es:"Pantalla de la impresora como cámara. La pantalla controlable es experimental y está desactivada; actívala en Mostrar pantalla controlable (experimental).",en:"Printer screen as camera. The controllable screen is experimental and off; enable it under Show controllable screen (experimental).",fr:"Écran de l’imprimante en caméra. L’écran contrôlable est expérimental et désactivé ; active-le dans Afficher l’écran contrôlable (expérimental).",de:"Druckerbildschirm als Kamera. Der steuerbare Bildschirm ist experimentell und aus; aktiviere ihn unter Steuerbaren Bildschirm anzeigen (experimentell).",it:"Schermo stampante come fotocamera. Lo schermo controllabile è sperimentale e disattivato; attivalo in Mostra schermo controllabile (sperimentale).",pt:"Ecrã da impressora como câmara. O ecrã controlável é experimental e está desligado; ativa-o em Mostrar ecrã controlável (experimental).",nl:"Printerscherm als camera. Het bestuurbaar scherm is experimenteel en uit; zet het aan bij Bestuurbaar scherm tonen (experimenteel)."},
  path:{es:"Pantalla controlable (ruta Ingress, opcional)",en:"Controllable screen (Ingress path, optional)",fr:"Écran contrôlable (chemin Ingress, facultatif)",de:"Steuerbarer Bildschirm (Ingress-Pfad, optional)",it:"Schermo controllabile (percorso Ingress, facoltativo)",pt:"Ecrã controlável (caminho Ingress, opcional)",nl:"Bestuurbaar scherm (Ingress-pad, optioneel)"}
+,
+ helpIntegration:{es:"Pantalla controlable, historial, mapa de placa y timelapses a través de la integración Snapmaker U1. Requiere firmware paxx12 con Remote Screen; solo un administrador puede controlar la pantalla, reimprimir o cancelar objetos.",en:"Controllable screen, history, build-plate map and timelapses through the Snapmaker U1 integration. Requires paxx12 firmware with Remote Screen; only an administrator can control the screen, reprint or cancel objects.",fr:"Écran contrôlable, historique, carte du plateau et timelapses via l’intégration Snapmaker U1. Nécessite le firmware paxx12 avec Remote Screen ; seul un administrateur peut contrôler l’écran, réimprimer ou annuler des objets.",de:"Steuerbarer Bildschirm, Verlauf, Druckbett-Karte und Zeitraffer über die Snapmaker-U1-Integration. Erfordert paxx12-Firmware mit Remote Screen; nur ein Administrator kann den Bildschirm steuern, erneut drucken oder Objekte abbrechen.",it:"Schermo controllabile, cronologia, mappa del piano e timelapse tramite l’integrazione Snapmaker U1. Richiede firmware paxx12 con Remote Screen; solo un amministratore può controllare lo schermo, ristampare o annullare oggetti.",pt:"Ecrã controlável, histórico, mapa da mesa e timelapses através da integração Snapmaker U1. Requer firmware paxx12 com Remote Screen; só um administrador pode controlar o ecrã, reimprimir ou cancelar objetos.",nl:"Bestuurbaar scherm, historie, bouwplaatkaart en timelapses via de Snapmaker U1-integratie. Vereist paxx12-firmware met Remote Screen; alleen een beheerder kan het scherm bedienen, opnieuw printen of objecten annuleren."},
+ integrationPath:{es:"Integración Snapmaker U1 (ruta proxy, opcional)",en:"Snapmaker U1 integration (proxy path, optional)",fr:"Intégration Snapmaker U1 (chemin proxy, facultatif)",de:"Snapmaker-U1-Integration (Proxy-Pfad, optional)",it:"Integrazione Snapmaker U1 (percorso proxy, facoltativo)",pt:"Integração Snapmaker U1 (caminho proxy, opcional)",nl:"Snapmaker U1-integratie (proxypad, optioneel)"}
 };
 function snapmakerScreenText(key,lang){const e=SNAPMAKER_SCREEN_I18N[key]||{};return e[lang]||e.en||e.es||key;}
 // v0.3.4-beta.17: timelapse download-first playback. Ivan still
@@ -130,6 +134,7 @@ const SNAPMAKER_HISTORY_I18N={
  search:{es:"Buscar por nombre",en:"Search by name",fr:"Rechercher par nom",de:"Nach Name suchen",it:"Cerca per nome",pt:"Pesquisar por nome",nl:"Zoeken op naam"},
  loading:{es:"Cargando historial…",en:"Loading history…",fr:"Chargement de l’historique…",de:"Verlauf wird geladen…",it:"Caricamento cronologia…",pt:"A carregar histórico…",nl:"Historie laden…"},
  error:{es:"No se pudo cargar el historial. Revisa el panel Ingress y vuelve a intentarlo.",en:"History could not load. Check the Ingress panel and try again.",fr:"Impossible de charger l’historique. Vérifie le panneau Ingress et réessaie.",de:"Verlauf konnte nicht geladen werden. Prüfe das Ingress-Panel und versuche es erneut.",it:"Impossibile caricare la cronologia. Controlla il pannello Ingress e riprova.",pt:"Não foi possível carregar o histórico. Verifica o painel Ingress e tenta novamente.",nl:"Historie kon niet laden. Controleer het Ingress-paneel en probeer opnieuw."},
+ errorIntegration:{es:"No se pudo cargar el historial. Revisa la conexión con Moonraker y vuelve a intentarlo.",en:"History could not load. Check the Moonraker connection and try again.",fr:"Impossible de charger l’historique. Vérifie la connexion à Moonraker et réessaie.",de:"Verlauf konnte nicht geladen werden. Prüfe die Moonraker-Verbindung und versuche es erneut.",it:"Impossibile caricare la cronologia. Controlla la connessione a Moonraker e riprova.",pt:"Não foi possível carregar o histórico. Verifica a ligação ao Moonraker e tenta novamente.",nl:"Historie kon niet laden. Controleer de Moonraker-verbinding en probeer opnieuw."},
  unavailable:{es:"Historial no disponible sin panel Ingress de la impresora.",en:"History is unavailable without a printer Ingress panel.",fr:"Historique indisponible sans panneau Ingress de l’imprimante.",de:"Verlauf ohne Ingress-Panel des Druckers nicht verfügbar.",it:"Cronologia non disponibile senza pannello Ingress della stampante.",pt:"Histórico indisponível sem painel Ingress da impressora.",nl:"Historie niet beschikbaar zonder Ingress-paneel van de printer."},
  empty:{es:"Sin resultados",en:"No results",fr:"Aucun résultat",de:"Keine Ergebnisse",it:"Nessun risultato",pt:"Sem resultados",nl:"Geen resultaten"},
  completed:{es:"Completado",en:"Completed",fr:"Terminé",de:"Abgeschlossen",it:"Completato",pt:"Concluído",nl:"Voltooid"},
@@ -143,6 +148,7 @@ const SNAPMAKER_HISTORY_I18N={
  confirm:{es:"¿Imprimir de nuevo «{name}»? Confirma solo si la cama está despejada y la placa está libre.",en:"Print “{name}” again? Confirm only if the bed is clear and the plate is free.",fr:"Réimprimer « {name} » ? Confirme seulement si le plateau est dégagé et libre.",de:"„{name}“ erneut drucken? Nur bestätigen, wenn das Druckbett frei und leer ist.",it:"Stampare di nuovo «{name}»? Conferma solo se il piano è libero e sgombro.",pt:"Imprimir novamente «{name}»? Confirma apenas se a mesa estiver livre e desimpedida.",nl:"“{name}” opnieuw printen? Bevestig alleen als het bed vrij en leeg is."},
  started:{es:"Impresión enviada a la impresora.",en:"Print sent to the printer.",fr:"Impression envoyée à l’imprimante.",de:"Druck an den Drucker gesendet.",it:"Stampa inviata alla stampante.",pt:"Impressão enviada para a impressora.",nl:"Print naar de printer gestuurd."},
  startError:{es:"No se pudo iniciar la impresión. Revisa la impresora y el panel Ingress.",en:"The print could not start. Check the printer and Ingress panel.",fr:"Impossible de démarrer l’impression. Vérifie l’imprimante et le panneau Ingress.",de:"Druck konnte nicht starten. Prüfe Drucker und Ingress-Panel.",it:"Impossibile avviare la stampa. Controlla stampante e pannello Ingress.",pt:"Não foi possível iniciar a impressão. Verifica a impressora e o painel Ingress.",nl:"Print kon niet starten. Controleer printer en Ingress-paneel."},
+ startErrorIntegration:{es:"No se pudo iniciar la impresión. Revisa la impresora y la conexión con Moonraker.",en:"The print could not start. Check the printer and the Moonraker connection.",fr:"Impossible de démarrer l’impression. Vérifie l’imprimante et la connexion à Moonraker.",de:"Druck konnte nicht starten. Prüfe Drucker und Moonraker-Verbindung.",it:"Impossibile avviare la stampa. Controlla stampante e connessione a Moonraker.",pt:"Não foi possível iniciar a impressão. Verifica a impressora e a ligação ao Moonraker.",nl:"Print kon niet starten. Controleer printer en Moonraker-verbinding."},
  required:{es:"Necesita",en:"Needs",fr:"Requiert",de:"Benötigt",it:"Richiede",pt:"Precisa",nl:"Nodig"},
  current:{es:"Ahora",en:"Now",fr:"Actuel",de:"Aktuell",it:"Ora",pt:"Agora",nl:"Nu"},
  mismatch:{es:"Revisa el filamento: material, color o gramos pueden no coincidir.",en:"Check the filament: material, colour or grams may not match.",fr:"Vérifie le filament : matière, couleur ou grammes peuvent différer.",de:"Filament prüfen: Material, Farbe oder Gramm können abweichen.",it:"Controlla il filamento: materiale, colore o grammi possono non corrispondere.",pt:"Verifica o filamento: material, cor ou gramas podem não coincidir.",nl:"Controleer het filament: materiaal, kleur of gram kan afwijken."},
@@ -157,6 +163,7 @@ const SNAPMAKER_PLATE_I18N={
  toggle:{es:"Mostrar mapa de placa",en:"Show build-plate map",fr:"Afficher la carte du plateau",de:"Druckbett-Karte anzeigen",it:"Mostra mappa del piano",pt:"Mostrar mapa da mesa",nl:"Bouwplaatkaart tonen"},
  loading:{es:"Cargando mapa de placa…",en:"Loading build-plate map…",fr:"Chargement de la carte du plateau…",de:"Druckbett-Karte wird geladen…",it:"Caricamento mappa del piano…",pt:"A carregar mapa da mesa…",nl:"Bouwplaatkaart laden…"},
  error:{es:"No se pudo cargar el mapa de placa. Revisa el panel Ingress.",en:"The build-plate map could not load. Check the Ingress panel.",fr:"Impossible de charger la carte du plateau. Vérifie le panneau Ingress.",de:"Druckbett-Karte konnte nicht laden. Prüfe das Ingress-Panel.",it:"Impossibile caricare la mappa del piano. Controlla il pannello Ingress.",pt:"Não foi possível carregar o mapa da mesa. Verifica o painel Ingress.",nl:"Bouwplaatkaart kon niet laden. Controleer het Ingress-paneel."},
+ errorIntegration:{es:"No se pudo cargar el mapa de placa. Revisa la conexión con Moonraker.",en:"The build-plate map could not load. Check the Moonraker connection.",fr:"Impossible de charger la carte du plateau. Vérifie la connexion à Moonraker.",de:"Druckbett-Karte konnte nicht laden. Prüfe die Moonraker-Verbindung.",it:"Impossibile caricare la mappa del piano. Controlla la connessione a Moonraker.",pt:"Não foi possível carregar o mapa da mesa. Verifica a ligação ao Moonraker.",nl:"Bouwplaatkaart kon niet laden. Controleer de Moonraker-verbinding."},
  unavailable:{es:"Mapa de placa no disponible sin panel Ingress de la impresora.",en:"Build-plate map is unavailable without a printer Ingress panel.",fr:"Carte du plateau indisponible sans panneau Ingress de l’imprimante.",de:"Druckbett-Karte ohne Ingress-Panel des Druckers nicht verfügbar.",it:"Mappa del piano non disponibile senza pannello Ingress della stampante.",pt:"Mapa da mesa indisponível sem painel Ingress da impressora.",nl:"Bouwplaatkaart niet beschikbaar zonder Ingress-paneel van de printer."},
  empty:{es:"Sin objetos etiquetados en el trabajo actual. El mapa aparece cuando el G-code lleva objetos.",en:"No labelled objects in the current job. The map appears when the G-code carries objects.",fr:"Aucun objet étiqueté dans le travail actuel. La carte apparaît quand le G-code contient des objets.",de:"Keine beschrifteten Objekte im aktuellen Auftrag. Die Karte erscheint, wenn der G-Code Objekte enthält.",it:"Nessun oggetto etichettato nel lavoro attuale. La mappa appare quando il G-code contiene oggetti.",pt:"Sem objetos etiquetados no trabalho atual. O mapa aparece quando o G-code tem objetos.",nl:"Geen gelabelde objecten in de huidige opdracht. De kaart verschijnt als de G-code objecten bevat."},
  current:{es:"Imprimiendo ahora",en:"Printing now",fr:"Impression en cours",de:"Wird gedruckt",it:"Stampa in corso",pt:"A imprimir agora",nl:"Nu aan het printen"},
@@ -184,17 +191,21 @@ const SNAPMAKER_PLATE_I18N={
  confirmCancel:{es:"¿Cancelar «{name}»? Dejará de imprimirse en esta impresión y no se puede deshacer.",en:"Cancel “{name}”? It will stop printing in this job and it cannot be undone.",fr:"Annuler « {name} » ? Elle ne sera plus imprimée dans ce travail et c’est irréversible.",de:"„{name}“ abbrechen? Es wird in diesem Auftrag nicht mehr gedruckt und lässt sich nicht rückgängig machen.",it:"Annullare «{name}»? Non verrà più stampata in questo lavoro e non si può annullare l’operazione.",pt:"Cancelar «{name}»? Deixará de ser impressa neste trabalho e não pode ser anulado.",nl:"“{name}” annuleren? Het wordt in deze opdracht niet meer geprint en dit kan niet ongedaan worden gemaakt."},
  cancelDone:{es:"Objeto cancelado: «{name}» ya no se imprimirá.",en:"Object cancelled: “{name}” will no longer print.",fr:"Objet annulé : « {name} » ne sera plus imprimé.",de:"Objekt abgebrochen: „{name}“ wird nicht mehr gedruckt.",it:"Oggetto annullato: «{name}» non verrà più stampato.",pt:"Objeto cancelado: «{name}» já não será impresso.",nl:"Object geannuleerd: “{name}” wordt niet meer geprint."},
  cancelError:{es:"No se pudo cancelar el objeto. Revisa la impresora y el panel Ingress.",en:"The object could not be cancelled. Check the printer and Ingress panel.",fr:"Impossible d’annuler l’objet. Vérifie l’imprimante et le panneau Ingress.",de:"Objekt konnte nicht abgebrochen werden. Prüfe Drucker und Ingress-Panel.",it:"Impossibile annullare l’oggetto. Controlla stampante e pannello Ingress.",pt:"Não foi possível cancelar o objeto. Verifica a impressora e o painel Ingress.",nl:"Object kon niet worden geannuleerd. Controleer printer en Ingress-paneel."}
+,
+ cancelErrorIntegration:{es:"No se pudo cancelar el objeto. Revisa la impresora y la conexión con Moonraker.",en:"The object could not be cancelled. Check the printer and the Moonraker connection.",fr:"Impossible d’annuler l’objet. Vérifie l’imprimante et la connexion à Moonraker.",de:"Objekt konnte nicht abgebrochen werden. Prüfe Drucker und Moonraker-Verbindung.",it:"Impossibile annullare l’oggetto. Controlla stampante e connessione a Moonraker.",pt:"Não foi possível cancelar o objeto. Verifica a impressora e a ligação ao Moonraker.",nl:"Object kon niet worden geannuleerd. Controleer printer en Moonraker-verbinding."}
 };
 function snapmakerPlateText(key,lang){const e=SNAPMAKER_PLATE_I18N[key]||{};return e[lang]||e.en||e.es||key;}
 const SNAPMAKER_TIMELAPSE_I18N={
  toggle:{es:"Mostrar timelapses",en:"Show timelapses",fr:"Afficher les timelapses",de:"Zeitraffer anzeigen",it:"Mostra timelapse",pt:"Mostrar timelapses",nl:"Timelapses tonen"},
  loading:{es:"Cargando timelapses…",en:"Loading timelapses…",fr:"Chargement des timelapses…",de:"Zeitraffer werden geladen…",it:"Caricamento timelapse…",pt:"A carregar timelapses…",nl:"Timelapses laden…"},
  error:{es:"No se pudieron cargar los timelapses. Revisa el panel Ingress y vuelve a intentarlo.",en:"Timelapses could not load. Check the Ingress panel and try again.",fr:"Impossible de charger les timelapses. Vérifie le panneau Ingress et réessaie.",de:"Zeitraffer konnten nicht laden. Prüfe das Ingress-Panel und versuche es erneut.",it:"Impossibile caricare i timelapse. Controlla il pannello Ingress e riprova.",pt:"Não foi possível carregar os timelapses. Verifica o painel Ingress e tenta novamente.",nl:"Timelapses konden niet laden. Controleer het Ingress-paneel en probeer opnieuw."},
+ errorIntegration:{es:"No se pudieron cargar los timelapses. Revisa la conexión con Moonraker y vuelve a intentarlo.",en:"Timelapses could not load. Check the Moonraker connection and try again.",fr:"Impossible de charger les timelapses. Vérifie la connexion à Moonraker et réessaie.",de:"Zeitraffer konnten nicht laden. Prüfe die Moonraker-Verbindung und versuche es erneut.",it:"Impossibile caricare i timelapse. Controlla la connessione a Moonraker e riprova.",pt:"Não foi possível carregar os timelapses. Verifica a ligação ao Moonraker e tenta novamente.",nl:"Timelapses konden niet laden. Controleer de Moonraker-verbinding en probeer opnieuw."},
  unavailable:{es:"Timelapses no disponibles sin panel Ingress de la impresora.",en:"Timelapses are unavailable without a printer Ingress panel.",fr:"Timelapses indisponibles sans panneau Ingress de l’imprimante.",de:"Zeitraffer ohne Ingress-Panel des Druckers nicht verfügbar.",it:"Timelapse non disponibili senza pannello Ingress della stampante.",pt:"Timelapses indisponíveis sem painel Ingress da impressora.",nl:"Timelapses niet beschikbaar zonder Ingress-paneel van de printer."},
  empty:{es:"Sin timelapses todavía",en:"No timelapses yet",fr:"Aucun timelapse pour l’instant",de:"Noch keine Zeitraffer",it:"Nessun timelapse per ora",pt:"Sem timelapses ainda",nl:"Nog geen timelapses"},
  download:{es:"Descargar",en:"Download",fr:"Télécharger",de:"Herunterladen",it:"Scarica",pt:"Transferir",nl:"Downloaden"},
  play:{es:"Ver timelapse",en:"Watch timelapse",fr:"Voir le timelapse",de:"Zeitraffer ansehen",it:"Guarda timelapse",pt:"Ver timelapse",nl:"Timelapse bekijken"},
  videoError:{es:"No se pudo reproducir el vídeo. Revisa el panel Ingress.",en:"The video could not play. Check the Ingress panel.",fr:"Impossible de lire la vidéo. Vérifie le panneau Ingress.",de:"Video konnte nicht abgespielt werden. Prüfe das Ingress-Panel.",it:"Impossibile riprodurre il video. Controlla il pannello Ingress.",pt:"Não foi possível reproduzir o vídeo. Verifica o painel Ingress.",nl:"Video kon niet afspelen. Controleer het Ingress-paneel."},
+ videoErrorIntegration:{es:"No se pudo reproducir el vídeo. Revisa la conexión con Moonraker.",en:"The video could not play. Check the Moonraker connection.",fr:"Impossible de lire la vidéo. Vérifie la connexion à Moonraker.",de:"Video konnte nicht abgespielt werden. Prüfe die Moonraker-Verbindung.",it:"Impossibile riprodurre il video. Controlla la connessione a Moonraker.",pt:"Não foi possível reproduzir o vídeo. Verifica a ligação ao Moonraker.",nl:"Video kon niet afspelen. Controleer de Moonraker-verbinding."},
  buffering:{es:"Cargando vídeo…",en:"Buffering video…",fr:"Chargement de la vidéo…",de:"Video wird gepuffert…",it:"Caricamento video…",pt:"A carregar o vídeo…",nl:"Video bufferen…"}
 };
 function snapmakerTimelapseText(key,lang){const e=SNAPMAKER_TIMELAPSE_I18N[key]||{};return e[lang]||e.en||e.es||key;}
@@ -691,6 +702,38 @@ function snapmakerIngressTouchCandidates(hass){
   }
   return out;
 }
+// Companion integration (snapmaker_u1_sergey08): its connection
+// entity carries attributes.proxy_base="/api/snapmaker_u1_sergey08/
+// <entry_id>/" and the proxy mirrors the Moonraker routes this card
+// already requests through Ingress (screen/, server/, printer/).
+// Exactly one distinct base auto-detects; several are ambiguous and
+// never auto-picked (pin one with integration_proxy_base). The
+// route is authenticated by Home Assistant itself, so requests go
+// through hass.fetchWithAuth and no Ingress session is created.
+const SNAPMAKER_INTEGRATION_PROXY_RE=/^\/api\/snapmaker_u1_sergey08\/[A-Za-z0-9_-]+\/$/;
+function snapmakerIntegrationProxyBases(hass){
+  const bases=new Set();
+  for(const state of Object.values(hass?.states||{})){
+    const base=state?.attributes?.proxy_base;
+    if(typeof base==="string"&&SNAPMAKER_INTEGRATION_PROXY_RE.test(base))bases.add(base);
+  }
+  return [...bases].sort();
+}
+function snapmakerIntegrationProxyBase(hass){
+  const bases=snapmakerIntegrationProxyBases(hass);
+  return bases.length===1?bases[0]:"";
+}
+function snapmakerConfiguredIntegrationProxyBase(config){
+  const raw=String(config?.integration_proxy_base||"").trim();
+  return SNAPMAKER_INTEGRATION_PROXY_RE.test(raw)?raw:"";
+}
+function snapmakerEffectiveIntegrationProxyBase(config,hass){
+  return snapmakerConfiguredIntegrationProxyBase(config)
+    ||snapmakerIntegrationProxyBase(hass);
+}
+function snapmakerIsIntegrationProxyUrl(url){
+  return typeof url==="string"&&url.startsWith("/api/snapmaker_u1_sergey08/");
+}
 function snapmakerControllableScreenEnabled(config,hass){
   const c=config||{};
   if(c.show_controllable_screen===false||c.show_ingress_touch_screen===false)return false;
@@ -698,8 +741,11 @@ function snapmakerControllableScreenEnabled(config,hass){
   // Beta.8: controllable screen is the default whenever a saved
   // Ingress route exists or exactly one printer panel is detected.
   // Explicit false above still parks it and keeps the GUI camera.
+  // The companion integration counts the same way: a pinned or
+  // uniquely detected proxy base enables it by default.
   const raw=String(c.touch_screen_url||"").trim();
   if(/^\/[A-Za-z0-9._~!$&'()*+,;=:@%/-]*$/.test(raw)&&!raw.startsWith("//"))return true;
+  if(snapmakerEffectiveIntegrationProxyBase(c,hass))return true;
   return snapmakerIngressTouchCandidates(hass).length===1;
 }
 function snapmakerGuiCameraCandidates(hass){
@@ -739,6 +785,12 @@ class SnapmakerU1Card extends HTMLElement {
     // Beta.22: tag UID / Spoolman identity and the open spool
     // properties panel must refresh with real HA data.
     for(const id of Object.keys(hass.states))if(/^sensor\.spoolman_spool_\d+(?:_(?:extra_card_uids|filament_name|vendor|material|color_hex|location|lot_nr|comment|price))?$/.test(id)||/^(?:sensor|binary_sensor)\.slot_[0-3]_(?:filament_present|official_spool|filament|vendor|color|recommended_nozzle_temperature|drying_temperature|tag_manufactured)_lava(?:_|$)/.test(id)||/^sensor\.[a-z0-9_]*_e[0-3]_filament_info$/i.test(id)||/^binary_sensor\.[a-z0-9_]*_e[0-3]_filament$/i.test(id))ids.add(id);
+    // Companion integration: its connection entity is not in the
+    // card config, so watch proxy_base entities in the new and the
+    // previous hass; appearing, changing or vanishing re-renders.
+    for(const source of [hass,this._lastHass])
+      for(const [id,state] of Object.entries(source?.states||{}))
+        if(SNAPMAKER_INTEGRATION_PROXY_RE.test(String(state?.attributes?.proxy_base||"")))ids.add(id);
     const language=cardLanguage(c,hass);
     const themeSignature=JSON.stringify([hass.themes?.darkMode,hass.themes?.theme,hass.themes?.themes?.[hass.themes?.theme]]);
     const changed=!this._lastHass||this._lastLanguage!==language||this._lastThemeSignature!==themeSignature||[...ids].some(id=>this._lastHass.states?.[id]!==hass.states?.[id]);
@@ -997,8 +1049,35 @@ class SnapmakerU1Card extends HTMLElement {
     const candidates=snapmakerIngressTouchCandidates(this._hass);
     return candidates.length===1?candidates[0].url:"";
   }
+  integrationProxyBase(){
+    return snapmakerEffectiveIntegrationProxyBase(this.config,this._hass);
+  }
+  // Priority: explicit touch_screen_url, then the companion
+  // integration proxy, then the detected Ingress panel. The
+  // integration base + "screen/" keeps historyBaseUrl() (which
+  // strips /screen/) and controlScreenBaseUrl() route-identical.
   touchScreenUrl(){
-    return this.configuredTouchScreenUrl()||this.detectedTouchScreenUrl();
+    const configured=this.configuredTouchScreenUrl();
+    if(configured)return configured;
+    const proxy=this.integrationProxyBase();
+    if(proxy)return proxy+"screen/";
+    return this.detectedTouchScreenUrl();
+  }
+  integrationProxyInUse(){
+    return snapmakerIsIntegrationProxyUrl(this.touchScreenUrl());
+  }
+  // Single fetch entry for Moonraker routes. Integration proxy:
+  // authenticated through hass.fetchWithAuth (same-origin fetch
+  // fallback), no Ingress cookie or panel-token rewriting.
+  // Ingress keeps the exact previous behaviour.
+  async fetchMoonraker(url,options={}){
+    const init={credentials:"same-origin",cache:"no-store",...options};
+    if(snapmakerIsIntegrationProxyUrl(url)){
+      if(typeof this._hass?.fetchWithAuth==="function")
+        return this._hass.fetchWithAuth(url,init);
+      return fetch(url,init);
+    }
+    return fetch(this.haIngressFetchUrl(url),init);
   }
   touchScreenAspectRatio(){
     const value=Number(this.config?.touch_screen_aspect_ratio);
@@ -1275,6 +1354,9 @@ class SnapmakerU1Card extends HTMLElement {
     return true;
   }
   async ensureControlScreenSession(url,force=false){
+    // Integration proxy is authenticated by Home Assistant; there
+    // is no Ingress session to create or validate for it.
+    if(snapmakerIsIntegrationProxyUrl(url))return;
     const kind=this.ingressKind(url);
     if(!kind)return;
     if(kind==="ingress")this.clearLegacyHaIngressTokenCookie();
@@ -1312,13 +1394,17 @@ class SnapmakerU1Card extends HTMLElement {
     }
   }
   async fetchControlScreenSnapshot(url,retried=false){
+    const integration=snapmakerIsIntegrationProxyUrl(url);
     if(this.ingressKind(url)==="ingress")this.clearLegacyHaIngressTokenCookie();
     const headers={};
-    if(this._controlEtag)headers["If-None-Match"]=this._controlEtag;
-    const response=await fetch(this.haIngressFetchUrl(url),{credentials:"same-origin",cache:"no-store",headers});
+    // An ETag belongs to the route that issued it; switching
+    // between Ingress and the integration must not send it across.
+    if(this._controlEtag&&this._controlEtagUrl===url)headers["If-None-Match"]=this._controlEtag;
+    const response=await this.fetchMoonraker(url,{headers});
     const type=String(response.headers?.get?.("content-type")||"");
-    const redirectedToPanel=response.redirected&&!/\/screen\/snapshot(?:\?|$)/.test(new URL(response.url).pathname);
-    if((response.status===401||response.status===403||redirectedToPanel||type.includes("text/html"))&&!retried){
+    const redirectedToPanel=!integration&&response.redirected&&!/\/screen\/snapshot(?:\?|$)/.test(new URL(response.url).pathname);
+    // Integration 401/403/HTML is a real error: no session retry.
+    if(!integration&&(response.status===401||response.status===403||redirectedToPanel||type.includes("text/html"))&&!retried){
       await this.ensureControlScreenSession(url);
       return this.fetchControlScreenSnapshot(url,true);
     }
@@ -1328,6 +1414,7 @@ class SnapmakerU1Card extends HTMLElement {
     const blob=await response.blob();
     if(!blob?.size)throw new Error("snapshot empty");
     this._controlEtag=response.headers?.get?.("etag")||"";
+    this._controlEtagUrl=url;
     return {blob};
   }
   async pollControlScreen(url,lang,generation){
@@ -1356,7 +1443,7 @@ class SnapmakerU1Card extends HTMLElement {
       this._controlSessionReadyUrl="";
       this._controlError=String(error?.message||error);
       const box=this.shadowRoot?.querySelector?.("[data-control-error]");
-      if(box){box.hidden=false;const text=box.querySelector("[data-control-error-text]");if(text)text.textContent=snapmakerScreenText("error",lang);}
+      if(box){box.hidden=false;const text=box.querySelector("[data-control-error-text]");if(text)text.textContent=snapmakerScreenText(this.integrationProxyInUse()?"errorIntegration":"error",lang);}
       console.error("Snapmaker U1 controllable screen snapshot failed",this._controlError);
     }
     if(generation!==this._controlPollGeneration)return;
@@ -1378,11 +1465,13 @@ class SnapmakerU1Card extends HTMLElement {
     const url=this.controlScreenTouchUrl(action,coords.x,coords.y);
     if(!url)return false;
     const run=async()=>{
+      const integration=snapmakerIsIntegrationProxyUrl(url);
       if(this.ingressKind(url)==="ingress")this.clearLegacyHaIngressTokenCookie();
-      let response=await fetch(this.haIngressFetchUrl(url),{method:"POST",credentials:"same-origin",cache:"no-store",keepalive:true});
-      if(response.status===401||response.status===403){
+      let response=await this.fetchMoonraker(url,{method:"POST",keepalive:true});
+      // Integration 401/403 is a real error: no session retry.
+      if(!integration&&(response.status===401||response.status===403)){
         await this.ensureControlScreenSession(url);
-        response=await fetch(this.haIngressFetchUrl(url),{method:"POST",credentials:"same-origin",cache:"no-store",keepalive:true});
+        response=await this.fetchMoonraker(url,{method:"POST",keepalive:true});
       }
       if(!response.ok)throw new Error("touch HTTP "+response.status);
       this._controlFastUntil=Date.now()+4000;
@@ -1453,7 +1542,7 @@ class SnapmakerU1Card extends HTMLElement {
       const armed=this.controlScreenArmed();
       const label=snapmakerScreenText("control",lang);
       const snapshot=this.controlScreenSnapshotUrl();
-      return `<div class="gui-screen touch-screen control-screen"><div class="control-toolbar">${admin?`<button type="button" data-control-arm class="${armed?"active":""}" aria-pressed="${armed}" title="${this.esc(snapmakerScreenText("arm",lang))}"><ha-icon icon="mdi:gesture-tap"></ha-icon><span>${this.esc(snapmakerScreenText("arm",lang))}</span></button>`:""}<span data-control-status role="status">${this.esc(snapmakerScreenText(armed?"active":"locked",lang))}</span></div>${admin?"":`<p class="control-note">${this.esc(snapmakerScreenText("adminOnly",lang))}</p>`}<div class="control-stage ${armed?"armed":""}" data-control-stage data-control-snapshot-url="${this.esc(snapshot)}"><img data-control-screen-img alt="${this.esc(label)}" draggable="false" ${this._controlBlobUrl?`src="${this.esc(this._controlBlobUrl)}"`:"hidden"}></div><div class="control-error" data-control-error ${this._controlError?"":"hidden"}><p data-control-error-text>${this.esc(snapmakerScreenText("error",lang))}</p>${guiCameraUrl?`<button type="button" data-screen-source="camera">${this.esc(snapmakerScreenText("fallback",lang))}</button>`:""}</div></div>`;
+      return `<div class="gui-screen touch-screen control-screen"><div class="control-toolbar">${admin?`<button type="button" data-control-arm class="${armed?"active":""}" aria-pressed="${armed}" title="${this.esc(snapmakerScreenText("arm",lang))}"><ha-icon icon="mdi:gesture-tap"></ha-icon><span>${this.esc(snapmakerScreenText("arm",lang))}</span></button>`:""}<span data-control-status role="status">${this.esc(snapmakerScreenText(armed?"active":"locked",lang))}</span></div>${admin?"":`<p class="control-note">${this.esc(snapmakerScreenText("adminOnly",lang))}</p>`}<div class="control-stage ${armed?"armed":""}" data-control-stage data-control-snapshot-url="${this.esc(snapshot)}"><img data-control-screen-img alt="${this.esc(label)}" draggable="false" ${this._controlBlobUrl?`src="${this.esc(this._controlBlobUrl)}"`:"hidden"}></div><div class="control-error" data-control-error ${this._controlError?"":"hidden"}><p data-control-error-text>${this.esc(snapmakerScreenText(this.integrationProxyInUse()?"errorIntegration":"error",lang))}</p>${guiCameraUrl?`<button type="button" data-screen-source="camera">${this.esc(snapmakerScreenText("fallback",lang))}</button>`:""}</div></div>`;
     }
     if(!guiCameraUrl)return "";
     return `<div class="gui-screen"><img src="${this.esc(guiCameraUrl)}" alt="Snapmaker U1 GUI" loading="lazy" style="display:block;width:100%;height:auto;max-height:400px;object-fit:contain;margin-top:10px;border-radius:8px"></div>`;
@@ -1474,8 +1563,11 @@ class SnapmakerU1Card extends HTMLElement {
   }
   historyUrl(path){const b=this.historyBaseUrl();return b?b+String(path).replace(/^\//,""):"";}
   async fetchIngress(url,options={},retried=false){
+    // Integration proxy: authenticated fetch, and 401/403, a
+    // redirect or HTML is a real error, never a session retry.
+    if(snapmakerIsIntegrationProxyUrl(url))return this.fetchMoonraker(url,options);
     if(this.ingressKind(url)==="ingress")this.clearLegacyHaIngressTokenCookie();
-    const response=await fetch(this.haIngressFetchUrl(url),{credentials:"same-origin",cache:"no-store",...options});
+    const response=await this.fetchMoonraker(url,options);
     const type=String(response.headers?.get?.("content-type")||"");
     const redirectedToPanel=response.redirected&&!/\/(?:server|printer)\//.test(new URL(response.url).pathname);
     if((response.status===401||response.status===403||redirectedToPanel||type.includes("text/html"))&&!retried){
@@ -1539,7 +1631,8 @@ class SnapmakerU1Card extends HTMLElement {
       // retries here with a fresh session and growing waits,
       // while the block keeps showing "loading". The error is
       // only surfaced after every attempt fails.
-      const delays=Array.isArray(this._historyRetryDelays)?this._historyRetryDelays:[0,500,1200,2500];
+      const delays=this.integrationProxyInUse()?[0]
+        :Array.isArray(this._historyRetryDelays)?this._historyRetryDelays:[0,500,1200,2500];
       let lastError=null;
       for(let attempt=0;attempt<delays.length;attempt++){
         if(delays[attempt])await new Promise(resolve=>setTimeout(resolve,delays[attempt]));
@@ -1660,7 +1753,7 @@ class SnapmakerU1Card extends HTMLElement {
   }
   historyListHtml(lang){
     if(!this._historyData&&this._historyLoading)return `<p class="history-note">${this.esc(snapmakerHistoryText("loading",lang))}</p>`;
-    if(this._historyError&&!this._historyData)return `<p class="history-note">${this.esc(snapmakerHistoryText("error",lang))}</p>`;
+    if(this._historyError&&!this._historyData)return `<p class="history-note">${this.esc(snapmakerHistoryText(this.integrationProxyInUse()?"errorIntegration":"error",lang))}</p>`;
     if(!this._historyData)return `<p class="history-note">${this.esc(snapmakerHistoryText("loading",lang))}</p>`;
     const all=this.historyFilteredItems();
     if(!all.length)return `<p class="history-note">${this.esc(snapmakerHistoryText("empty",lang))}</p>`;
@@ -1721,7 +1814,7 @@ class SnapmakerU1Card extends HTMLElement {
       return true;
     }catch(error){
       console.error("Snapmaker U1 reprint failed",error?.message||error);
-      window.alert(snapmakerHistoryText("startError",lang));
+      window.alert(snapmakerHistoryText(this.integrationProxyInUse()?"startErrorIntegration":"startError",lang));
       return false;
     }
   }
@@ -1758,7 +1851,8 @@ class SnapmakerU1Card extends HTMLElement {
     if(this._timelapseData&&!force)return this._timelapseData;
     this._timelapseError="";
     this._timelapseLoading=(async()=>{
-      const delays=Array.isArray(this._timelapseRetryDelays)?this._timelapseRetryDelays:[0,500,1200,2500];
+      const delays=this.integrationProxyInUse()?[0]
+        :Array.isArray(this._timelapseRetryDelays)?this._timelapseRetryDelays:[0,500,1200,2500];
       let lastError=null;
       for(let attempt=0;attempt<delays.length;attempt++){
         if(delays[attempt])await new Promise(resolve=>setTimeout(resolve,delays[attempt]));
@@ -1813,14 +1907,14 @@ class SnapmakerU1Card extends HTMLElement {
       <button type="button" data-timelapse-close aria-label="${this.esc(snapmakerHistoryText("close",lang))}">✕</button></div>
       <video class="timelapse-video" data-timelapse-video data-timelapse-path="${this.esc(item.path)}" controls playsinline preload="metadata"${poster?` poster="${this.esc(poster)}"`:""}></video>
       <p class="history-note timelapse-buffering" data-timelapse-buffering role="status"><span class="timelapse-spinner" aria-hidden="true"></span><span>${this.esc(snapmakerTimelapseText("buffering",lang))}</span></p>
-      <p class="history-note" data-timelapse-error hidden>${this.esc(snapmakerTimelapseText("videoError",lang))}</p>
+      <p class="history-note" data-timelapse-error hidden>${this.esc(snapmakerTimelapseText(this.integrationProxyInUse()?"videoErrorIntegration":"videoError",lang))}</p>
       <button type="button" class="timelapse-download" data-timelapse-download disabled>
         <ha-icon icon="mdi:download"></ha-icon><span>${this.esc(snapmakerTimelapseText("download",lang))}</span></button>
     </div>`;
   }
   timelapseListHtml(lang){
     if(!this._timelapseData&&this._timelapseLoading)return `<p class="history-note">${this.esc(snapmakerTimelapseText("loading",lang))}</p>`;
-    if(this._timelapseError&&!this._timelapseData)return `<p class="history-note">${this.esc(snapmakerTimelapseText("error",lang))}</p>`;
+    if(this._timelapseError&&!this._timelapseData)return `<p class="history-note">${this.esc(snapmakerTimelapseText(this.integrationProxyInUse()?"errorIntegration":"error",lang))}</p>`;
     if(!this._timelapseData)return `<p class="history-note">${this.esc(snapmakerTimelapseText("loading",lang))}</p>`;
     const all=this._timelapseData;
     if(!all.length)return `<p class="history-note">${this.esc(snapmakerTimelapseText("empty",lang))}</p>`;
@@ -2163,6 +2257,8 @@ class SnapmakerU1Card extends HTMLElement {
       try{
         return this.normalizePlateMap(await this.fetchIngressJson(path));
       }catch(error){
+        // The retry covers the Ingress session race only.
+        if(this.integrationProxyInUse())throw error;
         await this.ensureControlScreenSession(this.historyUrl(path),true);
         return this.normalizePlateMap(await this.fetchIngressJson(path));
       }
@@ -2183,7 +2279,7 @@ class SnapmakerU1Card extends HTMLElement {
     if(!this._plateMapData&&this._plateMapLoading)
       return `<p class="history-note">${this.esc(snapmakerPlateText("loading",lang))}</p>`;
     if(this._plateMapError&&!this._plateMapData)
-      return `<p class="history-note">${this.esc(snapmakerPlateText("error",lang))}</p>`;
+      return `<p class="history-note">${this.esc(snapmakerPlateText(this.integrationProxyInUse()?"errorIntegration":"error",lang))}</p>`;
     if(!this._plateMapData)
       return `<p class="history-note">${this.esc(snapmakerPlateText("loading",lang))}</p>`;
     const data=this._plateMapData;
@@ -2297,7 +2393,7 @@ class SnapmakerU1Card extends HTMLElement {
       return true;
     }catch(error){
       console.error("Snapmaker U1 cancel object failed",error?.message||error);
-      window.alert(snapmakerPlateText("cancelError",lang));
+      window.alert(snapmakerPlateText(this.integrationProxyInUse()?"cancelErrorIntegration":"cancelError",lang));
       return false;
     }
   }
@@ -4777,7 +4873,7 @@ class SnapmakerU1CardEditor extends HTMLElement {
     const syncPriceFields=()=>{extra.querySelector("[data-sensor-row]").hidden=mode.value!=="sensor";extra.querySelector("[data-fixed-row]").hidden=mode.value!=="fixed";};
     mode.addEventListener("change",()=>{this.change("electricity_price_mode",mode.value);syncPriceFields();});syncPriceFields();
     const rateInput=extra.querySelector("[data-rate]");rateInput.value=this._config.electricity_price??"";rateInput.addEventListener("change",()=>this.change("electricity_price",rateInput.value===""?null:Number(rateInput.value)));
-    for(const [key,label] of [["show_unload_buttons","Acciones de bobina al tocarla (cargar/descargar)"],["show_bed_detection","Mostrar detección de bandeja"],["show_controllable_screen","Mostrar pantalla controlable vía Ingress (experimental)"],["led_full_on_power_on","Luz al 100% al encender la impresora"],["show_light_halo","Halo de luz en la imagen de la impresora"],["show_power_button","Mostrar botón de encendido/apagado"],["show_speed_controls","Mostrar controles de velocidad"],["show_plate_map","Mostrar mapa de placa"],["show_history","Mostrar historial y archivos"],["show_timelapses","Mostrar timelapses"],["show_firmware","Mostrar versión de firmware"],["camera_open_default","Cámara abierta por defecto"],["gui_open_default","Mostrar pantalla al iniciar"],["show_energy","Mostrar potencia, energía y costes"],["show_print_charts","Mostrar gráficos de impresión"],["charts_open_default","Gráficos abiertos por defecto"],["chart_power","Gráfico: potencia (W)"],["chart_energy","Gráfico: energía (kWh)"],["chart_cost","Gráfico: coste eléctrico (€)"]]){
+    for(const [key,label] of [["show_unload_buttons","Acciones de bobina al tocarla (cargar/descargar)"],["show_bed_detection","Mostrar detección de bandeja"],["show_controllable_screen","Mostrar pantalla controlable (experimental)"],["led_full_on_power_on","Luz al 100% al encender la impresora"],["show_light_halo","Halo de luz en la imagen de la impresora"],["show_power_button","Mostrar botón de encendido/apagado"],["show_speed_controls","Mostrar controles de velocidad"],["show_plate_map","Mostrar mapa de placa"],["show_history","Mostrar historial y archivos"],["show_timelapses","Mostrar timelapses"],["show_firmware","Mostrar versión de firmware"],["camera_open_default","Cámara abierta por defecto"],["gui_open_default","Mostrar pantalla al iniciar"],["show_energy","Mostrar potencia, energía y costes"],["show_print_charts","Mostrar gráficos de impresión"],["charts_open_default","Gráficos abiertos por defecto"],["chart_power","Gráfico: potencia (W)"],["chart_energy","Gráfico: energía (kWh)"],["chart_cost","Gráfico: coste eléctrico (€)"]]){
       const row=document.createElement("label");
       row.style.cssText="display:flex;align-items:center;gap:10px;margin:10px 0;padding:12px;border:1px solid var(--divider-color);border-radius:10px";
       const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.style.width="auto";checkbox.checked=key==="show_controllable_screen"?snapmakerControllableScreenEnabled(this._config,this._hass):["show_unload_buttons","show_power_button","show_speed_controls","show_plate_map","show_history","show_timelapses","show_firmware","led_full_on_power_on","show_light_halo","show_energy","show_print_charts","charts_open_default","chart_power","chart_energy","chart_cost"].includes(key)?this._config[key]!==false:this._config[key]===true;
@@ -4888,19 +4984,26 @@ class SnapmakerU1CardEditor extends HTMLElement {
       screenEditor.addEventListener("toggle",()=>{if(!this._openGroups)this._openGroups=new Set();if(screenEditor.open)this._openGroups.add("printer-screen");else this._openGroups.delete("printer-screen");});
       screenEditor.innerHTML='<summary>'+snapmakerText("Pantalla de la impresora",camLang,"Printer screen")+'</summary>';
       const ingressEnabled=snapmakerControllableScreenEnabled(this._config,this._hass);
+      const configuredTouch=String(this._config.touch_screen_url||"").trim();
+      const configuredIntegration=String(this._config.integration_proxy_base||"").trim();
+      const integrationBases=snapmakerIntegrationProxyBases(this._hass);
+      const integrationBase=snapmakerEffectiveIntegrationProxyBase(this._config,this._hass);
+      const validTouch=/^\/[A-Za-z0-9._~!$&'()*+,;=:@%/-]*$/.test(configuredTouch)
+        &&!configuredTouch.startsWith("//")?configuredTouch:"";
+      const integrationInUse=!validTouch&&Boolean(integrationBase);
       const help=document.createElement("p");
-      help.textContent=snapmakerScreenText(ingressEnabled?"help":"parkedHelp",camLang);
+      help.textContent=snapmakerScreenText(integrationInUse?"helpIntegration":ingressEnabled?"help":"parkedHelp",camLang);
       screenEditor.appendChild(help);
       const ingressCandidates=snapmakerIngressTouchCandidates(this._hass);
       const guiCandidates=snapmakerGuiCameraCandidates(this._hass);
-      const configuredTouch=String(this._config.touch_screen_url||"").trim();
       const detectedTouch=ingressCandidates.length===1?ingressCandidates[0].url:"";
+      const effectiveTouch=validTouch||(integrationBase?integrationBase+"screen/":"")||detectedTouch;
       const status=document.createElement("p");
       status.dataset.screenDetectedOptions="";
       const cameraState=this._config.gui_camera&&this._hass?.states?.[this._config.gui_camera]?this._config.gui_camera:(guiCandidates[0]?.entity||"");
       status.textContent=snapmakerText("Opciones detectadas",camLang,"Detected options")+": "+
         (ingressEnabled?snapmakerScreenText("control",camLang)+" "+
-        ((configuredTouch||detectedTouch)?(configuredTouch||detectedTouch)+" · "+snapmakerText("detectada",camLang,"detected"):snapmakerText("no detectada",camLang,"not detected")):
+        (effectiveTouch?effectiveTouch+" · "+snapmakerText("detectada",camLang,"detected"):snapmakerText("no detectada",camLang,"not detected")):
         (cameraState?cameraState+" · "+snapmakerText("detectada",camLang,"detected"):snapmakerText("no detectada",camLang,"not detected")));
       screenEditor.appendChild(status);
       const chip=(text,fn)=>{
@@ -4911,6 +5014,19 @@ class SnapmakerU1CardEditor extends HTMLElement {
         button.addEventListener("click",fn);
         screenEditor.appendChild(button);
       };
+      const screenParked=this._config.show_controllable_screen===false
+        ||this._config.show_ingress_touch_screen===false;
+      if(!screenParked&&!validTouch&&integrationBases.length>1
+        &&!snapmakerConfiguredIntegrationProxyBase(this._config)){
+        for(const base of integrationBases){
+          chip(base,()=>{
+            const config={...this._config,integration_proxy_base:base,printer_screen_source:"control",show_controllable_screen:true};
+            this._config=config;
+            this.dispatchEvent(new CustomEvent("config-changed",{detail:{config},bubbles:true,composed:true}));
+            this.render();
+          });
+        }
+      }
       for(const candidate of ingressEnabled?ingressCandidates:[]){
         if(candidate.url===configuredTouch)continue;
         chip(candidate.title+" · "+candidate.url,()=>{
@@ -4944,6 +5060,14 @@ class SnapmakerU1CardEditor extends HTMLElement {
       touchInput.value=configuredTouch;
       touchInput.addEventListener("change",()=>this.change("touch_screen_url",touchInput.value.trim()));
       if(ingressEnabled)screenEditor.append(touchLabel,touchInput);
+      const integrationLabel=document.createElement("label");
+      integrationLabel.textContent=snapmakerScreenText("integrationPath",camLang);
+      const integrationInput=document.createElement("input");
+      integrationInput.dataset.integrationProxyBase="";integrationInput.type="text";
+      integrationInput.placeholder=integrationBase||"/api/snapmaker_u1_sergey08/<entry_id>/";
+      integrationInput.value=configuredIntegration;
+      integrationInput.addEventListener("change",()=>this.change("integration_proxy_base",integrationInput.value.trim()));
+      screenEditor.append(integrationLabel,integrationInput);
       const ratioLabel=document.createElement("label");
       ratioLabel.textContent=snapmakerText("Altura de la pantalla táctil (%)",camLang,"Touch screen height (%)");
       const ratioInput=document.createElement("input");

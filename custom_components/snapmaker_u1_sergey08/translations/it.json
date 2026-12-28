@@ -1,0 +1,232 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Collega la tua Snapmaker U1",
+        "description": "Inserisci l'indirizzo della stampante sulla tua rete. La porta è 80, a meno che tu non l'abbia cambiata. La chiave API serve solo se ne hai impostata una in Moonraker.",
+        "data": {
+          "host": "Indirizzo stampante",
+          "port": "Porta",
+          "api_key": "Chiave API Moonraker (facoltativa)",
+          "name": "Nome",
+          "confirm_non_u1": "Continua comunque, non è una U1"
+        },
+        "data_description": {
+          "host": "Nome host o indirizzo IP della stampante"
+        }
+      },
+      "extras": {
+        "title": "Extra facoltativi",
+        "description": "Tutto facoltativo. Lascia così e continua per finire.",
+        "data": {
+          "power_entity": "Sensore di potenza (facoltativo)",
+          "notifications": "Notifiche",
+          "spoolman": "Spoolman"
+        },
+        "data_description": {
+          "power_entity": "Un sensore di presa smart da mostrare accanto alla stampante"
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "Snapmaker U1 trovata",
+        "description": "Stampante trovata a {host}, porta {port}. Continua per configurarla."
+      },
+      "reconfigure": {
+        "title": "Modifica connessione stampante",
+        "description": "Inserisci l'indirizzo della stampante sulla tua rete. La porta è 80, a meno che tu non l'abbia cambiata. La chiave API serve solo se ne hai impostata una in Moonraker.",
+        "data": {
+          "host": "Indirizzo stampante",
+          "port": "Porta",
+          "api_key": "Chiave API Moonraker (facoltativa)",
+          "name": "Nome",
+          "confirm_non_u1": "Continua comunque, non è una U1"
+        },
+        "data_description": {
+          "host": "Nome host o indirizzo IP della stampante"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Impossibile collegarsi alla stampante. Controlla indirizzo, porta e che sia accesa.",
+      "invalid_auth": "Moonraker ha rifiutato la chiave API.",
+      "not_u1": "Non sembra una Snapmaker U1. Controlla l'indirizzo o seleziona la casella per continuare comunque."
+    },
+    "abort": {
+      "already_configured": "Questa stampante è già configurata.",
+      "unique_id_mismatch": "È una stampante diversa da quella riconfigurata.",
+      "reconfigure_successful": "Connessione stampante aggiornata."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Extra facoltativi",
+        "description": "Tutto facoltativo. Lascia così e continua per finire.",
+        "data": {
+          "power_entity": "Sensore di potenza (facoltativo)",
+          "notifications": "Notifiche",
+          "spoolman": "Spoolman"
+        },
+        "data_description": {
+          "power_entity": "Un sensore di presa smart da mostrare accanto alla stampante"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "state": {
+        "name": "Stato"
+      },
+      "current_file": {
+        "name": "File corrente"
+      },
+      "progress": {
+        "name": "Avanzamento"
+      },
+      "current_layer": {
+        "name": "Strato corrente"
+      },
+      "total_layer": {
+        "name": "Strati totali"
+      },
+      "elapsed": {
+        "name": "Tempo trascorso"
+      },
+      "remaining": {
+        "name": "Tempo rimanente"
+      },
+      "eta": {
+        "name": "Fine stimata"
+      },
+      "message": {
+        "name": "Messaggio"
+      },
+      "active_extruder": {
+        "name": "Testina attiva"
+      },
+      "bed_temperature": {
+        "name": "Temperatura del piano"
+      },
+      "bed_target": {
+        "name": "Obiettivo del piano"
+      },
+      "cavity_temperature": {
+        "name": "Temperatura della camera"
+      },
+      "fan_speed": {
+        "name": "Ventola pezzo"
+      },
+      "cavity_fan_speed": {
+        "name": "Ventola camera"
+      },
+      "exhaust_fan_speed": {
+        "name": "Ventola di scarico"
+      },
+      "circulation_fan_speed": {
+        "name": "Ventola di circolazione"
+      },
+      "speed_factor": {
+        "name": "Fattore di velocità"
+      },
+      "flow_factor": {
+        "name": "Fattore di flusso"
+      },
+      "filament_used": {
+        "name": "Filamento usato"
+      },
+      "total_jobs": {
+        "name": "Lavori totali"
+      },
+      "total_print_time": {
+        "name": "Tempo di stampa totale"
+      },
+      "total_time": {
+        "name": "Tempo totale"
+      },
+      "total_filament": {
+        "name": "Filamento totale"
+      },
+      "firmware": {
+        "name": "Firmware"
+      },
+      "moonraker_version": {
+        "name": "Versione Moonraker"
+      },
+      "power": {
+        "name": "Potenza"
+      },
+      "extruder1_temperature": {
+        "name": "Temperatura testina 1"
+      },
+      "extruder1_target": {
+        "name": "Obiettivo testina 1"
+      },
+      "extruder2_temperature": {
+        "name": "Temperatura testina 2"
+      },
+      "extruder2_target": {
+        "name": "Obiettivo testina 2"
+      },
+      "extruder3_temperature": {
+        "name": "Temperatura testina 3"
+      },
+      "extruder3_target": {
+        "name": "Obiettivo testina 3"
+      },
+      "extruder4_temperature": {
+        "name": "Temperatura testina 4"
+      },
+      "extruder4_target": {
+        "name": "Obiettivo testina 4"
+      }
+    },
+    "binary_sensor": {
+      "connection": {
+        "name": "Connessione"
+      },
+      "printing": {
+        "name": "Stampa in corso"
+      },
+      "paused": {
+        "name": "In pausa"
+      },
+      "filament_1": {
+        "name": "Filamento bobina 1"
+      },
+      "filament_2": {
+        "name": "Filamento bobina 2"
+      },
+      "filament_3": {
+        "name": "Filamento bobina 3"
+      },
+      "filament_4": {
+        "name": "Filamento bobina 4"
+      }
+    },
+    "button": {
+      "pause": {
+        "name": "Pausa"
+      },
+      "resume": {
+        "name": "Riprendi"
+      },
+      "cancel": {
+        "name": "Annulla stampa"
+      }
+    },
+    "switch": {
+      "cavity_light": {
+        "name": "Luce camera"
+      }
+    },
+    "number": {
+      "speed_factor_set": {
+        "name": "Imposta velocità"
+      },
+      "flow_factor_set": {
+        "name": "Imposta flusso"
+      }
+    }
+  }
+}

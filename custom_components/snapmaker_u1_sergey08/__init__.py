@@ -1,0 +1,87 @@
+"""Snapmaker U1 (sergey08) integration.
+
+Sets up a Moonraker polling coordinator, the entity platforms, the
+authenticated card proxy view and the Lovelace card resource. The card
+JavaScript itself lives in the repository root and is copied into
+www/ by the release packaging step (coordinator-owned); until then
+www/ holds only .gitkeep and the static path simply 404s.
+"""
+
+from __future__ import annotations
+
+import logging
+from pathlib import Path
+
+from homeassistant.components import frontend
+from homeassistant.components.http import StaticPathConfig
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import CONF_HOST, CONF_PORT
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
+from .api import MoonrakerClient
+from .const import CONF_API_KEY, DOMAIN, PLATFORMS, STATIC_URL_PATH, VERSION
+from .coordinator import SnapmakerU1Coordinator
+from .views import SnapmakerU1ProxyView
+
+_LOGGER = logging.getLogger(__name__)
+
+_VIEWS_REGISTERED = f"{DOMAIN}_views_registered"
+_STATIC_REGISTERED = f"{DOMAIN}_static_registered"
+
+
+async def _async_register_frontend(hass: HomeAssistant) -> None:
+    """Register the proxy view and card resource once per HA run.
+
+    Home Assistant cannot unregister views or static paths, so these
+    survive entry unload; the view 404s for unknown entry ids.
+    """
+    if not hass.data.get(_VIEWS_REGISTERED):
+        hass.http.register_view(SnapmakerU1ProxyView())
+        hass.data[_VIEWS_REGISTERED] = True
+    if not hass.data.get(_STATIC_REGISTERED):
+        www_dir = Path(__file__).parent / "www"
+        await hass.http.async_register_static_paths(
+            [
+                StaticPathConfig(
+                    STATIC_URL_PATH,
+                    str(www_dir / "snapmaker-u1-card.js"),
+                    cache_headers=False,
+                )
+            ]
+        )
+        frontend.add_extra_js_url(hass, f"{STATIC_URL_PATH}?v={VERSION}")
+        hass.data[_STATIC_REGISTERED] = True
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Set up one printer from a config entry."""
+    await _async_register_frontend(hass)
+
+    client = MoonrakerClient(
+        async_get_clientsession(hass),
+        entry.data[CONF_HOST],
+        entry.data.get(CONF_PORT, 80),
+        entry.data.get(CONF_API_KEY),
+    )
+    coordinator = SnapmakerU1Coordinator(hass, entry, client)
+    # Do not fail setup when the printer is off: entities come up
+    # unavailable (except the connection sensor) and recover on poll.
+    await coordinator.async_refresh()
+
+    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
+    entry.async_on_unload(entry.add_update_listener(_async_options_updated))
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    return True
+
+
+async def _async_options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    await hass.config_entries.async_reload(entry.entry_id)
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Unload one printer; view/static path stay registered (see above)."""
+    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unloaded:
+        hass.data.get(DOMAIN, {}).pop(entry.entry_id, None)
+    return unloaded
