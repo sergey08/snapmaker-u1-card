@@ -3450,7 +3450,7 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   assert(html.includes('<rect x="171.0"'),'Centre-only object falls back to a marker');
   assert(html.includes('plate-nozzle'),'Nozzle position drawn');
   assert(html.includes('Capa 69 / 315'),'Layer facts shown');
-  assert(html.includes('Z 14.27 mm'),'Z height shown');
+  assert(!html.includes('Z 14.27 mm'),'Z removed in beta.18');
   assert(html.includes('PART A'),'Current object name shown');
   assert(!html.includes('data-plate-cancel'),'No object cancelling in beta.13');
   el._plateMapData = el.normalizePlateMap({status:{exclude_object:{objects:[],excluded_objects:[],current_object:null},
@@ -4232,7 +4232,7 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   const html = el.plateMapHtml('es',ctx);
   assert(html.includes('Vista de capas'),'Layer view title ES');
   assert(html.includes('Capa 196 / 350'),'Layer facts in header');
-  assert(html.includes('Z 39.25 mm'),'Z in header');
+  assert(!html.includes('Z 39.25 mm'),'Z removed beta.18');
   assert(html.includes('plate-spool-chip active" data-plate-spool="2"'),
     'Spool 3 chip active dashed');
   assert(html.includes('background:#c0272d'),'Active filament colour on chip');
@@ -4595,4 +4595,35 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   }
   assert(!source.includes('.plate-info-grid'),'Info grid CSS removed');
   console.log('v0.4.0-beta.17 redundant layer-view grid removed verified.');
+}
+
+// v0.4.0-beta.18: timelapse default switch/thumbnail survive toggle,
+// layer header without Z or ID COPY suffix.
+{
+  const Card=registered.get('snapmaker-u1-card');const el=new Card();
+  el.config={touch_screen_url:'/api/ingress/snapmaker_u1/screen/'};
+  el._hass={user:{is_admin:true},states:{}};
+  assert.equal(el.plateObjectLabel('LAMPARA_CHARIZARD_V2.STL_ID_0_COPY_0'),'LAMPARA CHARIZARD V2.STL ID 0 COPY 0'.replace('.STL ID 0 COPY 0',''));
+  el._plateMapData=el.normalizePlateMap({status:{
+    exclude_object:{objects:[{name:'LAMPARA_CHARIZARD_V2.STL_ID_0_COPY_0',center:[135,167],
+      polygon:[[60,92],[210,92],[210,242],[60,242]]}],excluded_objects:[],
+      current_object:'LAMPARA_CHARIZARD_V2.STL_ID_0_COPY_0'},
+    toolhead:{axis_minimum:[0,0],axis_maximum:[271,335],position:[210,167,33.17],extruder:'extruder'},
+    print_stats:{state:'printing',filename:'x.gcode',info:{current_layer:165,total_layer:350}},
+    virtual_sdcard:{file_position:8000000,file_size:18591718,progress:.47},gcode_move:{speed_factor:1}}});
+  const html=el.plateMapBodyHtml('es');
+  assert(html.includes('Capa 165 / 350')&&!html.includes('Z 33'),'No Z in header');
+  assert(!html.includes('ID 0 COPY 0'),'No ID COPY suffix');
+  assert(!html.includes('Excluida'),'No excluded legend when none excluded');
+  assert(!html.includes('1 objetos'),'No singular objects count');
+  // cached cover rendered visible, switch stays while entity unavailable
+  el._historyThumbCache=new Map([['/api/x/cover.jpg','blob:cover']]);
+  el.timelapseFileUrl=()=>'\/api\/x\/cover.jpg';
+  const item=el.timelapseItemHtml({path:'a.mp4',title:'A',cover:'cover.jpg',date:1,size:10},0,'es');
+  assert(item.includes('src="blob:cover"')&&!item.includes('loading="lazy" hidden'),'Cached thumbnail visible');
+  el._timelapseDefaultEntity='switch.x';el._timelapseDefaultLastOn=true;
+  el.integrationProxyBase=()=>'';
+  const sw=el.timelapseDefaultHtml('es');
+  assert(sw.includes('data-timelapse-default')&&sw.includes('checked'),'Switch stays visible checked');
+  console.log('v0.4.0-beta.18 timelapse toggle and clean layer header verified.');
 }

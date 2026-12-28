@@ -261,7 +261,7 @@ function snapmakerParseLayerPath(text,startOffset,filePosition,layerStartOffset)
     if(code==="G91"){absolute=false;eAbsolute=false;continue;}
     if(code==="M82"){eAbsolute=true;continue;}
     if(code==="M83"){eAbsolute=false;continue;}
-    const param=letter=>{const m=line.match(new RegExp("(?:^|\\s)"+letter+"(-?\\d+(?:\\.\\d+)?)"));return m?Number(m[1]):null;};
+    const param=letter=>{const m=line.match(new RegExp("(?:^|\\s|\\d)"+letter+"(-?\\d+(?:\\.\\d+)?)"));return m?Number(m[1]):null;};
     if(code==="G92"){const ne=param("E");if(ne!==null)e=ne;continue;}
     if(code!=="G0"&&code!=="G1"&&code!=="G2"&&code!=="G3")continue;
     const nx=param("X"),ny=param("Y"),ne=param("E");
@@ -1844,7 +1844,7 @@ class SnapmakerU1Card extends HTMLElement {
     }).join("");
     const thumb=this.historyThumbUrl(item);
     return `<button type="button" class="history-item ${this._historySelected===this.historyItemKey(item)?"selected":""}" data-history-index="${index}">
-      <span class="history-thumb">${thumb?`<img data-history-thumb="${this.esc(thumb)}" alt="" loading="lazy" hidden>`:""}<span class="history-thumb-fallback">▦</span></span>
+      <span class="history-thumb">${thumb?`<img data-history-thumb="${this.esc(thumb)}" src="${this.esc(this._historyThumbCache?.get(thumb)||"")}" alt="" loading="lazy" ${this._historyThumbCache?.has(thumb)?"":"hidden"}>`:""}<span class="history-thumb-fallback">▦</span></span>
       <span class="history-item-main"><b>${this.esc(name)}</b><small>${this.esc(meta)}</small></span>
       <span class="history-dots">${dots}</span></button>`;
   }
@@ -2078,7 +2078,7 @@ class SnapmakerU1Card extends HTMLElement {
       .filter(Boolean).join(" · ");
     const cover=item.cover?this.timelapseFileUrl(item.cover):"";
     return `<button type="button" class="history-item timelapse-item ${this._timelapseSelected===item.path?"selected":""}" data-timelapse-index="${index}" aria-label="${this.esc(snapmakerTimelapseText("play",lang)+": "+item.title)}">
-      <span class="history-thumb timelapse-thumb">${cover?`<img data-history-thumb="${this.esc(cover)}" alt="" loading="lazy" hidden>`:""}<span class="timelapse-play" aria-hidden="true">▶</span></span>
+      <span class="history-thumb timelapse-thumb">${cover?`<img data-history-thumb="${this.esc(cover)}" src="${this.esc(this._historyThumbCache?.get(cover)||"")}" alt="" loading="lazy" ${this._historyThumbCache?.has(cover)?"":"hidden"}>`:""}<span class="timelapse-play" aria-hidden="true">▶</span></span>
       <span class="history-item-main"><b>${this.esc(item.title)}</b><small>${this.esc(meta)}</small></span></button>`;
   }
   timelapseDetailHtml(item,lang){
@@ -2187,9 +2187,14 @@ class SnapmakerU1Card extends HTMLElement {
     return matches.length===1?matches[0]:"";
   }
   timelapseDefaultHtml(lang){
-    const entity=this.timelapseDefaultEntity();
+    const entity=this.timelapseDefaultEntity()||this._timelapseDefaultEntity||"";
     if(!entity)return "";
-    const on=this._hass?.states?.[entity]?.state==="on";
+    this._timelapseDefaultEntity=entity;
+    const state=this._hass?.states?.[entity]?.state;
+    const on=this._timelapseDefaultPending&&this._timelapseDefaultOptimistic!==undefined
+      ?this._timelapseDefaultOptimistic
+      :state==="on"||(state!=="off"&&this._timelapseDefaultLastOn===true);
+    if(state==="on"||state==="off")this._timelapseDefaultLastOn=state==="on";
     const disabled=!this.controlScreenIsAdmin()||this._timelapseDefaultPending;
     return `<label class="timelapse-default" title="${this.esc(snapmakerTimelapseText("recordDefaultNote",lang))}">
       <span>${this.esc(snapmakerTimelapseText("recordDefault",lang))}</span>
@@ -2200,14 +2205,14 @@ class SnapmakerU1Card extends HTMLElement {
   async setTimelapseDefault(enabled){
     const entity=this.timelapseDefaultEntity();
     if(!entity||!this.controlScreenIsAdmin()||this._timelapseDefaultPending)return false;
-    this._timelapseDefaultPending=true;
+    this._timelapseDefaultPending=true;this._timelapseDefaultOptimistic=enabled;
     try{
       await this._hass.callService("switch",enabled?"turn_on":"turn_off",{entity_id:entity});
       return true;
     }catch(error){
       console.error("Snapmaker U1 timelapse default failed",error?.message||error);
       return false;
-    }finally{this._timelapseDefaultPending=false;}
+    }finally{this._timelapseDefaultPending=false;this._timelapseDefaultOptimistic=undefined;}
   }
   async deleteTimelapseItem(item,lang,callbacks={}){
     if(!this.controlScreenIsAdmin()){window.alert(snapmakerHistoryText("deleteAdminOnly",lang));return false;}
@@ -2574,6 +2579,13 @@ class SnapmakerU1Card extends HTMLElement {
       this._plateMapError=String(error?.message||error);throw error;
     }finally{this._plateMapLoading=null;}
   }
+  plateObjectLabel(name){
+    return String(name||"")
+      .replace(/[_\s]+ID[_\s]+\d+([_\s]+COPY[_\s]+\d+)?$/i,"")
+      .replace(/[_\s]+COPY[_\s]+\d+$/i,"")
+      .replace(/\.(stl|3mf|obj|step|stp)$/i,"")
+      .replace(/_/g," ").trim();
+  }
   plateMapStateText(state,lang){
     return ["printing","paused","standby","complete","cancelled"].includes(state)
       ?snapmakerPlateText(state,lang):state;
@@ -2615,6 +2627,8 @@ class SnapmakerU1Card extends HTMLElement {
   }
   async loadPlateLayerPath(data){
     const key=this.plateLayerKey(data);
+    if(!data.filePosition&&data.progress&&data.fileSize)
+      data={...data,filePosition:Math.floor(data.progress*data.fileSize)};
     if(!key||!data.filePosition||!["printing","paused"].includes(data.state))return null;
     if(this._plateLayerPath?.key===key&&this._plateLayerPath.text)return this._plateLayerPath;
     if(this._plateLayerPath?.key===key&&Date.now()-(this._plateLayerPath.failedAt||0)<15000)return null;
@@ -2740,7 +2754,7 @@ class SnapmakerU1Card extends HTMLElement {
     const shapes=data.objects.map((item,index)=>{
       const current=item.name===data.current;
       const excluded=data.excluded.has(item.name);
-      const label=item.name.replace(/_/g," ");
+      const label=this.plateObjectLabel(item.name);
       const cls="plate-object"+(segments?" has-layer-path":"")+(current?" current":"")+(excluded?" excluded":"")+(this._plateSelected===item.name?" selected":"");
       const title=`<title>${this.esc(label)}${excluded?" · "+this.esc(snapmakerPlateText("excluded",lang)):""}</title>`;
       const attrs=`data-plate-object="${index}" role="button" tabindex="0" aria-label="${this.esc(label)}"`;
@@ -2759,13 +2773,12 @@ class SnapmakerU1Card extends HTMLElement {
     const nozzle=data.nozzle?`<g class="plate-gantry" data-plate-gantry transform="translate(0 ${Y(data.nozzle[1]).toFixed(1)})"><rect x="${viewX1}" y="${(-nozzleR*0.55).toFixed(1)}" width="${viewW}" height="${(nozzleR*1.1).toFixed(1)}" rx="${(nozzleR*0.55).toFixed(1)}"/></g><g class="plate-nozzle" data-plate-nozzle transform="translate(${X(data.nozzle[0]).toFixed(1)} ${Y(data.nozzle[1]).toFixed(1)})"><circle class="plate-nozzle-halo" r="${(nozzleR*2.15).toFixed(1)}"/><circle r="${nozzleR.toFixed(1)}"/><circle class="plate-nozzle-dot" r="${(nozzleR*0.36).toFixed(1)}"/><line x1="${(-nozzleR*1.7).toFixed(1)}" y1="0" x2="${(nozzleR*1.7).toFixed(1)}" y2="0"/><line x1="0" y1="${(-nozzleR*1.7).toFixed(1)}" x2="0" y2="${(nozzleR*1.7).toFixed(1)}"/><title>${this.esc(snapmakerPlateText("nozzle",lang))}</title></g>`:"";
     const layerFacts=[
       data.layer&&data.totalLayers?snapmakerPlateText("layer",lang)+" "+data.layer+" / "+data.totalLayers:"",
-      data.z!==null?"Z "+data.z.toFixed(2)+" mm":""
     ].filter(Boolean).join(" · ");
     const facts=[
       this.plateMapStateText(data.state,lang),
-      data.objects.length?data.objects.length+" "+snapmakerPlateText("objects",lang):""
+      data.objects.length>1?data.objects.length+" "+snapmakerPlateText("objects",lang):""
     ].filter(Boolean).join(" · ");
-    const currentName=data.current?data.current.replace(/_/g," "):"";
+    const currentName=data.current?this.plateObjectLabel(data.current):"";
     const chips=[0,1,2,3].map(i=>`<span class="plate-spool-chip${i===active?" active":""}" data-plate-spool="${i}"><b>${i+1}</b><i style="background:${colors[i]}"></i></span>`).join("");
     return `<div class="plate-layer-head"><span class="plate-layer-title"><ha-icon icon="mdi:layers-outline"></ha-icon>${this.esc(snapmakerPlateText("layerView",lang))}</span><span data-plate-layer-facts>${this.esc(layerFacts)}</span></div>
       <div class="plate-spool-chips">${chips}</div>
@@ -2776,11 +2789,11 @@ class SnapmakerU1Card extends HTMLElement {
       <div class="plate-map-head"><span data-plate-facts>${this.esc(facts)}</span>${currentName?`<b>${this.esc(currentName)}</b>`:""}</div>
       <div class="plate-map-legend">
         ${segments?`<span><i class="plate-key printed" style="background:${activeColor}"></i>${this.esc(snapmakerPlateText("printed",lang))}</span><span><i class="plate-key pending"></i>${this.esc(snapmakerPlateText("pending",lang))}</span>${hasSupports?`<span><i class="plate-key supports"></i>${this.esc(snapmakerPlateText("supports",lang))}</span>`:""}`:""}
-        <span><i class="plate-key excluded"></i>${this.esc(snapmakerPlateText("excluded",lang))}</span>
+        ${data.excluded.size?`<span><i class="plate-key excluded"></i>${this.esc(snapmakerPlateText("excluded",lang))}</span>`:""}
         <span class="plate-map-front">${this.esc(snapmakerPlateText("front",lang))} ↓</span>
       </div>
       ${!segments&&data.objects.length&&["printing","paused"].includes(data.state)?`<p class="history-note">${this.esc(snapmakerPlateText("contourOnly",lang))}</p>`:""}
-      ${data.objects.length&&data.state==="printing"?`<p class="history-note">${this.esc(snapmakerPlateText("tapObject",lang))}</p>`:""}
+      ${data.objects.length>1&&data.state==="printing"?`<p class="history-note">${this.esc(snapmakerPlateText("tapObject",lang))}</p>`:""}
       ${data.objects.length?"":`<p class="history-note">${this.esc(snapmakerPlateText("empty",lang))}</p>`}`;
   }
   plateObjectCancelGuard(name,lang,data=this._plateMapData){
@@ -2809,7 +2822,7 @@ class SnapmakerU1Card extends HTMLElement {
     const data=this._plateMapData;
     const item=data?.objects.find(entry=>entry.name===name);
     if(!item)return "";
-    const label=item.name.replace(/_/g," ");
+    const label=this.plateObjectLabel(item.name);
     const guard=this.plateObjectCancelGuard(name,lang,data);
     const state=data.excluded.has(name)?snapmakerPlateText("excluded",lang)
       :name===data.current?snapmakerPlateText("current",lang):snapmakerPlateText("other",lang);
@@ -2824,7 +2837,7 @@ class SnapmakerU1Card extends HTMLElement {
   async cancelPlateObject(name,lang){
     const guard=this.plateObjectCancelGuard(name,lang);
     if(!guard.ok){window.alert(guard.reason);return false;}
-    const label=String(name).replace(/_/g," ");
+    const label=this.plateObjectLabel(name);
     if(!window.confirm(snapmakerPlateText("confirmCancel",lang).replace("{name}",label)))return false;
     try{
       // Fresh state after the confirmation: the object may have
@@ -2910,7 +2923,7 @@ class SnapmakerU1Card extends HTMLElement {
         const facts=body.querySelector("[data-plate-layer-facts]");
         if(facts)facts.textContent=[
           data.layer&&data.totalLayers?snapmakerPlateText("layer",lang)+" "+data.layer+" / "+data.totalLayers:"",
-          data.z!==null?"Z "+data.z.toFixed(2)+" mm":""].filter(Boolean).join(" · ");
+          ].filter(Boolean).join(" · ");
         const active=Number.isInteger(data.activeTool)?data.activeTool:this._plateMapContext?.active;
         body.querySelectorAll("[data-plate-spool]").forEach(chip=>
           chip.classList.toggle("active",Number(chip.dataset.plateSpool)===active));
