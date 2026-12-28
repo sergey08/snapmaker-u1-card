@@ -4469,3 +4469,15 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   context.window.confirm=savedConfirm;
   console.log('v0.4.0-beta.13 stale-load delete verification and stacked mobile buttons verified.');
 })().catch(e=>{console.error(e);process.exit(1);});
+
+// v0.4.0-beta.14: history popup must follow the HA theme instead of a
+// fixed dark background with inherited (possibly dark) text.
+{
+  assert(source.includes('.history-detail{width:min(520px,100%)')&&source.includes('background:var(--card-background-color,#0c1a27);color:var(--primary-text-color,#edf5ff)'),'Popup background and text both theme driven');
+  assert(source.includes('.history-detail-head b{color:var(--primary-text-color,#edf5ff)'),'Popup title primary theme colour');
+  assert(source.includes('.history-detail-head small{color:var(--secondary-text-color,#9cb2c2)}'),'Popup facts secondary theme colour');
+  assert(source.includes('.history-filament{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--primary-text-color,#edf5ff)}'),'Filament rows primary theme colour');
+  assert(source.includes('.history-detail .history-note{color:var(--secondary-text-color,#9cb2c2)'),'Popup note secondary theme colour');
+  assert(!source.includes('background:#0c1a27;box-shadow:0 24px 60px'),'No fixed dark popup background left');
+  console.log('v0.4.0-beta.14 history popup theme contrast verified.');
+}
