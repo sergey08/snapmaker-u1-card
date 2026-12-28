@@ -22,6 +22,7 @@ _EXACT_ROUTES: dict[tuple[str, str], bool] = {
     ("GET", "screen/snapshot"): False,
     ("POST", "screen/touch"): True,
     ("GET", "server/history/list"): False,
+    ("DELETE", "server/history/job"): True,
     ("GET", "server/files/list"): False,
     ("GET", "server/files/metadata"): False,
     ("GET", "printer/objects/query"): False,
@@ -78,6 +79,19 @@ def match_proxy_route(method: str, path: str) -> ProxyRoute | None:
 
 
 _EXCLUDE_RE = re.compile(r"^EXCLUDE_OBJECT\s+NAME=([A-Za-z0-9_.\-]+)$")
+
+
+def validate_history_delete_query(query_string: str) -> bool:
+    """One exact history job only: one bounded uid, never all=true."""
+    from urllib.parse import parse_qs
+
+    query = parse_qs(query_string or "", keep_blank_values=True)
+    if set(query) != {"uid"} or len(query["uid"]) != 1:
+        return False
+    uid = query["uid"][0].strip()
+    return bool(uid) and len(uid) <= 128 and not any(
+        char in uid for char in "\r\n\x00/\\"
+    )
 
 
 def validate_exclude_script(script: Any) -> bool:

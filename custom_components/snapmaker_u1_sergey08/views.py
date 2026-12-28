@@ -26,6 +26,7 @@ from .parsing import (
     parse_range_header,
     validate_console_script,
     validate_exclude_script,
+    validate_history_delete_query,
     validate_touch,
 )
 
@@ -71,6 +72,11 @@ class SnapmakerU1ProxyView(HomeAssistantView):
     ) -> web.StreamResponse:
         return await self._handle(request, entry_id, path)
 
+    async def delete(
+        self, request: web.Request, entry_id: str, path: str
+    ) -> web.StreamResponse:
+        return await self._handle(request, entry_id, path)
+
     async def _handle(
         self, request: web.Request, entry_id: str, path: str
     ) -> web.StreamResponse:
@@ -87,6 +93,11 @@ class SnapmakerU1ProxyView(HomeAssistantView):
             user = request.get("hass_user")
             if user is None or not user.is_admin:
                 return _json_error(403, "admin required")
+
+        if request.method == "DELETE" and not validate_history_delete_query(
+            request.query_string
+        ):
+            return _json_error(400, "exact history uid required")
 
         body: bytes | None = None
         if request.method == "POST":

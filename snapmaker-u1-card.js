@@ -142,6 +142,10 @@ const SNAPMAKER_HISTORY_I18N={
  errorStatus:{es:"Error",en:"Error",fr:"Erreur",de:"Fehler",it:"Errore",pt:"Erro",nl:"Fout"},
  layers:{es:"capas",en:"layers",fr:"couches",de:"Schichten",it:"strati",pt:"camadas",nl:"lagen"},
  reprint:{es:"Imprimir de nuevo",en:"Print again",fr:"Réimprimer",de:"Erneut drucken",it:"Stampa di nuovo",pt:"Imprimir novamente",nl:"Opnieuw printen"},
+ deleteHistory:{es:"Borrar del historial",en:"Delete from history",fr:"Supprimer de l’historique",de:"Aus Verlauf löschen",it:"Elimina dalla cronologia",pt:"Apagar do histórico",nl:"Uit historie verwijderen"},
+ deleteConfirm:{es:"¿Borrar del historial «{name}» ({date} · {status})? Solo se borra este trabajo del historial de Moonraker; el archivo G-code se conserva.",en:"Delete “{name}” ({date} · {status}) from history? Only this Moonraker history job is deleted; the G-code file is kept.",fr:"Supprimer « {name} » ({date} · {status}) de l’historique ? Seul ce travail Moonraker est supprimé ; le fichier G-code est conservé.",de:"„{name}“ ({date} · {status}) aus dem Verlauf löschen? Nur dieser Moonraker-Verlaufseintrag wird gelöscht; die G-Code-Datei bleibt erhalten.",it:"Eliminare «{name}» ({date} · {status}) dalla cronologia? Viene eliminato solo questo lavoro Moonraker; il file G-code viene conservato.",pt:"Apagar «{name}» ({date} · {status}) do histórico? Só este trabalho do Moonraker é apagado; o ficheiro G-code é conservado.",nl:"“{name}” ({date} · {status}) uit de historie verwijderen? Alleen deze Moonraker-taak wordt verwijderd; het G-codebestand blijft behouden."},
+ deleteError:{es:"No se pudo borrar del historial. Revisa la conexión con Moonraker.",en:"Could not delete from history. Check the Moonraker connection.",fr:"Impossible de supprimer de l’historique. Vérifie la connexion à Moonraker.",de:"Aus Verlauf konnte nicht gelöscht werden. Prüfe die Moonraker-Verbindung.",it:"Impossibile eliminare dalla cronologia. Controlla la connessione a Moonraker.",pt:"Não foi possível apagar do histórico. Verifica a ligação ao Moonraker.",nl:"Verwijderen uit historie mislukt. Controleer de Moonraker-verbinding."},
+ deleteAdminOnly:{es:"Solo un administrador puede borrar del historial.",en:"Only an administrator can delete from history.",fr:"Seul un administrateur peut supprimer de l’historique.",de:"Nur ein Administrator kann aus dem Verlauf löschen.",it:"Solo un amministratore può eliminare dalla cronologia.",pt:"Só um administrador pode apagar do histórico.",nl:"Alleen een beheerder kan uit de historie verwijderen."},
  adminOnly:{es:"Solo un administrador puede volver a imprimir.",en:"Only an administrator can print again.",fr:"Seul un administrateur peut réimprimer.",de:"Nur ein Administrator kann erneut drucken.",it:"Solo un amministratore può stampare di nuovo.",pt:"Só um administrador pode imprimir novamente.",nl:"Alleen een beheerder kan opnieuw printen."},
  notReady:{es:"La impresora no está lista para imprimir.",en:"The printer is not ready to print.",fr:"L’imprimante n’est pas prête à imprimer.",de:"Der Drucker ist nicht druckbereit.",it:"La stampante non è pronta a stampare.",pt:"A impressora não está pronta para imprimir.",nl:"De printer is niet klaar om te printen."},
  missing:{es:"El archivo ya no existe en la impresora.",en:"The file no longer exists on the printer.",fr:"Le fichier n’existe plus sur l’imprimante.",de:"Die Datei existiert nicht mehr auf dem Drucker.",it:"Il file non esiste più sulla stampante.",pt:"O ficheiro já não existe na impressora.",nl:"Het bestand bestaat niet meer op de printer."},
@@ -1718,7 +1722,7 @@ class SnapmakerU1Card extends HTMLElement {
   }
   normalizeHistoryJob(job){
     const meta=this.historyMetadata(job?.metadata||{});
-    return {kind:"recent",filename:String(job?.filename||""),exists:job?.exists!==false,
+    return {kind:"recent",jobId:String(job?.job_id||job?.uid||""),filename:String(job?.filename||""),exists:job?.exists!==false,
       status:String(job?.status||"").toLowerCase(),
       date:Number(job?.end_time||job?.start_time)||null,
       duration:Number(job?.print_duration||job?.total_duration)||meta.duration,
@@ -1812,6 +1816,8 @@ class SnapmakerU1Card extends HTMLElement {
     return Math.min(total,Number.isFinite(count)&&count>0?count:this.historyPageSize());
   }
   historyResetPagination(){this._historyVisibleCount=this.historyPageSize();}
+  historyItemKey(item){return item?.kind==="recent"&&item.jobId?"job:"+item.jobId:"file:"+String(item?.filename||"");}
+  historySelectedItem(){const items=this.historyFilteredItems();return items.find(item=>this.historyItemKey(item)===this._historySelected)||items.find(item=>item.filename===this._historySelected)||null;}
   historyItemHtml(item,index,lang){
     const name=item.filename.split("/").pop();
     const meta=[this.historyFormatDate(item.date,lang),this.historyStatusText(item.status,lang),
@@ -1824,7 +1830,7 @@ class SnapmakerU1Card extends HTMLElement {
       return `<span class="history-dot" style="--filament:${this.esc(item.colors?.[i]||"#808080")}" title="${i+1}: ${Math.round(needed)} g"></span>`;
     }).join("");
     const thumb=this.historyThumbUrl(item);
-    return `<button type="button" class="history-item ${this._historySelected===item.filename?"selected":""}" data-history-index="${index}">
+    return `<button type="button" class="history-item ${this._historySelected===this.historyItemKey(item)?"selected":""}" data-history-index="${index}">
       <span class="history-thumb">${thumb?`<img data-history-thumb="${this.esc(thumb)}" alt="" loading="lazy" hidden>`:""}<span class="history-thumb-fallback">▦</span></span>
       <span class="history-item-main"><b>${this.esc(name)}</b><small>${this.esc(meta)}</small></span>
       <span class="history-dots">${dots}</span></button>`;
@@ -1855,8 +1861,9 @@ class SnapmakerU1Card extends HTMLElement {
       ${rows?`<div class="history-filaments">${rows}</div>`:""}
       ${rows.includes("warn")?`<p class="history-warn">${this.esc(snapmakerHistoryText("mismatch",lang))}</p>`:""}
       ${guard.reason?`<p class="history-note">${this.esc(guard.reason)}</p>`:""}
-      <button type="button" class="history-reprint" data-history-reprint ${guard.ok?"":"disabled"}>
+      <div class="history-actions"><button type="button" class="history-reprint" data-history-reprint ${guard.ok?"":"disabled"}>
         <ha-icon icon="mdi:printer-3d"></ha-icon><span>${this.esc(snapmakerHistoryText("reprint",lang))}</span></button>
+      ${item.kind==="recent"&&item.jobId&&this.controlScreenIsAdmin()?`<button type="button" class="history-delete" data-history-delete><ha-icon icon="mdi:delete-outline"></ha-icon><span>${this.esc(snapmakerHistoryText("deleteHistory",lang))}</span></button>`:""}</div>
     </div>`;
   }
   historyListHtml(lang){
@@ -1876,7 +1883,7 @@ class SnapmakerU1Card extends HTMLElement {
       return this.config?.show_history===false?"":`<div class="history-panel"><p class="history-note">${this.esc(snapmakerHistoryText("unavailable",lang))}</p></div>`;
     }
     const tab=this._historyTab==="files"?"files":"recent";
-    const selected=this.historyFilteredItems().find(item=>item.filename===this._historySelected)||null;
+    const selected=this.historySelectedItem();
     return `<div class="history-panel">
       <div class="history-toolbar">
         <div class="history-tabs" role="tablist">
@@ -1900,6 +1907,38 @@ class SnapmakerU1Card extends HTMLElement {
     const power=powerEntity?this._hass?.states?.[powerEntity]?.state:"";
     const ready=printer==="ready"&&["standby","complete","cancelled","canceled",""].includes(state)&&power!=="off";
     return ready?{ok:true,reason:""}:{ok:false,reason:snapmakerHistoryText("notReady",lang)};
+  }
+  async deleteHistoryItem(item,lang){
+    if(!this.controlScreenIsAdmin()){window.alert(snapmakerHistoryText("deleteAdminOnly",lang));return false;}
+    if(item?.kind!=="recent"||!item.jobId)return false;
+    const name=item.filename.split("/").pop();
+    const message=snapmakerHistoryText("deleteConfirm",lang)
+      .replace("{name}",name)
+      .replace("{date}",this.historyFormatDate(item.date,lang)||"—")
+      .replace("{status}",this.historyStatusText(item.status,lang)||item.status||"—");
+    if(!window.confirm(message))return false;
+    const url=this.historyUrl("server/history/job?uid="+encodeURIComponent(item.jobId));
+    try{
+      await this.ensureControlScreenSession(url);
+      const response=await this.fetchIngress(url,{method:"DELETE"});
+      if(!response.ok)throw new Error("history delete HTTP "+response.status);
+      // Real Moonraker deletion, never a local hide: require its
+      // acknowledgement for this exact uid when it sends one, then
+      // reload history from the printer and verify it is gone.
+      let ack=null;
+      try{const data=await response.json();ack=data?.result?.deleted_jobs||data?.deleted_jobs||null;}catch(error){}
+      if(Array.isArray(ack)&&!ack.map(String).includes(String(item.jobId)))
+        throw new Error("history delete not acknowledged");
+      await this.loadHistoryData(true);
+      if(this._historyData?.recent?.some(job=>job.jobId===item.jobId))
+        throw new Error("history job still present after delete");
+      this._historySelected="";
+      return true;
+    }catch(error){
+      console.error("Snapmaker U1 history delete failed",error?.message||error);
+      window.alert(snapmakerHistoryText("deleteError",lang));
+      return false;
+    }
   }
   async reprintHistoryItem(item,lang){
     const guard=this.historyPrintGuard(item,lang);
@@ -2979,10 +3018,10 @@ class SnapmakerU1Card extends HTMLElement {
       list?.querySelectorAll("[data-history-index]").forEach(button=>{
         button.addEventListener("click",()=>{
           const item=items[Number(button.dataset.historyIndex)];
-          this._historySelected=item?.filename||"";
+          this._historySelected=item?this.historyItemKey(item):"";
           const detail=root.querySelector("[data-history-detail]");
           if(detail){detail.innerHTML=this.historyDetailHtml(item,lang);detail.hidden=false;}
-          this.bindHistoryDetail(lang,item);
+          this.bindHistoryDetail(lang,item,refreshList);
           list.querySelectorAll(".history-item").forEach(el=>el.classList.toggle("selected",el===button));
         });
       });
@@ -3005,8 +3044,8 @@ class SnapmakerU1Card extends HTMLElement {
     const search=panel.querySelector("[data-history-search]");
     search?.addEventListener("input",()=>{this._historySearch=search.value;this.historyResetPagination();refreshList();});
     panel.querySelector("[data-history-page-size]")?.addEventListener("change",event=>{this._historyPageSize=Number(event.currentTarget.value);this.historyResetPagination();refreshList();});
-    const selected=this.historyFilteredItems().find(item=>item.filename===this._historySelected)||null;
-    this.bindHistoryDetail(lang,selected);
+    const selected=this.historySelectedItem();
+    this.bindHistoryDetail(lang,selected,refreshList);
     // Beta.11: no refresh button. Expanding the block (or opening
     // the card with it expanded) loads the first page by itself;
     // a failed first load retries on the next expand, and stale
@@ -3027,7 +3066,7 @@ class SnapmakerU1Card extends HTMLElement {
       if(this._historyLoading)this._historyLoading.then(()=>refreshList()).catch(()=>refreshList());
     }
   }
-  bindHistoryDetail(lang,item){
+  bindHistoryDetail(lang,item,onDeleted=null){
     const root=this.shadowRoot;if(!root?.querySelector)return;
     const closeDetail=()=>{
       this._historySelected="";
@@ -3039,7 +3078,13 @@ class SnapmakerU1Card extends HTMLElement {
     overlay?.addEventListener("click",event=>{if(event.target===overlay)closeDetail();});
     overlay?.addEventListener("keydown",event=>{if(event.key==="Escape")closeDetail();});
     root.querySelector("[data-history-close]")?.focus?.();
-    root.querySelector("[data-history-reprint]")?.addEventListener("click",async event=>{
+    root.querySelector("[data-history-delete]")?.addEventListener("click",async event=>{
+      if(event.currentTarget.disabled||this._historyDeletePending)return;
+      this._historyDeletePending=true;event.currentTarget.disabled=true;
+      try{if(await this.deleteHistoryItem(item,lang)){closeDetail();await onDeleted?.();}}
+      finally{this._historyDeletePending=false;}
+    });
+    root.querySelector("[data-history-reprint],[data-history-delete]")?.addEventListener("click",async event=>{
       if(event.currentTarget.disabled||this._historyPrintPending)return;
       this._historyPrintPending=true;event.currentTarget.disabled=true;
       try{await this.reprintHistoryItem(item,lang);}
@@ -4203,6 +4248,9 @@ ${heads}
       .history-filament.warn{color:#ffc88a}.history-warn{color:#ffc88a;font-size:12px}.history-note{color:#9cb2c2;font-size:12px}
       .history-reprint{display:inline-flex;gap:8px;align-items:center;border:0;border-radius:999px;padding:9px 14px;background:#00a6d6;color:#04131d;font:inherit;font-weight:700;cursor:pointer}
       .history-reprint:disabled{opacity:.45;cursor:not-allowed}
+      .history-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+      .history-delete{display:inline-flex;gap:8px;align-items:center;border:1px solid #e05252;border-radius:999px;padding:8px 13px;background:transparent;color:#ff8a8a;font:inherit;font-weight:700;cursor:pointer}
+      .history-delete:disabled{opacity:.45;cursor:not-allowed}
       @media(max-width:550px){.history-list{grid-template-columns:1fr}.history-toolbar input{flex-basis:100%;order:3}}
 
       .plate-info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:7px;margin-top:9px}
@@ -4605,7 +4653,7 @@ ${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"
       }
       cardSurface.replaceChildren(...blockElements);
       // The editing preview is for layout only, never for printer actions.
-      if(editorPreview)cardSurface.querySelectorAll(".power-toggle,.printer-action,.spool-option-button,.led-toggle,.led-brightness,.bed-check-button,[data-control-arm],[data-history-reprint],[data-plate-cancel],[data-console-send],[data-console-clear],[data-console-input]").forEach(control=>{control.disabled=true;});
+      if(editorPreview)cardSurface.querySelectorAll(".power-toggle,.printer-action,.spool-option-button,.led-toggle,.led-brightness,.bed-check-button,[data-control-arm],[data-history-reprint],[data-history-delete],[data-plate-cancel],[data-console-send],[data-console-clear],[data-console-input]").forEach(control=>{control.disabled=true;});
       this._touchScreenOpen=Boolean(cardSurface.querySelector("[data-control-stage]")&&!editorPreview);
       this.bindControlScreen(lang);
       this.bindHistory(lang);

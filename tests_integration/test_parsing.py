@@ -28,6 +28,7 @@ class TestProxyAllowlist(unittest.TestCase):
             ("GET", "screen/snapshot", False),
             ("POST", "screen/touch", True),
             ("GET", "server/history/list", False),
+            ("DELETE", "server/history/job", True),
             ("GET", "server/files/list", False),
             ("GET", "server/files/metadata", False),
             ("GET", "server/files/gcodes/sub/model.gcode", False),
@@ -290,3 +291,10 @@ class TestBeta10Auxiliary(unittest.TestCase):
     def test_aux_routes_allowlisted(self):
         for path in ("server/job_queue/status", "server/webcams/list", "server/spoolman/status"):
             self.assertIsNotNone(parsing.match_proxy_route("GET", path))
+
+
+class TestBeta12HistoryDelete(unittest.TestCase):
+    def test_exact_uid_only(self) -> None:
+        self.assertTrue(parsing.validate_history_delete_query("uid=000001"))
+        for query in ("", "all=true", "uid=", "uid=1&uid=2", "uid=1&all=true", "uid=a/b"):
+            self.assertFalse(parsing.validate_history_delete_query(query), query)

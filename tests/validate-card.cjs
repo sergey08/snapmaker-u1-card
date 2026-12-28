@@ -4408,3 +4408,36 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   assert(source.includes('server/gcode_store?count=120'),'Beta10 console retry route');
   console.log('v0.4.0-beta.10 single-install packaging and robust console/map verified.');
 })().catch(e=>{console.error(e);process.exit(1);});
+
+
+// v0.4.0-beta.12: delete one exact history job from popup.
+(async()=>{
+  const Card=registered.get('snapmaker-u1-card');const el=new Card();
+  el.config={touch_screen_url:'/api/ingress/snapmaker_u1/screen/'};
+  el._hass={user:{is_admin:true},states:{}};
+  const a=el.normalizeHistoryJob({job_id:'job-a',filename:'same.gcode',status:'completed',end_time:1700000000,metadata:{}});
+  const b=el.normalizeHistoryJob({job_id:'job-b',filename:'same.gcode',status:'cancelled',end_time:1700001000,metadata:{}});
+  el._historyData={recent:[a,b],files:[]};el._historyTab='recent';el._historySearch='';
+  el._historySelected=el.historyItemKey(b);
+  assert.equal(el.historySelectedItem().jobId,'job-b','Duplicate filenames select exact job');
+  assert(el.historyDetailHtml(b,'es').includes('data-history-delete'),'Admin delete button');
+  assert(el.historyDetailHtml(b,'es').includes('Borrar del historial'),'Delete label ES');
+  el._hass.user.is_admin=false;
+  assert(!el.historyDetailHtml(b,'es').includes('data-history-delete'),'Non-admin no delete button');
+  el._hass.user.is_admin=true;
+  assert(!el.historyDetailHtml(el.normalizeHistoryFile({path:'same.gcode'}),'es').includes('data-history-delete'),'Files tab no history delete');
+  let confirmText='';const savedConfirm=context.window.confirm;
+  context.window.confirm=text=>{confirmText=text;return true;};
+  const calls=[];el.ensureControlScreenSession=async()=>{};
+  el.fetchIngress=async(url,options={})=>{calls.push([url,options]);return {ok:true,status:200,json:async()=>({result:{deleted_jobs:['job-b']}})};};
+  let refreshed=false;el.loadHistoryData=async()=>{refreshed=true;el._historyData.recent=[a];return el._historyData;};
+  assert.equal(await el.deleteHistoryItem(b,'es'),true);
+  assert(confirmText.includes('same.gcode')&&confirmText.includes('Cancelado')&&confirmText.includes('archivo G-code se conserva'),'Exact job confirmation and file kept');
+  assert.equal(calls.length,1);assert.equal(calls[0][1].method,'DELETE');
+  assert(calls[0][0].includes('server/history/job?uid=job-b'),'Exact uid deleted');
+  assert(!calls[0][0].includes('all=true'),'Never delete all history');
+  assert.deepEqual(el._historyData.recent.map(job=>job.jobId),['job-a'],'Only exact duplicate removed');
+  assert(refreshed,'History refreshed after delete');
+  context.window.confirm=savedConfirm;
+  console.log('v0.4.0-beta.12 delete exact history job verified.');
+})().catch(e=>{console.error(e);process.exit(1);});
