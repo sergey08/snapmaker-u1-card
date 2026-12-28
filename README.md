@@ -12,7 +12,7 @@ A Home Assistant dashboard card for the Snapmaker U1: monitor printing, four too
 
 [![Open in Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=sergey08&repository=snapmaker-u1-card&category=integration)
 
-## Beta: v0.4.0-beta.12 — delete a history job on the printer
+## Beta: v0.4.0-beta.13 — history delete closes cleanly on mobile
 
 This repository now also ships our own companion integration, `snapmaker_u1_sergey08`. It talks to Moonraker directly from Home Assistant: a plain-language wizard (Zeroconf or manual host/port, optional API key, skippable power/notifications/Spoolman extras) validates that the printer really is a Snapmaker U1 and creates the core entities itself — connection, state, file, progress, layers, elapsed/remaining/ETA, bed and four toolhead temperatures and targets, cavity, fans, speed/flow factors, filament used, totals, firmware, message, printing/paused, filament presence for spools 1–4, pause/resume/cancel, chamber light and speed/flow numbers. Its authenticated proxy (exact route allowlist, administrator-only writes) serves the controllable screen, build-plate map, History/print again and Timelapses with range streaming, so those blocks no longer need a hass_ingress panel. The card detects the integration automatically; a saved legacy Ingress `touch_screen_url` is migrated to the integration automatically (a non-Ingress explicit path still wins), several printers are never guessed (pin one with `integration_proxy_base:`), and without the integration everything keeps working with your entities and Ingress as before. It coexists with Moonraker, Lava and other Snapmaker integrations: its domain is `snapmaker_u1_sergey08`, and the default entry, device and card-picker names carry `(sergey08)` so they cannot be confused with Moonraker, Lava or Ironoxx entries. An untouched generic or beta.3–beta.10 default entry/device name migrates automatically to the historical **Snapmaker U1 Card** name; during beta testing it carries the `(sergey08)` suffix so it cannot be confused with Ironoxx, and the stable release drops that visible suffix. Custom names, the internal domain, entity IDs and unique IDs do not change.
 
@@ -20,7 +20,7 @@ The build-plate map is a **layer view**: spool chips 1–4 with their real filam
 
 <p align="center"><img src="assets/screenshots/en-history-delete.png" alt="History popup with Print again and Delete from history" width="520"></p>
 
-Beta.12 adds **Delete from history** to the Recent job popup, administrators only. It asks for confirmation naming the exact job, date and status, deletes that one job in Moonraker on the printer (never all history, never a local hide), reloads the list from Moonraker and verifies the job is gone. The G-code file is kept, so it stays under Files and can still be printed again. Duplicate filenames are handled by Moonraker job ID, so only the tapped entry is removed.
+Beta.13 fixes the mobile delete flow from beta.12: after Moonraker confirms the deletion, verification always reads a fresh history list (never a load started before the delete), the popup closes and the list refreshes without the deleted job; on narrow screens **Print again** and **Delete from history** stack full-width instead of overflowing. Beta.12 added **Delete from history** to the Recent job popup, administrators only. It asks for confirmation naming the exact job, date and status, deletes that one job in Moonraker on the printer (never all history, never a local hide), reloads the list from Moonraker and verifies the job is gone. The G-code file is kept, so it stays under Files and can still be printed again. Duplicate filenames are handled by Moonraker job ID, so only the tapped entry is removed.
 
 <p align="center"><img src="assets/screenshots/en-single-install.png" alt="One Marketplace install with queue, camera, maintenance, energy, notifications and Spoolman" width="520"></p>
 
@@ -28,7 +28,7 @@ Beta.10 makes this an **integration** Marketplace repository (`zip_release`): on
 
 <p align="center"><img src="assets/screenshots/en-console-layer-map-beta9.png" alt="Layer map with figure, supports, progress information and Moonraker console" width="520"></p>
 
-To try the beta: add/update this repository in the Marketplace as **Integration** with beta versions enabled, install v0.4.0-beta.12, restart Home Assistant and add **Snapmaker U1 Card (sergey08)**. The card is served by the integration; no separate dashboard plugin or manual zip is needed. See the [beta notes](docs/releases/v0.4.0-beta.12.md).
+To try the beta: add/update this repository in the Marketplace as **Integration** with beta versions enabled, install v0.4.0-beta.13, restart Home Assistant and add **Snapmaker U1 Card (sergey08)**. The card is served by the integration; no separate dashboard plugin or manual zip is needed. See the [beta notes](docs/releases/v0.4.0-beta.13.md).
 
 ## Latest release: v0.3.5
 
@@ -186,7 +186,7 @@ Tarjeta de Home Assistant para la Snapmaker U1: consulta la impresión, los cuat
 
 [![Abrir en Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=sergey08&repository=snapmaker-u1-card&category=integration)
 
-## Beta: v0.4.0-beta.12 — borrar un trabajo del historial en la impresora
+## Beta: v0.4.0-beta.13 — borrar del historial cierra bien en móvil
 
 Este repositorio incluye ahora también nuestra integración compañera, `snapmaker_u1_sergey08`. Habla con Moonraker directamente desde Home Assistant: un asistente en lenguaje llano (Zeroconf o host/puerto manual, clave API opcional, extras saltables de potencia/notificaciones/Spoolman) comprueba que la impresora es de verdad una Snapmaker U1 y crea sus entidades núcleo —conexión, estado, archivo, progreso, capas, transcurrido/restante/fin estimado, temperaturas y objetivos de cama y de los cuatro cabezales, cavidad, ventiladores, factores de velocidad/flujo, filamento usado, totales, firmware, mensaje, imprimiendo/en pausa, presencia de filamento en bobinas 1–4, pausar/reanudar/cancelar, luz de cavidad y números de velocidad/flujo—. Su proxy autenticado (lista exacta de rutas, escrituras solo para administradores) sirve la pantalla controlable, el mapa de placa, el Historial/imprimir de nuevo y los Timelapses con rangos, así que esos bloques ya no necesitan panel hass_ingress. La tarjeta detecta la integración sola; un `touch_screen_url` heredado de Ingress se migra solo a la integración (una ruta explícita que no sea Ingress sigue mandando), con varias impresoras nunca adivina (fija una con `integration_proxy_base:`) y sin la integración todo sigue como hasta ahora, con tus entidades e Ingress. Convive con Moonraker, Lava y otras integraciones Snapmaker: su dominio es `snapmaker_u1_sergey08` y los nombres por defecto de entrada, dispositivo y selector de tarjetas llevan `(sergey08)` para no confundirse con las entradas de Moonraker, Lava o Ironoxx. Un nombre por defecto sin tocar, genérico o de beta.3–beta.10, migra solo al nombre histórico **Snapmaker U1 Card**; durante las pruebas beta lleva el sufijo `(sergey08)` para no confundirlo con Ironoxx y la estable retira ese sufijo visible. Los nombres personalizados, el dominio interno, los entity_id y los unique_id no cambian.
 
@@ -194,7 +194,7 @@ El mapa de placa es una **vista de capas**: fichas de bobina 1–4 con sus color
 
 <p align="center"><img src="assets/screenshots/es-history-delete.png" alt="Popup de Historial con Imprimir de nuevo y Borrar del historial" width="520"></p>
 
-La beta.12 añade **Borrar del historial** al popup de un trabajo de Recientes, solo para administradores. Pide confirmación nombrando el trabajo exacto, su fecha y estado, borra ese único trabajo en Moonraker en la impresora (nunca todo el historial ni un ocultado local), recarga la lista desde Moonraker y comprueba que ya no está. El archivo G-code se conserva, así que sigue en Archivos y se puede imprimir de nuevo. Los nombres duplicados se distinguen por el ID de trabajo de Moonraker: solo se borra la entrada tocada.
+La beta.13 corrige el borrado en móvil de la beta.12: cuando Moonraker confirma el borrado, la comprobación lee siempre una lista nueva del historial (nunca una carga empezada antes de borrar), el popup se cierra y la lista se refresca sin el trabajo borrado; en pantallas estrechas **Imprimir de nuevo** y **Borrar del historial** se apilan a ancho completo en vez de desbordar. La beta.12 añadió **Borrar del historial** al popup de un trabajo de Recientes, solo para administradores. Pide confirmación nombrando el trabajo exacto, su fecha y estado, borra ese único trabajo en Moonraker en la impresora (nunca todo el historial ni un ocultado local), recarga la lista desde Moonraker y comprueba que ya no está. El archivo G-code se conserva, así que sigue en Archivos y se puede imprimir de nuevo. Los nombres duplicados se distinguen por el ID de trabajo de Moonraker: solo se borra la entrada tocada.
 
 <p align="center"><img src="assets/screenshots/es-single-install.png" alt="Una instalación Marketplace con cola, cámara, mantenimiento, energía, notificaciones y Spoolman" width="520"></p>
 
@@ -202,7 +202,7 @@ La beta.10 convierte el repositorio Marketplace en **integración** (`zip_releas
 
 <p align="center"><img src="assets/screenshots/es-console-layer-map-beta9.png" alt="Mapa de capas con figura, soportes, información de progreso y consola Moonraker" width="520"></p>
 
-Para probar la beta: añade o actualiza este repositorio en Marketplace como **Integración** con versiones beta activadas, instala v0.4.0-beta.12, reinicia Home Assistant y añade **Snapmaker U1 Card (sergey08)**. La integración sirve la tarjeta; no hace falta plugin de panel aparte ni zip manual. Ver [notas de la beta](docs/releases/v0.4.0-beta.12.md).
+Para probar la beta: añade o actualiza este repositorio en Marketplace como **Integración** con versiones beta activadas, instala v0.4.0-beta.13, reinicia Home Assistant y añade **Snapmaker U1 Card (sergey08)**. La integración sirve la tarjeta; no hace falta plugin de panel aparte ni zip manual. Ver [notas de la beta](docs/releases/v0.4.0-beta.13.md).
 
 ## Última versión: v0.3.5
 

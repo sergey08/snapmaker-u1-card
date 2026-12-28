@@ -4441,3 +4441,31 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   context.window.confirm=savedConfirm;
   console.log('v0.4.0-beta.12 delete exact history job verified.');
 })().catch(e=>{console.error(e);process.exit(1);});
+
+// v0.4.0-beta.13: delete verification must not reuse a stale
+// in-flight history load; mobile popup buttons stack.
+(async()=>{
+  assert(source.includes('.history-actions{flex-direction:column;align-items:stretch}'),'Mobile history actions stacked');
+  assert(source.includes('.history-reprint,.history-delete{width:100%'),'Mobile history buttons full width');
+  const Card=registered.get('snapmaker-u1-card');const el=new Card();
+  el.config={touch_screen_url:'/api/ingress/snapmaker_u1/screen/'};
+  el._hass={user:{is_admin:true},states:{}};
+  const job=el.normalizeHistoryJob({job_id:'0000C5',filename:'Montaje_PLA_30m34s.gcode',status:'cancelled',end_time:1700000000,metadata:{}});
+  el._historyData={recent:[job],files:[]};
+  let loads=0;
+  el.fetchIngressJson=async path=>{
+    loads++;
+    if(path.startsWith('server/history/list'))
+      return {jobs:loads===1?[{job_id:'0000C5',filename:job.filename,status:'cancelled',metadata:{}}]:[]};
+    return [];
+  };
+  const stale=el.loadHistoryData(true); // started before delete
+  const savedConfirm=context.window.confirm;context.window.confirm=()=>true;
+  el.ensureControlScreenSession=async()=>{};
+  el.fetchIngress=async()=>({ok:true,status:200,json:async()=>({result:{deleted_jobs:['0000C5']}})});
+  assert.equal(await el.deleteHistoryItem(job,'es'),true,'Delete verified against fresh list, popup can close');
+  await stale;
+  assert(!el._historyData.recent.some(j=>j.jobId==='0000C5'),'Deleted job gone after refresh');
+  context.window.confirm=savedConfirm;
+  console.log('v0.4.0-beta.13 stale-load delete verification and stacked mobile buttons verified.');
+})().catch(e=>{console.error(e);process.exit(1);});

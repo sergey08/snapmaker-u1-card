@@ -1735,7 +1735,14 @@ class SnapmakerU1Card extends HTMLElement {
       modified:Number(file?.modified)||null,metadataLoaded:false};
   }
   async loadHistoryData(force=false){
-    if(this._historyLoading)return this._historyLoading;
+    // Beta.13: a forced reload must never reuse a load that started
+    // before a delete (Iván deleted a job, Moonraker removed it, but
+    // verification saw the stale in-flight list and kept the popup).
+    if(this._historyLoading){
+      if(!force)return this._historyLoading;
+      try{await this._historyLoading;}catch(error){}
+      return this.loadHistoryData(true);
+    }
     if(this._historyData&&!force)return this._historyData;
     this._historyError="";
     this._historyLoading=(async()=>{
@@ -1929,9 +1936,13 @@ class SnapmakerU1Card extends HTMLElement {
       try{const data=await response.json();ack=data?.result?.deleted_jobs||data?.deleted_jobs||null;}catch(error){}
       if(Array.isArray(ack)&&!ack.map(String).includes(String(item.jobId)))
         throw new Error("history delete not acknowledged");
-      await this.loadHistoryData(true);
-      if(this._historyData?.recent?.some(job=>job.jobId===item.jobId))
-        throw new Error("history job still present after delete");
+      let gone=false;
+      for(let attempt=0;attempt<3&&!gone;attempt++){
+        if(attempt)await new Promise(resolve=>setTimeout(resolve,350));
+        await this.loadHistoryData(true);
+        gone=!this._historyData?.recent?.some(job=>job.jobId===item.jobId);
+      }
+      if(!gone)throw new Error("history job still present after delete");
       this._historySelected="";
       return true;
     }catch(error){
@@ -4240,7 +4251,7 @@ ${heads}
       .timelapse-detail{width:min(860px,100%)}.timelapse-video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;margin-top:12px}
       .timelapse-buffering{display:flex;align-items:center;gap:8px;margin:10px 0 0}.timelapse-buffering[hidden]{display:none}.timelapse-spinner{width:12px;height:12px;flex:none;border-radius:50%;border:2px solid #9cb2c255;border-top-color:#38bdf8;animation:timelapse-spin .8s linear infinite}@keyframes timelapse-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.timelapse-spinner{animation:none}}.timelapse-download{margin-top:12px;display:inline-flex;gap:7px;align-items:center;border:1px solid #334a5b;background:#122636;color:#d7e8f3;border-radius:999px;padding:8px 16px;cursor:pointer;font:inherit;font-weight:700}
       .timelapse-download:disabled{opacity:.55;cursor:default}
-      @media(max-width:650px){.history-detail-overlay{padding:10px}.history-detail{width:100%;max-height:88dvh;border-radius:16px;padding:16px}}
+      @media(max-width:650px){.history-detail-overlay{padding:10px}.history-detail{width:100%;max-width:100%;max-height:88dvh;border-radius:16px;padding:16px}.history-actions{flex-direction:column;align-items:stretch}.history-reprint,.history-delete{width:100%;justify-content:center;box-sizing:border-box;white-space:normal;text-align:center}}
       .history-detail-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.history-detail-head div{display:flex;flex-direction:column;min-width:0}
       .history-detail-head b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.history-detail-head small{color:#9cb2c2}
       .history-detail-head button{border:0;background:transparent;color:#d7e8f3;cursor:pointer;font-size:16px}
