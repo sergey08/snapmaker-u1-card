@@ -4319,7 +4319,7 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   assert(source.includes('opacity:.38'),'Pending path faint');
   assert(source.includes('stroke-dasharray:3.2 2.1'),'Supports dashed orange');
   assert(source.includes('plate-nozzle-halo'),'Small haloed nozzle');
-  assert(source.includes('failedAt:Date.now()'),'Failed layer fetch retries instead of sticking');
+  assert(source.includes('_plateLayerFailedAt'),'Failed layer fetch retries instead of sticking');
   console.log('v0.4.0-beta.6 polished layer view verified.');
 }
 
@@ -4654,4 +4654,17 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   assert(html.includes('data-console-log')&&html.includes('B:65.4'),'Console history rendered');
   assert(html.includes('data-console-input')&&html.includes('data-console-send'),'Console input rendered');
   console.log('v0.4.0-beta.19 console visible and E.04666 layer path verified.');
+}
+
+// v0.4.0-beta.20: layer path persisted between layers.
+{
+  const Card=registered.get('snapmaker-u1-card');const el=new Card();
+  const gcode=[';LAYER_CHANGE','G90','M83','G1 X100 Y100 F9000','G1 X160 Y100 E.5','G1 X160 Y160 E.5'].join('\n');
+  const data={filename:'charizard.gcode',layer:222,fileSize:32700000,filePosition:1000,state:'printing'};
+  el.plateLayerCacheStore({key:el.plateLayerKey({...data,layer:221}),text:gcode,startOffset:0,layerStart:0});
+  const seg=el.plateLayerPathSegments(data);
+  assert(seg&&seg.printed.length>=1,'Previous layer trace stays while next loads');
+  assert(!source.includes('failedAt:Date.now()'),'Failure does not blank cached trace');
+  assert(source.includes('_plateLayerCache'),'Per-file layer cache present');
+  console.log('v0.4.0-beta.20 persistent layer path verified.');
 }

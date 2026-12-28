@@ -2590,10 +2590,42 @@ class SnapmakerU1Card extends HTMLElement {
     return ["printing","paused","standby","complete","cancelled"].includes(state)
       ?snapmakerPlateText(state,lang):state;
   }
+  plateLayerCacheStore(entry){
+    if(!entry?.key||!entry.text)return entry;
+    if(!this._plateLayerCache)this._plateLayerCache=new Map();
+    this._plateLayerCache.delete(entry.key);
+    this._plateLayerCache.set(entry.key,entry);
+    // Keep the last few layers of this file: a new layer takes
+    // seconds to fetch, and the previous trace must stay on
+    // screen meanwhile instead of vanishing every layer.
+    while(this._plateLayerCache.size>4)
+      this._plateLayerCache.delete(this._plateLayerCache.keys().next().value);
+    this._plateLayerPath=entry;
+    return entry;
+  }
+  plateLayerCached(data){
+    const key=this.plateLayerKey(data);
+    const exact=this._plateLayerCache?.get(key)
+      ||(this._plateLayerPath?.key===key?this._plateLayerPath:null);
+    if(exact?.text)return exact;
+    // Same file, most recent layer we have: shown while the new
+    // layer downloads, then swapped without a blank frame.
+    const prefix=String(data?.filename||"")+"|";
+    let best=null;
+    for(const entry of (this._plateLayerCache?.values()||[]))
+      if(entry.text&&entry.key.startsWith(prefix))best=entry;
+    if(!best&&this._plateLayerPath?.text&&this._plateLayerPath.key.startsWith(prefix))
+      best=this._plateLayerPath;
+    return best;
+  }
   plateLayerPathSegments(data){
-    const cached=this._plateLayerPath;
-    if(!cached||cached.key!==this.plateLayerKey(data)||!cached.text)return null;
-    return snapmakerParseLayerPath(cached.text,cached.startOffset,data.filePosition,cached.layerStart);
+    const cached=this.plateLayerCached(data);
+    if(!cached?.text)return null;
+    const exact=cached.key===this.plateLayerKey(data);
+    // Previous layer: split at its own end (all printed) rather
+    // than at the new layer's file position.
+    const split=exact?data.filePosition:cached.startOffset+cached.text.length;
+    return snapmakerParseLayerPath(cached.text,cached.startOffset,split,cached.layerStart);
   }
   plateLayerKey(data){
     return data&&data.filename&&data.layer?[data.filename,data.layer,data.fileSize||""].join("|"):"";
@@ -2630,8 +2662,10 @@ class SnapmakerU1Card extends HTMLElement {
     if(!data.filePosition&&data.progress&&data.fileSize)
       data={...data,filePosition:Math.floor(data.progress*data.fileSize)};
     if(!key||!data.filePosition||!["printing","paused"].includes(data.state))return null;
-    if(this._plateLayerPath?.key===key&&this._plateLayerPath.text)return this._plateLayerPath;
-    if(this._plateLayerPath?.key===key&&Date.now()-(this._plateLayerPath.failedAt||0)<15000)return null;
+    const hit=this._plateLayerCache?.get(key)
+      ||(this._plateLayerPath?.key===key?this._plateLayerPath:null);
+    if(hit?.text)return hit;
+    if(Date.now()-((this._plateLayerFailedAt||{})[key]||0)<5000)return null;
     if(this._plateLayerLoadingKey===key)return null;
     this._plateLayerLoadingKey=key;
     try{
@@ -2661,8 +2695,7 @@ class SnapmakerU1Card extends HTMLElement {
           win+=tail;cursor=end+1;
           if(tail.length<chunk)break;
         }
-        this._plateLayerPath={key,text:win,startOffset:winStart,layerStart:winStart};
-        return this._plateLayerPath;
+        return this.plateLayerCacheStore({key,text:win,startOffset:winStart,layerStart:winStart});
       }
       const seedStart=Math.max(0,found-131072);
       let layerText=text.slice(seedStart),layerStart=startOffset+found;
@@ -2692,13 +2725,13 @@ class SnapmakerU1Card extends HTMLElement {
         let win=await this.fetchGcodeRange(data.filename,winStart,data.filePosition-1);
         let c2=data.filePosition;const end2=data.fileSize?data.fileSize-1:c2+2097152;
         while(c2<=end2&&win.length<4194304){const e2=Math.min(end2,c2+chunk-1);const t2=await this.fetchGcodeRange(data.filename,c2,e2);if(!t2)break;win+=t2;c2=e2+1;if(t2.length<chunk)break;}
-        this._plateLayerPath={key,text:win,startOffset:winStart,layerStart:winStart};
-        return this._plateLayerPath;
+        return this.plateLayerCacheStore({key,text:win,startOffset:winStart,layerStart:winStart});
       }
-      this._plateLayerPath={key,text:layerText,startOffset:layerTextStart,layerStart};
-      return this._plateLayerPath;
+      return this.plateLayerCacheStore({key,text:layerText,startOffset:layerTextStart,layerStart});
     }catch(error){
-      this._plateLayerPath={key,text:"",startOffset:0,layerStart:0,failedAt:Date.now()};
+      // Failure keeps the cached trace on screen; retry soon.
+      if(!this._plateLayerFailedAt)this._plateLayerFailedAt={};
+      this._plateLayerFailedAt[key]=Date.now();
       return null;
     }finally{this._plateLayerLoadingKey="";}
   }
