@@ -21,7 +21,7 @@ _spec.loader.exec_module(naming)
 
 class TestUniqueVisibleName(unittest.TestCase):
     def test_default_is_distinct_from_other_integrations(self) -> None:
-        self.assertEqual(naming.DEFAULT_NAME, "Snapmaker U1 (sergey08)")
+        self.assertEqual(naming.DEFAULT_NAME, "Snapmaker U1 Card (sergey08)")
         self.assertNotEqual(naming.DEFAULT_NAME, "Snapmaker U1")
         self.assertNotEqual(naming.DEFAULT_NAME, "SnapMaker U1")
         self.assertNotEqual(naming.DEFAULT_NAME, "Snapmaker U1 Card")
@@ -31,11 +31,18 @@ class TestUniqueVisibleName(unittest.TestCase):
             naming.migrated_default_name(
                 {"name": "Snapmaker U1"}, "Snapmaker U1"
             ),
-            "Snapmaker U1 (sergey08)",
+            "Snapmaker U1 Card (sergey08)",
+        )
+        self.assertEqual(
+            naming.migrated_default_name(
+                {"name": "Snapmaker U1 (sergey08)"},
+                "Snapmaker U1 (sergey08)",
+            ),
+            "Snapmaker U1 Card (sergey08)",
         )
         self.assertEqual(
             naming.migrated_default_name({}, ""),
-            "Snapmaker U1 (sergey08)",
+            "Snapmaker U1 Card (sergey08)",
         )
 
     def test_custom_names_are_never_overwritten(self) -> None:
