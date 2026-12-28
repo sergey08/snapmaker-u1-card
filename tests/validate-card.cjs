@@ -4380,3 +4380,28 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   assert(!source.includes('gcode too large'),'No whole-file size failure');
   console.log('v0.4.0-beta.8 console and plate info verified.');
 }
+
+// v0.4.0-beta.9: console actually bound on render; layer marker
+// search must not truncate at the current layer marker.
+{
+  assert(source.includes('this.bindPlateMap(lang);\n      this.bindConsole(lang);'),
+    'Console bound on every render (beta.8 never called it: empty log)');
+  assert(source.includes('data?.result?.gcode_store'),'Console accepts wrapped gcode_store');
+  assert(source.includes('_consoleHadFocus'),'Console input focus preserved across renders');
+  assert(source.includes('searchFrom=Math.max(1,data.filePosition-layerTextStart)'),
+    'Next-layer search starts beyond file position');
+  assert(!source.includes('marker.exec(layerText.slice(1))'),'No truncation at current marker');
+  console.log('v0.4.0-beta.9 console binding and layer truncation fix verified.');
+}
+(async()=>{
+  const Card=registered.get('snapmaker-u1-card');const el=new Card();
+  let g='G90\nM83\nG1 X10 Y10\n;LAYER_CHANGE\n;TYPE:Support\nG1 X20 Y10 E1\nG1 X20 Y20 E1\n;TYPE:Outer wall\nG1 X30 Y20 E1\n';
+  const fp=g.length; g+='G1 X30 Y30 E1\nG1 X10 Y30 E1\n;LAYER_CHANGE\nG1 X50 Y50 E1\n';
+  el.fetchGcodeRange=async(f,s,e)=>g.slice(s,e+1);
+  const data={filename:'Lampara Charizard V2_PLA_3h37m.gcode',layer:275,fileSize:g.length,filePosition:fp,state:'printing'};
+  await el.loadPlateLayerPath(data);
+  const seg=el.plateLayerPathSegments(data);
+  assert(seg&&seg.supportPrinted.length,'Charizard support printed parsed');
+  assert(seg.printed.length&&seg.pending.length,'Charizard printed+pending parsed, not truncated at marker');
+  console.log('v0.4.0-beta.9 Charizard layer path functional verified.');
+})().catch(e=>{console.error(e);process.exit(1);});

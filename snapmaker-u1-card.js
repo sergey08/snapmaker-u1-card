@@ -2475,10 +2475,26 @@ class SnapmakerU1Card extends HTMLElement {
         const tail=await this.fetchGcodeRange(data.filename,cursor,end);
         if(!tail)break;
         layerText+=tail;cursor=end+1;
-        marker.lastIndex=1;
-        const next=marker.exec(layerText.slice(1));
-        if(next){layerText=layerText.slice(0,next.index+1);break;}
+        // Search only beyond the current file position: the
+        // current layer marker is inside layerText (seeded before
+        // it) and matching it truncated the layer to the marker,
+        // which is why Charizard showed contour only.
+        const searchFrom=Math.max(1,data.filePosition-layerTextStart);
+        marker.lastIndex=0;
+        const next=marker.exec(layerText.slice(searchFrom));
+        if(next){layerText=layerText.slice(0,searchFrom+next.index+(next[1]?1:0));break;}
         if(tail.length<chunk)break;
+      }
+      if(!snapmakerParseLayerPath(layerText,layerTextStart,data.filePosition,layerStart)){
+        // Marker found but no extrusion parsed (E-state seed or
+        // slicer dialect): fall back to the bounded window around
+        // the file position instead of contour-only all layer.
+        const winStart=Math.max(0,data.filePosition-2097152);
+        let win=await this.fetchGcodeRange(data.filename,winStart,data.filePosition-1);
+        let c2=data.filePosition;const end2=data.fileSize?data.fileSize-1:c2+2097152;
+        while(c2<=end2&&win.length<4194304){const e2=Math.min(end2,c2+chunk-1);const t2=await this.fetchGcodeRange(data.filename,c2,e2);if(!t2)break;win+=t2;c2=e2+1;if(t2.length<chunk)break;}
+        this._plateLayerPath={key,text:win,startOffset:winStart,layerStart:winStart};
+        return this._plateLayerPath;
       }
       this._plateLayerPath={key,text:layerText,startOffset:layerTextStart,layerStart};
       return this._plateLayerPath;
@@ -2806,12 +2822,12 @@ class SnapmakerU1Card extends HTMLElement {
     if(this._consoleLoading)return this._consoleLoading;
     this._consoleLoading=(async()=>{
       const data=await this.fetchIngressJson("server/gcode_store?count=120");
-      this._consoleData=Array.isArray(data?.gcode_store)?data.gcode_store:[];
+      this._consoleData=Array.isArray(data?.gcode_store)?data.gcode_store:Array.isArray(data?.result?.gcode_store)?data.result.gcode_store:Array.isArray(data)?data:[];
       this._consoleError="";
       if(!this._consoleCommands){
         try{
           const help=await this.fetchIngressJson("printer/gcode/help");
-          const names=Object.keys(help||{}).filter(name=>/^[A-Z0-9_]+$/i.test(name));
+          const names=Object.keys(help?.result||help||{}).filter(name=>/^[A-Z0-9_]+$/i.test(name));
           if(names.length)this._consoleCommands=names.sort();
         }catch(error){}
       }
@@ -2891,6 +2907,10 @@ class SnapmakerU1Card extends HTMLElement {
       this._consoleClearedAt=entries.reduce((max,e)=>Math.max(max,Number(e.time)||0),Date.now()/1000);
       refresh();
     });
+    const log=root.querySelector("[data-console-log]");
+    if(log&&this._consoleScrollTop!==null&&this._consoleScrollTop!==undefined)
+      log.scrollTop=this._consoleNearBottom?log.scrollHeight:this._consoleScrollTop;
+    if(input&&this._consoleHadFocus){input.focus();const pos=this._consoleSelection??input.value.length;try{input.setSelectionRange(pos,pos);}catch(error){}}
   }
   bindPlateDetail(lang,name){
     const root=this.shadowRoot;if(!root?.querySelector)return;
@@ -4131,6 +4151,12 @@ ${heads}
     const plateMapHtml=this.plateMapHtml(lang,{printing,paused,offline,powerState,active,headColors,plannedTools});
     const consoleHtml=this.consoleHtml(lang);
     const inventoryHtml=showInventory&&inventory.length?`<div class="inventory"><div class="inventory-count"><span>${inventory.length} bobinas</span></div><div class="inventory-grid">${inventory.map(item=>`<div class="inventory-item"><span class="inventory-reel" style="--filament:${item.color}"></span><div class="inventory-info"><b>${this.esc(item.name)}</b><small>${this.esc(item.vendor)}</small><strong>${Math.round(item.grams)} g</strong></div></div>`).join("")}</div></div>`:"";
+    const _consoleActive=this.shadowRoot.activeElement;
+    this._consoleHadFocus=Boolean(_consoleActive?.matches?.("[data-console-input]"));
+    this._consoleSelection=_consoleActive?.selectionStart??null;
+    const _consoleLog=this.shadowRoot.querySelector("[data-console-log]");
+    this._consoleScrollTop=_consoleLog?_consoleLog.scrollTop:null;
+    this._consoleNearBottom=_consoleLog?(_consoleLog.scrollHeight-_consoleLog.scrollTop-_consoleLog.clientHeight<60):true;
     this.shadowRoot.innerHTML=`<style>
       :host{display:block;color:#edf5ff;font-family:system-ui,sans-serif}
       ha-card{background:linear-gradient(145deg,#152536,#09111b);color:inherit;border:1px solid #31485c;border-radius:20px;padding:20px;overflow:hidden}
@@ -4572,12 +4598,13 @@ ${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"
       }
       cardSurface.replaceChildren(...blockElements);
       // The editing preview is for layout only, never for printer actions.
-      if(editorPreview)cardSurface.querySelectorAll(".power-toggle,.printer-action,.spool-option-button,.led-toggle,.led-brightness,.bed-check-button,[data-control-arm],[data-history-reprint],[data-plate-cancel]").forEach(control=>{control.disabled=true;});
+      if(editorPreview)cardSurface.querySelectorAll(".power-toggle,.printer-action,.spool-option-button,.led-toggle,.led-brightness,.bed-check-button,[data-control-arm],[data-history-reprint],[data-plate-cancel],[data-console-send],[data-console-clear],[data-console-input]").forEach(control=>{control.disabled=true;});
       this._touchScreenOpen=Boolean(cardSurface.querySelector("[data-control-stage]")&&!editorPreview);
       this.bindControlScreen(lang);
       this.bindHistory(lang);
       this.bindTimelapses(lang);
       this.bindPlateMap(lang);
+      this.bindConsole(lang);
       cardSurface.querySelectorAll("[data-screen-source]").forEach(button=>{
         button.addEventListener("click",()=>{this._screenSource=button.dataset.screenSource;this._touchScreenOpen=false;this.stopControlScreenPolling();this.disarmControlScreen();this.render();});
       });
