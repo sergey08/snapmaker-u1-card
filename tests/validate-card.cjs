@@ -3443,7 +3443,7 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   el._plateMapData = el.normalizePlateMap(raw);
   const html = el.plateMapHtml('es',{printing:true});
   assert(html.includes('data-plate-map'),'Plate map panel renders');
-  assert(html.includes('viewBox="0 0 271 335"'),'Plate uses real axis limits');
+  assert(html.includes('class="plate-map-bed" x="0" y="0" width="271" height="335"'),'Plate uses real axis limits');
   assert(html.includes('class="plate-object current"'),'Current object highlighted');
   assert(html.includes('class="plate-object excluded"'),'Excluded object marked');
   assert(html.includes('<polygon'),'Polygon objects drawn as polygons');
@@ -4266,4 +4266,45 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   assert(source.includes('.plate-gantry,.plate-nozzle{transition:transform .65s linear}'),
     'Nozzle glides like the toolhead');
   console.log('v0.4.0-beta.4 layer view verified.');
+}
+
+// v0.4.0-beta.5: full layer figure. Supports classified by
+// ;TYPE:, zoom to the figure, thicker non-scaling strokes.
+{
+  const Card = registered.get('snapmaker-u1-card');
+  const el = new Card();
+  el.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/'};
+  const lines=[';LAYER_CHANGE','G90','M83','G1 X70 Y90 F3000',
+    ';TYPE:Outer wall','G1 X90 Y90 E1','G1 X90 Y110 E1','G1 X70 Y110 E1','G1 X70 Y90 E1',
+    ';TYPE:Internal infill','G1 X72 Y92 E.2','G1 X88 Y108 E1','G1 X88 Y92 E.2','G1 X72 Y108 E1',
+    ';TYPE:Support material','G1 X64 Y84 E.2','G1 X64 Y116 E1','G1 X96 Y116 E.2','G1 X96 Y84 E1',
+    ';TYPE:Outer wall','G1 X75 Y95 E.5'];
+  const gcode=lines.join('\n');
+  const splitAt=gcode.indexOf(';TYPE:Support');
+  const parsed=vm.runInContext(
+    'snapmakerParseLayerPath('+JSON.stringify(gcode)+',0,'+splitAt+')',context);
+  assert(parsed.printed.length>=2,'Walls and infill printed');
+  assert(parsed.supportPending.length>=1,'Supports classified pending');
+  assert(parsed.bounds&&parsed.bounds[0]<=64&&parsed.bounds[2]>=96,'Layer bounds cover supports');
+  const raw={status:{
+    exclude_object:{objects:[{name:'PART_A',center:[80,100],
+      polygon:[[62,82],[98,82],[98,118],[62,118]]}],
+      excluded_objects:[],current_object:'PART_A'},
+    toolhead:{axis_minimum:[0,0],axis_maximum:[271,335],
+      position:[80,100,39.25],extruder:'extruder2'},
+    print_stats:{state:'printing',filename:'job.gcode',
+      info:{current_layer:196,total_layer:350}},
+    virtual_sdcard:{file_position:splitAt,file_size:gcode.length,progress:.56}}};
+  el._plateMapData=el.normalizePlateMap(raw);
+  el._plateLayerPath={key:el.plateLayerKey(el._plateMapData),text:gcode,startOffset:0,layerStart:0};
+  const ctx={printing:true,active:2,headColors:['#fff','#fff','#c0272d','#fff']};
+  const html=el.plateMapHtml('es',ctx);
+  assert(html.includes('plate-layer-support-pending'),'Support path drawn');
+  assert(html.includes('plate-object has-layer-path current'),'Amber fill removed when real paths exist');
+  assert(html.includes('>soportes<'),'Supports legend ES');
+  const vb=html.match(/viewBox="([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)"/);
+  assert(vb&&Number(vb[3])<120&&Number(vb[4])<120,'View zoomed to figure, not whole plate');
+  assert(source.includes('vector-effect:non-scaling-stroke'),'Strokes stay readable at any zoom');
+  assert(source.includes('maxScan=8388608'),'Layer scan widened for dense layers');
+  console.log('v0.4.0-beta.5 full layer figure with supports verified.');
 }

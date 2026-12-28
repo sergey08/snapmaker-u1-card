@@ -174,6 +174,7 @@ const SNAPMAKER_PLATE_I18N={
  layer:{es:"Capa",en:"Layer",fr:"Couche",de:"Schicht",it:"Strato",pt:"Camada",nl:"Laag"},
  layerView:{es:"Vista de capas",en:"Layer view",fr:"Vue des couches",de:"Schichtansicht",it:"Vista strati",pt:"Vista de camadas",nl:"Laagweergave"},
  printed:{es:"impreso",en:"printed",fr:"imprimé",de:"gedruckt",it:"stampato",pt:"impresso",nl:"geprint"},
+ supports:{es:"soportes",en:"supports",fr:"supports",de:"Stützen",it:"supporti",pt:"suportes",nl:"supports"},
  pending:{es:"pendiente",en:"pending",fr:"en attente",de:"ausstehend",it:"in attesa",pt:"pendente",nl:"resterend"},
  filamentToToolhead:{es:"Filamento {spool} → Cabezal {spool}",en:"Filament {spool} → Toolhead {spool}",fr:"Filament {spool} → Tête {spool}",de:"Filament {spool} → Druckkopf {spool}",it:"Filamento {spool} → Testina {spool}",pt:"Filamento {spool} → Cabeça {spool}",nl:"Filament {spool} → Printkop {spool}"},
  contourOnly:{es:"Contorno del objeto; el trazo de la capa no está disponible para este archivo.",en:"Object contour; the layer path is not available for this file.",fr:"Contour de l’objet ; le tracé de la couche n’est pas disponible pour ce fichier.",de:"Objektkontur; der Schichtpfad ist für diese Datei nicht verfügbar.",it:"Contorno dell’oggetto; il percorso dello strato non è disponibile per questo file.",pt:"Contorno do objeto; o traço da camada não está disponível para este ficheiro.",nl:"Objectcontour; het laagpad is niet beschikbaar voor dit bestand."},
@@ -200,19 +201,27 @@ const SNAPMAKER_PLATE_I18N={
  cancelErrorIntegration:{es:"No se pudo cancelar el objeto. Revisa la impresora y la conexión con Moonraker.",en:"The object could not be cancelled. Check the printer and the Moonraker connection.",fr:"Impossible d’annuler l’objet. Vérifie l’imprimante et la connexion à Moonraker.",de:"Objekt konnte nicht abgebrochen werden. Prüfe Drucker und Moonraker-Verbindung.",it:"Impossibile annullare l’oggetto. Controlla stampante e connessione a Moonraker.",pt:"Não foi possível cancelar o objeto. Verifica a impressora e a ligação ao Moonraker.",nl:"Object kon niet worden geannuleerd. Controleer printer en Moonraker-verbinding."}
 };
 function snapmakerPlateText(key,lang){const e=SNAPMAKER_PLATE_I18N[key]||{};return e[lang]||e.en||e.es||key;}
-// v0.4.0-beta.4 layer view: parse the real extrusion moves of
-// the current layer from a bounded G-code range and split them
-// at virtual_sdcard.file_position into printed / pending. No
-// path is invented: without a layer marker or extrusion moves
+// v0.4.0-beta.5 layer view: parse every real extrusion move of
+// the current layer (perimeters, infill and supports, classified
+// by the slicer's ;TYPE:/;FEATURE: comments) from a bounded
+// G-code range and split them at virtual_sdcard.file_position
+// into printed / pending. Moves before layerStartOffset only seed
+// the XY/E state. No path is invented: without extrusion moves
 // the caller falls back to the object contour alone.
-function snapmakerParseLayerPath(text,startOffset,filePosition){
+function snapmakerParseLayerPath(text,startOffset,filePosition,layerStartOffset){
   if(!text||!Number.isFinite(filePosition))return null;
-  const printed=[],pending=[];
-  let x=null,y=null,e=null,absolute=true,eAbsolute=true,segment=null,segmentPrinted=null;
-  const flush=()=>{if(segment&&segment.length>1)(segmentPrinted?printed:pending).push(segment);segment=null;};
+  const lists={printed:[],pending:[],supportPrinted:[],supportPending:[]};
+  let bounds=null;
+  let x=null,y=null,e=null,absolute=true,eAbsolute=true,support=false;
+  let segment=null,segmentKey=null;
+  const flush=()=>{if(segment&&segment.length>1)lists[segmentKey].push(segment);segment=null;segmentKey=null;};
+  const grow=(px,py)=>{bounds=bounds?[Math.min(bounds[0],px),Math.min(bounds[1],py),Math.max(bounds[2],px),Math.max(bounds[3],py)]:[px,py,px,py];};
   let offset=0;
   for(const rawLine of String(text).split("\n")){
     const lineOffset=startOffset+offset;offset+=rawLine.length+1;
+    const comment=(rawLine.split(";").slice(1).join(";")||"").trim();
+    const feature=comment.match(/^(?:TYPE|FEATURE)\s*:\s*(.+)$/i);
+    if(feature){support=/support/i.test(feature[1]);flush();continue;}
     const line=rawLine.split(";")[0].trim().toUpperCase();
     if(!line)continue;
     const code=(line.match(/^[GM]\d+/)||[])[0];
@@ -228,24 +237,35 @@ function snapmakerParseLayerPath(text,startOffset,filePosition){
     const ty=ny===null?y:(absolute?ny:(y??0)+ny);
     let de=0;
     if(ne!==null){de=eAbsolute?(e===null?0:ne-e):ne;e=eAbsolute?ne:(e??0)+ne;}
-    const isPrinted=lineOffset<=filePosition;
-    if(de>0&&x!==null&&y!==null&&tx!==null&&ty!==null&&(tx!==x||ty!==y)){
-      if(!segment||segmentPrinted!==isPrinted){flush();segment=[[x,y]];segmentPrinted=isPrinted;}
-      segment.push([tx,ty]);
-      if(segment.length>600){flush();segment=[[tx,ty]];segmentPrinted=isPrinted;}
+    const inLayer=layerStartOffset===undefined||lineOffset>=layerStartOffset;
+    if(inLayer&&de>0&&x!==null&&y!==null&&tx!==null&&ty!==null&&(tx!==x||ty!==y)){
+      const key=(support?"support":"")+(lineOffset<=filePosition?"Printed":"Pending");
+      const listKey=support?key:(lineOffset<=filePosition?"printed":"pending");
+      if(!segment||segmentKey!==listKey){flush();segment=[[x,y]];segmentKey=listKey;grow(x,y);}
+      segment.push([tx,ty]);grow(tx,ty);
+      if(segment.length>2000){flush();segment=[[tx,ty]];segmentKey=listKey;}
     }else flush();
     if(tx!==null)x=tx;
     if(ty!==null)y=ty;
   }
   flush();
-  if(!printed.length&&!pending.length)return null;
-  const decimate=list=>{
-    let total=list.reduce((n,seg)=>n+seg.length,0);
-    if(total<=5000)return list;
-    const step=Math.ceil(total/5000);
-    return list.map(seg=>seg.filter((_,i)=>i%step===0||i===seg.length-1)).filter(seg=>seg.length>1);
-  };
-  return {printed:decimate(printed),pending:decimate(pending)};
+  const total=Object.values(lists).reduce((n,list)=>n+list.length,0);
+  if(!total)return null;
+  // Keep the figure readable: drop only points closer than
+  // 0.12 mm to the previous kept point instead of stepping
+  // through the list, which used to erase infill and supports.
+  const thin=list=>list.map(seg=>{
+    const out=[seg[0]];
+    for(let i=1;i<seg.length-1;i++){
+      const [lx,ly]=out[out.length-1],[px,py]=seg[i];
+      if((px-lx)**2+(py-ly)**2>=0.0144)out.push(seg[i]);
+    }
+    out.push(seg[seg.length-1]);
+    return out;
+  }).filter(seg=>seg.length>1);
+  return {printed:thin(lists.printed),pending:thin(lists.pending),
+    supportPrinted:thin(lists.supportPrinted),supportPending:thin(lists.supportPending),
+    bounds};
 }
 const SNAPMAKER_TIMELAPSE_I18N={
  toggle:{es:"Mostrar timelapses",en:"Show timelapses",fr:"Afficher les timelapses",de:"Zeitraffer anzeigen",it:"Mostra timelapse",pt:"Mostrar timelapses",nl:"Timelapses tonen"},
@@ -2343,7 +2363,7 @@ class SnapmakerU1Card extends HTMLElement {
   plateLayerPathSegments(data){
     const cached=this._plateLayerPath;
     if(!cached||cached.key!==this.plateLayerKey(data)||!cached.text)return null;
-    return snapmakerParseLayerPath(cached.text,cached.startOffset,data.filePosition);
+    return snapmakerParseLayerPath(cached.text,cached.startOffset,data.filePosition,cached.layerStart);
   }
   plateLayerKey(data){
     return data&&data.filename&&data.layer?[data.filename,data.layer,data.fileSize||""].join("|"):"";
@@ -2369,7 +2389,7 @@ class SnapmakerU1Card extends HTMLElement {
     this._plateLayerLoadingKey=key;
     try{
       const marker=/(^|\n);(?:LAYER_CHANGE|LAYER:|layer \d+\/|LAYER \d+\b)/g;
-      const chunk=524288,maxScan=3145728;
+      const chunk=1048576,maxScan=8388608;
       let start=Math.max(0,data.filePosition-chunk),text="",startOffset=start,found=-1;
       while(true){
         text=await this.fetchGcodeRange(data.filename,start,data.filePosition-1);
@@ -2380,7 +2400,9 @@ class SnapmakerU1Card extends HTMLElement {
         start=Math.max(0,start-chunk);
       }
       if(found<0)throw new Error("layer marker not found");
-      let layerText=text.slice(found),layerStart=startOffset+found;
+      const seedStart=Math.max(0,found-131072);
+      let layerText=text.slice(seedStart),layerStart=startOffset+found;
+      const layerTextStart=startOffset+seedStart;
       let cursor=data.filePosition;
       const fileEnd=data.fileSize?data.fileSize-1:cursor+maxScan;
       while(cursor<=fileEnd&&layerText.length<maxScan){
@@ -2393,10 +2415,10 @@ class SnapmakerU1Card extends HTMLElement {
         if(next){layerText=layerText.slice(0,next.index+1);break;}
         if(tail.length<chunk)break;
       }
-      this._plateLayerPath={key,text:layerText,startOffset:layerStart};
+      this._plateLayerPath={key,text:layerText,startOffset:layerTextStart,layerStart};
       return this._plateLayerPath;
     }catch(error){
-      this._plateLayerPath={key,text:"",startOffset:0};
+      this._plateLayerPath={key,text:"",startOffset:0,layerStart:0};
       return null;
     }finally{this._plateLayerLoadingKey="";}
   }
@@ -2420,16 +2442,40 @@ class SnapmakerU1Card extends HTMLElement {
     const width=Math.max(1,maxX-minX),height=Math.max(1,maxY-minY);
     const X=x=>Math.min(maxX,Math.max(minX,x));
     const Y=y=>maxY-Math.min(maxY,Math.max(minY,y))+minY;
+    const segments=this.plateLayerPathSegments(data);
+    // Zoom to the figure (layer bounds + objects + nozzle) so
+    // perimeters, infill and supports fill the view instead of
+    // shrinking to a thumbnail on the whole 271x335 plate.
+    let view=[minX,minY,maxX,maxY];
+    const pts=[];
+    if(segments?.bounds)pts.push([segments.bounds[0],segments.bounds[1]],[segments.bounds[2],segments.bounds[3]]);
+    for(const item of data.objects){
+      if(item.polygon.length>=3)pts.push(...item.polygon);
+      else if(item.center)pts.push(item.center);
+    }
+    if(data.nozzle)pts.push(data.nozzle);
+    if(pts.length){
+      let [x1,y1,x2,y2]=[Math.min(...pts.map(q=>q[0])),Math.min(...pts.map(q=>q[1])),
+        Math.max(...pts.map(q=>q[0])),Math.max(...pts.map(q=>q[1]))];
+      const pad=14;
+      x1-=pad;y1-=pad;x2+=pad;y2+=pad;
+      if(x2-x1<90){const c=(x1+x2)/2;x1=c-45;x2=c+45;}
+      if(y2-y1<90){const c=(y1+y2)/2;y1=c-45;y2=c+45;}
+      view=[Math.max(minX,x1),Math.max(minY,y1),Math.min(maxX,x2),Math.min(maxY,y2)];
+    }
+    const [viewX1,viewY1,viewX2,viewY2]=view;
+    const viewW=Math.max(1,viewX2-viewX1),viewH=Math.max(1,viewY2-viewY1);
+    const gridStep=viewW<170?10:25;
     let grid="";
-    for(let x=Math.ceil(minX/25)*25;x<maxX;x+=25)
-      grid+=`<line x1="${x}" y1="${minY}" x2="${x}" y2="${maxY}"/>`;
-    for(let y=Math.ceil(minY/25)*25;y<maxY;y+=25)
-      grid+=`<line x1="${minX}" y1="${y}" x2="${maxX}" y2="${y}"/>`;
+    for(let x=Math.ceil(viewX1/gridStep)*gridStep;x<viewX2;x+=gridStep)
+      grid+=`<line x1="${x}" y1="${Y(viewY2)}" x2="${x}" y2="${Y(viewY1)}"/>`;
+    for(let y=Math.ceil(viewY1/gridStep)*gridStep;y<viewY2;y+=gridStep)
+      grid+=`<line x1="${viewX1}" y1="${Y(y)}" x2="${viewX2}" y2="${Y(y)}"/>`;
     const shapes=data.objects.map((item,index)=>{
       const current=item.name===data.current;
       const excluded=data.excluded.has(item.name);
       const label=item.name.replace(/_/g," ");
-      const cls="plate-object"+(current?" current":"")+(excluded?" excluded":"")+(this._plateSelected===item.name?" selected":"");
+      const cls="plate-object"+(segments?" has-layer-path":"")+(current?" current":"")+(excluded?" excluded":"")+(this._plateSelected===item.name?" selected":"");
       const title=`<title>${this.esc(label)}${excluded?" · "+this.esc(snapmakerPlateText("excluded",lang)):""}</title>`;
       const attrs=`data-plate-object="${index}" role="button" tabindex="0" aria-label="${this.esc(label)}"`;
       const style=current?` style="stroke:${activeColor}"`:"";
@@ -2440,10 +2486,11 @@ class SnapmakerU1Card extends HTMLElement {
       const [cx,cy]=item.center;
       return `<g class="${cls}" ${attrs}><rect x="${(X(cx)-9).toFixed(1)}" y="${(Y(cy)-9).toFixed(1)}" width="18" height="18" rx="4"${style}>${title}</rect><circle cx="${X(cx).toFixed(1)}" cy="${Y(cy).toFixed(1)}" r="2.6"/></g>`;
     }).join("");
-    const segments=this.plateLayerPathSegments(data);
     const pathD=list=>(list||[]).map(seg=>seg.map(([x,y],i)=>(i?"L":"M")+X(x).toFixed(1)+" "+Y(y).toFixed(1)).join("")).join("");
-    const layerPaths=segments?`<path class="plate-layer-pending" d="${pathD(segments.pending)}"/><path class="plate-layer-printed" style="stroke:${activeColor}" d="${pathD(segments.printed)}"/>`:"";
-    const nozzle=data.nozzle?`<g class="plate-gantry" data-plate-gantry transform="translate(0 ${Y(data.nozzle[1]).toFixed(1)})"><rect x="${minX}" y="-3" width="${width}" height="6" rx="3"/></g><g class="plate-nozzle" data-plate-nozzle transform="translate(${X(data.nozzle[0]).toFixed(1)} ${Y(data.nozzle[1]).toFixed(1)})"><circle r="6"/><circle class="plate-nozzle-dot" r="2.2"/><line x1="-10" y1="0" x2="10" y2="0"/><line x1="0" y1="-10" x2="0" y2="10"/><title>${this.esc(snapmakerPlateText("nozzle",lang))}</title></g>`:"";
+    const hasSupports=Boolean(segments&&(segments.supportPrinted.length||segments.supportPending.length));
+    const layerPaths=segments?`<path class="plate-layer-support-pending" d="${pathD(segments.supportPending)}"/><path class="plate-layer-support-printed" d="${pathD(segments.supportPrinted)}"/><path class="plate-layer-pending" d="${pathD(segments.pending)}"/><path class="plate-layer-printed" style="stroke:${activeColor}" d="${pathD(segments.printed)}"/>`:"";
+    const nozzleR=Math.max(2.4,Math.min(6,viewW*0.022));
+    const nozzle=data.nozzle?`<g class="plate-gantry" data-plate-gantry transform="translate(0 ${Y(data.nozzle[1]).toFixed(1)})"><rect x="${viewX1}" y="${(-nozzleR*0.55).toFixed(1)}" width="${viewW}" height="${(nozzleR*1.1).toFixed(1)}" rx="${(nozzleR*0.55).toFixed(1)}"/></g><g class="plate-nozzle" data-plate-nozzle transform="translate(${X(data.nozzle[0]).toFixed(1)} ${Y(data.nozzle[1]).toFixed(1)})"><circle r="${nozzleR.toFixed(1)}"/><circle class="plate-nozzle-dot" r="${(nozzleR*0.36).toFixed(1)}"/><line x1="${(-nozzleR*1.7).toFixed(1)}" y1="0" x2="${(nozzleR*1.7).toFixed(1)}" y2="0"/><line x1="0" y1="${(-nozzleR*1.7).toFixed(1)}" x2="0" y2="${(nozzleR*1.7).toFixed(1)}"/><title>${this.esc(snapmakerPlateText("nozzle",lang))}</title></g>`:"";
     const layerFacts=[
       data.layer&&data.totalLayers?snapmakerPlateText("layer",lang)+" "+data.layer+" / "+data.totalLayers:"",
       data.z!==null?"Z "+data.z.toFixed(2)+" mm":""
@@ -2456,14 +2503,14 @@ class SnapmakerU1Card extends HTMLElement {
     const chips=[0,1,2,3].map(i=>`<span class="plate-spool-chip${i===active?" active":""}" data-plate-spool="${i}"><b>${i+1}</b><i style="background:${colors[i]}"></i></span>`).join("");
     return `<div class="plate-layer-head"><span class="plate-layer-title"><ha-icon icon="mdi:layers-outline"></ha-icon>${this.esc(snapmakerPlateText("layerView",lang))}</span><span data-plate-layer-facts>${this.esc(layerFacts)}</span></div>
       <div class="plate-spool-chips">${chips}</div>
-      <svg class="plate-map-svg" viewBox="${minX} ${minY} ${width} ${height}" role="img" aria-label="${this.esc(snapmakerPlateText("layerView",lang))}">
+      <svg class="plate-map-svg" viewBox="${viewX1.toFixed(1)} ${Y(viewY2).toFixed(1)} ${viewW.toFixed(1)} ${viewH.toFixed(1)}" role="img" aria-label="${this.esc(snapmakerPlateText("layerView",lang))}">
         <rect class="plate-map-bed" x="${minX}" y="${minY}" width="${width}" height="${height}" rx="8"/>
         <g class="plate-map-grid">${grid}</g>${shapes}${layerPaths}${nozzle}
       </svg>
       <div class="plate-map-head"><span data-plate-facts>${this.esc(facts)}</span>${currentName?`<b>${this.esc(currentName)}</b>`:""}</div>
       <div class="plate-map-legend">
         ${active!==null?`<span><i class="plate-key filament" style="background:${activeColor}"></i>${this.esc(snapmakerPlateText("filamentToToolhead",lang).replaceAll("{spool}",String(active+1)))}</span>`:""}
-        ${segments?`<span><i class="plate-key printed" style="background:${activeColor}"></i>${this.esc(snapmakerPlateText("printed",lang))}</span><span><i class="plate-key pending"></i>${this.esc(snapmakerPlateText("pending",lang))}</span>`:""}
+        ${segments?`<span><i class="plate-key printed" style="background:${activeColor}"></i>${this.esc(snapmakerPlateText("printed",lang))}</span><span><i class="plate-key pending"></i>${this.esc(snapmakerPlateText("pending",lang))}</span>${hasSupports?`<span><i class="plate-key supports"></i>${this.esc(snapmakerPlateText("supports",lang))}</span>`:""}`:""}
         <span><i class="plate-key excluded"></i>${this.esc(snapmakerPlateText("excluded",lang))}</span>
         <span class="plate-map-front">${this.esc(snapmakerPlateText("front",lang))} ↓</span>
       </div>
@@ -3929,6 +3976,8 @@ ${heads}
       .plate-cancel-object{display:inline-flex;gap:8px;align-items:center;border:0;border-radius:999px;padding:9px 14px;background:#e5484d;color:#fff;font:inherit;font-weight:700;cursor:pointer;margin-top:10px}
       .plate-cancel-object:disabled{opacity:.45;cursor:not-allowed}
       .plate-object.current{fill:#ffb02088;stroke:#ffb020;stroke-width:2.4}
+      .plate-object.has-layer-path{fill:transparent}
+      .plate-object.current.has-layer-path{fill:#ffb02014}
       .plate-object.excluded{fill:#80808033;stroke:#9aa7b1;stroke-dasharray:5 4}
       g.plate-object rect{fill:#00a6d655;stroke:#65c9ff;stroke-width:1.6}
       g.plate-object.current rect{fill:#ffb02088;stroke:#ffb020;stroke-width:2.4}
@@ -3948,8 +3997,11 @@ ${heads}
       .plate-gantry,.plate-nozzle{transition:transform .65s linear}
       @media(prefers-reduced-motion:reduce){.plate-gantry,.plate-nozzle{transition:none}}
       .plate-nozzle-dot{fill:#65c9ff;stroke:none}
-      .plate-layer-printed{fill:none;stroke-width:1.5;stroke-linecap:round;opacity:.95}
-      .plate-layer-pending{fill:none;stroke:#8fa6b8;stroke-width:1.1;stroke-linecap:round;opacity:.55}
+      .plate-layer-printed{fill:none;stroke-width:2.4;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;opacity:.98}
+      .plate-layer-pending{fill:none;stroke:#a9c2d4;stroke-width:1.7;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+      .plate-layer-support-printed{fill:none;stroke:#e8a33d;stroke-width:1.7;vector-effect:non-scaling-stroke;stroke-linecap:round;opacity:.9}
+      .plate-layer-support-pending{fill:none;stroke:#e8a33d;stroke-width:1.4;vector-effect:non-scaling-stroke;stroke-linecap:round;opacity:.45}
+      .plate-key.supports{background:#e8a33d}
       .plate-key.filament,.plate-key.printed{border-color:#ffffff44}
       .plate-key.pending{border-color:#8fa6b8;background:#8fa6b866}
       .plate-map-legend span{display:inline-flex;align-items:center;gap:5px}.plate-map-front{margin-left:auto}
