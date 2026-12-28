@@ -3954,7 +3954,9 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   assert.equal(enabled({integration_proxy_base:'not-a-path'}, hassWith([])), false,
     'Invalid pinned base does not enable');
 
-  // URL priority: explicit touch > integration > detected Ingress.
+  // URL priority: integration migrates a saved legacy Ingress
+  // touch_screen_url; a non-Ingress explicit path still wins;
+  // then detected Ingress.
   const ingressPanels = {snapmaker_u1:{url_path:'snapmaker_u1',
     title:'Snapmaker U1',component_name:'ingress'}};
   const makeEl = (config,hass) => {
@@ -3975,11 +3977,36 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   assert.equal(el.timelapsesEnabled(), true, 'Timelapses enabled via integration');
   assert.equal(el.plateMapEnabled(), true, 'Plate map enabled via integration');
 
-  el = makeEl({touch_screen_url:'/api/ingress/snapmaker_u1/screen/'},
+  // Ivan's stored dashboard: explicit legacy Ingress path plus the
+  // new integration. Beta.1 kept Ingress and mobile showed panel
+  // errors after the panel was removed; beta.2 migrates at runtime.
+  for (const legacy of ['/api/ingress/snapmaker_u1/screen/',
+      '/api/hassio_ingress/token/screen/']) {
+    el = makeEl({touch_screen_url:legacy},
+      {...hassWith([baseA]), panels:ingressPanels});
+    assert.equal(el.touchScreenUrl(), baseA + 'screen/',
+      'Integration migrates legacy Ingress touch_screen_url: ' + legacy);
+    assert.equal(el.integrationProxyInUse(), true);
+    assert.equal(el.historyBaseUrl(), baseA);
+    assert.equal(el.controlScreenSnapshotUrl(), baseA + 'screen/snapshot');
+    el._historyError = 'x'; el._timelapseError = 'x';
+    el._plateMapError = 'x'; el._controlError = 'x';
+    for (const html of [el.historyListHtml('es'), el.timelapseListHtml('es'),
+        el.plateMapBodyHtml('es'), el.touchScreenHtml('es','on','')]) {
+      assert(html.includes('conexión con Moonraker'),
+        'Migrated route error must name Moonraker, not Ingress');
+      assert(!html.includes('panel Ingress'),
+        'Migrated route error must not blame the removed Ingress panel');
+    }
+  }
+  el = makeEl({touch_screen_url:'/custom/printer/screen/'},
     {...hassWith([baseA]), panels:ingressPanels});
-  assert.equal(el.touchScreenUrl(), '/api/ingress/snapmaker_u1/screen/',
-    'Explicit touch_screen_url beats integration');
+  assert.equal(el.touchScreenUrl(), '/custom/printer/screen/',
+    'Non-Ingress explicit touch_screen_url still wins');
   assert.equal(el.integrationProxyInUse(), false);
+  el = makeEl({touch_screen_url:baseB + 'screen/'}, hassWith([baseA]));
+  assert.equal(el.touchScreenUrl(), baseB + 'screen/',
+    'Explicit integration proxy path still wins');
 
   el = makeEl({integration_proxy_base:baseB}, hassWith([baseA,baseB]));
   assert.equal(el.touchScreenUrl(), baseB + 'screen/',
@@ -4146,7 +4173,7 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
       };
       const el4 = makeEl(
         {touch_screen_url:'/api/ingress/snapmaker_u1/screen/'},
-        {user:{is_admin:true}, states:{...hassWith([baseA]).states},
+        {user:{is_admin:true}, states:{}, // no integration: legacy Ingress route
          panels:{snapmaker_u1:{url_path:'snapmaker_u1',
            config:{token:{value:'panel-token-test='}}}},
          callWS: async () => { wsCalls++; return {session:'s'}; },

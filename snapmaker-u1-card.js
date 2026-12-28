@@ -734,6 +734,9 @@ function snapmakerEffectiveIntegrationProxyBase(config,hass){
 function snapmakerIsIntegrationProxyUrl(url){
   return typeof url==="string"&&url.startsWith("/api/snapmaker_u1_sergey08/");
 }
+function snapmakerIsLegacyIngressTouchUrl(url){
+  return typeof url==="string"&&/^\/api\/(?:ingress|hassio_ingress)\//.test(url);
+}
 function snapmakerControllableScreenEnabled(config,hass){
   const c=config||{};
   if(c.show_controllable_screen===false||c.show_ingress_touch_screen===false)return false;
@@ -1052,14 +1055,19 @@ class SnapmakerU1Card extends HTMLElement {
   integrationProxyBase(){
     return snapmakerEffectiveIntegrationProxyBase(this.config,this._hass);
   }
-  // Priority: explicit touch_screen_url, then the companion
-  // integration proxy, then the detected Ingress panel. The
+  // Priority: the companion integration proxy migrates a saved
+  // legacy Ingress touch_screen_url automatically (beta.1 kept the
+  // explicit path, so dashboards configured before the integration
+  // existed stayed on the removed panel). A non-Ingress explicit
+  // path still wins; then the detected Ingress panel. The
   // integration base + "screen/" keeps historyBaseUrl() (which
   // strips /screen/) and controlScreenBaseUrl() route-identical.
   touchScreenUrl(){
     const configured=this.configuredTouchScreenUrl();
-    if(configured)return configured;
     const proxy=this.integrationProxyBase();
+    if(proxy&&(!configured||snapmakerIsLegacyIngressTouchUrl(configured)))
+      return proxy+"screen/";
+    if(configured)return configured;
     if(proxy)return proxy+"screen/";
     return this.detectedTouchScreenUrl();
   }
@@ -4990,14 +4998,14 @@ class SnapmakerU1CardEditor extends HTMLElement {
       const integrationBase=snapmakerEffectiveIntegrationProxyBase(this._config,this._hass);
       const validTouch=/^\/[A-Za-z0-9._~!$&'()*+,;=:@%/-]*$/.test(configuredTouch)
         &&!configuredTouch.startsWith("//")?configuredTouch:"";
-      const integrationInUse=!validTouch&&Boolean(integrationBase);
+      const integrationInUse=Boolean(integrationBase)&&(!validTouch||snapmakerIsLegacyIngressTouchUrl(validTouch));
       const help=document.createElement("p");
       help.textContent=snapmakerScreenText(integrationInUse?"helpIntegration":ingressEnabled?"help":"parkedHelp",camLang);
       screenEditor.appendChild(help);
       const ingressCandidates=snapmakerIngressTouchCandidates(this._hass);
       const guiCandidates=snapmakerGuiCameraCandidates(this._hass);
       const detectedTouch=ingressCandidates.length===1?ingressCandidates[0].url:"";
-      const effectiveTouch=validTouch||(integrationBase?integrationBase+"screen/":"")||detectedTouch;
+      const effectiveTouch=integrationInUse?integrationBase+"screen/":validTouch||detectedTouch;
       const status=document.createElement("p");
       status.dataset.screenDetectedOptions="";
       const cameraState=this._config.gui_camera&&this._hass?.states?.[this._config.gui_camera]?this._config.gui_camera:(guiCandidates[0]?.entity||"");
@@ -5016,7 +5024,7 @@ class SnapmakerU1CardEditor extends HTMLElement {
       };
       const screenParked=this._config.show_controllable_screen===false
         ||this._config.show_ingress_touch_screen===false;
-      if(!screenParked&&!validTouch&&integrationBases.length>1
+      if(!screenParked&&integrationBases.length>1
         &&!snapmakerConfiguredIntegrationProxyBase(this._config)){
         for(const base of integrationBases){
           chip(base,()=>{
@@ -5027,7 +5035,7 @@ class SnapmakerU1CardEditor extends HTMLElement {
           });
         }
       }
-      for(const candidate of ingressEnabled?ingressCandidates:[]){
+      for(const candidate of ingressEnabled&&!integrationInUse?ingressCandidates:[]){
         if(candidate.url===configuredTouch)continue;
         chip(candidate.title+" · "+candidate.url,()=>{
           const config={...this._config,touch_screen_url:candidate.url,printer_screen_source:"control",show_controllable_screen:true};

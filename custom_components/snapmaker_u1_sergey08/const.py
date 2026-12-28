@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "snapmaker_u1_sergey08"
-VERSION = "0.4.0-beta.1"
+VERSION = "0.4.0-beta.2"
 
 CONF_API_KEY = "api_key"
 CONF_CONFIRM_NON_U1 = "confirm_non_u1"
