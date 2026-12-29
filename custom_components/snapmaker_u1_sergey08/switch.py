@@ -91,6 +91,7 @@ class SnapmakerU1TimelapseDefault(SnapmakerU1Entity, SwitchEntity):
             ),
             "moonraker_timelapse_enabled": self._data.get("timelapse_enabled"),
             "timelapse_active": self._data.get("timelapse_active"),
+            "timelapse_conflict": bool(self._data.get("timelapse_conflict")),
         }
 
     async def async_turn_on(self, **kwargs: Any) -> None:

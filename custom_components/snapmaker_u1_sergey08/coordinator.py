@@ -18,7 +18,7 @@ from homeassistant.helpers.update_coordinator import (
 from .api import MoonrakerClient, MoonrakerError
 from .const import CONF_MAINTENANCE_BASELINE, CONF_MAINTENANCE_HOURS, CONF_NOTIFICATIONS, CONF_NOTIFY_SERVICE, CONF_SPOOLMAN, CONF_TIMELAPSE_DEFAULT, DOMAIN, QUERY_OBJECTS
 from .layer_view import layer_payload, parse_gcode_layers
-from .parsing import notification_event, parse_auxiliary, parse_status, timelapse_needs_apply, timelapse_preference_command
+from .parsing import notification_event, parse_auxiliary, parse_status, timelapse_needs_apply, timelapse_preference_command, timelapse_start_action
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -56,6 +56,7 @@ class SnapmakerU1Coordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._timelapse_last_attempt = 0.0
         self._timelapse_settings_stub = False
         self._timelapse_unknown_attempted = False
+        self._timelapse_job_attempted: str | None = None
         self._layer_cache: dict[str, dict[str, Any]] = {}
         self._layer_locks: dict[str, asyncio.Lock] = {}
 
@@ -208,8 +209,7 @@ class SnapmakerU1Coordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._timelapse_last_attempt = 0.0
         self._timelapse_settings_stub = False
         self._timelapse_unknown_attempted = False
-        self._layer_cache: dict[str, dict[str, Any]] = {}
-        self._layer_locks: dict[str, asyncio.Lock] = {}
+        self._timelapse_job_attempted = None
         options = {**self.entry.options, CONF_TIMELAPSE_DEFAULT: self.timelapse_default}
         # Updating options normally reloads the entry through the update
         # listener; that is intentional here so the choice survives HA
@@ -218,20 +218,102 @@ class SnapmakerU1Coordinator(DataUpdateCoordinator[dict[str, Any]]):
         if self.data:
             await self._async_apply_timelapse_default(self.data)
 
+    async def _async_timelapse_readback(self, data: dict[str, Any]) -> None:
+        """Refresh preference/active from the printer after a command."""
+        try:
+            status = await self.client.async_objects_query(
+                ["print_task_config", "timelapse"]
+            )
+        except MoonrakerError:
+            return
+        preference = (status.get("print_task_config") or {}).get(
+            "time_lapse_camera"
+        )
+        active = (status.get("timelapse") or {}).get("is_active")
+        if isinstance(preference, bool):
+            data["timelapse_preference"] = preference
+        if isinstance(active, bool):
+            data["timelapse_active"] = active
+
+    async def _async_timelapse_job_rescue(
+        self, data: dict[str, Any], action: str
+    ) -> None:
+        """Counter the slicer overwriting the preference at launch.
+
+        Runs once per job, only during preparation (layer 0). Plain
+        command first; paxx12 ``FORCE=1`` only if the read-back still
+        differs. When recording is wanted and still not active after
+        the preference sticks, ``TIMELAPSE_START`` is sent once: the
+        slicer's own start already failed with "not enabled" because
+        Orca launched the job with ``TIME_LAPSE_CAMERA=0``. No loop:
+        a failed rescue is remembered for this job and the idle
+        re-apply after the job is the fallback.
+        """
+        job = str(data.get("current_file") or "")
+        if not job or self._timelapse_job_attempted == job:
+            return
+        self._timelapse_job_attempted = job
+        data["timelapse_job_rescue"] = action
+        for force in (False, True):
+            if data.get("timelapse_preference") is self.timelapse_default:
+                break
+            try:
+                await self.client.async_gcode(
+                    timelapse_preference_command(self.timelapse_default, force)
+                )
+            except MoonrakerError as err:
+                _LOGGER.debug(
+                    "Timelapse job preference update failed (force=%s): %s",
+                    force, err,
+                )
+            await self._async_timelapse_readback(data)
+        if (
+            action == "apply_and_start"
+            and data.get("timelapse_preference") is True
+            and data.get("timelapse_active") is not True
+        ):
+            try:
+                await self.client.async_gcode("TIMELAPSE_START")
+            except MoonrakerError as err:
+                _LOGGER.debug("Timelapse start after rescue failed: %s", err)
+            await self._async_timelapse_readback(data)
+        if data.get("timelapse_preference") is not self.timelapse_default:
+            _LOGGER.warning(
+                "Timelapse preference conflict: slicer launched %s with "
+                "TIME_LAPSE_CAMERA=%s and the printer rejected the "
+                "stored default during preparation; not retrying this job",
+                job, data.get("timelapse_preference"),
+            )
+            data["timelapse_conflict"] = True
+
     async def _async_apply_timelapse_default(self, data: dict[str, Any]) -> None:
         """Apply the stored default and verify it by reading it back.
 
-        The U1 preference is ``print_task_config.time_lapse_camera`` and
-        only changes while idle through ``SET_PRINT_PREFERENCES``. The
-        paxx12 Moonraker timelapse component is a stub: its settings
-        endpoint answers ``enabled: false`` without settings support, so
-        a POST that does not change the read-back is remembered as a
-        stub instead of being retried forever. A slicer job still needs
-        ``TIMELAPSE_START``/``TIMELAPSE_TAKE_FRAME`` in its G-code.
+        The U1 preference is ``print_task_config.time_lapse_camera``,
+        set through ``SET_PRINT_PREFERENCES`` while idle. Snapmaker
+        Orca overwrites it with its own launch options, so a one-shot
+        rescue during preparation (layer 0) re-applies the stored
+        choice; a job already printing layer 1+ is never touched.
+        The paxx12 Moonraker timelapse settings endpoint is a stub
+        answering ``enabled: false``; a POST that does not change the
+        read-back is remembered instead of retried forever. A slicer
+        job still needs ``TIMELAPSE_TAKE_FRAME`` in its G-code.
         """
         state = str(data.get("state") or "").lower()
-        if state in ("printing", "paused"):
+        if state == "printing":
+            action = timelapse_start_action(
+                self.timelapse_default,
+                data.get("timelapse_preference"),
+                data.get("timelapse_active"),
+                state,
+                data.get("current_layer"),
+            )
+            if action:
+                await self._async_timelapse_job_rescue(data, action)
             return
+        if state == "paused":
+            return
+        self._timelapse_job_attempted = None
         preference_mismatch = timelapse_needs_apply(
             self.timelapse_default, data.get("timelapse_preference")
         )

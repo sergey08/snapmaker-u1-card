@@ -357,3 +357,31 @@ class TestTimelapsePreferenceBeta21(unittest.TestCase):
         })
         self.assertFalse(data["timelapse_preference"])
         self.assertFalse(data["timelapse_active"])
+
+
+class TestTimelapseJobRescueBeta23(unittest.TestCase):
+    def test_slicer_overwrite_rescued_only_in_preparation(self) -> None:
+        # Real case 29-12-2026: idle preference true, Orca launched
+        # with TIME_LAPSE_CAMERA=0, layer 3 printing, not recording.
+        self.assertIsNone(parsing.timelapse_start_action(
+            True, False, False, "printing", 3))
+        # Same job caught in preparation (layer 0): rescue once.
+        self.assertEqual(parsing.timelapse_start_action(
+            True, False, False, "printing", 0), "apply_and_start")
+        # Already recording: never touch it.
+        self.assertIsNone(parsing.timelapse_start_action(
+            True, True, True, "printing", 0))
+        # Default off but slicer turned it on: apply only, no start.
+        self.assertEqual(parsing.timelapse_start_action(
+            False, True, False, "printing", 0), "apply")
+        self.assertIsNone(parsing.timelapse_start_action(
+            False, False, False, "printing", 0))
+        # Paused/idle never rescue; idle path handles those.
+        self.assertIsNone(parsing.timelapse_start_action(
+            True, False, False, "paused", 0))
+        self.assertIsNone(parsing.timelapse_start_action(
+            True, False, False, "standby", 0))
+        self.assertEqual(
+            parsing.timelapse_preference_command(True, force=True),
+            "SET_PRINT_PREFERENCES TIME_LAPSE_CAMERA=1 FORCE=1",
+        )

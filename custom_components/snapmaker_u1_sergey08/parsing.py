@@ -429,16 +429,57 @@ def notification_event(previous, current):
     return None
 
 
-def timelapse_preference_command(enabled: bool) -> str:
+def timelapse_preference_command(enabled: bool, force: bool = False) -> str:
     """Snapmaker U1 print-preference command (firmware 2.1.2).
 
     ``SET_TIME_LAPSE_CAMERA ENABLE=…`` is not a command on the U1; the
     preference lives in ``print_task_config.time_lapse_camera`` and is
     set through ``SET_PRINT_PREFERENCES`` while the printer is idle.
+    paxx12 firmware also accepts ``FORCE=1`` to skip the printing-state
+    guard; stock firmware may reject the unknown parameter, so callers
+    try the plain command first and only fall back to FORCE.
     """
-    return f"SET_PRINT_PREFERENCES TIME_LAPSE_CAMERA={1 if enabled else 0}"
+    command = f"SET_PRINT_PREFERENCES TIME_LAPSE_CAMERA={1 if enabled else 0}"
+    return command + " FORCE=1" if force else command
 
 
 def timelapse_needs_apply(desired: bool, actual: bool | None) -> bool:
     """True when the printer preference is known to differ from desired."""
     return isinstance(actual, bool) and actual is not bool(desired)
+
+
+def timelapse_start_action(
+    desired: bool,
+    preference: bool | None,
+    active: bool | None,
+    state: str | None,
+    layer: Any,
+) -> str | None:
+    """One-shot rescue when the slicer overwrites the idle preference.
+
+    Snapmaker Orca sends its own print options at launch
+    (``SET_PRINT_PREFERENCES ... TIME_LAPSE_CAMERA=0`` plus
+    ``SDCARD_PRINT_FILE_WITH_PARAMETERS TIME_LAPSE_CAMERA=0``), so a
+    preference applied while idle is lost before ``TIMELAPSE_START``
+    runs and Moonraker answers that timelapse cannot start because it
+    is not enabled. The only safe counter-move is during preparation
+    (printing, layer 0, nothing extruded yet): re-apply the chosen
+    preference once and, when recording is wanted but not active,
+    start the timelapse once. Once layer 1 is printing the job is
+    left alone; the next job gets the rescue instead.
+    """
+    if str(state or "").lower() != "printing":
+        return None
+    try:
+        layer_number = int(layer)
+    except (TypeError, ValueError):
+        return None
+    if layer_number != 0:
+        return None
+    if desired:
+        if active is True:
+            return None
+        return "apply_and_start"
+    if preference is True and active is not True:
+        return "apply"
+    return None

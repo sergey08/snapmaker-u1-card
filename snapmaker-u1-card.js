@@ -2658,8 +2658,8 @@ class SnapmakerU1Card extends HTMLElement {
   }
   plateViewMode(){
     if(this._plateViewMode==="bed"||this._plateViewMode==="piece")return this._plateViewMode;
-    try{this._plateViewMode=localStorage.getItem("snapmaker-u1-layer-view-mode")==="bed"?"bed":"piece";}
-    catch(error){this._plateViewMode="piece";}
+    try{this._plateViewMode=localStorage.getItem("snapmaker-u1-layer-view-mode")==="piece"?"piece":"bed";}
+    catch(error){this._plateViewMode="bed";}
     return this._plateViewMode;
   }
   plateLayerViewPayload(data){
@@ -2939,7 +2939,6 @@ class SnapmakerU1Card extends HTMLElement {
       this.plateMapStateText(data.state,lang),
       data.objects.length>1?data.objects.length+" "+snapmakerPlateText("objects",lang):""
     ].filter(Boolean).join(" · ");
-    const currentName=data.current?this.plateObjectLabel(data.current):"";
     const chips=[0,1,2,3].map(i=>`<span class="plate-spool-chip${i===active?" active":""}" data-plate-spool="${i}"><b>${i+1}</b><i style="background:${colors[i]}"></i></span>`).join("");
     const tools=[...new Set(layerData?.tools||groups.map(group=>group.tool))].sort((a,b)=>a-b);
     const toolLegend=tools.map(tool=>{
@@ -2974,7 +2973,7 @@ class SnapmakerU1Card extends HTMLElement {
         <g class="plate-map-grid">${grid}</g>${shapes}${layerPaths}${nozzle}
       </svg>
       ${controls}
-      <div class="plate-map-head"><span data-plate-facts>${this.esc(facts)}</span>${currentName?`<b>${this.esc(currentName)}</b>`:""}</div>
+      <div class="plate-map-head"><span data-plate-facts>${this.esc(facts)}</span></div>
       <div class="plate-map-legend">
         ${toolLegend}
         ${layerData?`<span><i class="plate-key printed" style="background:${activeColor}"></i>${this.esc(snapmakerPlateText("printed",lang))}</span><span><i class="plate-key pending"></i>${this.esc(snapmakerPlateText("pending",lang))}</span>${hasSupports?`<span><i class="plate-key supports"></i>${this.esc(snapmakerPlateText("supports",lang))}</span>`:""}`:""}

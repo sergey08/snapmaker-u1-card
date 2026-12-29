@@ -4298,6 +4298,7 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   el._plateMapData=el.normalizePlateMap(raw);
   el._plateLayerPath={key:el.plateLayerKey(el._plateMapData),text:gcode,startOffset:0,layerStart:0};
   const ctx={printing:true,active:2,headColors:['#fff','#fff','#c0272d','#fff']};
+  el._plateViewMode='piece'; // beta.23: whole plate is the default
   const html=el.plateMapHtml('es',ctx);
   assert(html.includes('plate-layer-path pending support'),'Support path drawn');
   assert(html.includes('plate-object has-layer-path current'),'Amber fill removed when real paths exist');
@@ -4718,4 +4719,54 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   const scrub=el.plateMapHtml('es',ctx);
   assert(scrub.includes('data-plate-live')&&scrub.includes('Capa 2 / 10'),'Scrub + Live');
   console.log('v0.4.0-beta.22 backend layer view verified.');
+}
+
+// v0.4.0-beta.23: whole plate by default, no current-object name in
+// the status line. Real capture: layer 2/10 looked zoomed in and the
+// slicer object name (MAGNIFICENT ...) sat under the plate.
+{
+  const Card=registered.get('snapmaker-u1-card');const el=new Card();
+  el.config={touch_screen_url:'/api/snapmaker_u1_sergey08/entry/screen/'};
+  el._hass={user:{is_admin:true},states:{}};
+  el._plateMapData=el.normalizePlateMap({status:{
+    exclude_object:{objects:[
+      {name:'MAGNIFICENT_LAHDI-SNICKET_1_ID_0',center:[180,150],
+        polygon:[[120,90],[240,90],[240,210],[120,210]]},
+      {name:'TOWER_ID_1',center:[35,285],
+        polygon:[[15,265],[55,265],[55,305],[15,305]]}],
+      excluded_objects:[],current_object:'MAGNIFICENT_LAHDI-SNICKET_1_ID_0'},
+    toolhead:{axis_minimum:[0,0],axis_maximum:[271,335],position:[130,150,0.45],extruder:'extruder3'},
+    print_stats:{state:'printing',filename:'ball.gcode',info:{current_layer:2,total_layer:10}},
+    virtual_sdcard:{file_position:200000,file_size:1408017,progress:.14},
+    print_task_config:{extruder_map_table:[3,2,2,2],
+      filament_color_rgba:['#FFFFFFFF','#FFFFFFFF','#E72F1DFF','#000000FF']}}});
+  el._plateLayerView={filename:'ball.gcode',layer:2,total_layers:10,first_layer:1,z:0.45,
+    start_offset:190565,end_offset:380000,view_bounds:[2,92,178,267],tools:[3],
+    file_colors:['#000000','#FFFFFF','#000000','#E72F1D'],
+    segments:[[3,0,200000,'MAGNIFICENT_LAHDI-SNICKET_1_ID_0',
+      [130,100,230,100,230,200,130,200,130,100]]]};
+  const ctx={printing:true,active:3,headColors:['#ffffff','#ffffff','#ffffff','#ffffff']};
+  const html=el.plateMapHtml('es',ctx);
+  assert.equal(el.plateViewMode(),'bed','Bed framing is the default');
+  assert(html.includes('viewBox="0.0 0.0 271.0 335.0"'),
+    'Whole 271x335 plate visible by default, no crop');
+  assert(html.includes('data-plate-view-mode="bed" class="active"'),
+    'Bed button active by default');
+  assert(html.includes('data-plate-view-mode="piece" class=""'),
+    'Part framing still available');
+  const head=html.match(/<div class="plate-map-head">([\s\S]*?)<\/div>/)[1];
+  assert(head.includes('Imprimiendo'),'Status kept under the plate');
+  assert(!head.includes('MAGNIFICENT'),'Current object name removed from status line');
+  assert(html.includes('impreso')&&html.includes('pendiente')&&html.includes('Frente'),
+    'Legend and front marker kept');
+  // Cancel-object access unchanged: tapping still names the object.
+  const detail=el.plateObjectDetailHtml('TOWER_ID_1','es');
+  assert(detail.includes('TOWER')&&detail.includes('data-plate-cancel'),
+    'Cancel object popup still accessible');
+  // Explicit Part choice still zooms.
+  el._plateViewMode='piece';
+  const piece=el.plateMapHtml('es',ctx);
+  assert(!piece.includes('viewBox="0.0 0.0 271.0 335.0"'),'Part framing still zooms');
+  assert(piece.includes('data-plate-view-mode="piece" class="active"'),'Part button active when chosen');
+  console.log('v0.4.0-beta.23 whole-plate default, no object name verified.');
 }
