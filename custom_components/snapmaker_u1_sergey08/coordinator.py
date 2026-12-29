@@ -16,7 +16,7 @@ from homeassistant.helpers.update_coordinator import (
 
 from .api import MoonrakerClient, MoonrakerError
 from .const import CONF_MAINTENANCE_BASELINE, CONF_MAINTENANCE_HOURS, CONF_NOTIFICATIONS, CONF_NOTIFY_SERVICE, CONF_SPOOLMAN, CONF_TIMELAPSE_DEFAULT, DOMAIN, QUERY_OBJECTS
-from .parsing import notification_event, parse_auxiliary, parse_status
+from .parsing import notification_event, parse_auxiliary, parse_status, timelapse_needs_apply, timelapse_preference_command
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -51,7 +51,9 @@ class SnapmakerU1Coordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._aux: dict[str, Any] = {}
         self._last_state: str | None = None
         self.timelapse_default = bool(entry.options.get(CONF_TIMELAPSE_DEFAULT, True))
-        self._timelapse_applied: bool | None = None
+        self._timelapse_last_attempt = 0.0
+        self._timelapse_settings_stub = False
+        self._timelapse_unknown_attempted = False
 
     @property
     def available_objects(self) -> list[str]:
@@ -157,7 +159,9 @@ class SnapmakerU1Coordinator(DataUpdateCoordinator[dict[str, Any]]):
     async def async_set_timelapse_default(self, enabled: bool) -> None:
         """Persist the clear default in entry options and apply it now if idle."""
         self.timelapse_default = bool(enabled)
-        self._timelapse_applied = None
+        self._timelapse_last_attempt = 0.0
+        self._timelapse_settings_stub = False
+        self._timelapse_unknown_attempted = False
         options = {**self.entry.options, CONF_TIMELAPSE_DEFAULT: self.timelapse_default}
         # Updating options normally reloads the entry through the update
         # listener; that is intentional here so the choice survives HA
@@ -167,31 +171,54 @@ class SnapmakerU1Coordinator(DataUpdateCoordinator[dict[str, Any]]):
             await self._async_apply_timelapse_default(self.data)
 
     async def _async_apply_timelapse_default(self, data: dict[str, Any]) -> None:
-        """Apply the stored default without disturbing a running print.
+        """Apply the stored default and verify it by reading it back.
 
-        Full moonraker-timelapse exposes persistent settings. The U1
-        firmware ships a stub without settings support, so also set the
-        Snapmaker print preference while idle. A slicer's start G-code
-        can still override that preference for one job; the card says so.
+        The U1 preference is ``print_task_config.time_lapse_camera`` and
+        only changes while idle through ``SET_PRINT_PREFERENCES``. The
+        paxx12 Moonraker timelapse component is a stub: its settings
+        endpoint answers ``enabled: false`` without settings support, so
+        a POST that does not change the read-back is remembered as a
+        stub instead of being retried forever. A slicer job still needs
+        ``TIMELAPSE_START``/``TIMELAPSE_TAKE_FRAME`` in its G-code.
         """
-        if self._timelapse_applied == self.timelapse_default:
-            return
         state = str(data.get("state") or "").lower()
         if state in ("printing", "paused"):
             return
-        applied = False
-        if data.get("timelapse_settings_supported"):
+        preference_mismatch = timelapse_needs_apply(
+            self.timelapse_default, data.get("timelapse_preference")
+        )
+        # Unknown preference (generic Klipper): apply once per attempt
+        # window so the choice still reaches the printer.
+        preference_unknown = data.get("timelapse_preference") is None and not self._timelapse_unknown_attempted
+        settings_mismatch = (
+            not self._timelapse_settings_stub
+            and data.get("timelapse_settings_supported")
+            and data.get("timelapse_enabled") is not self.timelapse_default
+        )
+        if not (preference_mismatch or preference_unknown or settings_mismatch):
+            return
+        now = time.monotonic()
+        if now - self._timelapse_last_attempt < 60:
+            return
+        self._timelapse_last_attempt = now
+        if settings_mismatch:
             try:
                 await self.client.async_set_timelapse_enabled(self.timelapse_default)
-                applied = True
+                readback = await self.client.async_timelapse_settings()
+                enabled = readback.get("enabled") if isinstance(readback, dict) else None
+                data["timelapse_enabled"] = enabled if isinstance(enabled, bool) else None
+                if enabled is not self.timelapse_default:
+                    # Stub endpoint (paxx12): do not spam it; the U1
+                    # print preference below is the real switch.
+                    self._timelapse_settings_stub = True
+                    data["timelapse_settings_supported"] = False
             except MoonrakerError as err:
                 _LOGGER.debug("Timelapse settings update failed: %s", err)
-        try:
-            await self.client.async_gcode(
-                f"SET_TIME_LAPSE_CAMERA ENABLE={1 if self.timelapse_default else 0}"
-            )
-            applied = True
-        except MoonrakerError as err:
-            _LOGGER.debug("Timelapse print preference update failed: %s", err)
-        if applied:
-            self._timelapse_applied = self.timelapse_default
+        if preference_mismatch or preference_unknown:
+            self._timelapse_unknown_attempted = True
+            try:
+                await self.client.async_gcode(
+                    timelapse_preference_command(self.timelapse_default)
+                )
+            except MoonrakerError as err:
+                _LOGGER.debug("Timelapse print preference update failed: %s", err)

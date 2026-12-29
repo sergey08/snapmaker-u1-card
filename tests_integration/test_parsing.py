@@ -333,3 +333,27 @@ class TestTimelapseValidation(unittest.TestCase):
         stub = parsing.parse_auxiliary(timelapse_settings=None)
         self.assertFalse(stub["timelapse_settings_supported"])
         self.assertIsNone(stub["timelapse_enabled"])
+
+
+class TestTimelapsePreferenceBeta21(unittest.TestCase):
+    def test_real_u1_command_and_readback(self) -> None:
+        # Firmware 2.1.2-paxx12-25 has no SET_TIME_LAPSE_CAMERA command;
+        # print_task_config.time_lapse_camera is set via preferences.
+        self.assertEqual(
+            parsing.timelapse_preference_command(True),
+            "SET_PRINT_PREFERENCES TIME_LAPSE_CAMERA=1",
+        )
+        self.assertEqual(
+            parsing.timelapse_preference_command(False),
+            "SET_PRINT_PREFERENCES TIME_LAPSE_CAMERA=0",
+        )
+        self.assertTrue(parsing.timelapse_needs_apply(True, False))
+        self.assertFalse(parsing.timelapse_needs_apply(True, True))
+        self.assertFalse(parsing.timelapse_needs_apply(True, None))
+        data = parsing.parse_status({
+            "print_stats": {"state": "standby", "info": {}},
+            "print_task_config": {"filament_exist": [True] * 4, "time_lapse_camera": False},
+            "timelapse": {"is_active": False},
+        })
+        self.assertFalse(data["timelapse_preference"])
+        self.assertFalse(data["timelapse_active"])

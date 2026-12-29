@@ -86,6 +86,11 @@ class SnapmakerU1TimelapseDefault(SnapmakerU1Entity, SwitchEntity):
             "moonraker_settings_supported": self._data.get(
                 "timelapse_settings_supported"
             ),
+            "printer_timelapse_preference": self._data.get(
+                "timelapse_preference"
+            ),
+            "moonraker_timelapse_enabled": self._data.get("timelapse_enabled"),
+            "timelapse_active": self._data.get("timelapse_active"),
         }
 
     async def async_turn_on(self, **kwargs: Any) -> None:

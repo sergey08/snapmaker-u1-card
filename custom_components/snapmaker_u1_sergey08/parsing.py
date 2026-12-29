@@ -328,6 +328,8 @@ def parse_status(
 
     speed_factor = _num(_get(status, "gcode_move", "speed_factor"))
     flow_factor = _num(_get(status, "gcode_move", "extrude_factor"))
+    timelapse_preference = _get(status, "print_task_config", "time_lapse_camera")
+    timelapse_active = _get(status, "timelapse", "is_active")
     filament_used = _num(_get(status, "print_stats", "filament_used"))
     total_filament = _num(job_totals.get("total_filament_used"))
 
@@ -356,6 +358,8 @@ def parse_status(
         if flow_factor is not None else None,
         "filament_used": filament_used,
         "filament_present": filament,
+        "timelapse_preference": timelapse_preference if isinstance(timelapse_preference, bool) else None,
+        "timelapse_active": timelapse_active if isinstance(timelapse_active, bool) else None,
         "led_on": led_on,
         "active_extruder": active_index,
         "klippy_state": server_info.get("klippy_state"),
@@ -423,3 +427,18 @@ def notification_event(previous, current):
     if current == "printing" and previous in ("standby", "complete", "cancelled", "error"):
         return "started"
     return None
+
+
+def timelapse_preference_command(enabled: bool) -> str:
+    """Snapmaker U1 print-preference command (firmware 2.1.2).
+
+    ``SET_TIME_LAPSE_CAMERA ENABLE=…`` is not a command on the U1; the
+    preference lives in ``print_task_config.time_lapse_camera`` and is
+    set through ``SET_PRINT_PREFERENCES`` while the printer is idle.
+    """
+    return f"SET_PRINT_PREFERENCES TIME_LAPSE_CAMERA={1 if enabled else 0}"
+
+
+def timelapse_needs_apply(desired: bool, actual: bool | None) -> bool:
+    """True when the printer preference is known to differ from desired."""
+    return isinstance(actual, bool) and actual is not bool(desired)
