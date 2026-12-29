@@ -19,7 +19,7 @@ from aiohttp import web
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant
 
-from .api import MoonrakerConnectionError
+from .api import MoonrakerConnectionError, MoonrakerError
 from .const import DOMAIN
 from .parsing import (
     match_proxy_route,
@@ -86,6 +86,26 @@ class SnapmakerU1ProxyView(HomeAssistantView):
         coordinator = hass.data.get(DOMAIN, {}).get(entry_id)
         if coordinator is None:
             return _json_error(404, "unknown entry")
+
+
+        if path == "layer-view":
+            if request.method != "GET":
+                return _json_error(405, "GET only")
+            layer_raw = request.query.get("layer")
+            try:
+                layer = int(layer_raw) if layer_raw not in (None, "") else None
+            except ValueError:
+                return _json_error(400, "invalid layer")
+            try:
+                payload = await coordinator.async_layer_view(
+                    request.query.get("filename"), layer
+                )
+            except ValueError:
+                return _json_error(400, "invalid filename")
+            except MoonrakerError as err:
+                _LOGGER.debug("Layer view upstream failed: %s", err)
+                return _json_error(502, "layer view unavailable")
+            return web.json_response(payload)
 
         route = match_proxy_route(request.method, path)
         if route is None:

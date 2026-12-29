@@ -103,6 +103,35 @@ class MoonrakerClient:
         )
         return result.get("status") or {}
 
+
+    async def async_file_metadata(self, filename: str) -> dict[str, Any]:
+        return await self._request_json(
+            "GET", "server/files/metadata", params={"filename": filename}
+        )
+
+    async def async_download_gcode(self, filename: str, max_bytes: int = 100663296) -> bytes:
+        """Download one G-code file with a hard size cap (layer view)."""
+        path = "server/files/gcodes/" + "/".join(
+            quote(part, safe="") for part in filename.split("/")
+        )
+        url = f"{self.base_url}/{path}"
+        try:
+            async with self._session.get(
+                url, headers=self._headers, timeout=aiohttp.ClientTimeout(total=120, connect=15)
+            ) as response:
+                if response.status >= 400:
+                    raise MoonrakerResponseError(response.status, await response.text())
+                chunks: list[bytes] = []
+                total = 0
+                async for chunk in response.content.iter_chunked(262144):
+                    total += len(chunk)
+                    if total > max_bytes:
+                        raise MoonrakerResponseError(413, "G-code too large for layer view")
+                    chunks.append(chunk)
+                return b"".join(chunks)
+        except (aiohttp.ClientError, TimeoutError) as err:
+            raise MoonrakerConnectionError(str(err)) from err
+
     async def async_history_totals(self) -> dict[str, Any]:
         return await self._request_json("GET", "server/history/totals")
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 from datetime import timedelta
@@ -16,6 +17,7 @@ from homeassistant.helpers.update_coordinator import (
 
 from .api import MoonrakerClient, MoonrakerError
 from .const import CONF_MAINTENANCE_BASELINE, CONF_MAINTENANCE_HOURS, CONF_NOTIFICATIONS, CONF_NOTIFY_SERVICE, CONF_SPOOLMAN, CONF_TIMELAPSE_DEFAULT, DOMAIN, QUERY_OBJECTS
+from .layer_view import layer_payload, parse_gcode_layers
 from .parsing import notification_event, parse_auxiliary, parse_status, timelapse_needs_apply, timelapse_preference_command
 
 _LOGGER = logging.getLogger(__name__)
@@ -54,6 +56,8 @@ class SnapmakerU1Coordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._timelapse_last_attempt = 0.0
         self._timelapse_settings_stub = False
         self._timelapse_unknown_attempted = False
+        self._layer_cache: dict[str, dict[str, Any]] = {}
+        self._layer_locks: dict[str, asyncio.Lock] = {}
 
     @property
     def available_objects(self) -> list[str]:
@@ -156,12 +160,56 @@ class SnapmakerU1Coordinator(DataUpdateCoordinator[dict[str, Any]]):
                 )
 
 
+
+    async def async_layer_view(
+        self, filename: str | None, layer: int | None
+    ) -> dict[str, Any]:
+        """Parsed layer view for one file, cached per file revision.
+
+        The whole G-code is downloaded and parsed once in the executor;
+        the card then asks for one layer at a time and compares segment
+        byte offsets with virtual_sdcard.file_position live.
+        """
+        name = str(filename or (self.data or {}).get("current_file") or "").strip()
+        if not name or name.startswith("/") or ".." in name.split("/"):
+            raise ValueError("invalid filename")
+        metadata = await self.client.async_file_metadata(name)
+        key = "|".join(
+            str(metadata.get(field) or "")
+            for field in ("filename", "size", "modified")
+        ) or name
+        if key not in self._layer_cache:
+            lock = self._layer_locks.setdefault(key, asyncio.Lock())
+            async with lock:
+                if key not in self._layer_cache:
+                    raw = await self.client.async_download_gcode(name)
+                    parsed = await self.hass.async_add_executor_job(
+                        parse_gcode_layers, raw
+                    )
+                    self._layer_cache[key] = parsed
+                    while len(self._layer_cache) > 3:
+                        oldest = next(iter(self._layer_cache))
+                        self._layer_cache.pop(oldest, None)
+                        self._layer_locks.pop(oldest, None)
+        payload = layer_payload(self._layer_cache[key], layer)
+        payload.update(
+            {
+                "filename": name,
+                "file_size": metadata.get("size"),
+                "file_colors": metadata.get("filament_colour") or metadata.get("filament_color") or [],
+                "filament_types": metadata.get("filament_type") or [],
+            }
+        )
+        return payload
+
     async def async_set_timelapse_default(self, enabled: bool) -> None:
         """Persist the clear default in entry options and apply it now if idle."""
         self.timelapse_default = bool(enabled)
         self._timelapse_last_attempt = 0.0
         self._timelapse_settings_stub = False
         self._timelapse_unknown_attempted = False
+        self._layer_cache: dict[str, dict[str, Any]] = {}
+        self._layer_locks: dict[str, asyncio.Lock] = {}
         options = {**self.entry.options, CONF_TIMELAPSE_DEFAULT: self.timelapse_default}
         # Updating options normally reloads the entry through the update
         # listener; that is intentional here so the choice survives HA

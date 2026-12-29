@@ -4235,12 +4235,12 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   assert(!html.includes('Z 39.25 mm'),'Z removed beta.18');
   assert(html.includes('plate-spool-chip active" data-plate-spool="2"'),
     'Spool 3 chip active dashed');
-  assert(html.includes('background:#c0272d'),'Active filament colour on chip');
+  assert(html.includes('background:#C0272D'),'Active filament colour on chip');
   assert(html.includes('data-plate-gantry'),'Gantry bar drawn');
   assert(html.includes('data-plate-nozzle'),'Nozzle marker drawn');
-  assert(html.includes('plate-layer-printed'),'Printed path drawn');
-  assert(html.includes('plate-layer-pending'),'Pending path drawn');
-  assert(!html.includes('Filamento 3 → Cabezal 3'),'Clean legend without duplicate filament entry');
+  assert(html.includes('plate-layer-path printed'),'Printed path drawn');
+  assert(html.includes('plate-layer-path pending'),'Pending path drawn');
+  assert(html.includes('Filamento 3 → Cabezal 3'),'Filament to toolhead legend');
   assert(html.includes('>impreso<')&&html.includes('>pendiente<'),
     'Printed/pending legend with real path');
   const en = el.plateMapHtml('en',ctx);
@@ -4299,7 +4299,7 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   el._plateLayerPath={key:el.plateLayerKey(el._plateMapData),text:gcode,startOffset:0,layerStart:0};
   const ctx={printing:true,active:2,headColors:['#fff','#fff','#c0272d','#fff']};
   const html=el.plateMapHtml('es',ctx);
-  assert(html.includes('plate-layer-support-pending'),'Support path drawn');
+  assert(html.includes('plate-layer-path pending support'),'Support path drawn');
   assert(html.includes('plate-object has-layer-path current'),'Amber fill removed when real paths exist');
   assert(html.includes('>soportes<'),'Supports legend ES');
   const vb=html.match(/viewBox="([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)"/);
@@ -4612,7 +4612,7 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
     print_stats:{state:'printing',filename:'x.gcode',info:{current_layer:165,total_layer:350}},
     virtual_sdcard:{file_position:8000000,file_size:18591718,progress:.47},gcode_move:{speed_factor:1}}});
   const html=el.plateMapBodyHtml('es');
-  assert(html.includes('Capa 165 / 350')&&!html.includes('Z 33'),'No Z in header');
+  assert(html.includes('Capa 165 / 350')&&html.includes('Z 33,17 mm'),'Layer and Z in header beta.22');
   assert(!html.includes('ID 0 COPY 0'),'No ID COPY suffix');
   assert(!html.includes('Excluida'),'No excluded legend when none excluded');
   assert(!html.includes('1 objetos'),'No singular objects count');
@@ -4667,4 +4667,55 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   assert(!source.includes('failedAt:Date.now()'),'Failure does not blank cached trace');
   assert(source.includes('_plateLayerCache'),'Per-file layer cache present');
   console.log('v0.4.0-beta.20 persistent layer path verified.');
+}
+
+
+// v0.4.0-beta.22: backend-parsed layer view. Real anonymised case:
+// current_layer=0 during PRINT_START showed contour only, chips were
+// all white from stale helpers, and logical filaments map to physical
+// toolheads through extruder_map_table (1->4, 2->3, 4->3).
+{
+  const Card=registered.get('snapmaker-u1-card');const el=new Card();
+  el.config={touch_screen_url:'/api/snapmaker_u1_sergey08/entry/screen/'};
+  el._hass={user:{is_admin:true},states:{}};
+  el._plateMapData=el.normalizePlateMap({status:{
+    exclude_object:{objects:[{name:'BALL_ID_0',center:[123,145],
+      polygon:[[90,112],[156,112],[156,178],[90,178]]}],excluded_objects:[],
+      current_object:null},
+    toolhead:{axis_minimum:[0,0],axis_maximum:[271,335],position:[10,1,0.25],extruder:'extruder3'},
+    print_stats:{state:'printing',filename:'ball.gcode',info:{current_layer:0,total_layer:10}},
+    virtual_sdcard:{file_position:13166,file_size:1408017,progress:.01},
+    print_task_config:{extruder_map_table:[3,2,2,2],
+      filament_color_rgba:['#FFFFFFFF','#FFFFFFFF','#E72F1DFF','#000000FF']}}});
+  assert.equal(el._plateMapData.layer,0,'Layer 0 preserved, not null');
+  assert.deepEqual(el._plateMapData.physicalColors,['#FFFFFF','#FFFFFF','#E72F1D','#000000']);
+  el._plateLayerView={filename:'ball.gcode',layer:1,total_layers:10,first_layer:1,z:0.25,
+    start_offset:15436,end_offset:190565,view_bounds:[2,92,178,267],tools:[0,1,3],
+    file_colors:['#000000','#FFFFFF','#000000','#E72F1D'],
+    segments:[
+      [3,0,16014,'BALL_ID_0',[100,120,150,120,150,170,100,170,100,120]],
+      [0,0,93632,'BALL_ID_0',[115,135,135,135,135,155,115,155,115,135]],
+      [1,2,100000,null,[10,100,22,100,22,112,10,112,10,100]]]};
+  const ctx={printing:true,active:3,headColors:['#ffffff','#ffffff','#ffffff','#ffffff']};
+  const html=el.plateMapHtml('es',ctx);
+  assert(html.includes('Capa 1 / 10')&&html.includes('Z 0,25 mm'),'Layer/Z header');
+  assert(html.includes('background:#E72F1D')&&html.includes('background:#000000'),
+    'Physical chip colours beat stale white helpers');
+  assert(html.includes('Filamento 1 → Cabezal 4'),'Logical 1 maps to head 4');
+  assert(html.includes('Filamento 2 → Cabezal 3'),'Logical 2 maps to head 3');
+  assert(html.includes('Filamento 4 → Cabezal 3'),'Logical 4 maps to head 3');
+  assert(html.includes('plate-layer-path pending'),'First layer pending while preparing');
+  assert(!html.includes('plate-layer-path printed'),'Nothing invented printed at layer 0');
+  assert(html.includes('Preparando la primera capa'),'Honest preparing note');
+  assert(html.includes('data-plate-layer-slider')&&html.includes('data-plate-progress-slider'),
+    'Layer and progress sliders');
+  assert(html.includes('data-plate-view-mode="piece"')&&html.includes('data-plate-view-mode="bed"'),
+    'Piece/bed framing buttons');
+  const en=el.plateMapHtml('en',ctx);
+  assert(en.includes('Layer 1 / 10')&&en.includes('Filament 1 → Toolhead 4'),'EN legend');
+  // Scrub to a later layer: live button appears, all pending.
+  el._plateScrubLayer=2;el._plateLayerView={...el._plateLayerView,layer:2,z:0.45};
+  const scrub=el.plateMapHtml('es',ctx);
+  assert(scrub.includes('data-plate-live')&&scrub.includes('Capa 2 / 10'),'Scrub + Live');
+  console.log('v0.4.0-beta.22 backend layer view verified.');
 }
