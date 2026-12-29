@@ -5,7 +5,7 @@ from __future__ import annotations
 from .naming import DEFAULT_NAME
 
 DOMAIN = "snapmaker_u1_sergey08"
-VERSION = "0.4.0-beta.23"
+VERSION = "0.4.0-beta.24"
 
 CONF_API_KEY = "api_key"
 CONF_CONFIRM_NON_U1 = "confirm_non_u1"

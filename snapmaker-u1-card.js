@@ -2646,15 +2646,9 @@ class SnapmakerU1Card extends HTMLElement {
   }
   plateDisplayLayer(data){
     const total=Number(this._plateLayerView?.total_layers||data?.totalLayers)||null;
-    let layer=Number.isFinite(Number(this._plateScrubLayer))&&this._plateScrubLayer!==null
-      ?Number(this._plateScrubLayer):this.plateLiveLayer(data);
+    let layer=this.plateLiveLayer(data);
     if(total)layer=Math.min(total,Math.max(1,layer));
     return Math.max(1,layer);
-  }
-  plateScrubbing(data){
-    return (this._plateScrubLayer!==null&&this._plateScrubLayer!==undefined
-      &&Number(this._plateScrubLayer)!==this.plateLiveLayer(data))
-      ||(this._plateScrubProgress!==null&&this._plateScrubProgress!==undefined);
   }
   plateViewMode(){
     if(this._plateViewMode==="bed"||this._plateViewMode==="piece")return this._plateViewMode;
@@ -2707,9 +2701,6 @@ class SnapmakerU1Card extends HTMLElement {
       let position;
       if(display<live)position=payload.end_offset+1;
       else if(display>live||Number(data.layer)===0)position=payload.start_offset-1;
-      else if(this._plateScrubProgress!==null&&this._plateScrubProgress!==undefined)
-        position=payload.start_offset+(payload.end_offset-payload.start_offset)
-          *Math.min(1000,Math.max(0,Number(this._plateScrubProgress)))/1000;
       else position=Number.isFinite(Number(data.filePosition))?Number(data.filePosition)
         :(Number(data.progress)&&Number(data.fileSize)?data.progress*data.fileSize:payload.start_offset-1);
       const groups=new Map();
@@ -2927,7 +2918,7 @@ class SnapmakerU1Card extends HTMLElement {
       return halo+`<path class="${cls}" data-plate-tool="${group.tool}" style="stroke:${color}" d="${pathD(group.paths)}"/>`;
     }).join("");
     const nozzleR=Math.max(1.7,Math.min(3.6,viewW*0.014));
-    const nozzle=data.nozzle&&!this.plateScrubbing(data)
+    const nozzle=data.nozzle
       ?`<g class="plate-gantry" data-plate-gantry transform="translate(0 ${Y(data.nozzle[1]).toFixed(1)})"><rect x="${viewX1}" y="${(-nozzleR*0.55).toFixed(1)}" width="${viewW}" height="${(nozzleR*1.1).toFixed(1)}" rx="${(nozzleR*0.55).toFixed(1)}"/></g><g class="plate-nozzle" data-plate-nozzle transform="translate(${X(data.nozzle[0]).toFixed(1)} ${Y(data.nozzle[1]).toFixed(1)})"><circle class="plate-nozzle-halo" r="${(nozzleR*2.15).toFixed(1)}"/><circle r="${nozzleR.toFixed(1)}"/><circle class="plate-nozzle-dot" r="${(nozzleR*0.36).toFixed(1)}"/><line x1="${(-nozzleR*1.7).toFixed(1)}" y1="0" x2="${(nozzleR*1.7).toFixed(1)}" y2="0"/><line x1="0" y1="${(-nozzleR*1.7).toFixed(1)}" x2="0" y2="${(nozzleR*1.7).toFixed(1)}"/><title>${this.esc(snapmakerPlateText("nozzle",lang))}</title></g>`:"";
     const zValue=payload&&Number.isFinite(Number(payload.z))?Number(payload.z)
       :displayLayer===this.plateLiveLayer(data)&&Number.isFinite(Number(data.z))?Number(data.z):null;
@@ -2948,24 +2939,12 @@ class SnapmakerU1Card extends HTMLElement {
         .replace("{filament}",tool+1).replace("{toolhead}",head+1);
       return `<span><i class="plate-key filament" style="background:${this.plateLogicalColor(data,ctx,tool)}"></i>${this.esc(label)}</span>`;
     }).join("");
-    let progressValue=0;
-    if(payload){
-      const span=Math.max(1,payload.end_offset-payload.start_offset);
-      progressValue=Math.min(1000,Math.max(0,Math.round(
-        ((layerData?.position??payload.start_offset)-payload.start_offset)/span*1000)));
-    }
-    const scrubbing=this.plateScrubbing(data);
-    const controls=payload&&totalLayers?`<div class="plate-layer-controls">
-        <label><span>${this.esc(snapmakerPlateText("layer",lang))} <b data-plate-layer-value>${displayLayer} / ${totalLayers}</b></span>
-          <input type="range" min="${payload.first_layer||1}" max="${totalLayers}" step="1" value="${displayLayer}" data-plate-layer-slider aria-label="${this.esc(snapmakerPlateText("layer",lang))}"></label>
-        <label><span>${this.esc(snapmakerPlateText("progress",lang))} <b data-plate-progress-value>${Math.round(progressValue/10)}%</b></span>
-          <input type="range" min="0" max="1000" step="1" value="${progressValue}" data-plate-progress-slider aria-label="${this.esc(snapmakerPlateText("progress",lang))}"></label>
+    const controls=`<div class="plate-layer-controls">
         <div class="plate-view-buttons">
           <button type="button" data-plate-view-mode="piece" class="${mode==="piece"?"active":""}">${this.esc(snapmakerPlateText("pieceView",lang))}</button>
           <button type="button" data-plate-view-mode="bed" class="${mode==="bed"?"active":""}">${this.esc(snapmakerPlateText("bedView",lang))}</button>
-          ${scrubbing?`<button type="button" data-plate-live class="plate-live-button">${this.esc(snapmakerPlateText("live",lang))}</button>`:""}
         </div>
-      </div>`:"";
+      </div>`;
     return `<div class="plate-layer-head"><span class="plate-layer-title"><ha-icon icon="mdi:layers-outline"></ha-icon>${this.esc(snapmakerPlateText("layerView",lang))}</span><span data-plate-layer-facts>${this.esc(layerFacts)}</span></div>
       <div class="plate-spool-chips">${chips}</div>
       <svg class="plate-map-svg" viewBox="${viewX1.toFixed(1)} ${Y(viewY2).toFixed(1)} ${viewW.toFixed(1)} ${viewH.toFixed(1)}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${this.esc(snapmakerPlateText("layerView",lang))}">
@@ -3089,39 +3068,12 @@ class SnapmakerU1Card extends HTMLElement {
     const bindControls=()=>{
       const body=root.querySelector("[data-plate-map-body]");
       if(!body)return;
-      const layerSlider=body.querySelector("[data-plate-layer-slider]");
-      layerSlider?.addEventListener("input",event=>{
-        const value=Number(event.currentTarget.value);
-        const label=body.querySelector("[data-plate-layer-value]");
-        if(label)label.textContent=value+" / "+(this._plateLayerView?.total_layers||this._plateMapData?.totalLayers||"");
-      });
-      layerSlider?.addEventListener("change",async event=>{
-        this._plateScrubLayer=Number(event.currentTarget.value);
-        this._plateScrubProgress=null;
-        if(this._plateMapData)await this.loadPlateLayerView(this._plateMapData).catch(()=>null);
-        refresh();
-      });
-      const progressSlider=body.querySelector("[data-plate-progress-slider]");
-      progressSlider?.addEventListener("input",event=>{
-        const label=body.querySelector("[data-plate-progress-value]");
-        if(label)label.textContent=Math.round(Number(event.currentTarget.value)/10)+"%";
-      });
-      progressSlider?.addEventListener("change",event=>{
-        const value=Number(event.currentTarget.value);
-        this._plateScrubProgress=value>=1000&&this.plateDisplayLayer(this._plateMapData)===this.plateLiveLayer(this._plateMapData)?null:value;
-        refresh();
-      });
       body.querySelectorAll("[data-plate-view-mode]").forEach(button=>
         button.addEventListener("click",()=>{
           this._plateViewMode=button.dataset.plateViewMode;
           try{localStorage.setItem("snapmaker-u1-layer-view-mode",this._plateViewMode);}catch(error){}
           refresh();
         }));
-      body.querySelector("[data-plate-live]")?.addEventListener("click",async()=>{
-        this._plateScrubLayer=null;this._plateScrubProgress=null;
-        if(this._plateMapData)await this.loadPlateLayerView(this._plateMapData).catch(()=>null);
-        refresh();
-      });
     };
     bindShapes();bindControls();
     if(this._plateSelected)this.bindPlateDetail(lang,this._plateSelected);
@@ -3129,12 +3081,12 @@ class SnapmakerU1Card extends HTMLElement {
       const d=this._plateMapData;
       const payload=this._plateLayerView;
       const span=payload?Math.max(1,payload.end_offset-payload.start_offset):1;
-      const bucket=payload&&!this.plateScrubbing(d)
+      const bucket=payload
         ?Math.floor(Math.max(0,(d.filePosition||0)-payload.start_offset)/span*100):"";
       return d?[d.filename,d.layer,d.current,[...d.excluded].sort().join(","),
         d.objects.map(o=>o.name).join(","),this._plateLayerPath?.key||"",
         Boolean(this._plateLayerPath?.text),payload?.filename||"",payload?.layer||"",
-        this._plateScrubLayer??"",this._plateScrubProgress??"",this.plateViewMode(),bucket].join("|"):"";
+        this.plateViewMode(),bucket].join("|"):"";
     };
     const refresh=()=>{
       // Body only: an open object popup must survive map refreshes.
@@ -3143,7 +3095,6 @@ class SnapmakerU1Card extends HTMLElement {
       // instead of teleporting on a full re-render.
       const body=root.querySelector("[data-plate-map-body]");
       if(!body)return;
-      if(root.activeElement?.matches?.("[data-plate-layer-slider],[data-plate-progress-slider]"))return;
       const data=this._plateMapData;
       const nozzle=body.querySelector("[data-plate-nozzle]");
       if(data?.nozzle&&nozzle&&this._plateSignature===signature()){
@@ -3153,7 +3104,7 @@ class SnapmakerU1Card extends HTMLElement {
         nozzle.setAttribute("transform","translate("+X.toFixed(1)+" "+Y.toFixed(1)+")");
         body.querySelector("[data-plate-gantry]")?.setAttribute("transform","translate(0 "+Y.toFixed(1)+")");
         const facts=body.querySelector("[data-plate-layer-facts]");
-        if(facts&&!this.plateScrubbing(data))facts.textContent=[
+        if(facts)facts.textContent=[
           data.totalLayers?snapmakerPlateText("layer",lang)+" "+this.plateLiveLayer(data)+" / "+data.totalLayers:"",
           ].filter(Boolean).join(" · ");
         const active=Number.isInteger(data.activeTool)?data.activeTool:this._plateMapContext?.active;
@@ -4694,14 +4645,11 @@ ${heads}
       .plate-layer-path.support.pending{opacity:.30}
       .plate-layer-path.prime{stroke-dasharray:1.6 1.6;opacity:.55}
       .plate-layer-path.excluded-path{opacity:.08}
-      .plate-layer-controls{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin-top:10px;color:var(--u1-muted,#9cb2c2);font-size:11px}
-      .plate-layer-controls label{display:flex;flex-direction:column;gap:5px;min-width:0}
-      .plate-layer-controls input[type=range]{width:100%;accent-color:var(--u1-accent,#65c9ff);min-height:28px}
-      .plate-view-buttons{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+      .plate-layer-controls{display:flex;margin-top:10px;color:var(--u1-muted,#9cb2c2);font-size:11px}
+      .plate-view-buttons{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start}
       .plate-view-buttons button{border:1px solid var(--u1-line,#334a5b);background:var(--u1-tile,#122636);color:var(--u1-text,#edf5ff);border-radius:999px;padding:7px 10px;font:600 11px system-ui;cursor:pointer;min-height:32px}
       .plate-view-buttons button.active{border-color:var(--u1-accent,#65c9ff);background:color-mix(in srgb,var(--u1-accent,#65c9ff) 22%,var(--u1-tile,#122636))}
-      .plate-view-buttons button:focus-visible,.plate-layer-controls input:focus-visible{outline:2px solid var(--u1-accent,#65c9ff);outline-offset:2px}
-      @media(max-width:560px){.plate-layer-controls{grid-template-columns:1fr 1fr}.plate-view-buttons{grid-column:1/-1;justify-content:flex-start}}
+      .plate-view-buttons button:focus-visible{outline:2px solid var(--u1-accent,#65c9ff);outline-offset:2px}
       .plate-layer-printed{fill:none;stroke-width:1.55;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;opacity:.95}
       .plate-layer-pending{fill:none;stroke:#8fb3cc;stroke-width:1.05;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;opacity:.38}
       .plate-layer-support-printed{fill:none;stroke:#f0a13c;stroke-width:1.15;stroke-dasharray:3.2 2.1;vector-effect:non-scaling-stroke;stroke-linecap:round;opacity:.92}

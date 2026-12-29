@@ -4708,16 +4708,16 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   assert(html.includes('plate-layer-path pending'),'First layer pending while preparing');
   assert(!html.includes('plate-layer-path printed'),'Nothing invented printed at layer 0');
   assert(html.includes('Preparando la primera capa'),'Honest preparing note');
-  assert(html.includes('data-plate-layer-slider')&&html.includes('data-plate-progress-slider'),
-    'Layer and progress sliders');
+  assert(!html.includes('data-plate-layer-slider')&&!html.includes('data-plate-progress-slider'),
+    'No layer/progress sliders (beta.24)');
   assert(html.includes('data-plate-view-mode="piece"')&&html.includes('data-plate-view-mode="bed"'),
     'Piece/bed framing buttons');
   const en=el.plateMapHtml('en',ctx);
   assert(en.includes('Layer 1 / 10')&&en.includes('Filament 1 → Toolhead 4'),'EN legend');
-  // Scrub to a later layer: live button appears, all pending.
-  el._plateScrubLayer=2;el._plateLayerView={...el._plateLayerView,layer:2,z:0.45};
+  // Beta.24: always live; stale scrub state cannot freeze the view.
+  el._plateScrubLayer=2;el._plateScrubProgress=500;
   const scrub=el.plateMapHtml('es',ctx);
-  assert(scrub.includes('data-plate-live')&&scrub.includes('Capa 2 / 10'),'Scrub + Live');
+  assert(!scrub.includes('data-plate-live')&&scrub.includes('Capa 1 / 10'),'Always live, no scrub');
   console.log('v0.4.0-beta.22 backend layer view verified.');
 }
 
@@ -4769,4 +4769,39 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   assert(!piece.includes('viewBox="0.0 0.0 271.0 335.0"'),'Part framing still zooms');
   assert(piece.includes('data-plate-view-mode="piece" class="active"'),'Part button active when chosen');
   console.log('v0.4.0-beta.23 whole-plate default, no object name verified.');
+}
+
+
+// v0.4.0-beta.24: sliders removed at Iván's request; Part/Bed buttons
+// stay, header layer/Z and legend stay, no redundant labels under plate.
+{
+  const Card=registered.get('snapmaker-u1-card');const el=new Card();
+  el.config={touch_screen_url:'/api/snapmaker_u1_sergey08/entry/screen/'};
+  el._hass={user:{is_admin:true},states:{}};
+  el._plateMapData=el.normalizePlateMap({status:{
+    exclude_object:{objects:[{name:'BALL_ID_0',center:[180,150],
+      polygon:[[120,90],[240,90],[240,210],[120,210]]}],
+      excluded_objects:[],current_object:'BALL_ID_0'},
+    toolhead:{axis_minimum:[0,0],axis_maximum:[271,335],position:[130,150,0.45],extruder:'extruder3'},
+    print_stats:{state:'printing',filename:'ball.gcode',info:{current_layer:6,total_layer:10}},
+    virtual_sdcard:{file_position:500000,file_size:1408017,progress:.8},
+    print_task_config:{extruder_map_table:[3,2,2,2],
+      filament_color_rgba:['#FFFFFFFF','#FFFFFFFF','#E72F1DFF','#000000FF']}}});
+  el._plateLayerView={filename:'ball.gcode',layer:6,total_layers:10,first_layer:1,z:1.25,
+    start_offset:400000,end_offset:600000,view_bounds:[2,92,178,267],tools:[0,1,3],
+    file_colors:['#000000','#FFFFFF','#000000','#E72F1D'],
+    segments:[[3,0,450000,'BALL_ID_0',[130,100,230,100,230,200,130,200,130,100]]]};
+  const ctx={printing:true,active:3,headColors:['#ffffff','#ffffff','#ffffff','#ffffff']};
+  for(const lang of ['es','en','fr','de','it','pt','nl']){
+    const html=el.plateMapHtml(lang,ctx);
+    assert(!html.includes('type="range"'),'No sliders '+lang);
+    assert(html.includes('data-plate-view-mode="piece"')&&html.includes('data-plate-view-mode="bed"'),
+      'Part/Bed buttons '+lang);
+  }
+  const html=el.plateMapHtml('es',ctx);
+  assert(html.includes('Capa 6 / 10')&&html.includes('Z 1,25 mm'),'Header layer/Z kept');
+  assert(!html.includes('Progreso <b')&&!html.includes('data-plate-progress-value'),'No progress label');
+  assert(html.includes('Filamento 1 → Cabezal 4')&&html.includes('Frente'),'Legend kept');
+  assert(el.plateObjectDetailHtml('BALL_ID_0','es').includes('data-plate-cancel'),'Cancel kept');
+  console.log('v0.4.0-beta.24 no sliders, Part/Bed kept verified.');
 }
