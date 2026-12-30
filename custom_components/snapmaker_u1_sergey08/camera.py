@@ -2,7 +2,7 @@
 from __future__ import annotations
 from homeassistant.components.camera import Camera
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_HOST, CONF_PORT
+from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .api import MoonrakerError
@@ -16,18 +16,33 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
 
 class SnapmakerU1Camera(SnapmakerU1Entity, Camera):
     _attr_icon = "mdi:cctv"
+    # Snapshot camera: the U1 webcam is WebRTC in Moonraker, not an
+    # MJPEG/RTSP stream Home Assistant can proxy. Advertising no
+    # STREAM feature makes picture-entity use async_camera_image.
+    _attr_supported_features = 0
     def __init__(self, coordinator, entry):
         SnapmakerU1Entity.__init__(self, coordinator, entry, "camera")
         Camera.__init__(self)
     def _webcam(self):
-        cams = self._data.get("webcams") or []
-        return next((c for c in cams if c.get("enabled", True)), cams[0] if cams else {})
+        cams = [c for c in (self._data.get("webcams") or []) if c.get("enabled", True)]
+        # Moonraker lists the chamber ("case") and the GUI screen.
+        # The camera entity is the chamber, never the touch screen.
+        for cam in cams:
+            if str(cam.get("name", "")).lower() == "case":
+                return cam
+        for cam in cams:
+            if str(cam.get("name", "")).lower() != "gui":
+                return cam
+        return cams[0] if cams else {}
     @property
     def available(self):
         return self.coordinator.last_update_success
     @property
     def is_streaming(self):
-        return self._data.get("state") in ("printing", "paused")
+        return False
+    @property
+    def extra_state_attributes(self):
+        return {"mode": "snapshot", "live_stream": False}
     async def async_camera_image(self, width=None, height=None):
         cam = self._webcam()
         path = cam.get("snapshot_url") or "/webcam/snapshot.jpg"

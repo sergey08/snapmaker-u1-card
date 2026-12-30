@@ -20,6 +20,8 @@ from typing import Any
 _EXACT_ROUTES: dict[tuple[str, str], bool] = {
     # (method, path) -> admin_only
     ("GET", "screen/snapshot"): False,
+    ("GET", "webcam/snapshot.jpg"): False,
+    ("GET", "server/files/camera/monitor.jpg"): False,
     ("POST", "screen/touch"): True,
     ("GET", "server/history/list"): False,
     ("DELETE", "server/history/job"): True,

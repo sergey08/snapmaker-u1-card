@@ -732,6 +732,9 @@ const SNAPMAKER_V020_I18N={
  addCamera:{es:"Añadir cámara",en:"Add camera",fr:"Ajouter une caméra",de:"Kamera hinzufügen",it:"Aggiungi telecamera",pt:"Adicionar câmara",nl:"Camera toevoegen"},
  cameraName:{es:"Nombre (opcional)",en:"Name (optional)",fr:"Nom (facultatif)",de:"Name (optional)",it:"Nome (facoltativo)",pt:"Nome (opcional)",nl:"Naam (optioneel)"},
  removeCamera:{es:"Quitar cámara",en:"Remove camera",fr:"Retirer la caméra",de:"Kamera entfernen",it:"Rimuovi telecamera",pt:"Remover câmara",nl:"Camera verwijderen"},
+ cameraReady:{es:"Lista",en:"Ready",fr:"Prête",de:"Bereit",it:"Pronta",pt:"Pronta",nl:"Klaar"},
+ cameraReadyMessage:{es:"La impresora está lista",en:"Printer is ready",fr:"L’imprimante est prête",de:"Drucker ist bereit",it:"La stampante è pronta",pt:"A impressora está pronta",nl:"Printer is klaar"},
+ cameraLayer:{es:"Capa",en:"Layer",fr:"Couche",de:"Schicht",it:"Strato",pt:"Camada",nl:"Laag"},
  cameraUnavailable:{es:"No disponible",en:"Unavailable",fr:"Indisponible",de:"Nicht verfügbar",it:"Non disponibile",pt:"Indisponível",nl:"Niet beschikbaar"},
  enlargeCamera:{es:"Ampliar cámara",en:"Enlarge camera",fr:"Agrandir la caméra",de:"Kamera vergrößern",it:"Ingrandisci telecamera",pt:"Ampliar câmara",nl:"Camera vergroten"},
  collapsedDefault:{es:"Minimizado por defecto",en:"Collapsed by default",fr:"Réduit par défaut",de:"Standardmäßig eingeklappt",it:"Compresso per impostazione predefinita",pt:"Minimizado por omissão",nl:"Standaard ingeklapt"},
@@ -775,6 +778,34 @@ function snapmakerLiveCameras(config){
   }
   add(config?.live_camera,"");
   return out;
+}
+// Beta.25: with the companion integration, the chamber camera
+// comes from the integration itself (authenticated snapshot
+// proxy), so no camera entity has to be configured and a legacy
+// MJPEG Snapmaker camera whose stream died is replaced by it.
+// Other explicitly configured cameras stay untouched.
+function snapmakerOwnCameraEntity(hass){
+  for(const [id,state] of Object.entries(hass?.states||{})){
+    if(!id.startsWith("camera."))continue;
+    if(hass?.entities?.[id]?.platform==="snapmaker_u1_sergey08")return id;
+  }
+  return "";
+}
+function snapmakerEffectiveLiveCameras(config,hass){
+  const configured=snapmakerLiveCameras(config);
+  const proxy=snapmakerEffectiveIntegrationProxyBase(config,hass);
+  if(!proxy)return configured;
+  const own=snapmakerOwnCameraEntity(hass);
+  const isLegacySnapmakerMjpeg=cam=>{
+    const state=hass?.states?.[cam.entity];
+    const platform=hass?.entities?.[cam.entity]?.platform;
+    const label=cam.entity+" "+(state?.attributes?.friendly_name||"");
+    return platform==="mjpeg"&&/snapmaker|\bu1\b/i.test(label);
+  };
+  const replaceable=configured.some(cam=>cam.entity===own||isLegacySnapmakerMjpeg(cam));
+  if(configured.length&&!replaceable)return configured;
+  const rest=configured.filter(cam=>cam.entity!==own&&!isLegacySnapmakerMjpeg(cam));
+  return [{entity:own,name:"",integration:true,proxy},...rest];
 }
 // Printer screen detection (v0.3.2-beta.6, fixed beta.7): the
 // Ingress touch screen is detected from the real Home Assistant
@@ -896,7 +927,7 @@ class SnapmakerU1Card extends HTMLElement {
     if(!this.config)return;
     const c=this.config;
     const ids=new Set(Object.values(c).filter(v=>typeof v==="string"&&/^(sensor|binary_sensor|camera|button|switch|light|number|input_boolean)\./.test(v)));
-    for(const cam of snapmakerLiveCameras(c))ids.add(cam.entity);
+    for(const cam of snapmakerEffectiveLiveCameras(c,hass))if(cam.entity)ids.add(cam.entity);
     for(let tool=0;tool<4;tool++){const tempId=this.resolveToolTemperatureEntity(tool);if(tempId)ids.add(tempId);}
     if(c.show_spoolman_inventory===true)for(const id of Object.keys(hass.states))if(/^sensor\.spoolman_spool_\d+(?:_color_hex|_filament_name|_vendor)?$/.test(id))ids.add(id);
     // Beta.22: tag UID / Spoolman identity and the open spool
@@ -945,6 +976,7 @@ class SnapmakerU1Card extends HTMLElement {
     }
     if(!this._energyRefreshTimer)this._energyRefreshTimer=setInterval(()=>{if(this.config&&this._hass&&!this.touchScreenActive(this._hass))this.render();},10000);
     if(!this._cameraRefreshTimer)this._cameraRefreshTimer=setInterval(()=>{
+      this.refreshIntegrationCamera?.();
       const img=this.shadowRoot?.querySelector(".camera-panel img.camera-image");
       const zoomImg=this.shadowRoot?.querySelector(".camera-zoom:not([hidden]) img.camera-zoom-image");
       const activeImg=zoomImg||img;
@@ -963,6 +995,7 @@ class SnapmakerU1Card extends HTMLElement {
     this.cleanupTouchScreenSession();
     if(this._fullscreenRenderListener){document.removeEventListener("fullscreenchange",this._fullscreenRenderListener);this._fullscreenRenderListener=null;}
     if(this._cameraRefreshTimer){clearInterval(this._cameraRefreshTimer);this._cameraRefreshTimer=null;}
+    if(this._integrationCameraBlobUrl){URL.revokeObjectURL(this._integrationCameraBlobUrl);this._integrationCameraBlobUrl="";}
     if(this._energyRefreshTimer){clearInterval(this._energyRefreshTimer);this._energyRefreshTimer=null;}
   }
   getCardSize() { return 5; }
@@ -3930,6 +3963,38 @@ class SnapmakerU1Card extends HTMLElement {
       button.addEventListener("click",()=>{this._spoolOptionsTool=null;this.render();});
     }
   }
+  // Beta.25: chamber snapshot through the companion integration
+  // proxy (authenticated by HA). The U1 webcam is WebRTC in
+  // Moonraker, so a refreshed snapshot is the honest live view;
+  // monitor.jpg is the fallback when snapshot.jpg fails.
+  async refreshIntegrationCamera(force=false){
+    const host=this.shadowRoot?.querySelector(".native-camera-host[data-camera-integration]");
+    const proxy=host?.dataset.cameraProxy||snapmakerEffectiveIntegrationProxyBase(this.config,this._hass);
+    if(!proxy||!this._hass?.fetchWithAuth||this._integrationCameraLoading)return;
+    if(!force&&this._integrationCameraAt&&Date.now()-this._integrationCameraAt<2400)return;
+    this._integrationCameraLoading=true;
+    try{
+      let blob=null;
+      for(const path of ["webcam/snapshot.jpg","server/files/camera/monitor.jpg"]){
+        try{
+          const response=await this._hass.fetchWithAuth(proxy+path+"?_="+Date.now());
+          if(response?.ok){blob=await response.blob();if(blob?.size)break;blob=null;}
+        }catch(error){/* try fallback */}
+      }
+      if(!blob)throw new Error("camera snapshot unavailable");
+      const url=URL.createObjectURL(blob);
+      const previous=this._integrationCameraBlobUrl;
+      this._integrationCameraBlobUrl=url;
+      this._integrationCameraAt=Date.now();
+      this._integrationCameraError=false;
+      for(const img of this.shadowRoot.querySelectorAll("img[data-integration-camera-img]"))img.src=url;
+      if(previous)setTimeout(()=>URL.revokeObjectURL(previous),1000);
+    }catch(error){
+      this._integrationCameraError=true;
+      const box=this.shadowRoot?.querySelector("[data-integration-camera-error]");
+      if(box&&!this._integrationCameraBlobUrl)box.hidden=false;
+    }finally{this._integrationCameraLoading=false;}
+  }
   render() {
     if (!this.shadowRoot || !this.config) return;
     const editorPreview=this.preview===true;
@@ -4485,16 +4550,25 @@ ${heads}
     // smart-plug state. Home Assistant's native picture-entity
     // card supports streaming cameras whose picture URL is
     // absent, non-proxy, or not suitable for a plain <img> tag.
-    const liveCameras=snapmakerLiveCameras(c).map(cam=>{
-      const state=this._hass?.states?.[cam.entity];
-      const available=Boolean(state&&!["unknown","unavailable"].includes(state.state));
-      const name=cam.name||state?.attributes?.friendly_name||cam.entity;
+    const liveCameras=snapmakerEffectiveLiveCameras(c,this._hass).map(cam=>{
+      const state=cam.entity?this._hass?.states?.[cam.entity]:null;
+      const available=cam.integration?!offline:Boolean(state&&!["unknown","unavailable"].includes(state.state));
+      const name=cam.name||state?.attributes?.friendly_name||snapmakerText("Cámara de la impresora",lang,"Printer camera");
       return {...cam,available,name};
     });
+    // Beta.25: discreet info overlay on the camera, like the
+    // competitor card Iván liked: status first, then progress and
+    // layer while printing, ready message when idle.
+    const cameraOverlayStatus=printing?snapmakerText("Imprimiendo",lang,"Printing"):paused?snapmakerText("En pausa",lang,"Paused"):powerState==="off"?snapmakerText("Apagada",lang,"Off"):printer==="ready"?snapmakerV020Text("cameraReady",lang):snapmakerText(displayStatus,lang,displayStatus);
+    const cameraOverlayDetail=(printing||paused)?[progressValid?Math.round(progress)+"%":"",layer!=="—"?snapmakerV020Text("cameraLayer",lang)+" "+layer+(total!=="—"?"/"+total:""):""].filter(Boolean).join(" · "):printer==="ready"&&powerState!=="off"?snapmakerV020Text("cameraReadyMessage",lang):"";
+    const cameraOverlayHtml=`<div class="camera-overlay" aria-hidden="true"><strong>${this.esc(cameraOverlayStatus)}</strong>${cameraOverlayDetail?`<span>${this.esc(cameraOverlayDetail)}</span>`:""}</div>`;
     const mjpegUrlFor=entity=>{
       const state=this._hass?.states?.[entity];
       const platform=this._hass?.entities?.[entity]?.platform;
-      const isMjpeg=platform==="mjpeg"||(!platform&&Number(state?.attributes?.supported_features)===0);
+      // Beta.25: only a real MJPEG platform gets the MJPEG proxy.
+      // Snapshot cameras (supported_features 0, e.g. our own
+      // integration) used to be guessed MJPEG and hung black.
+      const isMjpeg=platform==="mjpeg";
       const token=state?.attributes?.access_token;
       return isMjpeg&&token&&/^camera\.[a-z0-9_]+$/.test(entity)?"/api/camera_proxy_stream/"+entity+"?token="+encodeURIComponent(token):"";
     };
@@ -4540,7 +4614,7 @@ ${heads}
     // doubt there is no status text, just the button to check.
     const bedSure=bedState==="object"||bedState==="empty";
     const bedHtml=bedStopped&&bedEnabled&&bedCheckScript?`<div class="bed-detection bed-${bedState}">${bedSure?`<span class="bed-dot" aria-hidden="true"></span><b>${snapmakerText("Bandeja",lang,"Bed")}:</b> ${bedState==="object"?snapmakerText("Objeto en la bandeja",lang,"Object on the bed"):snapmakerText("Bandeja vacía",lang,"Bed empty")}`:""}<button type="button" class="bed-check-button" data-bed-check-script="${this.esc(bedCheckScript)}" data-bed-inspection-camera="${this.esc(bedInspectionCamera)}" ${bedChecking?"disabled":""}>${bedChecking?snapmakerText("Comprobando…",lang,"Checking…"):snapmakerText("Comprobar bandeja",lang,"Check bed")}</button>${bedSure&&bedDetail&&bedDetail!=="unknown"&&bedDetail!=="unavailable"?`<small>${this.esc(bedDetail)}${bedChecked&&bedChecked!=="unknown"&&bedChecked!=="unavailable"?" · "+this.esc(bedChecked):""}</small>`:""}</div>`:"";
-    const cameraHtml=c.show_camera!==false&&liveCameras.some(cam=>cam.available)?`<div class="camera-panel"><div class="camera-grid${liveCameras.length>1?" multi":""}">${liveCameras.map(cam=>cam.available?`<figure class="camera-tile"><div class="native-camera-host" data-camera-entity="${this.esc(cam.entity)}" data-camera-name="${this.esc(cam.name)}"></div>${liveCameras.length>1?`<figcaption>${this.esc(cam.name)}</figcaption>`:""}</figure>`:`<figure class="camera-tile camera-unavailable"><div class="camera-unavailable-box"><span>${this.esc(cam.name)}</span><small>${this.esc(snapmakerV020Text("cameraUnavailable",lang))}</small></div></figure>`).join("")}</div></div>`:"";
+    const cameraHtml=c.show_camera!==false&&liveCameras.some(cam=>cam.available)?`<div class="camera-panel"><div class="camera-grid${liveCameras.length>1?" multi":""}">${liveCameras.map(cam=>cam.available?`<figure class="camera-tile"><div class="native-camera-host" data-camera-entity="${this.esc(cam.entity||"")}" data-camera-name="${this.esc(cam.name)}"${cam.integration?` data-camera-integration="1" data-camera-proxy="${this.esc(cam.proxy)}"`:""}>${cameraOverlayHtml}</div>${liveCameras.length>1?`<figcaption>${this.esc(cam.name)}</figcaption>`:""}</figure>`:`<figure class="camera-tile camera-unavailable"><div class="camera-unavailable-box"><span>${this.esc(cam.name)}</span><small>${this.esc(snapmakerV020Text("cameraUnavailable",lang))}</small></div></figure>`).join("")}</div></div>`:"";
     const guiHtml=powerState==="on"||(this.ingressTouchEnabled()&&this.touchScreenUrl())?this.touchScreenHtml(lang,powerState,powerState==="on"?guiCameraUrl:""):"";
     const historyHtml=this.historyHtml(lang,{printing,paused,offline,powerState,spoolData});
     const timelapsesHtml=this.timelapsesHtml(lang);
@@ -4668,7 +4742,7 @@ ${heads}
       .screen-source-switch{display:flex;gap:6px;margin-bottom:10px}.screen-source-switch button{flex:1;padding:7px 10px;border:1px solid #47637a;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}.screen-source-switch button.active{background:var(--u1-accent,#65c9ff);color:#06121b;font-weight:700}.touch-screen{margin-top:10px;border:1px solid #344b5e;border-radius:10px;padding:10px;background:#102131}.control-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:8px}.control-toolbar button{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid #47637a;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}.control-toolbar button.active{background:#ffb020;color:#1a1200;border-color:#ffb020;font-weight:700}.control-toolbar [data-control-status]{font-size:12px;color:#a7bece}.control-note{margin:0 0 8px;color:#a7bece;font-size:12px}.control-stage{position:relative;border-radius:8px;background:#1a1a1a;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}.control-stage.armed{outline:3px solid #ffb020;outline-offset:-3px}.control-stage img[hidden],.control-error[hidden]{display:none!important}.control-stage img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;pointer-events:none}.control-error{margin-top:8px;color:#ffd7a8;font-size:12px}.control-error button{padding:7px 12px;border:1px solid #47637a;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer}.touch-screen-off p{margin:0;color:#a7bece;font-size:12px}.camera-zoom[hidden]{display:none!important}.job-thumbnail-zoom{cursor:zoom-in}.job-thumbnail-zoom:focus-visible,.camera-enlarge-trigger:focus-visible{outline:3px solid var(--u1-accent,#65c9ff);outline-offset:2px}
       .native-camera-host{position:relative;min-height:70px}
       .native-camera-host .camera-enlarge-trigger{position:absolute;inset:0;width:100%;height:100%;z-index:3;border:0;background:transparent;cursor:zoom-in}
-      .camera-grid{display:grid;gap:8px}.camera-grid.multi{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.camera-tile{margin:0;min-width:0}.camera-tile figcaption{text-align:center;font-size:11px;color:var(--u1-muted,#8aa);padding:4px 2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.camera-unavailable-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:90px;border:1px dashed var(--u1-line,#33495c);border-radius:8px;color:var(--u1-muted,#8aa);font-size:12px;text-align:center;padding:8px}
+      .camera-overlay{position:absolute;top:8px;left:8px;z-index:4;pointer-events:none;display:flex;flex-direction:column;gap:1px;max-width:min(72%,260px);padding:6px 10px;border-radius:999px;background:rgba(5,12,20,.68);color:#fff;backdrop-filter:blur(3px);line-height:1.25}.camera-overlay strong{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.camera-overlay span{font-size:11px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:420px){.camera-overlay{top:6px;left:6px;padding:5px 8px}.camera-overlay strong{font-size:11px}.camera-overlay span{font-size:10px}}.camera-grid{display:grid;gap:8px}.camera-grid.multi{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.camera-tile{margin:0;min-width:0}.camera-tile figcaption{text-align:center;font-size:11px;color:var(--u1-muted,#8aa);padding:4px 2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.camera-unavailable-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:90px;border:1px dashed var(--u1-line,#33495c);border-radius:8px;color:var(--u1-muted,#8aa);font-size:12px;text-align:center;padding:8px}
       dialog.u1-media-dialog{position:fixed;inset:0;box-sizing:border-box;width:fit-content;max-width:94vw;height:fit-content;max-height:92vh;padding:12px;border-radius:14px;border:1px solid #526b82;background:#0b1621;color:#f2f6fb;box-shadow:0 14px 60px #000a;overflow:auto}
       dialog.u1-media-dialog::backdrop{background:rgba(0,0,0,.88)}
       dialog.u1-media-dialog.u1-camera-dialog{width:min(92vw,940px);max-height:92vh}
@@ -5129,7 +5203,9 @@ ${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"
             let nativeCamera=this._nativeCameraCards.get(entity);
             if(!nativeCamera){
               nativeCamera=document.createElement("hui-picture-entity-card");
-              nativeCamera.setConfig({type:"picture-entity",entity,camera_view:"live",show_name:false,show_state:false});
+              const camState=this._hass?.states?.[entity];
+              const canStream=camState?.state==="streaming"||(Number(camState?.attributes?.supported_features)&2)!==0;
+              nativeCamera.setConfig({type:"picture-entity",entity,camera_view:canStream?"live":"auto",show_name:false,show_state:false});
               this._nativeCameraCards.set(entity,nativeCamera);
             }
             nativeCamera.hass=this._hass;
@@ -5145,6 +5221,22 @@ ${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"
             }
           }
         };
+        if(host.dataset.cameraIntegration){
+          const img=document.createElement("img");
+          img.dataset.integrationCameraImg="1";
+          img.className="u1-integration-camera";
+          img.alt=host.dataset.cameraName||entity;
+          img.style.cssText="display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#06121b";
+          if(this._integrationCameraBlobUrl)img.src=this._integrationCameraBlobUrl;
+          const errorBox=document.createElement("div");
+          errorBox.dataset.integrationCameraError="1";
+          errorBox.className="camera-unavailable-box";
+          errorBox.hidden=Boolean(this._integrationCameraBlobUrl);
+          errorBox.innerHTML="<span>"+this.esc(host.dataset.cameraName||"")+"</span><small>"+this.esc(snapmakerV020Text("cameraUnavailable",lang))+"</small>";
+          host.appendChild(img);host.appendChild(errorBox);
+          this.refreshIntegrationCamera(!this._integrationCameraBlobUrl);
+          continue;
+        }
         const streamUrl=mjpegUrlFor(entity);
         if(streamUrl){
           // Cameras without the HA STREAM feature (notably MJPEG
@@ -5185,13 +5277,32 @@ ${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"
       mediaDialog.classList.toggle("u1-camera-dialog",kind==="camera");
       this._zoomCameraCard=null;
       if(kind==="camera"){
-        const entity=cameraEntity||snapmakerLiveCameras(c)[0]?.entity;
+        const effective=snapmakerEffectiveLiveCameras(c,this._hass);
+        const entity=cameraEntity||effective[0]?.entity;
+        const integrationCam=effective.find(cam=>cam.integration&&(cam.entity===entity||!entity));
+        if(integrationCam){
+          mediaTitle.textContent=cameraName||integrationCam.name||snapmakerText("Cámara de la impresora",lang,"Printer camera");
+          const wrap=document.createElement("div");
+          wrap.style.cssText="position:relative";
+          const img=document.createElement("img");
+          img.dataset.integrationCameraImg="1";
+          img.alt=mediaTitle.textContent;
+          img.style.cssText="display:block;max-width:100%;max-height:82vh;border-radius:8px";
+          if(this._integrationCameraBlobUrl)img.src=this._integrationCameraBlobUrl;
+          const overlay=this.shadowRoot.querySelector(".camera-overlay")?.cloneNode(true);
+          if(overlay)wrap.appendChild(overlay);
+          wrap.appendChild(img);mediaContent.appendChild(wrap);
+          this.refreshIntegrationCamera(true);
+          return;
+        }
         if(!entity||!this._hass?.states?.[entity])return;
         mediaTitle.textContent=cameraName||this._hass.states[entity]?.attributes?.friendly_name||(snapmakerText("Cámara de la impresora",lang,"Printer camera"));
         const mountNative=()=>{
           try{
             const live=document.createElement("hui-picture-entity-card");
-            live.setConfig({type:"picture-entity",entity,camera_view:"live",show_name:false,show_state:false});
+            const zoomState=this._hass?.states?.[entity];
+            const zoomCanStream=zoomState?.state==="streaming"||(Number(zoomState?.attributes?.supported_features)&2)!==0;
+            live.setConfig({type:"picture-entity",entity,camera_view:zoomCanStream?"live":"auto",show_name:false,show_state:false});
             live.hass=this._hass;
             mediaContent.appendChild(live);
             this._zoomCameraCard=live;

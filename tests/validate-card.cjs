@@ -4805,3 +4805,45 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   assert(el.plateObjectDetailHtml('BALL_ID_0','es').includes('data-plate-cancel'),'Cancel kept');
   console.log('v0.4.0-beta.24 no sliders, Part/Bed kept verified.');
 }
+
+// v0.4.0-beta.25: chamber camera via companion integration.
+// Real case 2026-12-30: our camera entity idle/snapshot, Ironoxx
+// streaming, legacy MJPEG Snapmaker camera configured but its
+// stream dead; card guessed MJPEG for supported_features 0.
+{
+  const hass={states:{
+    'binary_sensor.conexion':{state:'on',attributes:{proxy_base:'/api/snapmaker_u1_sergey08/entry1/'}},
+    'camera.camara_snapmaker_u1':{state:'idle',attributes:{friendly_name:'Camara SnapMaker U1',supported_features:0}},
+    'camera.ours':{state:'idle',attributes:{friendly_name:'Snapmaker U1 Card (sergey08) Cámara',supported_features:0}},
+    'camera.patio':{state:'streaming',attributes:{friendly_name:'Patio',supported_features:2}}},
+    entities:{'camera.camara_snapmaker_u1':{platform:'mjpeg'},
+      'camera.ours':{platform:'snapmaker_u1_sergey08'},
+      'camera.patio':{platform:'generic'}}};
+  const eff=(cfg,h)=>JSON.parse(JSON.stringify(vm.runInContext(
+    'snapmakerEffectiveLiveCameras('+JSON.stringify(cfg)+','+JSON.stringify(h)+')',context)));
+  assert.deepEqual(eff({},hass),
+    [{entity:'camera.ours',name:'',integration:true,proxy:'/api/snapmaker_u1_sergey08/entry1/'}],
+    'Beta.25 integration camera auto-detected with no config');
+  assert.deepEqual(eff({live_camera:'camera.camara_snapmaker_u1'},hass),
+    [{entity:'camera.ours',name:'',integration:true,proxy:'/api/snapmaker_u1_sergey08/entry1/'}],
+    'Beta.25 dead legacy MJPEG Snapmaker camera replaced by integration');
+  assert.deepEqual(eff({live_cameras:['camera.patio']},hass),
+    [{entity:'camera.patio',name:''}],
+    'Beta.25 explicit other cameras untouched');
+  assert.deepEqual(eff({live_cameras:['camera.camara_snapmaker_u1','camera.patio']},hass).map(c=>c.entity),
+    ['camera.ours','camera.patio'],'Beta.25 other configured cameras kept');
+  assert.deepEqual(eff({}, {states:{},entities:{}}),[],
+    'Beta.25 no integration, no config: no camera invented');
+  for(const marker of ['data-camera-integration','webcam/snapshot.jpg',
+    'server/files/camera/monitor.jpg','camera-overlay','refreshIntegrationCamera',
+    'const isMjpeg=platform==="mjpeg";','camera_view:canStream?"live":"auto"'])
+    assert(source.includes(marker),'Beta.25 camera missing: '+marker);
+  assert(!source.includes('(!platform&&Number(state?.attributes?.supported_features)===0)'),
+    'Beta.25 snapshot cameras must not be guessed MJPEG');
+  for(const locale of ['es','en','fr','de','it','pt','nl'])
+    for(const key of ['cameraReady','cameraReadyMessage','cameraLayer']){
+      const text=vm.runInContext('snapmakerV020Text('+JSON.stringify(key)+','+JSON.stringify(locale)+')',context);
+      assert(text&&text!==key,'Missing beta.25 camera translation: '+locale+'/'+key);
+    }
+  console.log('v0.4.0-beta.25 integration camera + overlay verified.');
+}
