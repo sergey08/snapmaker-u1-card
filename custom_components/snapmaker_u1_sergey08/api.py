@@ -59,10 +59,11 @@ class MoonrakerClient:
         *,
         params: dict[str, Any] | None = None,
         json_body: dict[str, Any] | None = None,
+        timeout: float = 15,
     ) -> Any:
         url = f"{self.base_url}/{path.lstrip('/')}"
         try:
-            async with asyncio.timeout(15):
+            async with asyncio.timeout(timeout):
                 async with self._session.request(
                     method,
                     url,
@@ -176,9 +177,10 @@ class MoonrakerClient:
     async def async_print_cancel(self) -> None:
         await self._request_json("POST", "printer/print/cancel")
 
-    async def async_gcode(self, script: str) -> None:
+    async def async_gcode(self, script: str, timeout: float = 15) -> None:
         await self._request_json(
-            "POST", "printer/gcode/script", json_body={"script": script}
+            "POST", "printer/gcode/script", json_body={"script": script},
+            timeout=timeout,
         )
 
     # -- raw passthrough for the authenticated proxy view ----------------

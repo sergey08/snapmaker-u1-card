@@ -370,6 +370,9 @@ class TestTimelapseJobRescueBeta23(unittest.TestCase):
         # Same job caught in preparation (layer 0): rescue once.
         self.assertEqual(parsing.timelapse_start_action(
             True, False, False, "printing", 0), "apply_and_start")
+        # Layer not reported yet during preparation: still rescue.
+        self.assertEqual(parsing.timelapse_start_action(
+            True, False, False, "printing", None), "apply_and_start")
         # Already recording: never touch it.
         self.assertIsNone(parsing.timelapse_start_action(
             True, True, True, "printing", 0))

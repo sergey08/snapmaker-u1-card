@@ -472,10 +472,13 @@ def timelapse_start_action(
     """
     if str(state or "").lower() != "printing":
         return None
-    try:
-        layer_number = int(layer)
-    except (TypeError, ValueError):
-        return None
+    if layer is None:
+        layer_number = 0  # still preparing: layer not reported yet
+    else:
+        try:
+            layer_number = int(layer)
+        except (TypeError, ValueError):
+            return None
     if layer_number != 0:
         return None
     if desired:

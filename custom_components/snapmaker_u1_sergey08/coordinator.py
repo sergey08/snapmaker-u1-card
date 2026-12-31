@@ -258,8 +258,12 @@ class SnapmakerU1Coordinator(DataUpdateCoordinator[dict[str, Any]]):
             if data.get("timelapse_preference") is self.timelapse_default:
                 break
             try:
+                # Short timeout: during PRINT_START the command queues
+                # behind the start macro in Klipper; it still runs, and
+                # the coordinator must not block for minutes waiting.
                 await self.client.async_gcode(
-                    timelapse_preference_command(self.timelapse_default, force)
+                    timelapse_preference_command(self.timelapse_default, force),
+                    timeout=5,
                 )
             except MoonrakerError as err:
                 _LOGGER.debug(
@@ -273,7 +277,7 @@ class SnapmakerU1Coordinator(DataUpdateCoordinator[dict[str, Any]]):
             and data.get("timelapse_active") is not True
         ):
             try:
-                await self.client.async_gcode("TIMELAPSE_START")
+                await self.client.async_gcode("TIMELAPSE_START", timeout=5)
             except MoonrakerError as err:
                 _LOGGER.debug("Timelapse start after rescue failed: %s", err)
             await self._async_timelapse_readback(data)

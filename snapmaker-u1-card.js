@@ -736,6 +736,11 @@ const SNAPMAKER_V020_I18N={
  cameraReadyMessage:{es:"La impresora está lista",en:"Printer is ready",fr:"L’imprimante est prête",de:"Drucker ist bereit",it:"La stampante è pronta",pt:"A impressora está pronta",nl:"Printer is klaar"},
  cameraLayer:{es:"Capa",en:"Layer",fr:"Couche",de:"Schicht",it:"Strato",pt:"Camada",nl:"Laag"},
  cameraUnavailable:{es:"No disponible",en:"Unavailable",fr:"Indisponible",de:"Nicht verfügbar",it:"Non disponibile",pt:"Indisponível",nl:"Niet beschikbaar"},
+ cameraRemaining:{es:"Quedan",en:"Remaining",fr:"Restant",de:"Verbleibend",it:"Rimanente",pt:"Restante",nl:"Resterend"},
+ cameraEta:{es:"Fin",en:"Finish",fr:"Fin",de:"Ende",it:"Fine",pt:"Fim",nl:"Einde"},
+ cameraBed:{es:"Cama",en:"Bed",fr:"Plateau",de:"Bett",it:"Piano",pt:"Mesa",nl:"Bed"},
+ cameraHotend:{es:"Cabezal",en:"Toolhead",fr:"Tête",de:"Kopf",it:"Testina",pt:"Cabeça",nl:"Kop"},
+ cameraZoomHint:{es:"Rueda, pellizco o doble toque para zoom",en:"Wheel, pinch or double-tap to zoom",fr:"Molette, pincement ou double toucher pour zoomer",de:"Rad, Pinch oder Doppeltippen zum Zoomen",it:"Rotella, pizzico o doppio tocco per zoomare",pt:"Roda, pinça ou toque duplo para ampliar",nl:"Wiel, knijpen of dubbeltikken om te zoomen"},
  enlargeCamera:{es:"Ampliar cámara",en:"Enlarge camera",fr:"Agrandir la caméra",de:"Kamera vergrößern",it:"Ingrandisci telecamera",pt:"Ampliar câmara",nl:"Camera vergroten"},
  collapsedDefault:{es:"Minimizado por defecto",en:"Collapsed by default",fr:"Réduit par défaut",de:"Standardmäßig eingeklappt",it:"Compresso per impostazione predefinita",pt:"Minimizado por omissão",nl:"Standaard ingeklapt"},
 };
@@ -3987,7 +3992,7 @@ class SnapmakerU1Card extends HTMLElement {
       this._integrationCameraBlobUrl=url;
       this._integrationCameraAt=Date.now();
       this._integrationCameraError=false;
-      for(const img of this.shadowRoot.querySelectorAll("img[data-integration-camera-img]"))img.src=url;
+      for(const img of this.shadowRoot.querySelectorAll("img[data-integration-camera-img]"))img.src=url;for(const box of this.shadowRoot.querySelectorAll("[data-integration-camera-error]"))box.hidden=true;
       if(previous)setTimeout(()=>URL.revokeObjectURL(previous),1000);
     }catch(error){
       this._integrationCameraError=true;
@@ -4560,8 +4565,15 @@ ${heads}
     // competitor card Iván liked: status first, then progress and
     // layer while printing, ready message when idle.
     const cameraOverlayStatus=printing?snapmakerText("Imprimiendo",lang,"Printing"):paused?snapmakerText("En pausa",lang,"Paused"):powerState==="off"?snapmakerText("Apagada",lang,"Off"):printer==="ready"?snapmakerV020Text("cameraReady",lang):snapmakerText(displayStatus,lang,displayStatus);
-    const cameraOverlayDetail=(printing||paused)?[progressValid?Math.round(progress)+"%":"",layer!=="—"?snapmakerV020Text("cameraLayer",lang)+" "+layer+(total!=="—"?"/"+total:""):""].filter(Boolean).join(" · "):printer==="ready"&&powerState!=="off"?snapmakerV020Text("cameraReadyMessage",lang):"";
-    const cameraOverlayHtml=`<div class="camera-overlay" aria-hidden="true"><strong>${this.esc(cameraOverlayStatus)}</strong>${cameraOverlayDetail?`<span>${this.esc(cameraOverlayDetail)}</span>`:""}</div>`;
+    const cameraOverlayDetail=printer==="ready"&&powerState!=="off"&&!printing&&!paused?snapmakerV020Text("cameraReadyMessage",lang):"";
+    const cameraBottomParts=(printing||paused)?[
+      layer!=="—"?snapmakerV020Text("cameraLayer",lang)+" "+layer+(total!=="—"?"/"+total:""):"",
+      remaining&&remaining!=="—"?snapmakerV020Text("cameraRemaining",lang)+" "+remaining:"",
+      adaptiveEtaText&&adaptiveEtaText!=="—"?snapmakerV020Text("cameraEta",lang)+" "+adaptiveEtaText:"",
+      hotendTemp!==null?snapmakerV020Text("cameraHotend",lang)+" "+hotendTemp+" °C":"",
+      bedTemp!==null?snapmakerV020Text("cameraBed",lang)+" "+bedTemp+" °C":""
+    ].filter(Boolean):[];
+    const cameraOverlayHtml=`<div class="camera-overlay" aria-hidden="true"><strong>${this.esc(cameraOverlayStatus)}</strong>${cameraOverlayDetail?`<span>${this.esc(cameraOverlayDetail)}</span>`:""}</div>${(printing||paused)&&progressValid?`<div class="camera-bottom-overlay" aria-hidden="true"><strong>${Math.round(progress)}%</strong>${cameraBottomParts.length?`<span>${this.esc(cameraBottomParts.join(" · "))}</span>`:""}</div>`:""}`;
     const mjpegUrlFor=entity=>{
       const state=this._hass?.states?.[entity];
       const platform=this._hass?.entities?.[entity]?.platform;
@@ -4614,7 +4626,8 @@ ${heads}
     // doubt there is no status text, just the button to check.
     const bedSure=bedState==="object"||bedState==="empty";
     const bedHtml=bedStopped&&bedEnabled&&bedCheckScript?`<div class="bed-detection bed-${bedState}">${bedSure?`<span class="bed-dot" aria-hidden="true"></span><b>${snapmakerText("Bandeja",lang,"Bed")}:</b> ${bedState==="object"?snapmakerText("Objeto en la bandeja",lang,"Object on the bed"):snapmakerText("Bandeja vacía",lang,"Bed empty")}`:""}<button type="button" class="bed-check-button" data-bed-check-script="${this.esc(bedCheckScript)}" data-bed-inspection-camera="${this.esc(bedInspectionCamera)}" ${bedChecking?"disabled":""}>${bedChecking?snapmakerText("Comprobando…",lang,"Checking…"):snapmakerText("Comprobar bandeja",lang,"Check bed")}</button>${bedSure&&bedDetail&&bedDetail!=="unknown"&&bedDetail!=="unavailable"?`<small>${this.esc(bedDetail)}${bedChecked&&bedChecked!=="unknown"&&bedChecked!=="unavailable"?" · "+this.esc(bedChecked):""}</small>`:""}</div>`:"";
-    const cameraHtml=c.show_camera!==false&&liveCameras.some(cam=>cam.available)?`<div class="camera-panel"><div class="camera-grid${liveCameras.length>1?" multi":""}">${liveCameras.map(cam=>cam.available?`<figure class="camera-tile"><div class="native-camera-host" data-camera-entity="${this.esc(cam.entity||"")}" data-camera-name="${this.esc(cam.name)}"${cam.integration?` data-camera-integration="1" data-camera-proxy="${this.esc(cam.proxy)}"`:""}>${cameraOverlayHtml}</div>${liveCameras.length>1?`<figcaption>${this.esc(cam.name)}</figcaption>`:""}</figure>`:`<figure class="camera-tile camera-unavailable"><div class="camera-unavailable-box"><span>${this.esc(cam.name)}</span><small>${this.esc(snapmakerV020Text("cameraUnavailable",lang))}</small></div></figure>`).join("")}</div></div>`:"";
+    const visibleCameras=liveCameras.filter(cam=>cam.available);
+    const cameraHtml=c.show_camera!==false&&visibleCameras.length?`<div class="camera-panel"><div class="camera-grid${visibleCameras.length>1?" multi":""}">${visibleCameras.map(cam=>`<figure class="camera-tile"><div class="native-camera-host" data-camera-entity="${this.esc(cam.entity||"")}" data-camera-name="${this.esc(cam.name)}"${cam.integration?` data-camera-integration="1" data-camera-proxy="${this.esc(cam.proxy)}"`:""}>${cameraOverlayHtml}</div>${visibleCameras.length>1?`<figcaption>${this.esc(cam.name)}</figcaption>`:""}</figure>`).join("")}</div></div>`:"";
     const guiHtml=powerState==="on"||(this.ingressTouchEnabled()&&this.touchScreenUrl())?this.touchScreenHtml(lang,powerState,powerState==="on"?guiCameraUrl:""):"";
     const historyHtml=this.historyHtml(lang,{printing,paused,offline,powerState,spoolData});
     const timelapsesHtml=this.timelapsesHtml(lang);
@@ -4742,7 +4755,7 @@ ${heads}
       .screen-source-switch{display:flex;gap:6px;margin-bottom:10px}.screen-source-switch button{flex:1;padding:7px 10px;border:1px solid #47637a;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}.screen-source-switch button.active{background:var(--u1-accent,#65c9ff);color:#06121b;font-weight:700}.touch-screen{margin-top:10px;border:1px solid #344b5e;border-radius:10px;padding:10px;background:#102131}.control-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:8px}.control-toolbar button{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid #47637a;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}.control-toolbar button.active{background:#ffb020;color:#1a1200;border-color:#ffb020;font-weight:700}.control-toolbar [data-control-status]{font-size:12px;color:#a7bece}.control-note{margin:0 0 8px;color:#a7bece;font-size:12px}.control-stage{position:relative;border-radius:8px;background:#1a1a1a;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}.control-stage.armed{outline:3px solid #ffb020;outline-offset:-3px}.control-stage img[hidden],.control-error[hidden]{display:none!important}.control-stage img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;pointer-events:none}.control-error{margin-top:8px;color:#ffd7a8;font-size:12px}.control-error button{padding:7px 12px;border:1px solid #47637a;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer}.touch-screen-off p{margin:0;color:#a7bece;font-size:12px}.camera-zoom[hidden]{display:none!important}.job-thumbnail-zoom{cursor:zoom-in}.job-thumbnail-zoom:focus-visible,.camera-enlarge-trigger:focus-visible{outline:3px solid var(--u1-accent,#65c9ff);outline-offset:2px}
       .native-camera-host{position:relative;min-height:70px}
       .native-camera-host .camera-enlarge-trigger{position:absolute;inset:0;width:100%;height:100%;z-index:3;border:0;background:transparent;cursor:zoom-in}
-      .camera-overlay{position:absolute;top:8px;left:8px;z-index:4;pointer-events:none;display:flex;flex-direction:column;gap:1px;max-width:min(72%,260px);padding:6px 10px;border-radius:999px;background:rgba(5,12,20,.68);color:#fff;backdrop-filter:blur(3px);line-height:1.25}.camera-overlay strong{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.camera-overlay span{font-size:11px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:420px){.camera-overlay{top:6px;left:6px;padding:5px 8px}.camera-overlay strong{font-size:11px}.camera-overlay span{font-size:10px}}.camera-grid{display:grid;gap:8px}.camera-grid.multi{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.camera-tile{margin:0;min-width:0}.camera-tile figcaption{text-align:center;font-size:11px;color:var(--u1-muted,#8aa);padding:4px 2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.camera-unavailable-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:90px;border:1px dashed var(--u1-line,#33495c);border-radius:8px;color:var(--u1-muted,#8aa);font-size:12px;text-align:center;padding:8px}
+      .camera-overlay{position:absolute;top:8px;left:8px;z-index:4;pointer-events:none;display:flex;flex-direction:column;gap:1px;max-width:min(72%,260px);padding:6px 10px;border-radius:999px;background:rgba(5,12,20,.68);color:#fff;backdrop-filter:blur(3px);line-height:1.25}.camera-overlay strong{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.camera-overlay span{font-size:11px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:420px){.camera-overlay{top:6px;left:6px;padding:5px 8px}.camera-overlay strong{font-size:11px}.camera-overlay span{font-size:10px}}.camera-bottom-overlay{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;pointer-events:none;display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:10px;background:rgba(5,12,20,.68);color:#fff;backdrop-filter:blur(3px);line-height:1.2}.camera-bottom-overlay strong{font-size:22px;font-weight:800;white-space:nowrap}.camera-bottom-overlay span{font-size:11px;opacity:.94;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:420px){.camera-bottom-overlay{left:6px;right:6px;bottom:6px;padding:5px 8px;gap:7px}.camera-bottom-overlay strong{font-size:18px}.camera-bottom-overlay span{font-size:10px}}.camera-zoom-viewport{position:relative;overflow:hidden;touch-action:none;cursor:grab;border-radius:8px}.camera-zoom-viewport:active{cursor:grabbing}.camera-zoom-stage{transform-origin:center center;will-change:transform}.camera-zoom-hint{position:absolute;left:8px;bottom:8px;z-index:5;pointer-events:none;padding:4px 8px;border-radius:999px;background:rgba(5,12,20,.68);color:#fff;font-size:11px}.camera-grid{display:grid;gap:8px}.camera-grid.multi{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.camera-tile{margin:0;min-width:0}.camera-tile figcaption{text-align:center;font-size:11px;color:var(--u1-muted,#8aa);padding:4px 2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.camera-unavailable-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:90px;border:1px dashed var(--u1-line,#33495c);border-radius:8px;color:var(--u1-muted,#8aa);font-size:12px;text-align:center;padding:8px}
       dialog.u1-media-dialog{position:fixed;inset:0;box-sizing:border-box;width:fit-content;max-width:94vw;height:fit-content;max-height:92vh;padding:12px;border-radius:14px;border:1px solid #526b82;background:#0b1621;color:#f2f6fb;box-shadow:0 14px 60px #000a;overflow:auto}
       dialog.u1-media-dialog::backdrop{background:rgba(0,0,0,.88)}
       dialog.u1-media-dialog.u1-camera-dialog{width:min(92vw,940px);max-height:92vh}
@@ -5270,6 +5283,21 @@ ${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"
         if(this.isConnected)this.render();
       });
     }
+    const bindCameraZoom=(viewport,stage)=>{
+      let scale=1,x=0,y=0;const pointers=new Map();let pinchDist=0,pinchScale=1,lastTap=0;
+      const apply=()=>{stage.style.transform=`translate(${x}px,${y}px) scale(${scale})`;};
+      const clamp=()=>{scale=Math.max(1,Math.min(5,scale));if(scale===1){x=0;y=0;}else{const r=viewport.getBoundingClientRect();x=Math.max(-r.width*(scale-1)/2,Math.min(r.width*(scale-1)/2,x));y=Math.max(-r.height*(scale-1)/2,Math.min(r.height*(scale-1)/2,y));}apply();};
+      viewport.addEventListener("wheel",e=>{e.preventDefault();scale*=e.deltaY<0?1.15:1/1.15;clamp();},{passive:false});
+      viewport.addEventListener("pointerdown",e=>{viewport.setPointerCapture?.(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+        if(pointers.size===2){const pts=[...pointers.values()];pinchDist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);pinchScale=scale;}
+        const now=Date.now();if(pointers.size===1&&now-lastTap<350){scale=scale>1?1:2.5;clamp();}lastTap=now;});
+      viewport.addEventListener("pointermove",e=>{if(!pointers.has(e.pointerId))return;const prev=pointers.get(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+        if(pointers.size===2&&pinchDist){const pts=[...pointers.values()];scale=pinchScale*Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)/pinchDist;clamp();}
+        else if(scale>1){x+=e.clientX-prev.x;y+=e.clientY-prev.y;clamp();}});
+      const release=e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinchDist=0;};
+      viewport.addEventListener("pointerup",release);viewport.addEventListener("pointercancel",release);
+      apply();
+    };
     const openMedia=(kind,cameraEntity,cameraName)=>{
       if(!mediaDialog||!mediaContent||mediaDialog.open)return;
       mediaContent.replaceChildren();
@@ -5277,25 +5305,22 @@ ${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"
       mediaDialog.classList.toggle("u1-camera-dialog",kind==="camera");
       this._zoomCameraCard=null;
       if(kind==="camera"){
+        const viewport=document.createElement("div");viewport.className="camera-zoom-viewport";
+        const stage=document.createElement("div");stage.className="camera-zoom-stage";
+        viewport.appendChild(stage);mediaContent.appendChild(viewport);
         const effective=snapmakerEffectiveLiveCameras(c,this._hass);
         const entity=cameraEntity||effective[0]?.entity;
         const integrationCam=effective.find(cam=>cam.integration&&(cam.entity===entity||!entity));
         if(integrationCam){
           mediaTitle.textContent=cameraName||integrationCam.name||snapmakerText("Cámara de la impresora",lang,"Printer camera");
-          const wrap=document.createElement("div");
-          wrap.style.cssText="position:relative";
           const img=document.createElement("img");
           img.dataset.integrationCameraImg="1";
           img.alt=mediaTitle.textContent;
           img.style.cssText="display:block;max-width:100%;max-height:82vh;border-radius:8px";
           if(this._integrationCameraBlobUrl)img.src=this._integrationCameraBlobUrl;
-          const overlay=this.shadowRoot.querySelector(".camera-overlay")?.cloneNode(true);
-          if(overlay)wrap.appendChild(overlay);
-          wrap.appendChild(img);mediaContent.appendChild(wrap);
+          stage.appendChild(img);
           this.refreshIntegrationCamera(true);
-          return;
-        }
-        if(!entity||!this._hass?.states?.[entity])return;
+        }else if(entity&&this._hass?.states?.[entity]){
         mediaTitle.textContent=cameraName||this._hass.states[entity]?.attributes?.friendly_name||(snapmakerText("Cámara de la impresora",lang,"Printer camera"));
         const mountNative=()=>{
           try{
@@ -5304,14 +5329,14 @@ ${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"
             const zoomCanStream=zoomState?.state==="streaming"||(Number(zoomState?.attributes?.supported_features)&2)!==0;
             live.setConfig({type:"picture-entity",entity,camera_view:zoomCanStream?"live":"auto",show_name:false,show_state:false});
             live.hass=this._hass;
-            mediaContent.appendChild(live);
+            stage.appendChild(live);
             this._zoomCameraCard=live;
           }catch(error){
             const fallbackUrl=picture(entity);
             if(fallbackUrl){
               const img=document.createElement("img");
               img.src=fallbackUrl;img.alt=mediaTitle.textContent;
-              mediaContent.appendChild(img);
+              stage.appendChild(img);
             }
           }
         };
@@ -5322,8 +5347,12 @@ ${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"
           stream.alt=mediaTitle.textContent;
           stream.addEventListener("error",()=>{stream.remove();mountNative();},{once:true});
           stream.src=zoomMjpegUrl;
-          mediaContent.appendChild(stream);
+          stage.appendChild(stream);
         }else mountNative();
+        }
+        for(const sel of [".camera-overlay",".camera-bottom-overlay"]){const overlay=this.shadowRoot.querySelector(sel)?.cloneNode(true);if(overlay)viewport.appendChild(overlay);}
+        const hint=document.createElement("div");hint.className="camera-zoom-hint";hint.textContent=snapmakerV020Text("cameraZoomHint",lang);viewport.appendChild(hint);
+        bindCameraZoom(viewport,stage);
       }else{
         const pictureState=this._hass?.states?.[c.thumbnail_camera];
         const url=pictureState?.attributes?.entity_picture||thumbUrl;

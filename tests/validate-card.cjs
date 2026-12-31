@@ -760,7 +760,7 @@ assert.deepEqual(camList({live_cameras: ['sensor.nope', '', null, {entity: 'came
   [{entity: 'camera.ok', name: ''}], 'Beta.20 invalid camera entries must be ignored');
 assert.deepEqual(camList({}), [], 'Beta.20 no cameras configured must be an empty list');
 for (const marker of ['camera-grid','camera-tile','camera-unavailable-box',
-  'data-camera-entity','liveCameras.some(cam=>cam.available)',
+  'data-camera-entity','visibleCameras.length',
   'openMedia("camera",cameraHost.dataset.cameraEntity',
   'picker.includeDomains=["camera"]','config.live_cameras=','config.live_camera=clean[0].entity'])
   assert(source.includes(marker), 'Beta.20 multi-camera missing: ' + marker);
@@ -4846,4 +4846,25 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
       assert(text&&text!==key,'Missing beta.25 camera translation: '+locale+'/'+key);
     }
   console.log('v0.4.0-beta.25 integration camera + overlay verified.');
+}
+
+// v0.4.0-beta.26: camera zoom actually opens, bottom info strip,
+// no unavailable caption box under a working camera.
+// Real case 31-12-2026: integration branch returned before
+// showModal, error box stayed visible under the loaded snapshot.
+{
+  assert(!source.includes('this.refreshIntegrationCamera(true);\n          return;'),
+    'Beta.26 integration camera must not return before showModal');
+  for(const marker of ['camera-bottom-overlay','camera-zoom-viewport','bindCameraZoom',
+    'visibleCameras=liveCameras.filter(cam=>cam.available)',
+    'box.hidden=true','cameraZoomHint'])
+    assert(source.includes(marker),'Beta.26 camera missing: '+marker);
+  assert(!source.includes('camera-unavailable-box"><span>${this.esc(cam.name)}'),
+    'Beta.26 no unavailable tile caption');
+  for(const locale of ['es','en','fr','de','it','pt','nl'])
+    for(const key of ['cameraRemaining','cameraEta','cameraBed','cameraHotend','cameraZoomHint']){
+      const text=vm.runInContext('snapmakerV020Text('+JSON.stringify(key)+','+JSON.stringify(locale)+')',context);
+      assert(text&&text!==key,'Missing beta.26 camera translation: '+locale+'/'+key);
+    }
+  console.log('v0.4.0-beta.26 camera zoom + bottom overlay verified.');
 }
