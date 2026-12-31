@@ -4857,7 +4857,7 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
     'Beta.26 integration camera must not return before showModal');
   for(const marker of ['camera-bottom-overlay','camera-zoom-viewport','bindCameraZoom',
     'visibleCameras=liveCameras.filter(cam=>cam.available)',
-    'box.hidden=true','cameraZoomHint'])
+    'cameraZoomHint'])
     assert(source.includes(marker),'Beta.26 camera missing: '+marker);
   assert(!source.includes('camera-unavailable-box"><span>${this.esc(cam.name)}'),
     'Beta.26 no unavailable tile caption');
@@ -4867,4 +4867,20 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
       assert(text&&text!==key,'Missing beta.26 camera translation: '+locale+'/'+key);
     }
   console.log('v0.4.0-beta.26 camera zoom + bottom overlay verified.');
+}
+
+
+// v0.4.0-beta.27: real HA case 31-12-2026. Snapshot loaded but
+// the unavailable box stayed under it: .camera-unavailable-box
+// display:flex overrode the hidden attribute, and the box was
+// created even with a blob already loaded. It must not be
+// created then, must be removed on success, and hidden must win.
+{
+  for(const marker of ['.camera-unavailable-box[hidden]{display:none!important}',
+    'if(!this._integrationCameraBlobUrl){',
+    'box.remove()'])
+    assert(source.includes(marker),'Beta.27 camera missing: '+marker);
+  assert(!source.includes('errorBox.hidden=Boolean(this._integrationCameraBlobUrl)'),
+    'Beta.27 unavailable box must not rely on hidden alone');
+  console.log('v0.4.0-beta.27 camera unavailable box regression verified.');
 }

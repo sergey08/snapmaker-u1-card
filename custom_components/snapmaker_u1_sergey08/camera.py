@@ -12,7 +12,7 @@ from .entity import SnapmakerU1Entity
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     coordinator = hass.data[DOMAIN][entry.entry_id]
-    async_add_entities([SnapmakerU1Camera(coordinator, entry)])
+    async_add_entities([SnapmakerU1Camera(coordinator, entry)], update_before_add=True)
 
 class SnapmakerU1Camera(SnapmakerU1Entity, Camera):
     _attr_icon = "mdi:cctv"
@@ -20,6 +20,7 @@ class SnapmakerU1Camera(SnapmakerU1Entity, Camera):
     # MJPEG/RTSP stream Home Assistant can proxy. Advertising no
     # STREAM feature makes picture-entity use async_camera_image.
     _attr_supported_features = 0
+    _attr_entity_registry_enabled_default = True
     def __init__(self, coordinator, entry):
         SnapmakerU1Entity.__init__(self, coordinator, entry, "camera")
         Camera.__init__(self)
