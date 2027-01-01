@@ -1,0 +1,24 @@
+name: Set v0.4.0 prerelease until catalog move
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/set-v040-prerelease.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  prerelease:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mark v0.4.0 as prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release edit v0.4.0 --prerelease --latest=false
+          gh release view v0.4.0 --json tagName,isPrerelease,isLatest,url
+          gh api "repos/$GH_REPO/releases/latest" --jq '{tag_name, html_url, prerelease}'
