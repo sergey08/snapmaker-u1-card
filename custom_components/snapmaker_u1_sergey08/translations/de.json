@@ -229,6 +229,9 @@
       },
       "job_energy": {
         "name": "Auftragsenergie"
+      },
+      "pause_reason": {
+        "name": "Pausengrund"
       }
     },
     "binary_sensor": {
@@ -298,6 +301,35 @@
     "event": {
       "print_event": {
         "name": "Druckereignis"
+      }
+    }
+  },
+  "services": {
+    "set_spool": {
+      "name": "Spoolman-Spule zuweisen",
+      "description": "Weist eine Spoolman-Spule einer Spule (1-4) zu, zum Beispiel nach dem Scannen des Etiketts.",
+      "fields": {
+        "slot": {
+          "name": "Spule (1-4)"
+        },
+        "spool_id": {
+          "name": "Spoolman-Spulen-ID"
+        },
+        "entry_id": {
+          "name": "Eintrags-ID der Integration (nur bei mehreren Druckern)"
+        }
+      }
+    },
+    "clear_spool": {
+      "name": "Spoolman-Spule entfernen",
+      "description": "Entfernt die Spoolman-Zuweisung einer Spule (1-4).",
+      "fields": {
+        "slot": {
+          "name": "Spule (1-4)"
+        },
+        "entry_id": {
+          "name": "Eintrags-ID der Integration (nur bei mehreren Druckern)"
+        }
       }
     }
   }

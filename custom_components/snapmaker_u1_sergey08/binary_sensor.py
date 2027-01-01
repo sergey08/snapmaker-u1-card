@@ -64,9 +64,13 @@ class SnapmakerU1ConnectionSensor(SnapmakerU1Entity, BinarySensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
+        data = self._data
         return {
             "proxy_base": f"/api/{DOMAIN}/{self._entry.entry_id}/",
             f"{DOMAIN}_entry_id": self._entry.entry_id,
+            "spoolman_assignments": data.get("spoolman_assignments") or {},
+            "pause_reason": data.get("pause_reason"),
+            "pause_reason_text": data.get("pause_reason_text"),
         }
 
 

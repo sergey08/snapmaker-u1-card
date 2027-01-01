@@ -16,7 +16,10 @@ from homeassistant.components import frontend
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT
-from homeassistant.core import HomeAssistant
+import voluptuous as vol
+from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import MoonrakerClient
@@ -27,6 +30,7 @@ from .views import SnapmakerU1ProxyView
 
 _LOGGER = logging.getLogger(__name__)
 
+_SERVICES_REGISTERED = f"{DOMAIN}_services_registered"
 _VIEWS_REGISTERED = f"{DOMAIN}_views_registered"
 _STATIC_REGISTERED = f"{DOMAIN}_static_registered"
 
@@ -75,7 +79,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         entry.data.get(CONF_PORT, 80),
         entry.data.get(CONF_API_KEY),
     )
+    _async_register_services(hass)
     coordinator = SnapmakerU1Coordinator(hass, entry, client)
+    await coordinator.async_load_spool_assignments()
     # Do not fail setup when the printer is off: entities come up
     # unavailable (except the connection sensor) and recover on poll.
     await coordinator.async_refresh()
@@ -96,3 +102,48 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if unloaded:
         hass.data.get(DOMAIN, {}).pop(entry.entry_id, None)
     return unloaded
+
+
+def _async_register_services(hass: HomeAssistant) -> None:
+    """Register set_spool/clear_spool once (beta.28 scan assignment)."""
+    if hass.data.get(_SERVICES_REGISTERED):
+        return
+    hass.data[_SERVICES_REGISTERED] = True
+
+    def _coordinator(call: ServiceCall):
+        entries = hass.data.get(DOMAIN) or {}
+        entry_id = call.data.get("entry_id")
+        if entry_id:
+            coordinator = entries.get(entry_id)
+            if coordinator is None:
+                raise HomeAssistantError(f"Unknown {DOMAIN} entry_id")
+            return coordinator
+        if len(entries) == 1:
+            return next(iter(entries.values()))
+        raise HomeAssistantError(
+            "entry_id is required with several Snapmaker U1 entries"
+        )
+
+    async def _set_spool(call: ServiceCall) -> None:
+        await _coordinator(call).async_set_spool(
+            call.data["slot"], call.data["spool_id"]
+        )
+
+    async def _clear_spool(call: ServiceCall) -> None:
+        await _coordinator(call).async_set_spool(call.data["slot"], None)
+
+    hass.services.async_register(
+        DOMAIN, "set_spool", _set_spool,
+        schema=vol.Schema({
+            vol.Required("slot"): vol.All(vol.Coerce(int), vol.Range(min=1, max=4)),
+            vol.Required("spool_id"): vol.All(vol.Coerce(int), vol.Range(min=1)),
+            vol.Optional("entry_id"): cv.string,
+        }),
+    )
+    hass.services.async_register(
+        DOMAIN, "clear_spool", _clear_spool,
+        schema=vol.Schema({
+            vol.Required("slot"): vol.All(vol.Coerce(int), vol.Range(min=1, max=4)),
+            vol.Optional("entry_id"): cv.string,
+        }),
+    )

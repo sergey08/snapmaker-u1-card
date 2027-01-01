@@ -18,7 +18,9 @@ from homeassistant.helpers.update_coordinator import (
 from .api import MoonrakerClient, MoonrakerError
 from .const import CONF_MAINTENANCE_BASELINE, CONF_MAINTENANCE_HOURS, CONF_NOTIFICATIONS, CONF_NOTIFY_SERVICE, CONF_SPOOLMAN, CONF_TIMELAPSE_DEFAULT, DOMAIN, QUERY_OBJECTS
 from .layer_view import layer_payload, parse_gcode_layers
-from .parsing import notification_event, parse_auxiliary, parse_status, timelapse_needs_apply, timelapse_preference_command, timelapse_start_action
+from homeassistant.helpers.storage import Store
+
+from .parsing import apply_spool_assignment, normalize_spool_assignments, notification_event, parse_auxiliary, parse_status, timelapse_needs_apply, timelapse_preference_command, timelapse_start_action
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -59,6 +61,16 @@ class SnapmakerU1Coordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._timelapse_job_attempted: str | None = None
         self._layer_cache: dict[str, dict[str, Any]] = {}
         self._layer_locks: dict[str, asyncio.Lock] = {}
+        # Beta.28: scanned/manually chosen Spoolman spool per bobina
+        # 1-4, persisted per config entry. The card cannot rewrite
+        # its own Lovelace config, so the assignment lives here and
+        # is exposed on the connection entity for the card to read.
+        self._spool_store: Store = Store(
+            hass, 1, f"{DOMAIN}_{entry.entry_id}_spool_assignments"
+        )
+        self.spool_assignments: dict[str, int] = {}
+        self._exc_seen: tuple[Any, float] = (None, 0.0)
+        self._paused_at: float | None = None
 
     @property
     def available_objects(self) -> list[str]:
@@ -105,9 +117,11 @@ class SnapmakerU1Coordinator(DataUpdateCoordinator[dict[str, Any]]):
             self._printer_info,
             self._totals,
             now=time.time(),
+            pause_exception_stale=self._pause_exception_stale(status),
         )
         data.update(self._aux)
         data["timelapse_default"] = self.timelapse_default
+        data["spoolman_assignments"] = dict(self.spool_assignments)
         await self._async_apply_timelapse_default(data)
         await self._async_notify_transition(data)
         return data
@@ -141,11 +155,15 @@ class SnapmakerU1Coordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.hass.bus.async_fire(f"{DOMAIN}_print_event", {
             "entry_id": self.entry.entry_id, "event": event,
             "file": data.get("current_file"), "progress": data.get("progress"),
+            "reason": data.get("pause_reason"),
+            "reason_text": data.get("pause_reason_text"),
         })
         if not self.entry.options.get(CONF_NOTIFICATIONS, True):
             return
         title = self.entry.title
         message = f"{event}: {data.get('current_file') or title}"
+        if event == "paused" and data.get("pause_reason_text"):
+            message += f" — {data['pause_reason_text']}"
         await self.hass.services.async_call(
             "persistent_notification", "create",
             {"title": title, "message": message,
@@ -356,3 +374,50 @@ class SnapmakerU1Coordinator(DataUpdateCoordinator[dict[str, Any]]):
                 )
             except MoonrakerError as err:
                 _LOGGER.debug("Timelapse print preference update failed: %s", err)
+
+
+    async def async_load_spool_assignments(self) -> None:
+        """Load persisted bobina -> Spoolman assignments."""
+        stored = await self._spool_store.async_load()
+        self.spool_assignments = normalize_spool_assignments(
+            (stored or {}).get("assignments") if isinstance(stored, dict) else None
+        )
+
+    async def async_set_spool(self, slot: int, spool_id: int | None) -> None:
+        """Assign or clear the Spoolman spool of bobina ``slot`` (1-4)."""
+        self.spool_assignments = apply_spool_assignment(
+            self.spool_assignments, slot, spool_id
+        )
+        await self._spool_store.async_save(
+            {"assignments": self.spool_assignments}
+        )
+        if self.data is not None:
+            self.data = {
+                **self.data,
+                "spoolman_assignments": dict(self.spool_assignments),
+            }
+            self.async_set_updated_data(self.data)
+
+
+    def _pause_exception_stale(self, status: dict[str, Any]) -> bool:
+        """An exception seen >120 s before the pause is not its reason.
+
+        The firmware sets print_stats.exception a moment before it
+        pauses and clears it on resume; one that was already there
+        while printing (a warning) does not explain a manual pause.
+        """
+        stats = status.get("print_stats") or {}
+        exc = stats.get("exception")
+        key = (
+            (exc.get("id"), exc.get("index"), exc.get("code"))
+            if isinstance(exc, dict) and exc else None
+        )
+        now = time.monotonic()
+        if key != self._exc_seen[0]:
+            self._exc_seen = (key, now)
+        if stats.get("state") != "paused":
+            self._paused_at = None
+            return False
+        if self._paused_at is None:
+            self._paused_at = now
+        return key is not None and self._paused_at - self._exc_seen[1] > 120

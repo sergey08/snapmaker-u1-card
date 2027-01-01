@@ -228,6 +228,67 @@ FANS = {
 }
 
 
+# Pause reasons (beta.28). Mechanism learned from Ironoxx (MIT):
+# while paused, the firmware names the reason in print_stats.message
+# or, for AI/runout/tangle pauses, only in print_stats.exception
+# ({id, index, code, level, message}); exception_manager reports it
+# once and empties again. Codes: 532 camera defect detection
+# (1 foreign object, 2 spaghetti, 3 residue, 4 dirty nozzle,
+# 5 filament wrapped around the head), 523 toolhead (0 runout,
+# 38 tangled). 522/0 is the firmware placeholder for no exception.
+_PAUSE_EXCEPTION_CODES = {
+    (532, 1): "foreign_object",
+    (532, 2): "spaghetti",
+    (532, 3): "residue",
+    (532, 4): "dirty_nozzle",
+    (532, 5): "filament_wrapped",
+    (523, 0): "filament_runout",
+    (523, 38): "filament_tangle",
+}
+_PAUSE_TEXT_PATTERNS = (
+    (("dirty bed", "clean_bed", "clean bed", "foreign"), "foreign_object"),
+    (("spaghetti", "noodle"), "spaghetti"),
+    (("dirty nozzle",), "dirty_nozzle"),
+    (("wraphead", "wrapped"), "filament_wrapped"),
+    (("residue",), "residue"),
+    (("runout", "run out"), "filament_runout"),
+    (("tangle", "entangle"), "filament_tangle"),
+    (("plate",), "check_plate"),
+)
+
+
+def classify_pause_reason(
+    message: Any, exception: Any, *, exception_stale: bool = False
+) -> tuple[str | None, str | None]:
+    """(reason code, raw firmware text) for a paused print.
+
+    No data means (None, None): a manual pause invents no reason.
+    A stale exception (seen long before the pause) is not its cause.
+    """
+    text = str(message or "").strip()
+    if text.lower() in ("paused", "pause", "print paused"):
+        text = ""
+    exc = exception if isinstance(exception, dict) else {}
+    exc_text = str(exc.get("message") or "").strip()
+    if exc.get("id") == 522 and not exc.get("code"):
+        exc, exc_text = {}, ""
+    if exception_stale:
+        exc, exc_text = {}, ""
+    code = _PAUSE_EXCEPTION_CODES.get((exc.get("id"), exc.get("code")))
+    if code:
+        return code, exc_text or text or None
+    for candidate in (text, exc_text):
+        low = candidate.lower()
+        for keys, reason in _PAUSE_TEXT_PATTERNS:
+            if any(key in low for key in keys):
+                return reason, candidate
+    if text:
+        return "other", text
+    if exc_text:
+        return "other", exc_text
+    return None, None
+
+
 def parse_status(
     status: dict[str, Any] | None,
     server_info: dict[str, Any] | None = None,
@@ -235,6 +296,7 @@ def parse_status(
     totals: dict[str, Any] | None = None,
     *,
     now: float | None = None,
+    pause_exception_stale: bool = False,
 ) -> dict[str, Any]:
     """Flatten a printer/objects/query status dict into entity values.
 
@@ -283,6 +345,14 @@ def parse_status(
         or printer_info.get("state_message")
         or None
     )
+    if state == "paused":
+        pause_reason, pause_reason_text = classify_pause_reason(
+            _get(status, "print_stats", "message"),
+            _get(status, "print_stats", "exception"),
+            exception_stale=pause_exception_stale,
+        )
+    else:
+        pause_reason, pause_reason_text = None, None
 
     extruders = []
     for name in EXTRUDERS:
@@ -347,6 +417,8 @@ def parse_status(
         "remaining": remaining,
         "eta": eta,
         "message": message,
+        "pause_reason": pause_reason,
+        "pause_reason_text": pause_reason_text,
         "bed_temperature": _num(_get(status, "heater_bed", "temperature")),
         "bed_target": _num(_get(status, "heater_bed", "target")),
         "extruders": extruders,
@@ -488,3 +560,44 @@ def timelapse_start_action(
     if preference is True and active is not True:
         return "apply"
     return None
+
+
+# ---------------------------------------------------------------------------
+# Spoolman slot assignments (beta.28)
+# ---------------------------------------------------------------------------
+
+def normalize_spool_assignments(value: Any) -> dict[str, int]:
+    """Keep only slot "1".."4" -> positive Spoolman id pairs."""
+    result: dict[str, int] = {}
+    if isinstance(value, dict):
+        for slot in ("1", "2", "3", "4"):
+            raw = value.get(slot, value.get(int(slot)))
+            if isinstance(raw, bool):
+                continue
+            try:
+                spool_id = int(raw)
+            except (TypeError, ValueError):
+                continue
+            if spool_id > 0:
+                result[slot] = spool_id
+    return result
+
+
+def apply_spool_assignment(
+    assignments: dict[str, int], slot: int, spool_id: int | None
+) -> dict[str, int]:
+    """Assign/clear one slot; a spool lives in at most one slot."""
+    if slot not in (1, 2, 3, 4):
+        raise ValueError("slot must be 1-4")
+    result = normalize_spool_assignments(assignments)
+    if spool_id is None:
+        result.pop(str(slot), None)
+        return result
+    if isinstance(spool_id, bool) or int(spool_id) <= 0:
+        raise ValueError("spool_id must be positive")
+    spool_id = int(spool_id)
+    for other, assigned in list(result.items()):
+        if assigned == spool_id and other != str(slot):
+            del result[other]
+    result[str(slot)] = spool_id
+    return result

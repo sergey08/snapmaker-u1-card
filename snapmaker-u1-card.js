@@ -537,6 +537,112 @@ function snapmakerUidTokens(value){
     return [value.map(v=>Number(v).toString(16).padStart(2,"0")).join("").toUpperCase()];
   return String(value??"").split(/[\s,;|]+/).map(token=>token.replace(/^#/,"").replace(/[^0-9a-fA-F]/g,"").toUpperCase()).filter(token=>token.length>=6);
 }
+// Beta.28: pause reason, multi load/unload, Spoolman scan/assign.
+const SNAPMAKER_BETA28_I18N={
+pausedBecause:{es:"Pausa",en:"Paused",fr:"Pause",de:"Pause",it:"Pausa",pt:"Pausa",nl:"Pauze"},
+pause_spaghetti:{es:"Spaghetti detectado",en:"Spaghetti detected",fr:"Spaghetti détecté",de:"Spaghetti erkannt",it:"Spaghetti rilevato",pt:"Esparguete detetado",nl:"Spaghetti gedetecteerd"},
+pause_foreign_object:{es:"Objeto extraño en la cama",en:"Foreign object on the bed",fr:"Objet étranger sur le plateau",de:"Fremdkörper auf dem Bett",it:"Oggetto estraneo sul piano",pt:"Objeto estranho na mesa",nl:"Vreemd voorwerp op het bed"},
+pause_residue:{es:"Residuos en la cama",en:"Residue on the bed",fr:"Résidus sur le plateau",de:"Rückstände auf dem Bett",it:"Residui sul piano",pt:"Resíduos na mesa",nl:"Resten op het bed"},
+pause_dirty_nozzle:{es:"Boquilla sucia",en:"Dirty nozzle",fr:"Buse sale",de:"Verschmutzte Düse",it:"Ugello sporco",pt:"Bico sujo",nl:"Vuile nozzle"},
+pause_filament_runout:{es:"Filamento agotado",en:"Filament ran out",fr:"Filament épuisé",de:"Filament leer",it:"Filamento esaurito",pt:"Filamento esgotado",nl:"Filament op"},
+pause_filament_tangle:{es:"Filamento enredado",en:"Filament tangled",fr:"Filament emmêlé",de:"Filament verheddert",it:"Filamento aggrovigliato",pt:"Filamento emaranhado",nl:"Filament verward"},
+pause_filament_wrapped:{es:"Filamento enrollado en el cabezal",en:"Filament wrapped around the print head",fr:"Filament enroulé autour de la tête",de:"Filament um den Druckkopf gewickelt",it:"Filamento avvolto attorno alla testina",pt:"Filamento enrolado na cabeça",nl:"Filament om de printkop gewikkeld"},
+pause_check_plate:{es:"Revisa la placa",en:"Check the build plate",fr:"Vérifiez le plateau",de:"Druckplatte prüfen",it:"Controlla il piano",pt:"Verifique a mesa",nl:"Controleer het bed"},
+loadSeveral:{es:"Cargar varias",en:"Load several",fr:"Charger plusieurs",de:"Mehrere laden",it:"Carica più",pt:"Carregar várias",nl:"Meerdere laden"},
+unloadSeveral:{es:"Descargar varias",en:"Unload several",fr:"Décharger plusieurs",de:"Mehrere entladen",it:"Scarica più",pt:"Descarregar várias",nl:"Meerdere ontladen"},
+loadSeveralTitle:{es:"Cargar varias bobinas",en:"Load several spools",fr:"Charger plusieurs bobines",de:"Mehrere Spulen laden",it:"Carica più bobine",pt:"Carregar várias bobinas",nl:"Meerdere spoelen laden"},
+unloadSeveralTitle:{es:"Descargar varias bobinas",en:"Unload several spools",fr:"Décharger plusieurs bobines",de:"Mehrere Spulen entladen",it:"Scarica più bobine",pt:"Descarregar várias bobinas",nl:"Meerdere spoelen ontladen"},
+multiHint:{es:"Las que se pueden hacer van marcadas. Se hacen una a una.",en:"The ones that can run are ticked. They run one by one.",fr:"Celles possibles sont cochées. Elles se font une par une.",de:"Die möglichen sind markiert. Sie laufen nacheinander.",it:"Quelle possibili sono selezionate. Vanno una alla volta.",pt:"As possíveis estão marcadas. Fazem-se uma a uma.",nl:"De mogelijke zijn aangevinkt. Ze gaan één voor één."},
+alreadyLoaded:{es:"Ya cargada",en:"Already loaded",fr:"Déjà chargée",de:"Bereits geladen",it:"Già caricata",pt:"Já carregada",nl:"Al geladen"},
+notLoaded:{es:"No cargada",en:"Not loaded",fr:"Non chargée",de:"Nicht geladen",it:"Non caricata",pt:"Não carregada",nl:"Niet geladen"},
+emptySlot:{es:"Hueco vacío",en:"Empty slot",fr:"Emplacement vide",de:"Leerer Platz",it:"Alloggiamento vuoto",pt:"Ranhura vazia",nl:"Lege sleuf"},
+softFilament:{es:"Filamento blando: descarga manual",en:"Soft filament: unload by hand",fr:"Filament souple : décharge manuelle",de:"Weiches Filament: von Hand entladen",it:"Filamento morbido: scarico manuale",pt:"Filamento macio: descarga manual",nl:"Zacht filament: handmatig ontladen"},
+printingBlocked:{es:"Imprimiendo o en pausa",en:"Printing or paused",fr:"Impression ou pause",de:"Druckt oder pausiert",it:"In stampa o in pausa",pt:"A imprimir ou em pausa",nl:"Bezig of gepauzeerd"},
+noSensorData:{es:"Sin dato de sensor",en:"No sensor data",fr:"Aucune donnée de capteur",de:"Keine Sensordaten",it:"Nessun dato sensore",pt:"Sem dados do sensor",nl:"Geen sensorgegevens"},
+startMulti:{es:"Empezar",en:"Start",fr:"Commencer",de:"Starten",it:"Avvia",pt:"Começar",nl:"Starten"},
+stopAfterCurrent:{es:"Parar tras la actual",en:"Stop after this one",fr:"Arrêter après celle-ci",de:"Nach dieser stoppen",it:"Ferma dopo questa",pt:"Parar após esta",nl:"Stoppen na deze"},
+closeKeepGoing:{es:"Cerrar (sigue)",en:"Close (keeps going)",fr:"Fermer (continue)",de:"Schließen (läuft weiter)",it:"Chiudi (continua)",pt:"Fechar (continua)",nl:"Sluiten (gaat door)"},
+pending:{es:"En espera",en:"Waiting",fr:"En attente",de:"Wartend",it:"In attesa",pt:"Em espera",nl:"Wachtend"},
+running:{es:"En curso…",en:"Running…",fr:"En cours…",de:"Läuft…",it:"In corso…",pt:"Em curso…",nl:"Bezig…"},
+done:{es:"Hecha",en:"Done",fr:"Terminée",de:"Fertig",it:"Fatta",pt:"Feita",nl:"Klaar"},
+failed:{es:"Falló",en:"Failed",fr:"Échec",de:"Fehlgeschlagen",it:"Fallita",pt:"Falhou",nl:"Mislukt"},
+skipped:{es:"Omitida",en:"Skipped",fr:"Ignorée",de:"Übersprungen",it:"Saltata",pt:"Ignorada",nl:"Overgeslagen"},
+multiFailedStop:{es:"Una bobina falló; las demás no se tocaron.",en:"One spool failed; the rest were not touched.",fr:"Une bobine a échoué ; les autres n'ont pas été touchées.",de:"Eine Spule ist fehlgeschlagen; die übrigen blieben unberührt.",it:"Una bobina è fallita; le altre non sono state toccate.",pt:"Uma bobina falhou; as restantes não foram tocadas.",nl:"Eén spoel mislukte; de rest bleef ongemoeid."},
+scanSpool:{es:"Escanear bobina",en:"Scan spool",fr:"Scanner la bobine",de:"Spule scannen",it:"Scansiona bobina",pt:"Ler bobina",nl:"Spoel scannen"},
+chooseSpool:{es:"Elegir bobina Spoolman",en:"Choose Spoolman spool",fr:"Choisir une bobine Spoolman",de:"Spoolman-Spule wählen",it:"Scegli bobina Spoolman",pt:"Escolher bobina Spoolman",nl:"Spoolman-spoel kiezen"},
+chooseFromList:{es:"Elegir de la lista",en:"Choose from list",fr:"Choisir dans la liste",de:"Aus Liste wählen",it:"Scegli dall'elenco",pt:"Escolher da lista",nl:"Kiezen uit lijst"},
+scanTitle:{es:"Escanea la etiqueta de la bobina",en:"Scan the spool label",fr:"Scannez l'étiquette de la bobine",de:"Etikett der Spule scannen",it:"Scansiona l'etichetta della bobina",pt:"Leia a etiqueta da bobina",nl:"Scan het spoellabel"},
+scanInvalid:{es:"Eso no es una etiqueta de bobina Spoolman",en:"That is not a Spoolman spool label",fr:"Ce n'est pas une étiquette de bobine Spoolman",de:"Das ist kein Spoolman-Spulenetikett",it:"Non è un'etichetta bobina Spoolman",pt:"Isso não é uma etiqueta de bobina Spoolman",nl:"Dat is geen Spoolman-spoellabel"},
+searchSpool:{es:"Buscar bobina…",en:"Search spool…",fr:"Chercher une bobine…",de:"Spule suchen…",it:"Cerca bobina…",pt:"Procurar bobina…",nl:"Spoel zoeken…"},
+manualId:{es:"ID Spoolman manual",en:"Manual Spoolman ID",fr:"ID Spoolman manuel",de:"Spoolman-ID manuell",it:"ID Spoolman manuale",pt:"ID Spoolman manual",nl:"Handmatige Spoolman-ID"},
+assign:{es:"Asignar",en:"Assign",fr:"Attribuer",de:"Zuweisen",it:"Assegna",pt:"Atribuir",nl:"Toewijzen"},
+assignedTo:{es:"Asignada a la bobina",en:"Assigned to spool",fr:"Attribuée à la bobine",de:"Zugewiesen an Spule",it:"Assegnata alla bobina",pt:"Atribuída à bobina",nl:"Toegewezen aan spoel"},
+needIntegration:{es:"Asignar necesita la integración compañera Snapmaker U1 Card (sergey08).",en:"Assigning needs the Snapmaker U1 Card (sergey08) companion integration.",fr:"L'attribution nécessite l'intégration Snapmaker U1 Card (sergey08).",de:"Zuweisen braucht die Snapmaker U1 Card (sergey08) Integration.",it:"L'assegnazione richiede l'integrazione Snapmaker U1 Card (sergey08).",pt:"Atribuir precisa da integração Snapmaker U1 Card (sergey08).",nl:"Toewijzen vereist de Snapmaker U1 Card (sergey08) integratie."},
+assignFailed:{es:"No se pudo asignar la bobina.",en:"Could not assign the spool.",fr:"Impossible d'attribuer la bobine.",de:"Spule konnte nicht zugewiesen werden.",it:"Impossibile assegnare la bobina.",pt:"Não foi possível atribuir a bobina.",nl:"Spoel toewijzen mislukt."},
+spoolNotFound:{es:"Esa bobina no existe en Spoolman o está archivada.",en:"That spool does not exist in Spoolman or is archived.",fr:"Cette bobine n'existe pas dans Spoolman ou est archivée.",de:"Diese Spule gibt es in Spoolman nicht oder sie ist archiviert.",it:"Quella bobina non esiste in Spoolman o è archiviata.",pt:"Essa bobina não existe no Spoolman ou está arquivada.",nl:"Die spoel bestaat niet in Spoolman of is gearchiveerd."},
+warnCurrent:{es:"La bobina ya tiene otra asignada",en:"This slot already has another spool assigned",fr:"Cet emplacement a déjà une autre bobine",de:"Dieser Platz hat schon eine andere Spule",it:"Questo alloggiamento ha già un'altra bobina",pt:"Esta ranhura já tem outra bobina",nl:"Deze sleuf heeft al een andere spoel"},
+warnOtherSlot:{es:"Esa bobina está asignada a otra bobina",en:"That spool is assigned to another slot",fr:"Cette bobine est attribuée à un autre emplacement",de:"Diese Spule ist einem anderen Platz zugewiesen",it:"Quella bobina è assegnata a un altro alloggiamento",pt:"Essa bobina está atribuída a outra ranhura",nl:"Die spoel is aan een andere sleuf toegewezen"},
+warnEmpty:{es:"El hueco está vacío según la impresora",en:"The slot is empty according to the printer",fr:"L'emplacement est vide selon l'imprimante",de:"Der Platz ist laut Drucker leer",it:"L'alloggiamento è vuoto secondo la stampante",pt:"A ranhura está vazia segundo a impressora",nl:"De sleuf is leeg volgens de printer"},
+warnPrinting:{es:"Hay una impresión en curso o en pausa",en:"A print is running or paused",fr:"Une impression est en cours ou en pause",de:"Ein Druck läuft oder pausiert",it:"Una stampa è in corso o in pausa",pt:"Há uma impressão em curso ou em pausa",nl:"Er loopt een print of hij is gepauzeerd"},
+warnRfid:{es:"La etiqueta RFID dice otro material",en:"The RFID tag reports another material",fr:"L'étiquette RFID indique un autre matériau",de:"Der RFID-Tag meldet ein anderes Material",it:"Il tag RFID indica un altro materiale",pt:"A etiqueta RFID indica outro material",nl:"De RFID-tag meldt een ander materiaal"},
+confirmAssign:{es:"¿Asignar de todos modos?",en:"Assign anyway?",fr:"Attribuer quand même ?",de:"Trotzdem zuweisen?",it:"Assegnare comunque?",pt:"Atribuir mesmo assim?",nl:"Toch toewijzen?"},
+clearAssignment:{es:"Quitar asignación",en:"Clear assignment",fr:"Retirer l'attribution",de:"Zuweisung entfernen",it:"Rimuovi assegnazione",pt:"Remover atribuição",nl:"Toewijzing wissen"},
+close:{es:"Cerrar",en:"Close",fr:"Fermer",de:"Schließen",it:"Chiudi",pt:"Fechar",nl:"Sluiten"}
+};
+function snapmakerBeta28Text(key,lang){const e=SNAPMAKER_BETA28_I18N[key]||{};return e[lang]||e.en||e.es||key;}
+// Spoolman label -> spool id. Compact WEB+SPOOLMAN:S-<id> or a
+// /spool/show/<id> URL; F-<id> is a filament, never a spool. The
+// scanned URL is never navigated to, only the id is extracted.
+function snapmakerParseSpoolmanLabel(raw){
+  const text=String(raw||"").trim();
+  let match=/^web\+spoolman:s-(\d{1,9})$/i.exec(text);
+  if(!match)match=/\/spool\/show\/(\d{1,9})(?:[/?#].*)?$/i.exec(text);
+  if(!match)return null;
+  const id=Number(match[1]);
+  return id>0?id:null;
+}
+// Card-side pause classification fallback (no companion integration):
+// same firmware texts the integration maps from print_stats.
+function snapmakerClassifyPauseText(raw){
+  const low=String(raw||"").trim().toLowerCase();
+  if(!low||["paused","pause","print paused"].includes(low))return null;
+  const patterns=[
+    [["dirty bed","clean_bed","clean bed","foreign"],"foreign_object"],
+    [["spaghetti","noodle"],"spaghetti"],
+    [["dirty nozzle"],"dirty_nozzle"],
+    [["wraphead","wrapped"],"filament_wrapped"],
+    [["residue"],"residue"],
+    [["runout","run out"],"filament_runout"],
+    [["tangle","entangle"],"filament_tangle"],
+    [["plate"],"check_plate"]];
+  for(const [keys,reason] of patterns)if(keys.some(k=>low.includes(k)))return reason;
+  return "other";
+}
+const SNAPMAKER_SOFT_MATERIALS=["TPU","PVA","PEBA","TPE"];
+function snapmakerIsSoftMaterial(material){
+  const value=String(material||"").trim().toUpperCase();
+  return SNAPMAKER_SOFT_MATERIALS.some(soft=>value===soft||value.startsWith(soft+" ")||value.startsWith(soft+"-"));
+}
+// Multi load/unload eligibility per bobina. info: {present, head,
+// material}; context: {printing, paused, offline}. Returns
+// {eligible, reasonKey} — reasonKey is a beta.28 i18n key or null.
+function snapmakerMultiEligibility(action,info,context){
+  if(context?.offline||context?.printing||context?.paused)
+    return {eligible:false,reasonKey:"printingBlocked"};
+  if(!info||info.present===null||info.present===undefined)
+    return {eligible:false,reasonKey:"noSensorData"};
+  if(info.present===false)return {eligible:false,reasonKey:"emptySlot"};
+  if(action==="load"){
+    if(info.head===true)return {eligible:false,reasonKey:"alreadyLoaded"};
+    if(info.head===null||info.head===undefined)
+      return {eligible:false,reasonKey:"noSensorData"};
+    return {eligible:true,reasonKey:null};
+  }
+  if(info.head!==true)return {eligible:false,reasonKey:"notLoaded"};
+  if(snapmakerIsSoftMaterial(info.material))
+    return {eligible:false,reasonKey:"softFilament"};
+  return {eligible:true,reasonKey:null};
+}
 function snapmakerText(source,lang,fallback){if(lang==="es")return source;const v033=SNAPMAKER_V033_I18N[source];if(v033?.[lang])return v033[lang];const v021=SNAPMAKER_V021_I18N[source];return v021?.[lang]||CARD_I18N[lang]?.[source]||CARD_EXTRA_I18N[lang]?.[source]||CARD_EDITOR_I18N[lang]?.[source]||CARD_EDITOR_EXTRA_I18N[lang]?.[source]||fallback||v021?.en||CARD_I18N.en[source]||source;}
 function snapmakerHeadPresent(hass,config,i){const configured=config?.["tool"+i+"_head_present"];const id=configured||Object.keys(hass?.states||{}).find(x=>new RegExp("^binary_sensor\\.e"+i+"_filament(_|$)").test(x))||"";const v=id?hass?.states?.[id]?.state:"";return v==="on"?true:v==="off"?false:null;}
 // v0.3.4-beta.7: honest no-Spoolman fallback (Jason Yap's use
@@ -994,6 +1100,7 @@ class SnapmakerU1Card extends HTMLElement {
     },2500);
   }
   disconnectedCallback() {
+    this.stopSpoolScan?.();
     this.stopControlScreenPolling?.();this.disarmControlScreen?.();
     if(this._controlBlobUrl){URL.revokeObjectURL(this._controlBlobUrl);this._controlBlobUrl="";}
     if(this._controlVisibilityHandler){document.removeEventListener("visibilitychange",this._controlVisibilityHandler);this._controlVisibilityHandler=null;}
@@ -3525,7 +3632,9 @@ class SnapmakerU1Card extends HTMLElement {
     const pending=process?.tool===i?process:null;
     const pendingBtn=pending?`<button type="button" class="spool-option-button" data-spool-action-pending="${pending.action}" disabled>${snapmakerText(pending.action==="load"?"Cargando…":"Descargando…",lang,pending.action==="load"?"Loading…":"Unloading…")}</button>`:"";
     const actions=pending?pendingBtn:stateKey==="loaded"?unloadBtn:stateKey==="pending-remove"?loadBtn:loadBtn+unloadBtn;
-    return `<div class="spool-options" data-spool-options="${i}" role="group" aria-label="${snapmakerText("Opciones de la bobina",lang,"Spool options")} ${i+1}"><span class="spool-options-title">${snapmakerText("Bobina ",lang,"Spool ")}${i+1} · ${this.esc(stateLabel)}</span><span class="spool-options-buttons">${actions}<button type="button" class="spool-option-button spool-option-props" data-spool-props="${i}">${snapmakerText("Ver propiedades de la bobina",lang,"View spool properties")}</button><button type="button" class="spool-option-button spool-option-close" data-spool-close="1" aria-label="${snapmakerText("Cerrar",lang,"Close")}">✕</button></span></div>`;
+    const scanBtn=this.scannerBus()?`<button type="button" class="spool-option-button" data-spool-scan="${i}">${snapmakerBeta28Text("scanSpool",lang)}</button>`:"";
+    const chooseBtn=this.spoolmanSpools().length?`<button type="button" class="spool-option-button" data-spool-choose="${i}">${snapmakerBeta28Text("chooseSpool",lang)}</button>`:"";
+    return `<div class="spool-options" data-spool-options="${i}" role="group" aria-label="${snapmakerText("Opciones de la bobina",lang,"Spool options")} ${i+1}"><span class="spool-options-title">${snapmakerText("Bobina ",lang,"Spool ")}${i+1} · ${this.esc(stateLabel)}</span><span class="spool-options-buttons">${actions}${scanBtn}${chooseBtn}<button type="button" class="spool-option-button spool-option-props" data-spool-props="${i}">${snapmakerText("Ver propiedades de la bobina",lang,"View spool properties")}</button><button type="button" class="spool-option-button spool-option-close" data-spool-close="1" aria-label="${snapmakerText("Cerrar",lang,"Close")}">✕</button></span></div>`;
   }
 
   // v0.3.3-beta.22: advanced Spoolman properties (user asked
@@ -3560,6 +3669,11 @@ class SnapmakerU1Card extends HTMLElement {
   }
   resolveSpoolmanSpool(i){
     const c=this.config||{},states=this._hass?.states||{};
+    // Beta.28 scanned/chosen assignment wins: the user confirmed
+    // any RFID mismatch when assigning.
+    const assignedId=this.assignedSpoolId(i);
+    if(assignedId&&states["sensor.spoolman_spool_"+assignedId])
+      return {id:assignedId,entity:"sensor.spoolman_spool_"+assignedId,source:"assigned",uid:this.spoolTagUid(i)};
     const uid=this.spoolTagUid(i);
     const mainEntity=id=>"sensor.spoolman_spool_"+id;
     if(uid){
@@ -3643,7 +3757,7 @@ class SnapmakerU1Card extends HTMLElement {
       "":this.read(c["tool"+i+"_material"]);
     const configuredColor=snapmakerSpoolColour(this.read(c["tool"+i+"_color"]));
     const configuredWeight=this.read(c["tool"+i+"_weight"]);
-    const spoolId=Number(Array.isArray(c.spoolman_spool_ids)?c.spoolman_spool_ids[i]:0);
+    const spoolId=this.assignedSpoolId(i)||Number(Array.isArray(c.spoolman_spool_ids)?c.spoolman_spool_ids[i]:0);
     const spoolman=(Number.isInteger(spoolId)&&spoolId>0)?{
       color:snapmakerSpoolColour(this.read("sensor.spoolman_spool_"+spoolId+"_color_hex")),
       weight:this.read("sensor.spoolman_spool_"+spoolId),
@@ -3719,7 +3833,7 @@ class SnapmakerU1Card extends HTMLElement {
     const initial=num(attrs.initial_weight??attrs.filament_weight);
     const used=num(attrs.used_weight);
     const remainingPct=remaining!==null&&initial>0?Math.max(0,Math.min(100,remaining/initial*100)):null;
-    const sourceLabel=snapmakerSpoolText({uid:"byUid","configured-id":"byConfiguredId","weight-entity":"byWeightEntity","exact-weight":"byExactWeight"}[resolved.source]||"byConfiguredId",lang);
+    const sourceLabel=snapmakerSpoolText({uid:"byUid",assigned:"byConfiguredId","configured-id":"byConfiguredId","weight-entity":"byWeightEntity","exact-weight":"byExactWeight"}[resolved.source]||"byConfiguredId",lang);
     const price=num(first(attrs.price,attrs.filament_price,sibling("price")));
     const priceUnit=states[resolved.entity+"_price"]?.attributes?.unit_of_measurement;
     const fields=[
@@ -3881,13 +3995,13 @@ class SnapmakerU1Card extends HTMLElement {
       this._spoolActionPending=null;
     }
   }
-  async runSpoolAction(i,action,lang,graceMs=8000){
+  async runSpoolAction(i,action,lang,graceMs=8000,opts={}){
     if(this._commandPending)return false;
     const c=this.config||{};
     const confirmText=action==="load"
       ?snapmakerText("¿Cargar el filamento de la bobina ",lang,"Load the filament from spool ")+(i+1)+snapmakerText("? La impresora calentará el cabezal y cargará el filamento.",lang)
       :snapmakerText("¿Descargar el filamento de la bobina ",lang,"Unload the filament from spool ")+(i+1)+snapmakerText("? La impresora calentará el cabezal y retirará el filamento.",lang);
-    if(!window.confirm(confirmText))return false;
+    if(opts.confirm!==false&&!window.confirm(confirmText))return false;
     this._commandPending=true;
     const beforeHead=snapmakerHeadPresent(this._hass,c,i);
     this._spoolActionPending={tool:i,action,startedAt:Date.now(),beforeHead,settled:false};
@@ -3941,6 +4055,439 @@ class SnapmakerU1Card extends HTMLElement {
     this.render();
     return true;
   }
+  // ---- Beta.28: pause reason, multi load/unload, Spoolman scan ----
+  connectionEntityState(){
+    const proxy=this.integrationProxyBase();
+    if(!proxy)return null;
+    return Object.values(this._hass?.states||{})
+      .find(st=>st?.attributes?.proxy_base===proxy)||null;
+  }
+  spoolAssignments(){
+    const raw=this.connectionEntityState()?.attributes?.spoolman_assignments;
+    const result={};
+    if(raw&&typeof raw==="object")
+      for(const slot of [1,2,3,4]){
+        const id=Number(raw[slot]??raw[String(slot)]);
+        if(Number.isInteger(id)&&id>0)result[slot]=id;
+      }
+    return result;
+  }
+  assignedSpoolId(i){return this.spoolAssignments()[i+1]||0;}
+  pauseReasonInfo(lang){
+    const attrs=this.connectionEntityState()?.attributes||{};
+    let reason=attrs.pause_reason||null;
+    let text=attrs.pause_reason_text||"";
+    if(!reason){
+      // No companion integration: classify the configured
+      // exception/message entities' firmware text ourselves.
+      const c=this.config||{};
+      const candidates=[];
+      const exception=this._hass?.states?.[c.exception_sensor];
+      const entries=Array.isArray(exception?.attributes?.exceptions)
+        ?exception.attributes.exceptions:[exception?.attributes?.exceptions];
+      for(const entry of entries){
+        let detail=entry;
+        if(typeof detail==="string"){try{detail=JSON.parse(detail);}catch(e){}}
+        if(detail)candidates.push(typeof detail==="object"?detail.message:detail);
+      }
+      candidates.push(this.read(c.message_entity),this.read(c.printer_message));
+      for(const candidate of candidates){
+        if(!candidate||["unknown","unavailable","none"].includes(String(candidate).trim().toLowerCase()))continue;
+        const classified=snapmakerClassifyPauseText(candidate);
+        if(classified){reason=classified;text=String(candidate).trim();break;}
+      }
+    }
+    if(!reason)return null;
+    const label=reason==="other"&&text
+      ?text:snapmakerBeta28Text("pause_"+reason,lang);
+    return {reason,text,label};
+  }
+  spoolInfoSnapshot(i){
+    const c=this.config||{};
+    const printer=snapmakerPrinterSpoolInfo(this._hass,c,i);
+    const data=this._lastSpoolData?.[i];
+    return {
+      present:printer.present??null,
+      head:snapmakerHeadPresent(this._hass,c,i),
+      material:printer.material||data?.material||"",
+      printer,
+    };
+  }
+  multiContext(){
+    const state=String(this.read(this.config?.print_state)).toLowerCase();
+    const printer=String(this.read(this.config?.printer_state)).toLowerCase();
+    const missing=v=>["unknown","unavailable","none",""].includes(v);
+    return {
+      offline:missing(state)||missing(printer),
+      printing:state==="printing",
+      paused:state==="paused",
+    };
+  }
+  openMultiDialog(action,lang){
+    const context=this.multiContext();
+    const rows=[0,1,2,3].map(i=>{
+      const info=this.spoolInfoSnapshot(i);
+      const eligibility=snapmakerMultiEligibility(action,info,context);
+      return {i,info,...eligibility,selected:eligibility.eligible,status:null};
+    });
+    this._multiDialog={action,rows,running:false,stopAfterCurrent:false,lang};
+    this.render();
+  }
+  multiBarHtml(lang,offline,printing,paused){
+    if(!this.spoolActionsEnabled(this.config||{}))return "";
+    const blocked=offline||printing||paused;
+    return `<div class="multi-bar">
+      <button type="button" class="spool-option-button" data-multi-open="load" ${blocked?"disabled":""}>${snapmakerBeta28Text("loadSeveral",lang)}</button>
+      <button type="button" class="spool-option-button" data-multi-open="unload" ${blocked?"disabled":""}>${snapmakerBeta28Text("unloadSeveral",lang)}</button>
+    </div>`;
+  }
+  multiDialogHtml(lang){
+    const dialog=this._multiDialog;
+    if(!dialog)return "";
+    const t=key=>snapmakerBeta28Text(key,lang);
+    const title=t(dialog.action==="load"?"loadSeveralTitle":"unloadSeveralTitle");
+    const rows=dialog.rows.map(row=>{
+      const status=row.status
+        ?`<span class="multi-status multi-${row.status}">${this.esc(t(row.status))}</span>`
+        :row.eligible?"":`<span class="multi-reason">${this.esc(t(row.reasonKey))}</span>`;
+      return `<label class="multi-row${row.eligible?"":" multi-disabled"}">
+        <input type="checkbox" data-multi-check="${row.i}" ${row.selected?"checked":""} ${row.eligible&&!dialog.running?"":"disabled"}>
+        <span class="multi-spool">${snapmakerText("Bobina ",lang,"Spool ")}${row.i+1}${row.info.material?" · "+this.esc(row.info.material):""}</span>
+        ${status}</label>`;
+    }).join("");
+    const anySelected=dialog.rows.some(r=>r.selected&&r.eligible);
+    return `<div class="spool-props-backdrop" data-multi-backdrop>
+      <section class="spool-props-dialog multi-dialog" role="dialog" aria-modal="true" aria-label="${this.esc(title)}">
+        <div class="spool-props-head"><div><h2>${this.esc(title)}</h2>
+        <p>${this.esc(t("multiHint"))}</p></div>
+        <button type="button" class="spool-props-close" data-multi-close aria-label="${this.esc(t("close"))}">✕</button></div>
+        <div class="multi-rows">${rows}</div>
+        ${dialog.failed?`<p class="multi-failed" role="alert">${this.esc(t("multiFailedStop"))}</p>`:""}
+        <div class="multi-actions">
+          ${dialog.running
+            ?`<button type="button" class="spool-option-button" data-multi-stop ${dialog.stopAfterCurrent?"disabled":""}>${this.esc(t("stopAfterCurrent"))}</button>`
+            :`<button type="button" class="spool-option-button multi-start" data-multi-start ${anySelected?"":"disabled"}>${this.esc(t("startMulti"))}</button>`}
+          <button type="button" class="spool-option-button" data-multi-close>${this.esc(t(dialog.running?"closeKeepGoing":"close"))}</button>
+        </div>
+      </section></div>`;
+  }
+  async waitSpoolActionDone(i,action){
+    const started=Date.now();
+    let sawRunning=false;
+    while(Date.now()-started<360000){
+      const process=this.spoolActionProcess();
+      const busy=this.spoolActionBusy(i)||process?.tool===i;
+      if(busy)sawRunning=true;
+      const head=snapmakerHeadPresent(this._hass,this.config||{},i);
+      const sensorDone=action==="unload"?head===false:head===true;
+      if(!busy&&sensorDone&&(sawRunning||Date.now()-started>20000))return true;
+      if(!busy&&!sawRunning&&Date.now()-started>45000)return sensorDone;
+      await new Promise(resolve=>setTimeout(resolve,2000));
+      if(this._multiDialog)this.render();
+    }
+    return false;
+  }
+  async runMultiDialog(lang){
+    const dialog=this._multiDialog;
+    if(!dialog||dialog.running)return;
+    dialog.running=true;dialog.failed=false;
+    for(const row of dialog.rows)row.status=row.selected&&row.eligible?"pending":null;
+    this.render();
+    for(const row of dialog.rows){
+      if(row.status!=="pending")continue;
+      if(dialog.stopAfterCurrent){row.status="skipped";continue;}
+      // Re-check eligibility right before touching this bobina.
+      const fresh=snapmakerMultiEligibility(
+        dialog.action,this.spoolInfoSnapshot(row.i),this.multiContext());
+      if(!fresh.eligible){row.status="skipped";this.render();continue;}
+      row.status="running";this.render();
+      const accepted=await this.runSpoolAction(
+        row.i,dialog.action,lang,8000,{confirm:false});
+      const done=accepted&&await this.waitSpoolActionDone(row.i,dialog.action);
+      row.status=done?"done":"failed";
+      this.render();
+      if(!done){
+        dialog.failed=true;
+        for(const rest of dialog.rows)
+          if(rest.status==="pending")rest.status="skipped";
+        break;
+      }
+    }
+    dialog.running=false;
+    this.render();
+  }
+  bindMultiDialog(lang){
+    const dialog=this._multiDialog;
+    if(!dialog)return;
+    for(const check of this.shadowRoot.querySelectorAll("[data-multi-check]"))
+      check.addEventListener("change",()=>{
+        const row=dialog.rows[Number(check.dataset.multiCheck)];
+        if(row)row.selected=check.checked;
+        this.render();
+      });
+    for(const button of this.shadowRoot.querySelectorAll("[data-multi-close]"))
+      button.addEventListener("click",()=>{
+        // Closing never cancels a running sequence.
+        this._multiDialog=null;this.render();
+      });
+    this.shadowRoot.querySelector("[data-multi-stop]")
+      ?.addEventListener("click",()=>{
+        dialog.stopAfterCurrent=true;this.render();
+      });
+    this.shadowRoot.querySelector("[data-multi-start]")
+      ?.addEventListener("click",()=>this.runMultiDialog(lang));
+  }
+  // Spoolman picker + scanner (beta.28). Assignment persists in the
+  // companion integration (set_spool service); without it the card
+  // says so instead of pretending. The scanner uses the companion
+  // app external bus (bar_code/scan) the way Ironoxx does (MIT):
+  // no official card API exists, so detection gates the button and
+  // the list picker always works as fallback.
+  spoolmanSpools(){
+    const states=this._hass?.states||{};
+    return Object.entries(states)
+      .map(([entity,st])=>{
+        const match=/^sensor\.spoolman_spool_(\d+)$/.exec(entity);
+        if(!match||st?.attributes?.archived===true)return null;
+        const attrs=st.attributes||{};
+        const grams=Number(attrs.remaining_weight??st.state);
+        return {
+          id:Number(match[1]),entity,
+          name:attrs.filament_name||attrs.friendly_name||("#"+match[1]),
+          vendor:attrs.filament_vendor_name||"",
+          material:attrs.filament_material||"",
+          color:/^#?[0-9a-fA-F]{6}$/.test(String(attrs.filament_color_hex||""))
+            ?(String(attrs.filament_color_hex).startsWith("#")
+              ?attrs.filament_color_hex:"#"+attrs.filament_color_hex):"#808080",
+          grams:Number.isFinite(grams)?grams:null,
+        };
+      })
+      .filter(Boolean)
+      .sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  }
+  scannerBus(){
+    const bus=this._hass?.auth?.external;
+    if(bus?.config?.hasBarCodeScanner
+      &&typeof bus.fireMessage==="function"
+      &&typeof bus.receiveMessage==="function")return bus;
+    return null;
+  }
+  openSpoolPicker(i,lang){
+    this._spoolPicker={slot:i,query:"",lang};
+    this.render();
+    this.shadowRoot.querySelector("[data-spool-search]")?.focus?.();
+  }
+  spoolPickerHtml(lang){
+    const picker=this._spoolPicker;
+    if(!picker)return "";
+    const t=key=>snapmakerBeta28Text(key,lang);
+    const query=picker.query.trim().toLowerCase();
+    const spools=this.spoolmanSpools().filter(spool=>!query
+      ||[spool.name,spool.vendor,spool.material,String(spool.id)]
+        .join(" ").toLowerCase().includes(query));
+    const assigned=this.assignedSpoolId(picker.slot);
+    const items=spools.slice(0,60).map(spool=>
+      `<button type="button" class="spool-pick-item" data-spool-pick="${spool.id}">
+        <span class="spool-pick-swatch" style="--filament:${spool.color}"></span>
+        <span class="spool-pick-info"><b>${this.esc(spool.name)}</b>
+        <small>${this.esc([spool.vendor,spool.material,"#"+spool.id].filter(Boolean).join(" · "))}</small></span>
+        ${spool.grams!==null?`<strong>${Math.round(spool.grams)} g</strong>`:""}
+      </button>`).join("");
+    return `<div class="spool-props-backdrop" data-spool-picker-backdrop>
+      <section class="spool-props-dialog spool-picker" role="dialog" aria-modal="true"
+        aria-label="${this.esc(t("chooseSpool"))} ${picker.slot+1}">
+        <div class="spool-props-head"><div>
+          <h2>${this.esc(t("chooseSpool"))}</h2>
+          <p>${snapmakerText("Bobina ",lang,"Spool ")}${picker.slot+1}${assigned?" · #"+assigned:""}</p></div>
+          <button type="button" class="spool-props-close" data-spool-picker-close aria-label="${this.esc(t("close"))}">✕</button></div>
+        <input type="search" class="spool-pick-search" data-spool-search
+          placeholder="${this.esc(t("searchSpool"))}" value="${this.esc(picker.query)}">
+        <div class="spool-pick-list">${items}</div>
+        <div class="spool-pick-manual">
+          <input type="number" min="1" inputmode="numeric" data-spool-manual
+            placeholder="${this.esc(t("manualId"))}" aria-label="${this.esc(t("manualId"))}">
+          <button type="button" class="spool-option-button" data-spool-manual-assign>${this.esc(t("assign"))}</button>
+          ${assigned?`<button type="button" class="spool-option-button" data-spool-clear>${this.esc(t("clearAssignment"))}</button>`:""}
+        </div>
+      </section></div>`;
+  }
+  async assignSpool(i,spoolId,lang){
+    const t=key=>snapmakerBeta28Text(key,lang);
+    const spool=this.spoolmanSpools().find(s=>s.id===spoolId);
+    if(!spool){window.alert(t("spoolNotFound"));return false;}
+    if(!this._hass?.services?.snapmaker_u1_sergey08?.set_spool){
+      window.alert(t("needIntegration"));return false;
+    }
+    const warnings=[];
+    const current=this.assignedSpoolId(i)
+      ||this.resolveSpoolmanSpool(i)?.id||0;
+    if(current&&current!==spoolId)warnings.push(t("warnCurrent"));
+    const assignments=this.spoolAssignments();
+    if(Object.entries(assignments).some(
+      ([slot,id])=>id===spoolId&&Number(slot)!==i+1))
+      warnings.push(t("warnOtherSlot"));
+    const info=this.spoolInfoSnapshot(i);
+    if(info.present===false)warnings.push(t("warnEmpty"));
+    const context=this.multiContext();
+    if(context.printing||context.paused)warnings.push(t("warnPrinting"));
+    if(info.printer?.material&&spool.material
+      &&String(info.printer.material).trim().toLowerCase()
+        !==String(spool.material).trim().toLowerCase())
+      warnings.push(t("warnRfid")+" ("+info.printer.material
+        +" ≠ "+spool.material+")");
+    if(warnings.length&&!window.confirm(
+      warnings.join("\n")+"\n\n"+t("confirmAssign")))return false;
+    const entryId=this.connectionEntityState()
+      ?.attributes?.snapmaker_u1_sergey08_entry_id;
+    try{
+      await this._hass.callService("snapmaker_u1_sergey08","set_spool",{
+        slot:i+1,spool_id:spoolId,
+        ...(entryId?{entry_id:entryId}:{}),
+      });
+    }catch(error){
+      console.error("Snapmaker U1 assign spool failed",error);
+      window.alert(t("assignFailed"));return false;
+    }
+    this._spoolPicker=null;
+    this.render();
+    return true;
+  }
+  async clearSpoolAssignment(i,lang){
+    const entryId=this.connectionEntityState()
+      ?.attributes?.snapmaker_u1_sergey08_entry_id;
+    try{
+      await this._hass.callService("snapmaker_u1_sergey08","clear_spool",{
+        slot:i+1,...(entryId?{entry_id:entryId}:{}),
+      });
+      this._spoolPicker=null;this.render();
+    }catch(error){
+      console.error("Snapmaker U1 clear spool failed",error);
+      window.alert(snapmakerBeta28Text("assignFailed",lang));
+    }
+  }
+  stopSpoolScan(){
+    const scan=this._spoolScan;
+    if(!scan)return;
+    this._spoolScan=null;
+    clearTimeout(scan.timer);
+    // Restore only if nobody hooked on top of us meanwhile.
+    if(scan.bus.receiveMessage===scan.relay){
+      if(scan.hadOwn)scan.bus.receiveMessage=scan.original;
+      else delete scan.bus.receiveMessage;
+    }
+  }
+  startSpoolScan(i,lang){
+    const bus=this.scannerBus();
+    if(!bus){this.openSpoolPicker(i,lang);return;}
+    this.stopSpoolScan();
+    const t=key=>snapmakerBeta28Text(key,lang);
+    const scan={bus,slot:i,lang,hadOwn:Object.prototype.hasOwnProperty
+      .call(bus,"receiveMessage"),original:bus.receiveMessage,timer:null,relay:null};
+    scan.relay=(message)=>{
+      try{
+        if(this._spoolScan===scan){
+          if(message?.command==="bar_code/scan_result"){
+            const spoolId=snapmakerParseSpoolmanLabel(
+              message?.payload?.rawValue);
+            if(spoolId===null){
+              bus.fireMessage({type:"bar_code/notify",
+                payload:{message:t("scanInvalid")}});
+            }else{
+              this.stopSpoolScan();
+              bus.fireMessage({type:"bar_code/close",payload:{}});
+              this.assignSpool(i,spoolId,lang);
+            }
+          }else if(message?.command==="bar_code/aborted"){
+            const reason=message?.payload?.reason;
+            this.stopSpoolScan();
+            if(reason==="alternative_options")this.openSpoolPicker(i,lang);
+          }
+        }
+      }finally{
+        // The frontend must always get the message: it answers
+        // the app with the result acknowledgement.
+        return scan.original.call(bus,message);
+      }
+    };
+    bus.receiveMessage=scan.relay;
+    scan.timer=setTimeout(()=>this.stopSpoolScan(),180000);
+    this._spoolScan=scan;
+    bus.fireMessage({type:"bar_code/scan",payload:{
+      title:t("scanTitle"),
+      description:snapmakerText("Bobina ",lang,"Spool ")+(i+1),
+      alternative_option_label:t("chooseFromList"),
+    }});
+  }
+  bindSpoolPicker(lang){
+    const picker=this._spoolPicker;
+    if(!picker)return;
+    for(const button of this.shadowRoot.querySelectorAll("[data-spool-picker-close]"))
+      button.addEventListener("click",()=>{
+        this._spoolPicker=null;this.render();
+      });
+    const search=this.shadowRoot.querySelector("[data-spool-search]");
+    search?.addEventListener("input",()=>{
+      picker.query=search.value;
+      const list=this.shadowRoot.querySelector(".spool-pick-list");
+      // Re-render only the list so the search box keeps focus.
+      const query=picker.query.trim().toLowerCase();
+      const spools=this.spoolmanSpools().filter(spool=>!query
+        ||[spool.name,spool.vendor,spool.material,String(spool.id)]
+          .join(" ").toLowerCase().includes(query));
+      if(list){
+        list.innerHTML=spools.slice(0,60).map(spool=>
+          `<button type="button" class="spool-pick-item" data-spool-pick="${spool.id}">
+            <span class="spool-pick-swatch" style="--filament:${spool.color}"></span>
+            <span class="spool-pick-info"><b>${this.esc(spool.name)}</b>
+            <small>${this.esc([spool.vendor,spool.material,"#"+spool.id].filter(Boolean).join(" · "))}</small></span>
+            ${spool.grams!==null?`<strong>${Math.round(spool.grams)} g</strong>`:""}
+          </button>`).join("");
+        this.bindSpoolPickItems(lang);
+      }
+    });
+    this.bindSpoolPickItems(lang);
+    this.shadowRoot.querySelector("[data-spool-manual-assign]")
+      ?.addEventListener("click",()=>{
+        const value=Number(
+          this.shadowRoot.querySelector("[data-spool-manual]")?.value);
+        if(Number.isInteger(value)&&value>0)
+          this.assignSpool(picker.slot,value,lang);
+      });
+    this.shadowRoot.querySelector("[data-spool-clear]")
+      ?.addEventListener("click",()=>this.clearSpoolAssignment(picker.slot,lang));
+  }
+  bindSpoolPickItems(lang){
+    const picker=this._spoolPicker;
+    if(!picker)return;
+    for(const button of this.shadowRoot.querySelectorAll("[data-spool-pick]"))
+      button.addEventListener("click",()=>
+        this.assignSpool(picker.slot,Number(button.dataset.spoolPick),lang));
+  }
+  beta28Css(){
+    return `
+      .multi-rows{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+      .multi-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--divider-color,rgba(127,127,127,.35));border-radius:12px;cursor:pointer}
+      .multi-row input{width:20px;height:20px;flex:none}
+      .multi-disabled{opacity:.55;cursor:default}
+      .multi-spool{font-weight:700}
+      .multi-reason,.multi-status{margin-left:auto;font-size:12px;color:var(--secondary-text-color,#727272);text-align:right}
+      .multi-running{color:var(--primary-color,#03a9f4);font-weight:700}
+      .multi-done{color:#2e7d32;font-weight:700}
+      .multi-failed{color:#c62828;font-weight:700}
+      .multi-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+      .multi-start{font-weight:800}
+      .spool-pick-search{width:100%;box-sizing:border-box;margin-top:14px;padding:10px 12px;border-radius:11px;border:1px solid var(--divider-color,rgba(127,127,127,.4));background:transparent;color:inherit;font:inherit}
+      .spool-pick-list{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:46vh;overflow:auto}
+      .spool-pick-item{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--divider-color,rgba(127,127,127,.3));border-radius:12px;background:transparent;color:inherit;cursor:pointer;text-align:left;font:inherit}
+      .spool-pick-swatch{width:26px;height:26px;flex:none;border-radius:50%;background:var(--filament,#808080);border:2px solid color-mix(in srgb,var(--filament,#808080) 45%,#fff)}
+      .spool-pick-info{display:flex;flex-direction:column;min-width:0}
+      .spool-pick-info b,.spool-pick-info small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .spool-pick-item strong{margin-left:auto}
+      .spool-pick-manual{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+      .spool-pick-manual input{flex:1;min-width:140px;padding:9px 11px;border-radius:11px;border:1px solid var(--divider-color,rgba(127,127,127,.4));background:transparent;color:inherit;font:inherit}
+      .multi-bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0 2px}
+    `;
+  }
   bindSpoolOptions(lang){
     for(const button of this.shadowRoot.querySelectorAll("button[data-spool-action]")){
       button.addEventListener("click",async()=>{
@@ -3967,6 +4514,17 @@ class SnapmakerU1Card extends HTMLElement {
     for(const button of this.shadowRoot.querySelectorAll("button[data-spool-close]")){
       button.addEventListener("click",()=>{this._spoolOptionsTool=null;this.render();});
     }
+    for(const button of this.shadowRoot.querySelectorAll("button[data-spool-scan]")){
+      button.addEventListener("click",()=>this.startSpoolScan(Number(button.dataset.spoolScan),lang));
+    }
+    for(const button of this.shadowRoot.querySelectorAll("button[data-spool-choose]")){
+      button.addEventListener("click",()=>this.openSpoolPicker(Number(button.dataset.spoolChoose),lang));
+    }
+    for(const button of this.shadowRoot.querySelectorAll("button[data-multi-open]")){
+      button.addEventListener("click",()=>this.openMultiDialog(button.dataset.multiOpen,lang));
+    }
+    this.bindMultiDialog(lang);
+    this.bindSpoolPicker(lang);
   }
   // Beta.25: chamber snapshot through the companion integration
   // proxy (authenticated by HA). The U1 webcam is WebRTC in
@@ -4072,6 +4630,7 @@ class SnapmakerU1Card extends HTMLElement {
     try { saved=JSON.parse(localStorage.getItem(spoolCacheKey)||"{}")||{}; } catch(e) {}
     const valid=(v)=>!["unknown","unavailable","none","null",""].includes(String(v).trim().toLowerCase());
     const spoolData=[0,1,2,3].map(i=>this.spoolDisplayData(i,offline,saved));
+    this._lastSpoolData=spoolData;
     const slotPresent=spoolData.map(data=>data.printer?.present??null);
     if(!offline) { try {localStorage.setItem(spoolCacheKey,JSON.stringify(saved));}catch(e){} }
     const headColors=[0,1,2,3].map(i=>{
@@ -4542,6 +5101,8 @@ ${heads}
     const sensorMinutes=(()=>{const n=Number(rawRemaining);if(!Number.isFinite(n)||n<0)return null;const u=this._hass?.states?.[c.time_left]?.attributes?.unit_of_measurement;return u==="h"?n*60:u==="s"?n/60:n;})();
     const blendedMinutes=adaptiveMinutes!==null&&sensorMinutes!==null?adaptiveMinutes*0.6+sensorMinutes*0.4:(adaptiveMinutes??sensorMinutes);
     const adaptiveEtaText=blendedMinutes===null?"—":new Intl.DateTimeFormat(snapmakerLocale(lang),{hour:"2-digit",minute:"2-digit"}).format(new Date(now+blendedMinutes*60000));
+    const pauseInfo=paused?this.pauseReasonInfo(lang):null;
+    if(pauseInfo)warnings.unshift(snapmakerBeta28Text("pausedBecause",lang)+": "+pauseInfo.label);
     const warningsHtml=warnings.length?`<div class="printer-warnings" role="alert">⚠ ${warnings.map(w=>this.esc(w)).join(" · ")}</div>`:"";
     const jobHtml=(printing||paused)&&jobName?`<div class="job-summary">${thumbUrl?`<img class="job-thumbnail-zoom" src="${this.esc(thumbUrl)}" alt="${snapmakerText("Ampliar imagen del trabajo actual",lang,"Enlarge current job image")}" title="${snapmakerText("Ampliar imagen",lang,"Enlarge image")}" loading="lazy" tabindex="0" role="button">`:""}<div><small>Trabajo actual</small><strong title="${this.esc(jobName)}">${this.esc(jobName)}</strong><span>Finalización estimada: ${eta}${etaConfidence}</span></div></div>`:"";
     // The current print thumbnail is already shown in the job summary.
@@ -4565,7 +5126,7 @@ ${heads}
     // competitor card Iván liked: status first, then progress and
     // layer while printing, ready message when idle.
     const cameraOverlayStatus=printing?snapmakerText("Imprimiendo",lang,"Printing"):paused?snapmakerText("En pausa",lang,"Paused"):powerState==="off"?snapmakerText("Apagada",lang,"Off"):printer==="ready"?snapmakerV020Text("cameraReady",lang):snapmakerText(displayStatus,lang,displayStatus);
-    const cameraOverlayDetail=printer==="ready"&&powerState!=="off"&&!printing&&!paused?snapmakerV020Text("cameraReadyMessage",lang):"";
+    const cameraOverlayDetail=paused&&pauseInfo?pauseInfo.label:printer==="ready"&&powerState!=="off"&&!printing&&!paused?snapmakerV020Text("cameraReadyMessage",lang):"";
     const cameraBottomParts=(printing||paused)?[
       layer!=="—"?snapmakerV020Text("cameraLayer",lang)+" "+layer+(total!=="—"?"/"+total:""):"",
       remaining&&remaining!=="—"?snapmakerV020Text("cameraRemaining",lang)+" "+remaining:"",
@@ -4996,7 +5557,7 @@ ${heads}
       @media(max-width:380px){.photo-action-pill{font-size:9px;padding:2px 5px;gap:4px}.spool-action-spinner{width:8px;height:8px;border-width:1.5px}.photo-left .photo-action-pill{left:calc(100% + 6px)}.photo-right .photo-action-pill{right:calc(100% + 6px)}}
       @media(prefers-reduced-motion:reduce){.spool-action-spinner,.photo-action-process .photo-winding,.photo-action-process::after,.tool-action-process .spool-winding,.tool-action-process .spool-side::before{animation:none}.photo-action-process::after,.tool-action-process .spool-side::before{opacity:.9}}
 
-${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"?"compact":""} ${powerState==="off"?"power-off":""} ${editorPreview?"editor-preview":""}"><div class="top">${this.powerButtonVisible(powerEntity)?`<button class="power-toggle ${powerState==="on"?"on":""}" type="button" title="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" aria-label="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" ${!powerReady?"disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M5.6 5.6a9 9 0 1 0 12.8 0"/></svg></button>`:""}<div class="title-wrap">${c.title===undefined?`<div class="title">SNAPMAKER U1</div>`:String(c.title).trim()?`<div class="title">${this.esc(c.title)}</div>`:""}${firmwareHtml}</div>${updateAvailable?`<div class="update-notice" title="${snapmakerText("Actualización disponible",lang,"Update available")}">⬆ ${snapmakerText("Actualización disponible",lang,"Update available")}</div>`:""}<div class="status">${displayStatus}</div></div>${printerImageStyle==="classic"?classicHtml:photoHtml}${plateHtml}<div class="progress-top" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="bar"><div style="width:${progress}%"></div></div><div class="foot"><span>${(normalizedState==="standby"?"En espera":normalizedState==="ready"?"Disponible":statusMissing(state)?({es:"Conectando…",en:"Connecting…",fr:"Connexion…",de:"Verbindung wird hergestellt…",it:"Connessione in corso…",pt:"A ligar…",nl:"Verbinden…"}[lang]||"Connecting…"):this.esc(state))}</span><span>${progressValid?progress.toFixed(0)+"%":"—"}</span></div></div><div class="metrics" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="metric"><label>Capa</label><b>${layer} / ${total}</b></div><div class="metric"><label>Tiempo restante</label><b>${remaining}</b></div><div class="metric"><label>${snapmakerV020Text("adaptiveEta",lang)}</label><b>${adaptiveEtaText}</b></div><div class="metric"><label>Interior</label><b>${chamber}</b></div></div>${powerState==="off"?"":jobHtml+filamentHtml+warningsHtml+electricityHtml+chartsHtml+controlsHtml+previewHtml+cameraHtml+bedHtml}${guiHtml}${powerState!=="off"&&ledEntity?`<div class="led-control ${ledOn?"on":""}"><div class="led-header"><button class="led-toggle" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText(ledOn?"Apagar luz LED":"Encender luz LED",lang)}" title="${snapmakerText(ledOn?"Apagar":"Encender",lang)}">💡</button></div><input class="led-brightness" type="range" min="0" max="100" value="${ledBrightness}" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText("Brillo LED",lang,"LED brightness")}"></div>`:""}${plateMapHtml}${historyHtml}${timelapsesHtml}${consoleHtml}${inventoryHtml}</ha-card><dialog class="u1-media-dialog" aria-label="${snapmakerText("Ampliación de imagen",lang,"Image enlargement")}"><div class="u1-media-header"><strong class="u1-media-title"></strong><button class="u1-media-close" type="button" aria-label="${snapmakerText("Cerrar",lang,"Close")}">✕</button></div><div class="u1-media-content"></div></dialog>${Number.isInteger(this._spoolPropertiesTool)?this.spoolPropertiesHtml(this._spoolPropertiesTool,lang):""}`;
+${this.spoolPropertiesCss()}${this.beta28Css()}</style><ha-card class="${c.display_mode==="compact"?"compact":""} ${powerState==="off"?"power-off":""} ${editorPreview?"editor-preview":""}"><div class="top">${this.powerButtonVisible(powerEntity)?`<button class="power-toggle ${powerState==="on"?"on":""}" type="button" title="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" aria-label="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" ${!powerReady?"disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M5.6 5.6a9 9 0 1 0 12.8 0"/></svg></button>`:""}<div class="title-wrap">${c.title===undefined?`<div class="title">SNAPMAKER U1</div>`:String(c.title).trim()?`<div class="title">${this.esc(c.title)}</div>`:""}${firmwareHtml}</div>${updateAvailable?`<div class="update-notice" title="${snapmakerText("Actualización disponible",lang,"Update available")}">⬆ ${snapmakerText("Actualización disponible",lang,"Update available")}</div>`:""}<div class="status">${displayStatus}</div></div>${printerImageStyle==="classic"?classicHtml:photoHtml}${plateHtml}<div class="progress-top" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="bar"><div style="width:${progress}%"></div></div><div class="foot"><span>${(normalizedState==="standby"?"En espera":normalizedState==="ready"?"Disponible":statusMissing(state)?({es:"Conectando…",en:"Connecting…",fr:"Connexion…",de:"Verbindung wird hergestellt…",it:"Connessione in corso…",pt:"A ligar…",nl:"Verbinden…"}[lang]||"Connecting…"):this.esc(state))}</span><span>${progressValid?progress.toFixed(0)+"%":"—"}</span></div></div><div class="metrics" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="metric"><label>Capa</label><b>${layer} / ${total}</b></div><div class="metric"><label>Tiempo restante</label><b>${remaining}</b></div><div class="metric"><label>${snapmakerV020Text("adaptiveEta",lang)}</label><b>${adaptiveEtaText}</b></div><div class="metric"><label>Interior</label><b>${chamber}</b></div></div>${powerState==="off"?"":jobHtml+filamentHtml+warningsHtml+this.multiBarHtml(lang,offline,printing,paused)+electricityHtml+chartsHtml+controlsHtml+previewHtml+cameraHtml+bedHtml}${guiHtml}${powerState!=="off"&&ledEntity?`<div class="led-control ${ledOn?"on":""}"><div class="led-header"><button class="led-toggle" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText(ledOn?"Apagar luz LED":"Encender luz LED",lang)}" title="${snapmakerText(ledOn?"Apagar":"Encender",lang)}">💡</button></div><input class="led-brightness" type="range" min="0" max="100" value="${ledBrightness}" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText("Brillo LED",lang,"LED brightness")}"></div>`:""}${plateMapHtml}${historyHtml}${timelapsesHtml}${consoleHtml}${inventoryHtml}</ha-card><dialog class="u1-media-dialog" aria-label="${snapmakerText("Ampliación de imagen",lang,"Image enlargement")}"><div class="u1-media-header"><strong class="u1-media-title"></strong><button class="u1-media-close" type="button" aria-label="${snapmakerText("Cerrar",lang,"Close")}">✕</button></div><div class="u1-media-content"></div></dialog>${Number.isInteger(this._spoolPropertiesTool)?this.spoolPropertiesHtml(this._spoolPropertiesTool,lang):""}${this.multiDialogHtml(lang)}${this.spoolPickerHtml(lang)}`;
     // Move existing card nodes (never clone them) into clearly identified,
     // individually reorderable visual blocks before attaching their listeners.
     const cardSurface=this.shadowRoot.querySelector("ha-card");
@@ -5489,7 +6050,8 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
     const normalizedState=String(state).toLowerCase();
     const printing=!offline&&normalizedState==="printing",paused=!offline&&normalizedState==="paused";
     const statusSource=powerState==="off"?"Apagada":printing?"Imprimiendo":paused?"En pausa":offline?"Apagada":printer==="ready"?"Disponible":normalizedState==="standby"||normalizedState==="idle"?"En espera":String(printer);
-    const statusText=snapmakerText(statusSource,lang,statusSource);
+    const miniPauseInfo=paused?this.pauseReasonInfo(lang):null;
+    const statusText=snapmakerText(statusSource,lang,statusSource)+(miniPauseInfo?": "+miniPauseInfo.label:"");
     const rawProgress=this.read(c.progress);
     const progressValid=!offline&&!statusMissing(rawProgress)&&Number.isFinite(Number(rawProgress));
     const progress=progressValid?Math.max(0,Math.min(100,Number(rawProgress))):0;
@@ -5668,7 +6230,7 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
       </div>
       <div class="mini-spools">${spools}</div>${miniOptionsHtml}
       <div class="mini-controls">${controlsHtml}</div>${this.speedControlsHtml(lang,printing,paused,true)}
-    </ha-card>${Number.isInteger(this._spoolPropertiesTool)?this.spoolPropertiesHtml(this._spoolPropertiesTool,lang):""}`;
+    </ha-card>${Number.isInteger(this._spoolPropertiesTool)?this.spoolPropertiesHtml(this._spoolPropertiesTool,lang):""}${this.multiDialogHtml(lang)}${this.spoolPickerHtml(lang)}`;
     for(const el of this.shadowRoot.querySelectorAll("[data-mini-spool]")){const i=Number(el.dataset.miniSpool);if(miniSpoolInfo[i]?.empty)continue;el.setAttribute("role","button");el.tabIndex=0;el.style.cursor="pointer";el.title=miniActionsOn?snapmakerText("Opciones de la bobina",lang,"Spool options"):snapmakerText("Ver propiedades de la bobina",lang,"View spool properties");const toggle=()=>{if(miniActionsOn){this._spoolOptionsTool=this._spoolOptionsTool===i?null:i;this.render();}else this.openSpoolProperties(i,lang);};el.addEventListener("click",toggle);el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle();}});}
     this.bindSpoolOptions(lang);
     for(const button of this.shadowRoot.querySelectorAll("button.mini-action,button.mini-power-toggle")){

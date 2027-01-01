@@ -22,5 +22,5 @@ class SnapmakerU1PrintEvent(SnapmakerU1Entity, EventEntity):
         event = notification_event(self._last, current)
         self._last = current
         if event:
-            self._trigger_event(event, {"file": self._data.get("current_file"), "progress": self._data.get("progress")})
+            self._trigger_event(event, {"file": self._data.get("current_file"), "progress": self._data.get("progress"), "reason": self._data.get("pause_reason"), "reason_text": self._data.get("pause_reason_text")})
         super()._handle_coordinator_update()

@@ -229,6 +229,9 @@
       },
       "job_energy": {
         "name": "Taakenergie"
+      },
+      "pause_reason": {
+        "name": "Pauzereden"
       }
     },
     "binary_sensor": {
@@ -298,6 +301,35 @@
     "event": {
       "print_event": {
         "name": "Printevenement"
+      }
+    }
+  },
+  "services": {
+    "set_spool": {
+      "name": "Spoolman-spoel toewijzen",
+      "description": "Wijst een Spoolman-spoel toe aan een spoel (1-4), bijvoorbeeld na het scannen van het label.",
+      "fields": {
+        "slot": {
+          "name": "Spoel (1-4)"
+        },
+        "spool_id": {
+          "name": "Spoolman-spoel-ID"
+        },
+        "entry_id": {
+          "name": "Entry-ID van de integratie (alleen bij meerdere printers)"
+        }
+      }
+    },
+    "clear_spool": {
+      "name": "Spoolman-spoel verwijderen",
+      "description": "Verwijdert de Spoolman-toewijzing van een spoel (1-4).",
+      "fields": {
+        "slot": {
+          "name": "Spoel (1-4)"
+        },
+        "entry_id": {
+          "name": "Entry-ID van de integratie (alleen bij meerdere printers)"
+        }
       }
     }
   }

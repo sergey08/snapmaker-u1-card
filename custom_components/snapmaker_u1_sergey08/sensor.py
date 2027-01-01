@@ -97,6 +97,14 @@ SENSORS: tuple[U1SensorDescription, ...] = (
         value_fn=lambda d: d.get("message"),
     ),
     U1SensorDescription(
+        key="pause_reason", icon="mdi:pause-octagon-outline",
+        device_class=SensorDeviceClass.ENUM,
+        options=["spaghetti", "foreign_object", "residue", "dirty_nozzle",
+                 "filament_runout", "filament_tangle", "filament_wrapped",
+                 "check_plate", "other"],
+        value_fn=lambda d: d.get("pause_reason"),
+    ),
+    U1SensorDescription(
         key="active_extruder", icon="mdi:printer-3d-nozzle",
         value_fn=lambda d: d.get("active_extruder"),
     ),
@@ -260,6 +268,17 @@ class SnapmakerU1Sensor(SnapmakerU1Entity, SensorEntity):
     @property
     def native_value(self) -> Any:
         return self.entity_description.value_fn(self._data)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        if self.entity_description.key == "pause_reason":
+            return {"reason_text": self._data.get("pause_reason_text")}
+        if self.entity_description.key == "state":
+            return {
+                "reason": self._data.get("pause_reason"),
+                "reason_text": self._data.get("pause_reason_text"),
+            }
+        return None
 
 
 class SnapmakerU1PowerSensor(SnapmakerU1Entity, SensorEntity):

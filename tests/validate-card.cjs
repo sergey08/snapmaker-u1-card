@@ -4884,3 +4884,43 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
     'Beta.27 unavailable box must not rely on hidden alone');
   console.log('v0.4.0-beta.27 camera unavailable box regression verified.');
 }
+
+// v0.4.0-beta.28: pause reason, multi load/unload, Spoolman scan.
+{
+  const parseLabel = vm.runInContext('snapmakerParseSpoolmanLabel', context);
+  assert.equal(parseLabel('WEB+SPOOLMAN:S-42'), 42);
+  assert.equal(parseLabel('web+spoolman:s-7'), 7);
+  assert.equal(parseLabel('https://spoolman.local/spool/show/123'), 123);
+  assert.equal(parseLabel('WEB+SPOOLMAN:F-42'), null, 'filament label is not a spool');
+  assert.equal(parseLabel('https://example.com/evil'), null);
+  assert.equal(parseLabel(''), null);
+  const classify = vm.runInContext('snapmakerClassifyPauseText', context);
+  assert.equal(classify('detected dirty bed'), 'foreign_object');
+  assert.equal(classify('Detected spaghetti'), 'spaghetti');
+  assert.equal(classify('detected noodle'), 'spaghetti');
+  assert.equal(classify('e1_filament runout'), 'filament_runout');
+  assert.equal(classify('detect filament tangled!'), 'filament_tangle');
+  assert.equal(classify('detected wraphead'), 'filament_wrapped');
+  assert.equal(classify('Paused'), null, 'manual pause invents no reason');
+  assert.equal(classify(''), null);
+  const eligibility = vm.runInContext('snapmakerMultiEligibility', context);
+  const idle = {offline:false, printing:false, paused:false};
+  assert.equal(eligibility('load', {present:true, head:false, material:'PLA'}, idle).eligible, true);
+  assert.equal(eligibility('load', {present:true, head:true, material:'PLA'}, idle).reasonKey, 'alreadyLoaded');
+  assert.equal(eligibility('load', {present:false, head:false, material:''}, idle).reasonKey, 'emptySlot');
+  assert.equal(eligibility('unload', {present:true, head:true, material:'PLA'}, idle).eligible, true);
+  assert.equal(eligibility('unload', {present:true, head:true, material:'TPU'}, idle).reasonKey, 'softFilament');
+  assert.equal(eligibility('unload', {present:true, head:false, material:'PLA'}, idle).reasonKey, 'notLoaded');
+  assert.equal(eligibility('load', {present:true, head:false, material:'PLA'}, {...idle, printing:true}).eligible, false);
+  for (const marker of ['data-multi-open','data-spool-scan','data-spool-choose',
+    'bar_code/scan','bar_code/notify','bar_code/close','alternative_options',
+    'set_spool','spoolman_assignments','pause_reason','stopSpoolScan',
+    'runMultiDialog','assignSpool','hasBarCodeScanner'])
+    assert(source.includes(marker), 'Beta.28 missing: ' + marker);
+  const beta28 = vm.runInContext('SNAPMAKER_BETA28_I18N', context);
+  for (const [key, entry] of Object.entries(beta28))
+    for (const locale of ['es','en','fr','de','it','pt','nl'])
+      assert(entry[locale] && entry[locale] !== key,
+        'Missing beta.28 translation: ' + locale + '/' + key);
+  console.log('v0.4.0-beta.28 pause reason + multi load/unload + spool scan verified.');
+}

@@ -229,6 +229,9 @@
       },
       "job_energy": {
         "name": "Energia del lavoro"
+      },
+      "pause_reason": {
+        "name": "Motivo della pausa"
       }
     },
     "binary_sensor": {
@@ -298,6 +301,35 @@
     "event": {
       "print_event": {
         "name": "Evento di stampa"
+      }
+    }
+  },
+  "services": {
+    "set_spool": {
+      "name": "Assegna bobina Spoolman",
+      "description": "Assegna una bobina Spoolman a una bobina (1-4), ad esempio dopo la scansione dell'etichetta.",
+      "fields": {
+        "slot": {
+          "name": "Bobina (1-4)"
+        },
+        "spool_id": {
+          "name": "ID bobina Spoolman"
+        },
+        "entry_id": {
+          "name": "ID voce integrazione (solo con più stampanti)"
+        }
+      }
+    },
+    "clear_spool": {
+      "name": "Rimuovi bobina Spoolman",
+      "description": "Rimuove l'assegnazione Spoolman di una bobina (1-4).",
+      "fields": {
+        "slot": {
+          "name": "Bobina (1-4)"
+        },
+        "entry_id": {
+          "name": "ID voce integrazione (solo con più stampanti)"
+        }
       }
     }
   }
