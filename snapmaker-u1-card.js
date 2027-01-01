@@ -61,18 +61,22 @@ function snapmakerSpoolText(key,lang){const e=SNAPMAKER_SPOOL_I18N[key]||{};retu
 const SNAPMAKER_SCREEN_I18N={
  camera:{es:"Cámara (imagen)",en:"Camera (image)",fr:"Caméra (image)",de:"Kamera (Bild)",it:"Fotocamera (immagine)",pt:"Câmara (imagem)",nl:"Camera (afbeelding)"},
  control:{es:"Pantalla controlable",en:"Controllable screen",fr:"Écran contrôlable",de:"Steuerbarer Bildschirm",it:"Schermo controllabile",pt:"Ecrã controlável",nl:"Bestuurbaar scherm"},
- toggle:{es:"Mostrar pantalla controlable vía Ingress (experimental)",en:"Show controllable screen via Ingress (experimental)",fr:"Afficher l’écran contrôlable via Ingress (expérimental)",de:"Steuerbaren Bildschirm über Ingress anzeigen (experimentell)",it:"Mostra schermo controllabile via Ingress (sperimentale)",pt:"Mostrar ecrã controlável via Ingress (experimental)",nl:"Bestuurbaar scherm via Ingress tonen (experimenteel)"},
+ toggle:{es:"Mostrar pantalla controlable (experimental)",en:"Show controllable screen (experimental)",fr:"Afficher l’écran contrôlable (expérimental)",de:"Steuerbaren Bildschirm anzeigen (experimentell)",it:"Mostra schermo controllabile (sperimentale)",pt:"Mostrar ecrã controlável (experimental)",nl:"Bestuurbaar scherm tonen (experimenteel)"},
  arm:{es:"Controlar pantalla",en:"Control screen",fr:"Contrôler l’écran",de:"Bildschirm steuern",it:"Controlla schermo",pt:"Controlar ecrã",nl:"Scherm bedienen"},
  locked:{es:"Control bloqueado",en:"Control locked",fr:"Contrôle verrouillé",de:"Steuerung gesperrt",it:"Controllo bloccato",pt:"Controlo bloqueado",nl:"Bediening vergrendeld"},
  active:{es:"Control activo",en:"Control active",fr:"Contrôle actif",de:"Steuerung aktiv",it:"Controllo attivo",pt:"Controlo ativo",nl:"Bediening actief"},
  adminOnly:{es:"Solo un administrador puede controlar la pantalla.",en:"Only an administrator can control the screen.",fr:"Seul un administrateur peut contrôler l’écran.",de:"Nur ein Administrator kann den Bildschirm steuern.",it:"Solo un amministratore può controllare lo schermo.",pt:"Só um administrador pode controlar o ecrã.",nl:"Alleen een beheerder kan het scherm bedienen."},
  error:{es:"No se pudo cargar la pantalla controlable. Revisa el panel Ingress, que el firmware paxx12 tenga Remote Screen activado y vuelve a intentarlo.",en:"The controllable screen could not load. Check the Ingress panel, that paxx12 firmware has Remote Screen enabled, and try again.",fr:"Impossible de charger l’écran contrôlable. Vérifie le panneau Ingress, que le firmware paxx12 a Remote Screen activé, puis réessaie.",de:"Der steuerbare Bildschirm konnte nicht geladen werden. Prüfe das Ingress-Panel, ob Remote Screen in der paxx12-Firmware aktiviert ist, und versuche es erneut.",it:"Impossibile caricare lo schermo controllabile. Controlla il pannello Ingress, che il firmware paxx12 abbia Remote Screen attivo, e riprova.",pt:"Não foi possível carregar o ecrã controlável. Verifica o painel Ingress, se o firmware paxx12 tem Remote Screen ativado, e tenta novamente.",nl:"Het bestuurbaar scherm kon niet laden. Controleer het Ingress-paneel, of Remote Screen in de paxx12-firmware aanstaat, en probeer opnieuw."},
+ errorIntegration:{es:"No se pudo cargar la pantalla controlable. Revisa la conexión con Moonraker, que el firmware paxx12 tenga Remote Screen activado y vuelve a intentarlo.",en:"The controllable screen could not load. Check the Moonraker connection, that paxx12 firmware has Remote Screen enabled, and try again.",fr:"Impossible de charger l’écran contrôlable. Vérifie la connexion à Moonraker, que le firmware paxx12 a Remote Screen activé, puis réessaie.",de:"Der steuerbare Bildschirm konnte nicht geladen werden. Prüfe die Moonraker-Verbindung, ob Remote Screen in der paxx12-Firmware aktiviert ist, und versuche es erneut.",it:"Impossibile caricare lo schermo controllabile. Controlla la connessione a Moonraker, che il firmware paxx12 abbia Remote Screen attivo, e riprova.",pt:"Não foi possível carregar o ecrã controlável. Verifica a ligação ao Moonraker, se o firmware paxx12 tem Remote Screen ativado, e tenta novamente.",nl:"Het bestuurbaar scherm kon niet laden. Controleer de Moonraker-verbinding, of Remote Screen in de paxx12-firmware aanstaat, en probeer opnieuw."},
  touchError:{es:"No se pudo enviar el toque a la pantalla.",en:"The touch could not be sent to the screen.",fr:"Impossible d’envoyer le toucher à l’écran.",de:"Die Berührung konnte nicht an den Bildschirm gesendet werden.",it:"Impossibile inviare il tocco allo schermo.",pt:"Não foi possível enviar o toque para o ecrã.",nl:"De aanraking kon niet naar het scherm worden gestuurd."},
  fallback:{es:"Usar cámara GUI",en:"Use GUI camera",fr:"Utiliser la caméra GUI",de:"GUI-Kamera verwenden",it:"Usa fotocamera GUI",pt:"Usar câmara GUI",nl:"GUI-camera gebruiken"},
  off:{es:"La pantalla controlable no está disponible con la impresora apagada",en:"The controllable screen is not available while the printer is powered off",fr:"L’écran contrôlable n’est pas disponible imprimante éteinte",de:"Der steuerbare Bildschirm ist bei ausgeschaltetem Drucker nicht verfügbar",it:"Lo schermo controllabile non è disponibile a stampante spenta",pt:"O ecrã controlável não está disponível com a impressora desligada",nl:"Het bestuurbaar scherm is niet beschikbaar als de printer uit staat"},
  help:{es:"Elige la cámara GUI o la pantalla controlable detectada. Requiere firmware paxx12 con Remote Screen y un panel hass_ingress con require_admin: true; sin eso, ocultar el botón no es seguridad.",en:"Choose the GUI camera or the detected controllable screen. Requires paxx12 firmware with Remote Screen and a hass_ingress panel with require_admin: true; without that, hiding the button is not security.",fr:"Choisis la caméra GUI ou l’écran contrôlable détecté. Nécessite le firmware paxx12 avec Remote Screen et un panneau hass_ingress avec require_admin: true ; sans cela, masquer le bouton n’est pas une sécurité.",de:"Wähle die GUI-Kamera oder den erkannten steuerbaren Bildschirm. Erfordert paxx12-Firmware mit Remote Screen und ein hass_ingress-Panel mit require_admin: true; ohne das ist ein versteckter Button keine Sicherheit.",it:"Scegli la fotocamera GUI o lo schermo controllabile rilevato. Richiede firmware paxx12 con Remote Screen e un pannello hass_ingress con require_admin: true; senza, nascondere il pulsante non è sicurezza.",pt:"Escolhe a câmara GUI ou o ecrã controlável detetado. Requer firmware paxx12 com Remote Screen e um painel hass_ingress com require_admin: true; sem isso, esconder o botão não é segurança.",nl:"Kies de GUI-camera of het gedetecteerde bestuurbaar scherm. Vereist paxx12-firmware met Remote Screen en een hass_ingress-paneel met require_admin: true; zonder dat is een verborgen knop geen beveiliging."},
- parkedHelp:{es:"Pantalla de la impresora como cámara. La pantalla controlable es experimental y está desactivada; actívala en Mostrar pantalla controlable vía Ingress (experimental).",en:"Printer screen as camera. The controllable screen is experimental and off; enable it under Show controllable screen via Ingress (experimental).",fr:"Écran de l’imprimante en caméra. L’écran contrôlable est expérimental et désactivé ; active-le dans Afficher l’écran contrôlable via Ingress (expérimental).",de:"Druckerbildschirm als Kamera. Der steuerbare Bildschirm ist experimentell und aus; aktiviere ihn unter Steuerbaren Bildschirm über Ingress anzeigen (experimentell).",it:"Schermo stampante come fotocamera. Lo schermo controllabile è sperimentale e disattivato; attivalo in Mostra schermo controllabile via Ingress (sperimentale).",pt:"Ecrã da impressora como câmara. O ecrã controlável é experimental e está desligado; ativa-o em Mostrar ecrã controlável via Ingress (experimental).",nl:"Printerscherm als camera. Het bestuurbaar scherm is experimenteel en uit; zet het aan bij Bestuurbaar scherm via Ingress tonen (experimenteel)."},
+ parkedHelp:{es:"Pantalla de la impresora como cámara. La pantalla controlable es experimental y está desactivada; actívala en Mostrar pantalla controlable (experimental).",en:"Printer screen as camera. The controllable screen is experimental and off; enable it under Show controllable screen (experimental).",fr:"Écran de l’imprimante en caméra. L’écran contrôlable est expérimental et désactivé ; active-le dans Afficher l’écran contrôlable (expérimental).",de:"Druckerbildschirm als Kamera. Der steuerbare Bildschirm ist experimentell und aus; aktiviere ihn unter Steuerbaren Bildschirm anzeigen (experimentell).",it:"Schermo stampante come fotocamera. Lo schermo controllabile è sperimentale e disattivato; attivalo in Mostra schermo controllabile (sperimentale).",pt:"Ecrã da impressora como câmara. O ecrã controlável é experimental e está desligado; ativa-o em Mostrar ecrã controlável (experimental).",nl:"Printerscherm als camera. Het bestuurbaar scherm is experimenteel en uit; zet het aan bij Bestuurbaar scherm tonen (experimenteel)."},
  path:{es:"Pantalla controlable (ruta Ingress, opcional)",en:"Controllable screen (Ingress path, optional)",fr:"Écran contrôlable (chemin Ingress, facultatif)",de:"Steuerbarer Bildschirm (Ingress-Pfad, optional)",it:"Schermo controllabile (percorso Ingress, facoltativo)",pt:"Ecrã controlável (caminho Ingress, opcional)",nl:"Bestuurbaar scherm (Ingress-pad, optioneel)"}
+,
+ helpIntegration:{es:"Pantalla controlable, historial, mapa de placa y timelapses a través de la integración Snapmaker U1. Requiere firmware paxx12 con Remote Screen; solo un administrador puede controlar la pantalla, reimprimir o cancelar objetos.",en:"Controllable screen, history, build-plate map and timelapses through the Snapmaker U1 integration. Requires paxx12 firmware with Remote Screen; only an administrator can control the screen, reprint or cancel objects.",fr:"Écran contrôlable, historique, carte du plateau et timelapses via l’intégration Snapmaker U1. Nécessite le firmware paxx12 avec Remote Screen ; seul un administrateur peut contrôler l’écran, réimprimer ou annuler des objets.",de:"Steuerbarer Bildschirm, Verlauf, Druckbett-Karte und Zeitraffer über die Snapmaker-U1-Integration. Erfordert paxx12-Firmware mit Remote Screen; nur ein Administrator kann den Bildschirm steuern, erneut drucken oder Objekte abbrechen.",it:"Schermo controllabile, cronologia, mappa del piano e timelapse tramite l’integrazione Snapmaker U1. Richiede firmware paxx12 con Remote Screen; solo un amministratore può controllare lo schermo, ristampare o annullare oggetti.",pt:"Ecrã controlável, histórico, mapa da mesa e timelapses através da integração Snapmaker U1. Requer firmware paxx12 com Remote Screen; só um administrador pode controlar o ecrã, reimprimir ou cancelar objetos.",nl:"Bestuurbaar scherm, historie, bouwplaatkaart en timelapses via de Snapmaker U1-integratie. Vereist paxx12-firmware met Remote Screen; alleen een beheerder kan het scherm bedienen, opnieuw printen of objecten annuleren."},
+ integrationPath:{es:"Integración Snapmaker U1 (ruta proxy, opcional)",en:"Snapmaker U1 integration (proxy path, optional)",fr:"Intégration Snapmaker U1 (chemin proxy, facultatif)",de:"Snapmaker-U1-Integration (Proxy-Pfad, optional)",it:"Integrazione Snapmaker U1 (percorso proxy, facoltativo)",pt:"Integração Snapmaker U1 (caminho proxy, opcional)",nl:"Snapmaker U1-integratie (proxypad, optioneel)"}
 };
 function snapmakerScreenText(key,lang){const e=SNAPMAKER_SCREEN_I18N[key]||{};return e[lang]||e.en||e.es||key;}
 // v0.3.4-beta.17: timelapse download-first playback. Ivan still
@@ -130,6 +134,7 @@ const SNAPMAKER_HISTORY_I18N={
  search:{es:"Buscar por nombre",en:"Search by name",fr:"Rechercher par nom",de:"Nach Name suchen",it:"Cerca per nome",pt:"Pesquisar por nome",nl:"Zoeken op naam"},
  loading:{es:"Cargando historial…",en:"Loading history…",fr:"Chargement de l’historique…",de:"Verlauf wird geladen…",it:"Caricamento cronologia…",pt:"A carregar histórico…",nl:"Historie laden…"},
  error:{es:"No se pudo cargar el historial. Revisa el panel Ingress y vuelve a intentarlo.",en:"History could not load. Check the Ingress panel and try again.",fr:"Impossible de charger l’historique. Vérifie le panneau Ingress et réessaie.",de:"Verlauf konnte nicht geladen werden. Prüfe das Ingress-Panel und versuche es erneut.",it:"Impossibile caricare la cronologia. Controlla il pannello Ingress e riprova.",pt:"Não foi possível carregar o histórico. Verifica o painel Ingress e tenta novamente.",nl:"Historie kon niet laden. Controleer het Ingress-paneel en probeer opnieuw."},
+ errorIntegration:{es:"No se pudo cargar el historial. Revisa la conexión con Moonraker y vuelve a intentarlo.",en:"History could not load. Check the Moonraker connection and try again.",fr:"Impossible de charger l’historique. Vérifie la connexion à Moonraker et réessaie.",de:"Verlauf konnte nicht geladen werden. Prüfe die Moonraker-Verbindung und versuche es erneut.",it:"Impossibile caricare la cronologia. Controlla la connessione a Moonraker e riprova.",pt:"Não foi possível carregar o histórico. Verifica a ligação ao Moonraker e tenta novamente.",nl:"Historie kon niet laden. Controleer de Moonraker-verbinding en probeer opnieuw."},
  unavailable:{es:"Historial no disponible sin panel Ingress de la impresora.",en:"History is unavailable without a printer Ingress panel.",fr:"Historique indisponible sans panneau Ingress de l’imprimante.",de:"Verlauf ohne Ingress-Panel des Druckers nicht verfügbar.",it:"Cronologia non disponibile senza pannello Ingress della stampante.",pt:"Histórico indisponível sem painel Ingress da impressora.",nl:"Historie niet beschikbaar zonder Ingress-paneel van de printer."},
  empty:{es:"Sin resultados",en:"No results",fr:"Aucun résultat",de:"Keine Ergebnisse",it:"Nessun risultato",pt:"Sem resultados",nl:"Geen resultaten"},
  completed:{es:"Completado",en:"Completed",fr:"Terminé",de:"Abgeschlossen",it:"Completato",pt:"Concluído",nl:"Voltooid"},
@@ -137,12 +142,17 @@ const SNAPMAKER_HISTORY_I18N={
  errorStatus:{es:"Error",en:"Error",fr:"Erreur",de:"Fehler",it:"Errore",pt:"Erro",nl:"Fout"},
  layers:{es:"capas",en:"layers",fr:"couches",de:"Schichten",it:"strati",pt:"camadas",nl:"lagen"},
  reprint:{es:"Imprimir de nuevo",en:"Print again",fr:"Réimprimer",de:"Erneut drucken",it:"Stampa di nuovo",pt:"Imprimir novamente",nl:"Opnieuw printen"},
+ deleteHistory:{es:"Borrar del historial",en:"Delete from history",fr:"Supprimer de l’historique",de:"Aus Verlauf löschen",it:"Elimina dalla cronologia",pt:"Apagar do histórico",nl:"Uit historie verwijderen"},
+ deleteConfirm:{es:"¿Borrar del historial «{name}» ({date} · {status})? Solo se borra este trabajo del historial de Moonraker; el archivo G-code se conserva.",en:"Delete “{name}” ({date} · {status}) from history? Only this Moonraker history job is deleted; the G-code file is kept.",fr:"Supprimer « {name} » ({date} · {status}) de l’historique ? Seul ce travail Moonraker est supprimé ; le fichier G-code est conservé.",de:"„{name}“ ({date} · {status}) aus dem Verlauf löschen? Nur dieser Moonraker-Verlaufseintrag wird gelöscht; die G-Code-Datei bleibt erhalten.",it:"Eliminare «{name}» ({date} · {status}) dalla cronologia? Viene eliminato solo questo lavoro Moonraker; il file G-code viene conservato.",pt:"Apagar «{name}» ({date} · {status}) do histórico? Só este trabalho do Moonraker é apagado; o ficheiro G-code é conservado.",nl:"“{name}” ({date} · {status}) uit de historie verwijderen? Alleen deze Moonraker-taak wordt verwijderd; het G-codebestand blijft behouden."},
+ deleteError:{es:"No se pudo borrar del historial. Revisa la conexión con Moonraker.",en:"Could not delete from history. Check the Moonraker connection.",fr:"Impossible de supprimer de l’historique. Vérifie la connexion à Moonraker.",de:"Aus Verlauf konnte nicht gelöscht werden. Prüfe die Moonraker-Verbindung.",it:"Impossibile eliminare dalla cronologia. Controlla la connessione a Moonraker.",pt:"Não foi possível apagar do histórico. Verifica a ligação ao Moonraker.",nl:"Verwijderen uit historie mislukt. Controleer de Moonraker-verbinding."},
+ deleteAdminOnly:{es:"Solo un administrador puede borrar del historial.",en:"Only an administrator can delete from history.",fr:"Seul un administrateur peut supprimer de l’historique.",de:"Nur ein Administrator kann aus dem Verlauf löschen.",it:"Solo un amministratore può eliminare dalla cronologia.",pt:"Só um administrador pode apagar do histórico.",nl:"Alleen een beheerder kan uit de historie verwijderen."},
  adminOnly:{es:"Solo un administrador puede volver a imprimir.",en:"Only an administrator can print again.",fr:"Seul un administrateur peut réimprimer.",de:"Nur ein Administrator kann erneut drucken.",it:"Solo un amministratore può stampare di nuovo.",pt:"Só um administrador pode imprimir novamente.",nl:"Alleen een beheerder kan opnieuw printen."},
  notReady:{es:"La impresora no está lista para imprimir.",en:"The printer is not ready to print.",fr:"L’imprimante n’est pas prête à imprimer.",de:"Der Drucker ist nicht druckbereit.",it:"La stampante non è pronta a stampare.",pt:"A impressora não está pronta para imprimir.",nl:"De printer is niet klaar om te printen."},
  missing:{es:"El archivo ya no existe en la impresora.",en:"The file no longer exists on the printer.",fr:"Le fichier n’existe plus sur l’imprimante.",de:"Die Datei existiert nicht mehr auf dem Drucker.",it:"Il file non esiste più sulla stampante.",pt:"O ficheiro já não existe na impressora.",nl:"Het bestand bestaat niet meer op de printer."},
  confirm:{es:"¿Imprimir de nuevo «{name}»? Confirma solo si la cama está despejada y la placa está libre.",en:"Print “{name}” again? Confirm only if the bed is clear and the plate is free.",fr:"Réimprimer « {name} » ? Confirme seulement si le plateau est dégagé et libre.",de:"„{name}“ erneut drucken? Nur bestätigen, wenn das Druckbett frei und leer ist.",it:"Stampare di nuovo «{name}»? Conferma solo se il piano è libero e sgombro.",pt:"Imprimir novamente «{name}»? Confirma apenas se a mesa estiver livre e desimpedida.",nl:"“{name}” opnieuw printen? Bevestig alleen als het bed vrij en leeg is."},
  started:{es:"Impresión enviada a la impresora.",en:"Print sent to the printer.",fr:"Impression envoyée à l’imprimante.",de:"Druck an den Drucker gesendet.",it:"Stampa inviata alla stampante.",pt:"Impressão enviada para a impressora.",nl:"Print naar de printer gestuurd."},
  startError:{es:"No se pudo iniciar la impresión. Revisa la impresora y el panel Ingress.",en:"The print could not start. Check the printer and Ingress panel.",fr:"Impossible de démarrer l’impression. Vérifie l’imprimante et le panneau Ingress.",de:"Druck konnte nicht starten. Prüfe Drucker und Ingress-Panel.",it:"Impossibile avviare la stampa. Controlla stampante e pannello Ingress.",pt:"Não foi possível iniciar a impressão. Verifica a impressora e o painel Ingress.",nl:"Print kon niet starten. Controleer printer en Ingress-paneel."},
+ startErrorIntegration:{es:"No se pudo iniciar la impresión. Revisa la impresora y la conexión con Moonraker.",en:"The print could not start. Check the printer and the Moonraker connection.",fr:"Impossible de démarrer l’impression. Vérifie l’imprimante et la connexion à Moonraker.",de:"Druck konnte nicht starten. Prüfe Drucker und Moonraker-Verbindung.",it:"Impossibile avviare la stampa. Controlla stampante e connessione a Moonraker.",pt:"Não foi possível iniciar a impressão. Verifica a impressora e a ligação ao Moonraker.",nl:"Print kon niet starten. Controleer printer en Moonraker-verbinding."},
  required:{es:"Necesita",en:"Needs",fr:"Requiert",de:"Benötigt",it:"Richiede",pt:"Precisa",nl:"Nodig"},
  current:{es:"Ahora",en:"Now",fr:"Actuel",de:"Aktuell",it:"Ora",pt:"Agora",nl:"Nu"},
  mismatch:{es:"Revisa el filamento: material, color o gramos pueden no coincidir.",en:"Check the filament: material, colour or grams may not match.",fr:"Vérifie le filament : matière, couleur ou grammes peuvent différer.",de:"Filament prüfen: Material, Farbe oder Gramm können abweichen.",it:"Controlla il filamento: materiale, colore o grammi possono non corrispondere.",pt:"Verifica o filamento: material, cor ou gramas podem não coincidir.",nl:"Controleer het filament: materiaal, kleur of gram kan afwijken."},
@@ -157,6 +167,7 @@ const SNAPMAKER_PLATE_I18N={
  toggle:{es:"Mostrar mapa de placa",en:"Show build-plate map",fr:"Afficher la carte du plateau",de:"Druckbett-Karte anzeigen",it:"Mostra mappa del piano",pt:"Mostrar mapa da mesa",nl:"Bouwplaatkaart tonen"},
  loading:{es:"Cargando mapa de placa…",en:"Loading build-plate map…",fr:"Chargement de la carte du plateau…",de:"Druckbett-Karte wird geladen…",it:"Caricamento mappa del piano…",pt:"A carregar mapa da mesa…",nl:"Bouwplaatkaart laden…"},
  error:{es:"No se pudo cargar el mapa de placa. Revisa el panel Ingress.",en:"The build-plate map could not load. Check the Ingress panel.",fr:"Impossible de charger la carte du plateau. Vérifie le panneau Ingress.",de:"Druckbett-Karte konnte nicht laden. Prüfe das Ingress-Panel.",it:"Impossibile caricare la mappa del piano. Controlla il pannello Ingress.",pt:"Não foi possível carregar o mapa da mesa. Verifica o painel Ingress.",nl:"Bouwplaatkaart kon niet laden. Controleer het Ingress-paneel."},
+ errorIntegration:{es:"No se pudo cargar el mapa de placa. Revisa la conexión con Moonraker.",en:"The build-plate map could not load. Check the Moonraker connection.",fr:"Impossible de charger la carte du plateau. Vérifie la connexion à Moonraker.",de:"Druckbett-Karte konnte nicht laden. Prüfe die Moonraker-Verbindung.",it:"Impossibile caricare la mappa del piano. Controlla la connessione a Moonraker.",pt:"Não foi possível carregar o mapa da mesa. Verifica a ligação ao Moonraker.",nl:"Bouwplaatkaart kon niet laden. Controleer de Moonraker-verbinding."},
  unavailable:{es:"Mapa de placa no disponible sin panel Ingress de la impresora.",en:"Build-plate map is unavailable without a printer Ingress panel.",fr:"Carte du plateau indisponible sans panneau Ingress de l’imprimante.",de:"Druckbett-Karte ohne Ingress-Panel des Druckers nicht verfügbar.",it:"Mappa del piano non disponibile senza pannello Ingress della stampante.",pt:"Mapa da mesa indisponível sem painel Ingress da impressora.",nl:"Bouwplaatkaart niet beschikbaar zonder Ingress-paneel van de printer."},
  empty:{es:"Sin objetos etiquetados en el trabajo actual. El mapa aparece cuando el G-code lleva objetos.",en:"No labelled objects in the current job. The map appears when the G-code carries objects.",fr:"Aucun objet étiqueté dans le travail actuel. La carte apparaît quand le G-code contient des objets.",de:"Keine beschrifteten Objekte im aktuellen Auftrag. Die Karte erscheint, wenn der G-Code Objekte enthält.",it:"Nessun oggetto etichettato nel lavoro attuale. La mappa appare quando il G-code contiene oggetti.",pt:"Sem objetos etiquetados no trabalho atual. O mapa aparece quando o G-code tem objetos.",nl:"Geen gelabelde objecten in de huidige opdracht. De kaart verschijnt als de G-code objecten bevat."},
  current:{es:"Imprimiendo ahora",en:"Printing now",fr:"Impression en cours",de:"Wird gedruckt",it:"Stampa in corso",pt:"A imprimir agora",nl:"Nu aan het printen"},
@@ -165,6 +176,24 @@ const SNAPMAKER_PLATE_I18N={
  nozzle:{es:"Boquilla",en:"Nozzle",fr:"Buse",de:"Düse",it:"Ugello",pt:"Bico",nl:"Nozzle"},
  front:{es:"Frente",en:"Front",fr:"Avant",de:"Vorne",it:"Fronte",pt:"Frente",nl:"Voorkant"},
  layer:{es:"Capa",en:"Layer",fr:"Couche",de:"Schicht",it:"Strato",pt:"Camada",nl:"Laag"},
+ layerView:{es:"Vista de capas",en:"Layer view",fr:"Vue des couches",de:"Schichtansicht",it:"Vista strati",pt:"Vista de camadas",nl:"Laagweergave"},
+ printed:{es:"impreso",en:"printed",fr:"imprimé",de:"gedruckt",it:"stampato",pt:"impresso",nl:"geprint"},
+ supports:{es:"soportes",en:"supports",fr:"supports",de:"Stützen",it:"supporti",pt:"suportes",nl:"supports"},
+ pending:{es:"pendiente",en:"pending",fr:"en attente",de:"ausstehend",it:"in attesa",pt:"pendente",nl:"resterend"},
+ filamentToToolhead:{es:"Filamento {filament} → Cabezal {toolhead}",en:"Filament {filament} → Toolhead {toolhead}",fr:"Filament {filament} → Tête {toolhead}",de:"Filament {filament} → Druckkopf {toolhead}",it:"Filamento {filament} → Testina {toolhead}",pt:"Filamento {filament} → Cabeça {toolhead}",nl:"Filament {filament} → Printkop {toolhead}"},
+ live:{es:"En vivo",en:"Live",fr:"En direct",de:"Live",it:"Dal vivo",pt:"Ao vivo",nl:"Live"},
+ pieceView:{es:"Pieza",en:"Part",fr:"Pièce",de:"Teil",it:"Pezzo",pt:"Peça",nl:"Onderdeel"},
+ bedView:{es:"Cama",en:"Bed",fr:"Plateau",de:"Bett",it:"Piano",pt:"Mesa",nl:"Bed"},
+ preparingFirstLayer:{es:"Preparando la primera capa; se muestra completa como pendiente.",en:"Preparing the first layer; it is shown complete as pending.",fr:"Préparation de la première couche ; elle est affichée entière en attente.",de:"Erste Schicht wird vorbereitet; sie wird vollständig als ausstehend gezeigt.",it:"Preparazione del primo strato; viene mostrato completo come in attesa.",pt:"A preparar a primeira camada; é mostrada completa como pendente.",nl:"Eerste laag wordt voorbereid; deze wordt volledig als resterend getoond."},
+ contourOnly:{es:"Contorno del objeto; el trazo de la capa no está disponible para este archivo.",en:"Object contour; the layer path is not available for this file.",fr:"Contour de l’objet ; le tracé de la couche n’est pas disponible pour ce fichier.",de:"Objektkontur; der Schichtpfad ist für diese Datei nicht verfügbar.",it:"Contorno dell’oggetto; il percorso dello strato non è disponibile per questo file.",pt:"Contorno do objeto; o traço da camada não está disponível para este ficheiro.",nl:"Objectcontour; het laagpad is niet beschikbaar voor dit bestand."},
+ progress:{es:"Progreso",en:"Progress",fr:"Progression",de:"Fortschritt",it:"Avanzamento",pt:"Progresso",nl:"Voortgang"},
+ file:{es:"Archivo",en:"File",fr:"Fichier",de:"Datei",it:"File",pt:"Ficheiro",nl:"Bestand"},
+ object:{es:"Objeto",en:"Object",fr:"Objet",de:"Objekt",it:"Oggetto",pt:"Objeto",nl:"Object"},
+ toolhead:{es:"Cabezal",en:"Toolhead",fr:"Tête",de:"Druckkopf",it:"Testina",pt:"Cabeça",nl:"Printkop"},
+ position:{es:"Posición",en:"Position",fr:"Position",de:"Position",it:"Posizione",pt:"Posição",nl:"Positie"},
+ speed:{es:"Velocidad",en:"Speed",fr:"Vitesse",de:"Geschwindigkeit",it:"Velocità",pt:"Velocidade",nl:"Snelheid"},
+ filamentUsed:{es:"Filamento usado",en:"Filament used",fr:"Filament utilisé",de:"Filament verbraucht",it:"Filamento usato",pt:"Filamento usado",nl:"Filament gebruikt"},
+ elapsed:{es:"Transcurrido",en:"Elapsed",fr:"Écoulé",de:"Vergangen",it:"Trascorso",pt:"Decorrido",nl:"Verstreken"},
  objects:{es:"objetos",en:"objects",fr:"objets",de:"Objekte",it:"oggetti",pt:"objetos",nl:"objecten"},
  printing:{es:"Imprimiendo",en:"Printing",fr:"Impression",de:"Druckt",it:"Stampa",pt:"A imprimir",nl:"Printen"},
  paused:{es:"En pausa",en:"Paused",fr:"En pause",de:"Pausiert",it:"In pausa",pt:"Em pausa",nl:"Gepauzeerd"},
@@ -184,17 +213,112 @@ const SNAPMAKER_PLATE_I18N={
  confirmCancel:{es:"¿Cancelar «{name}»? Dejará de imprimirse en esta impresión y no se puede deshacer.",en:"Cancel “{name}”? It will stop printing in this job and it cannot be undone.",fr:"Annuler « {name} » ? Elle ne sera plus imprimée dans ce travail et c’est irréversible.",de:"„{name}“ abbrechen? Es wird in diesem Auftrag nicht mehr gedruckt und lässt sich nicht rückgängig machen.",it:"Annullare «{name}»? Non verrà più stampata in questo lavoro e non si può annullare l’operazione.",pt:"Cancelar «{name}»? Deixará de ser impressa neste trabalho e não pode ser anulado.",nl:"“{name}” annuleren? Het wordt in deze opdracht niet meer geprint en dit kan niet ongedaan worden gemaakt."},
  cancelDone:{es:"Objeto cancelado: «{name}» ya no se imprimirá.",en:"Object cancelled: “{name}” will no longer print.",fr:"Objet annulé : « {name} » ne sera plus imprimé.",de:"Objekt abgebrochen: „{name}“ wird nicht mehr gedruckt.",it:"Oggetto annullato: «{name}» non verrà più stampato.",pt:"Objeto cancelado: «{name}» já não será impresso.",nl:"Object geannuleerd: “{name}” wordt niet meer geprint."},
  cancelError:{es:"No se pudo cancelar el objeto. Revisa la impresora y el panel Ingress.",en:"The object could not be cancelled. Check the printer and Ingress panel.",fr:"Impossible d’annuler l’objet. Vérifie l’imprimante et le panneau Ingress.",de:"Objekt konnte nicht abgebrochen werden. Prüfe Drucker und Ingress-Panel.",it:"Impossibile annullare l’oggetto. Controlla stampante e pannello Ingress.",pt:"Não foi possível cancelar o objeto. Verifica a impressora e o painel Ingress.",nl:"Object kon niet worden geannuleerd. Controleer printer en Ingress-paneel."}
+,
+ cancelErrorIntegration:{es:"No se pudo cancelar el objeto. Revisa la impresora y la conexión con Moonraker.",en:"The object could not be cancelled. Check the printer and the Moonraker connection.",fr:"Impossible d’annuler l’objet. Vérifie l’imprimante et la connexion à Moonraker.",de:"Objekt konnte nicht abgebrochen werden. Prüfe Drucker und Moonraker-Verbindung.",it:"Impossibile annullare l’oggetto. Controlla stampante e connessione a Moonraker.",pt:"Não foi possível cancelar o objeto. Verifica a impressora e a ligação ao Moonraker.",nl:"Object kon niet worden geannuleerd. Controleer printer en Moonraker-verbinding."}
 };
 function snapmakerPlateText(key,lang){const e=SNAPMAKER_PLATE_I18N[key]||{};return e[lang]||e.en||e.es||key;}
+// Moonraker console (beta.8): live gcode_store, admin-only send.
+const SNAPMAKER_CONSOLE_I18N={
+ toggle:{es:"Mostrar consola Moonraker",en:"Show Moonraker console",fr:"Afficher la console Moonraker",de:"Moonraker-Konsole anzeigen",it:"Mostra console Moonraker",pt:"Mostrar consola Moonraker",nl:"Moonraker-console tonen"},
+ loading:{es:"Cargando consola…",en:"Loading console…",fr:"Chargement de la console…",de:"Konsole wird geladen…",it:"Caricamento console…",pt:"A carregar consola…",nl:"Console laden…"},
+ error:{es:"No se pudo cargar la consola. Revisa la conexión con Moonraker.",en:"The console could not load. Check the Moonraker connection.",fr:"La console n’a pas pu charger. Vérifie la connexion à Moonraker.",de:"Konsole konnte nicht laden. Prüfe die Moonraker-Verbindung.",it:"La console non si è caricata. Controlla la connessione a Moonraker.",pt:"A consola não carregou. Verifica a ligação ao Moonraker.",nl:"Console kon niet laden. Controleer de Moonraker-verbinding."},
+ unavailable:{es:"Consola no disponible sin integración o panel Ingress de la impresora.",en:"Console is unavailable without the integration or a printer Ingress panel.",fr:"Console indisponible sans intégration ni panneau Ingress.",de:"Konsole ohne Integration oder Ingress-Panel nicht verfügbar.",it:"Console non disponibile senza integrazione o pannello Ingress.",pt:"Consola indisponível sem integração ou painel Ingress.",nl:"Console niet beschikbaar zonder integratie of Ingress-paneel."},
+ empty:{es:"Sin mensajes todavía",en:"No messages yet",fr:"Aucun message",de:"Noch keine Meldungen",it:"Nessun messaggio",pt:"Sem mensagens",nl:"Nog geen berichten"},
+ placeholder:{es:"Comando G-code, por ejemplo M220 S100",en:"G-code command, for example M220 S100",fr:"Commande G-code, par exemple M220 S100",de:"G-Code-Befehl, zum Beispiel M220 S100",it:"Comando G-code, ad esempio M220 S100",pt:"Comando G-code, por exemplo M220 S100",nl:"G-code-opdracht, bijvoorbeeld M220 S100"},
+ send:{es:"Enviar",en:"Send",fr:"Envoyer",de:"Senden",it:"Invia",pt:"Enviar",nl:"Verzenden"},
+ clear:{es:"Limpiar vista",en:"Clear view",fr:"Effacer la vue",de:"Ansicht leeren",it:"Pulisci vista",pt:"Limpar vista",nl:"Weergave wissen"},
+ adminOnly:{es:"Solo un administrador puede enviar comandos.",en:"Only an administrator can send commands.",fr:"Seul un administrateur peut envoyer des commandes.",de:"Nur ein Administrator kann Befehle senden.",it:"Solo un amministratore può inviare comandi.",pt:"Só um administrador pode enviar comandos.",nl:"Alleen een beheerder kan opdrachten verzenden."},
+ confirmDanger:{es:"«{command}» puede mover, calentar o parar la impresora. ¿Enviarlo de verdad?",en:"“{command}” can move, heat or stop the printer. Really send it?",fr:"« {command} » peut déplacer, chauffer ou arrêter l’imprimante. L’envoyer vraiment ?",de:"„{command}“ kann den Drucker bewegen, heizen oder stoppen. Wirklich senden?",it:"«{command}» può muovere, riscaldare o fermare la stampante. Inviarlo davvero?",pt:"«{command}» pode mover, aquecer ou parar a impressora. Enviar mesmo?",nl:"“{command}” kan de printer bewegen, verwarmen of stoppen. Echt verzenden?"},
+ sendError:{es:"No se pudo enviar el comando. Revisa la conexión con Moonraker.",en:"The command could not be sent. Check the Moonraker connection.",fr:"La commande n’a pas pu être envoyée. Vérifie la connexion à Moonraker.",de:"Befehl konnte nicht gesendet werden. Prüfe die Moonraker-Verbindung.",it:"Il comando non è stato inviato. Controlla la connessione a Moonraker.",pt:"O comando não foi enviado. Verifica a ligação ao Moonraker.",nl:"Opdracht kon niet worden verzonden. Controleer de Moonraker-verbinding."}
+};
+function snapmakerConsoleText(key,lang){const e=SNAPMAKER_CONSOLE_I18N[key]||{};return e[lang]||e.en||e.es||key;}
+function snapmakerConsoleDangerous(command){
+  return /^(M112|M999|RESTART|FIRMWARE_RESTART|PAUSE|CANCEL_PRINT|SDCARD_RESET_FILE|M104|M109|M140|M190|M141|M191|G28|G0|G1|G2|G3|SET_HEATER_TEMPERATURE|TURN_OFF_HEATERS|EXCLUDE_OBJECT|SDCARD_PRINT_FILE)\b/i.test(String(command||"").trim());
+}
+const SNAPMAKER_CONSOLE_FALLBACK_COMMANDS=["M220 S100","M221 S100","M114","M115","M105","G28","PAUSE","RESUME","CANCEL_PRINT","RESTART","FIRMWARE_RESTART","EXCLUDE_OBJECT","SET_PRINT_STATS_INFO","QUERY_ENDSTOPS","STATUS"];
+
+// v0.4.0-beta.5 layer view: parse every real extrusion move of
+// the current layer (perimeters, infill and supports, classified
+// by the slicer's ;TYPE:/;FEATURE: comments) from a bounded
+// G-code range and split them at virtual_sdcard.file_position
+// into printed / pending. Moves before layerStartOffset only seed
+// the XY/E state. No path is invented: without extrusion moves
+// the caller falls back to the object contour alone.
+function snapmakerParseLayerPath(text,startOffset,filePosition,layerStartOffset){
+  if(!text||!Number.isFinite(filePosition))return null;
+  const lists={printed:[],pending:[],supportPrinted:[],supportPending:[]};
+  let bounds=null;
+  let x=null,y=null,e=null,absolute=true,eAbsolute=true,support=false;
+  let segment=null,segmentKey=null;
+  const flush=()=>{if(segment&&segment.length>1)lists[segmentKey].push(segment);segment=null;segmentKey=null;};
+  const grow=(px,py)=>{bounds=bounds?[Math.min(bounds[0],px),Math.min(bounds[1],py),Math.max(bounds[2],px),Math.max(bounds[3],py)]:[px,py,px,py];};
+  let offset=0;
+  for(const rawLine of String(text).split("\n")){
+    const lineOffset=startOffset+offset;offset+=rawLine.length+1;
+    const comment=(rawLine.split(";").slice(1).join(";")||"").trim();
+    const feature=comment.match(/^(?:TYPE|FEATURE)\s*:\s*(.+)$/i);
+    if(feature){support=/support/i.test(feature[1]);flush();continue;}
+    const line=rawLine.split(";")[0].trim().toUpperCase();
+    if(!line)continue;
+    const code=(line.match(/^[GM]\d+/)||[])[0];
+    if(code==="G90"){absolute=true;eAbsolute=true;continue;}
+    if(code==="G91"){absolute=false;eAbsolute=false;continue;}
+    if(code==="M82"){eAbsolute=true;continue;}
+    if(code==="M83"){eAbsolute=false;continue;}
+    const param=letter=>{const m=line.match(new RegExp("(?:^|\\s|\\d)"+letter+"(-?(?:\\d+(?:\\.\\d*)?|\\.\\d+))"));return m?Number(m[1]):null;};
+    if(code==="G92"){const ne=param("E");if(ne!==null)e=ne;continue;}
+    if(code!=="G0"&&code!=="G1"&&code!=="G2"&&code!=="G3")continue;
+    const nx=param("X"),ny=param("Y"),ne=param("E");
+    const tx=nx===null?x:(absolute?nx:(x??0)+nx);
+    const ty=ny===null?y:(absolute?ny:(y??0)+ny);
+    let de=0;
+    if(ne!==null){de=eAbsolute?(e===null?0:(ne<e&&ne<2?ne:ne-e)):ne;e=eAbsolute?ne:(e??0)+ne;}
+    const inLayer=layerStartOffset===undefined||lineOffset>=layerStartOffset;
+    if(inLayer&&de>0&&x!==null&&y!==null&&tx!==null&&ty!==null&&(tx!==x||ty!==y)){
+      const key=(support?"support":"")+(lineOffset<=filePosition?"Printed":"Pending");
+      const listKey=support?key:(lineOffset<=filePosition?"printed":"pending");
+      if(!segment||segmentKey!==listKey){flush();segment=[[x,y]];segmentKey=listKey;grow(x,y);}
+      segment.push([tx,ty]);grow(tx,ty);
+      if(segment.length>2000){flush();segment=[[tx,ty]];segmentKey=listKey;}
+    }else flush();
+    if(tx!==null)x=tx;
+    if(ty!==null)y=ty;
+  }
+  flush();
+  const total=Object.values(lists).reduce((n,list)=>n+list.length,0);
+  if(!total)return null;
+  // Keep the figure readable: drop only points closer than
+  // 0.12 mm to the previous kept point instead of stepping
+  // through the list, which used to erase infill and supports.
+  const thin=list=>list.map(seg=>{
+    const out=[seg[0]];
+    for(let i=1;i<seg.length-1;i++){
+      const [lx,ly]=out[out.length-1],[px,py]=seg[i];
+      if((px-lx)**2+(py-ly)**2>=0.0144)out.push(seg[i]);
+    }
+    out.push(seg[seg.length-1]);
+    return out;
+  }).filter(seg=>seg.length>1);
+  return {printed:thin(lists.printed),pending:thin(lists.pending),
+    supportPrinted:thin(lists.supportPrinted),supportPending:thin(lists.supportPending),
+    bounds};
+}
 const SNAPMAKER_TIMELAPSE_I18N={
  toggle:{es:"Mostrar timelapses",en:"Show timelapses",fr:"Afficher les timelapses",de:"Zeitraffer anzeigen",it:"Mostra timelapse",pt:"Mostrar timelapses",nl:"Timelapses tonen"},
  loading:{es:"Cargando timelapses…",en:"Loading timelapses…",fr:"Chargement des timelapses…",de:"Zeitraffer werden geladen…",it:"Caricamento timelapse…",pt:"A carregar timelapses…",nl:"Timelapses laden…"},
  error:{es:"No se pudieron cargar los timelapses. Revisa el panel Ingress y vuelve a intentarlo.",en:"Timelapses could not load. Check the Ingress panel and try again.",fr:"Impossible de charger les timelapses. Vérifie le panneau Ingress et réessaie.",de:"Zeitraffer konnten nicht laden. Prüfe das Ingress-Panel und versuche es erneut.",it:"Impossibile caricare i timelapse. Controlla il pannello Ingress e riprova.",pt:"Não foi possível carregar os timelapses. Verifica o painel Ingress e tenta novamente.",nl:"Timelapses konden niet laden. Controleer het Ingress-paneel en probeer opnieuw."},
+ errorIntegration:{es:"No se pudieron cargar los timelapses. Revisa la conexión con Moonraker y vuelve a intentarlo.",en:"Timelapses could not load. Check the Moonraker connection and try again.",fr:"Impossible de charger les timelapses. Vérifie la connexion à Moonraker et réessaie.",de:"Zeitraffer konnten nicht laden. Prüfe die Moonraker-Verbindung und versuche es erneut.",it:"Impossibile caricare i timelapse. Controlla la connessione a Moonraker e riprova.",pt:"Não foi possível carregar os timelapses. Verifica a ligação ao Moonraker e tenta novamente.",nl:"Timelapses konden niet laden. Controleer de Moonraker-verbinding en probeer opnieuw."},
  unavailable:{es:"Timelapses no disponibles sin panel Ingress de la impresora.",en:"Timelapses are unavailable without a printer Ingress panel.",fr:"Timelapses indisponibles sans panneau Ingress de l’imprimante.",de:"Zeitraffer ohne Ingress-Panel des Druckers nicht verfügbar.",it:"Timelapse non disponibili senza pannello Ingress della stampante.",pt:"Timelapses indisponíveis sem painel Ingress da impressora.",nl:"Timelapses niet beschikbaar zonder Ingress-paneel van de printer."},
  empty:{es:"Sin timelapses todavía",en:"No timelapses yet",fr:"Aucun timelapse pour l’instant",de:"Noch keine Zeitraffer",it:"Nessun timelapse per ora",pt:"Sem timelapses ainda",nl:"Nog geen timelapses"},
  download:{es:"Descargar",en:"Download",fr:"Télécharger",de:"Herunterladen",it:"Scarica",pt:"Transferir",nl:"Downloaden"},
  play:{es:"Ver timelapse",en:"Watch timelapse",fr:"Voir le timelapse",de:"Zeitraffer ansehen",it:"Guarda timelapse",pt:"Ver timelapse",nl:"Timelapse bekijken"},
  videoError:{es:"No se pudo reproducir el vídeo. Revisa el panel Ingress.",en:"The video could not play. Check the Ingress panel.",fr:"Impossible de lire la vidéo. Vérifie le panneau Ingress.",de:"Video konnte nicht abgespielt werden. Prüfe das Ingress-Panel.",it:"Impossibile riprodurre il video. Controlla il pannello Ingress.",pt:"Não foi possível reproduzir o vídeo. Verifica o painel Ingress.",nl:"Video kon niet afspelen. Controleer het Ingress-paneel."},
+ videoErrorIntegration:{es:"No se pudo reproducir el vídeo. Revisa la conexión con Moonraker.",en:"The video could not play. Check the Moonraker connection.",fr:"Impossible de lire la vidéo. Vérifie la connexion à Moonraker.",de:"Video konnte nicht abgespielt werden. Prüfe die Moonraker-Verbindung.",it:"Impossibile riprodurre il video. Controlla la connessione a Moonraker.",pt:"Não foi possível reproduzir o vídeo. Verifica a ligação ao Moonraker.",nl:"Video kon niet afspelen. Controleer de Moonraker-verbinding."},
+ recordDefault:{es:"Grabar timelapse por defecto",en:"Record timelapse by default",fr:"Enregistrer le timelapse par défaut",de:"Zeitraffer standardmäßig aufnehmen",it:"Registra timelapse per impostazione predefinita",pt:"Gravar timelapse por predefinição",nl:"Timelapse standaard opnemen"},
+ recordDefaultNote:{es:"Se guarda en la integración y se aplica a la impresora cuando está libre. El G-code inicial del laminador puede cambiarlo para un trabajo.",en:"Saved in the integration and applied to the printer while idle. The slicer start G-code can override it for one job.",fr:"Enregistré dans l’intégration et appliqué à l’imprimante au repos. Le G-code de démarrage du trancheur peut le modifier pour un travail.",de:"In der Integration gespeichert und im Leerlauf auf den Drucker angewendet. Der Start-G-Code des Slicers kann es für einen Auftrag überschreiben.",it:"Salvato nell’integrazione e applicato alla stampante da ferma. Il G-code iniziale dello slicer può modificarlo per un lavoro.",pt:"Guardado na integração e aplicado à impressora em repouso. O G-code inicial do laminador pode alterá-lo para um trabalho.",nl:"Opgeslagen in de integratie en toegepast wanneer de printer vrij is. De start-G-code van de slicer kan dit voor één taak overschrijven."},
+ deleteTimelapse:{es:"Borrar timelapse",en:"Delete timelapse",fr:"Supprimer le timelapse",de:"Zeitraffer löschen",it:"Elimina timelapse",pt:"Apagar timelapse",nl:"Timelapse verwijderen"},
+ deleteConfirm:{es:"¿Borrar de la impresora «{name}» ({date} · {size})? El vídeo y su portada se eliminarán de Moonraker.",en:"Delete “{name}” ({date} · {size}) from the printer? The video and its cover will be removed from Moonraker.",fr:"Supprimer « {name} » ({date} · {size}) de l’imprimante ? La vidéo et sa couverture seront retirées de Moonraker.",de:"„{name}“ ({date} · {size}) vom Drucker löschen? Video und Cover werden aus Moonraker entfernt.",it:"Eliminare «{name}» ({date} · {size}) dalla stampante? Video e copertina saranno rimossi da Moonraker.",pt:"Apagar «{name}» ({date} · {size}) da impressora? O vídeo e a capa serão removidos do Moonraker.",nl:"“{name}” ({date} · {size}) van de printer verwijderen? Video en cover worden uit Moonraker verwijderd."},
+ deleteError:{es:"No se pudo borrar el timelapse de la impresora.",en:"The timelapse could not be deleted from the printer.",fr:"Impossible de supprimer le timelapse de l’imprimante.",de:"Der Zeitraffer konnte nicht vom Drucker gelöscht werden.",it:"Impossibile eliminare il timelapse dalla stampante.",pt:"Não foi possível apagar o timelapse da impressora.",nl:"De timelapse kon niet van de printer worden verwijderd."},
  buffering:{es:"Cargando vídeo…",en:"Buffering video…",fr:"Chargement de la vidéo…",de:"Video wird gepuffert…",it:"Caricamento video…",pt:"A carregar o vídeo…",nl:"Video bufferen…"}
 };
 function snapmakerTimelapseText(key,lang){const e=SNAPMAKER_TIMELAPSE_I18N[key]||{};return e[lang]||e.en||e.es||key;}
@@ -413,6 +537,112 @@ function snapmakerUidTokens(value){
     return [value.map(v=>Number(v).toString(16).padStart(2,"0")).join("").toUpperCase()];
   return String(value??"").split(/[\s,;|]+/).map(token=>token.replace(/^#/,"").replace(/[^0-9a-fA-F]/g,"").toUpperCase()).filter(token=>token.length>=6);
 }
+// Beta.28: pause reason, multi load/unload, Spoolman scan/assign.
+const SNAPMAKER_BETA28_I18N={
+pausedBecause:{es:"Pausa",en:"Paused",fr:"Pause",de:"Pause",it:"Pausa",pt:"Pausa",nl:"Pauze"},
+pause_spaghetti:{es:"Spaghetti detectado",en:"Spaghetti detected",fr:"Spaghetti détecté",de:"Spaghetti erkannt",it:"Spaghetti rilevato",pt:"Esparguete detetado",nl:"Spaghetti gedetecteerd"},
+pause_foreign_object:{es:"Objeto extraño en la cama",en:"Foreign object on the bed",fr:"Objet étranger sur le plateau",de:"Fremdkörper auf dem Bett",it:"Oggetto estraneo sul piano",pt:"Objeto estranho na mesa",nl:"Vreemd voorwerp op het bed"},
+pause_residue:{es:"Residuos en la cama",en:"Residue on the bed",fr:"Résidus sur le plateau",de:"Rückstände auf dem Bett",it:"Residui sul piano",pt:"Resíduos na mesa",nl:"Resten op het bed"},
+pause_dirty_nozzle:{es:"Boquilla sucia",en:"Dirty nozzle",fr:"Buse sale",de:"Verschmutzte Düse",it:"Ugello sporco",pt:"Bico sujo",nl:"Vuile nozzle"},
+pause_filament_runout:{es:"Filamento agotado",en:"Filament ran out",fr:"Filament épuisé",de:"Filament leer",it:"Filamento esaurito",pt:"Filamento esgotado",nl:"Filament op"},
+pause_filament_tangle:{es:"Filamento enredado",en:"Filament tangled",fr:"Filament emmêlé",de:"Filament verheddert",it:"Filamento aggrovigliato",pt:"Filamento emaranhado",nl:"Filament verward"},
+pause_filament_wrapped:{es:"Filamento enrollado en el cabezal",en:"Filament wrapped around the print head",fr:"Filament enroulé autour de la tête",de:"Filament um den Druckkopf gewickelt",it:"Filamento avvolto attorno alla testina",pt:"Filamento enrolado na cabeça",nl:"Filament om de printkop gewikkeld"},
+pause_check_plate:{es:"Revisa la placa",en:"Check the build plate",fr:"Vérifiez le plateau",de:"Druckplatte prüfen",it:"Controlla il piano",pt:"Verifique a mesa",nl:"Controleer het bed"},
+loadSeveral:{es:"Cargar varias",en:"Load several",fr:"Charger plusieurs",de:"Mehrere laden",it:"Carica più",pt:"Carregar várias",nl:"Meerdere laden"},
+unloadSeveral:{es:"Descargar varias",en:"Unload several",fr:"Décharger plusieurs",de:"Mehrere entladen",it:"Scarica più",pt:"Descarregar várias",nl:"Meerdere ontladen"},
+loadSeveralTitle:{es:"Cargar varias bobinas",en:"Load several spools",fr:"Charger plusieurs bobines",de:"Mehrere Spulen laden",it:"Carica più bobine",pt:"Carregar várias bobinas",nl:"Meerdere spoelen laden"},
+unloadSeveralTitle:{es:"Descargar varias bobinas",en:"Unload several spools",fr:"Décharger plusieurs bobines",de:"Mehrere Spulen entladen",it:"Scarica più bobine",pt:"Descarregar várias bobinas",nl:"Meerdere spoelen ontladen"},
+multiHint:{es:"Las que se pueden hacer van marcadas. Se hacen una a una.",en:"The ones that can run are ticked. They run one by one.",fr:"Celles possibles sont cochées. Elles se font une par une.",de:"Die möglichen sind markiert. Sie laufen nacheinander.",it:"Quelle possibili sono selezionate. Vanno una alla volta.",pt:"As possíveis estão marcadas. Fazem-se uma a uma.",nl:"De mogelijke zijn aangevinkt. Ze gaan één voor één."},
+alreadyLoaded:{es:"Ya cargada",en:"Already loaded",fr:"Déjà chargée",de:"Bereits geladen",it:"Già caricata",pt:"Já carregada",nl:"Al geladen"},
+notLoaded:{es:"No cargada",en:"Not loaded",fr:"Non chargée",de:"Nicht geladen",it:"Non caricata",pt:"Não carregada",nl:"Niet geladen"},
+emptySlot:{es:"Hueco vacío",en:"Empty slot",fr:"Emplacement vide",de:"Leerer Platz",it:"Alloggiamento vuoto",pt:"Ranhura vazia",nl:"Lege sleuf"},
+softFilament:{es:"Filamento blando: descarga manual",en:"Soft filament: unload by hand",fr:"Filament souple : décharge manuelle",de:"Weiches Filament: von Hand entladen",it:"Filamento morbido: scarico manuale",pt:"Filamento macio: descarga manual",nl:"Zacht filament: handmatig ontladen"},
+printingBlocked:{es:"Imprimiendo o en pausa",en:"Printing or paused",fr:"Impression ou pause",de:"Druckt oder pausiert",it:"In stampa o in pausa",pt:"A imprimir ou em pausa",nl:"Bezig of gepauzeerd"},
+noSensorData:{es:"Sin dato de sensor",en:"No sensor data",fr:"Aucune donnée de capteur",de:"Keine Sensordaten",it:"Nessun dato sensore",pt:"Sem dados do sensor",nl:"Geen sensorgegevens"},
+startMulti:{es:"Empezar",en:"Start",fr:"Commencer",de:"Starten",it:"Avvia",pt:"Começar",nl:"Starten"},
+stopAfterCurrent:{es:"Parar tras la actual",en:"Stop after this one",fr:"Arrêter après celle-ci",de:"Nach dieser stoppen",it:"Ferma dopo questa",pt:"Parar após esta",nl:"Stoppen na deze"},
+closeKeepGoing:{es:"Cerrar (sigue)",en:"Close (keeps going)",fr:"Fermer (continue)",de:"Schließen (läuft weiter)",it:"Chiudi (continua)",pt:"Fechar (continua)",nl:"Sluiten (gaat door)"},
+pending:{es:"En espera",en:"Waiting",fr:"En attente",de:"Wartend",it:"In attesa",pt:"Em espera",nl:"Wachtend"},
+running:{es:"En curso…",en:"Running…",fr:"En cours…",de:"Läuft…",it:"In corso…",pt:"Em curso…",nl:"Bezig…"},
+done:{es:"Hecha",en:"Done",fr:"Terminée",de:"Fertig",it:"Fatta",pt:"Feita",nl:"Klaar"},
+failed:{es:"Falló",en:"Failed",fr:"Échec",de:"Fehlgeschlagen",it:"Fallita",pt:"Falhou",nl:"Mislukt"},
+skipped:{es:"Omitida",en:"Skipped",fr:"Ignorée",de:"Übersprungen",it:"Saltata",pt:"Ignorada",nl:"Overgeslagen"},
+multiFailedStop:{es:"Una bobina falló; las demás no se tocaron.",en:"One spool failed; the rest were not touched.",fr:"Une bobine a échoué ; les autres n'ont pas été touchées.",de:"Eine Spule ist fehlgeschlagen; die übrigen blieben unberührt.",it:"Una bobina è fallita; le altre non sono state toccate.",pt:"Uma bobina falhou; as restantes não foram tocadas.",nl:"Eén spoel mislukte; de rest bleef ongemoeid."},
+scanSpool:{es:"Escanear bobina",en:"Scan spool",fr:"Scanner la bobine",de:"Spule scannen",it:"Scansiona bobina",pt:"Ler bobina",nl:"Spoel scannen"},
+chooseSpool:{es:"Elegir bobina Spoolman",en:"Choose Spoolman spool",fr:"Choisir une bobine Spoolman",de:"Spoolman-Spule wählen",it:"Scegli bobina Spoolman",pt:"Escolher bobina Spoolman",nl:"Spoolman-spoel kiezen"},
+chooseFromList:{es:"Elegir de la lista",en:"Choose from list",fr:"Choisir dans la liste",de:"Aus Liste wählen",it:"Scegli dall'elenco",pt:"Escolher da lista",nl:"Kiezen uit lijst"},
+scanTitle:{es:"Escanea la etiqueta de la bobina",en:"Scan the spool label",fr:"Scannez l'étiquette de la bobine",de:"Etikett der Spule scannen",it:"Scansiona l'etichetta della bobina",pt:"Leia a etiqueta da bobina",nl:"Scan het spoellabel"},
+scanInvalid:{es:"Eso no es una etiqueta de bobina Spoolman",en:"That is not a Spoolman spool label",fr:"Ce n'est pas une étiquette de bobine Spoolman",de:"Das ist kein Spoolman-Spulenetikett",it:"Non è un'etichetta bobina Spoolman",pt:"Isso não é uma etiqueta de bobina Spoolman",nl:"Dat is geen Spoolman-spoellabel"},
+searchSpool:{es:"Buscar bobina…",en:"Search spool…",fr:"Chercher une bobine…",de:"Spule suchen…",it:"Cerca bobina…",pt:"Procurar bobina…",nl:"Spoel zoeken…"},
+manualId:{es:"ID Spoolman manual",en:"Manual Spoolman ID",fr:"ID Spoolman manuel",de:"Spoolman-ID manuell",it:"ID Spoolman manuale",pt:"ID Spoolman manual",nl:"Handmatige Spoolman-ID"},
+assign:{es:"Asignar",en:"Assign",fr:"Attribuer",de:"Zuweisen",it:"Assegna",pt:"Atribuir",nl:"Toewijzen"},
+assignedTo:{es:"Asignada a la bobina",en:"Assigned to spool",fr:"Attribuée à la bobine",de:"Zugewiesen an Spule",it:"Assegnata alla bobina",pt:"Atribuída à bobina",nl:"Toegewezen aan spoel"},
+needIntegration:{es:"Asignar necesita la integración compañera Snapmaker U1 Card.",en:"Assigning needs the Snapmaker U1 Card companion integration.",fr:"L'attribution nécessite l'intégration Snapmaker U1 Card.",de:"Zuweisen braucht die Snapmaker U1 Card Integration.",it:"L'assegnazione richiede l'integrazione Snapmaker U1 Card.",pt:"Atribuir precisa da integração Snapmaker U1 Card.",nl:"Toewijzen vereist de Snapmaker U1 Card integratie."},
+assignFailed:{es:"No se pudo asignar la bobina.",en:"Could not assign the spool.",fr:"Impossible d'attribuer la bobine.",de:"Spule konnte nicht zugewiesen werden.",it:"Impossibile assegnare la bobina.",pt:"Não foi possível atribuir a bobina.",nl:"Spoel toewijzen mislukt."},
+spoolNotFound:{es:"Esa bobina no existe en Spoolman o está archivada.",en:"That spool does not exist in Spoolman or is archived.",fr:"Cette bobine n'existe pas dans Spoolman ou est archivée.",de:"Diese Spule gibt es in Spoolman nicht oder sie ist archiviert.",it:"Quella bobina non esiste in Spoolman o è archiviata.",pt:"Essa bobina não existe no Spoolman ou está arquivada.",nl:"Die spoel bestaat niet in Spoolman of is gearchiveerd."},
+warnCurrent:{es:"La bobina ya tiene otra asignada",en:"This slot already has another spool assigned",fr:"Cet emplacement a déjà une autre bobine",de:"Dieser Platz hat schon eine andere Spule",it:"Questo alloggiamento ha già un'altra bobina",pt:"Esta ranhura já tem outra bobina",nl:"Deze sleuf heeft al een andere spoel"},
+warnOtherSlot:{es:"Esa bobina está asignada a otra bobina",en:"That spool is assigned to another slot",fr:"Cette bobine est attribuée à un autre emplacement",de:"Diese Spule ist einem anderen Platz zugewiesen",it:"Quella bobina è assegnata a un altro alloggiamento",pt:"Essa bobina está atribuída a outra ranhura",nl:"Die spoel is aan een andere sleuf toegewezen"},
+warnEmpty:{es:"El hueco está vacío según la impresora",en:"The slot is empty according to the printer",fr:"L'emplacement est vide selon l'imprimante",de:"Der Platz ist laut Drucker leer",it:"L'alloggiamento è vuoto secondo la stampante",pt:"A ranhura está vazia segundo a impressora",nl:"De sleuf is leeg volgens de printer"},
+warnPrinting:{es:"Hay una impresión en curso o en pausa",en:"A print is running or paused",fr:"Une impression est en cours ou en pause",de:"Ein Druck läuft oder pausiert",it:"Una stampa è in corso o in pausa",pt:"Há uma impressão em curso ou em pausa",nl:"Er loopt een print of hij is gepauzeerd"},
+warnRfid:{es:"La etiqueta RFID dice otro material",en:"The RFID tag reports another material",fr:"L'étiquette RFID indique un autre matériau",de:"Der RFID-Tag meldet ein anderes Material",it:"Il tag RFID indica un altro materiale",pt:"A etiqueta RFID indica outro material",nl:"De RFID-tag meldt een ander materiaal"},
+confirmAssign:{es:"¿Asignar de todos modos?",en:"Assign anyway?",fr:"Attribuer quand même ?",de:"Trotzdem zuweisen?",it:"Assegnare comunque?",pt:"Atribuir mesmo assim?",nl:"Toch toewijzen?"},
+clearAssignment:{es:"Quitar asignación",en:"Clear assignment",fr:"Retirer l'attribution",de:"Zuweisung entfernen",it:"Rimuovi assegnazione",pt:"Remover atribuição",nl:"Toewijzing wissen"},
+close:{es:"Cerrar",en:"Close",fr:"Fermer",de:"Schließen",it:"Chiudi",pt:"Fechar",nl:"Sluiten"}
+};
+function snapmakerBeta28Text(key,lang){const e=SNAPMAKER_BETA28_I18N[key]||{};return e[lang]||e.en||e.es||key;}
+// Spoolman label -> spool id. Compact WEB+SPOOLMAN:S-<id> or a
+// /spool/show/<id> URL; F-<id> is a filament, never a spool. The
+// scanned URL is never navigated to, only the id is extracted.
+function snapmakerParseSpoolmanLabel(raw){
+  const text=String(raw||"").trim();
+  let match=/^web\+spoolman:s-(\d{1,9})$/i.exec(text);
+  if(!match)match=/\/spool\/show\/(\d{1,9})(?:[/?#].*)?$/i.exec(text);
+  if(!match)return null;
+  const id=Number(match[1]);
+  return id>0?id:null;
+}
+// Card-side pause classification fallback (no companion integration):
+// same firmware texts the integration maps from print_stats.
+function snapmakerClassifyPauseText(raw){
+  const low=String(raw||"").trim().toLowerCase();
+  if(!low||["paused","pause","print paused"].includes(low))return null;
+  const patterns=[
+    [["dirty bed","clean_bed","clean bed","foreign"],"foreign_object"],
+    [["spaghetti","noodle"],"spaghetti"],
+    [["dirty nozzle"],"dirty_nozzle"],
+    [["wraphead","wrapped"],"filament_wrapped"],
+    [["residue"],"residue"],
+    [["runout","run out"],"filament_runout"],
+    [["tangle","entangle"],"filament_tangle"],
+    [["plate"],"check_plate"]];
+  for(const [keys,reason] of patterns)if(keys.some(k=>low.includes(k)))return reason;
+  return "other";
+}
+const SNAPMAKER_SOFT_MATERIALS=["TPU","PVA","PEBA","TPE"];
+function snapmakerIsSoftMaterial(material){
+  const value=String(material||"").trim().toUpperCase();
+  return SNAPMAKER_SOFT_MATERIALS.some(soft=>value===soft||value.startsWith(soft+" ")||value.startsWith(soft+"-"));
+}
+// Multi load/unload eligibility per bobina. info: {present, head,
+// material}; context: {printing, paused, offline}. Returns
+// {eligible, reasonKey} — reasonKey is a beta.28 i18n key or null.
+function snapmakerMultiEligibility(action,info,context){
+  if(context?.offline||context?.printing||context?.paused)
+    return {eligible:false,reasonKey:"printingBlocked"};
+  if(!info||info.present===null||info.present===undefined)
+    return {eligible:false,reasonKey:"noSensorData"};
+  if(info.present===false)return {eligible:false,reasonKey:"emptySlot"};
+  if(action==="load"){
+    if(info.head===true)return {eligible:false,reasonKey:"alreadyLoaded"};
+    if(info.head===null||info.head===undefined)
+      return {eligible:false,reasonKey:"noSensorData"};
+    return {eligible:true,reasonKey:null};
+  }
+  if(info.head!==true)return {eligible:false,reasonKey:"notLoaded"};
+  if(snapmakerIsSoftMaterial(info.material))
+    return {eligible:false,reasonKey:"softFilament"};
+  return {eligible:true,reasonKey:null};
+}
 function snapmakerText(source,lang,fallback){if(lang==="es")return source;const v033=SNAPMAKER_V033_I18N[source];if(v033?.[lang])return v033[lang];const v021=SNAPMAKER_V021_I18N[source];return v021?.[lang]||CARD_I18N[lang]?.[source]||CARD_EXTRA_I18N[lang]?.[source]||CARD_EDITOR_I18N[lang]?.[source]||CARD_EDITOR_EXTRA_I18N[lang]?.[source]||fallback||v021?.en||CARD_I18N.en[source]||source;}
 function snapmakerHeadPresent(hass,config,i){const configured=config?.["tool"+i+"_head_present"];const id=configured||Object.keys(hass?.states||{}).find(x=>new RegExp("^binary_sensor\\.e"+i+"_filament(_|$)").test(x))||"";const v=id?hass?.states?.[id]?.state:"";return v==="on"?true:v==="off"?false:null;}
 // v0.3.4-beta.7: honest no-Spoolman fallback (Jason Yap's use
@@ -511,7 +741,8 @@ function snapmakerPrinterSpoolInfo(hass,config,i){
       values[field]=undefined;
   if(!snapmakerValidSpoolValue(values.material))values.material=nativeAttrs.type;
   if(!snapmakerValidSpoolValue(values.vendor))values.vendor=nativeAttrs.vendor;
-  if(!snapmakerSpoolColour(values.color))values.color=nativeState?.state;
+  if(snapmakerSpoolColour(nativeState?.state))values.color=nativeState.state;
+  else if(!snapmakerSpoolColour(values.color))values.color=nativeState?.state;
   const presentValue=values.present==="on"||values.present==="off"?values.present:
     nativePresent?states[nativePresent]?.state:values.present;
   const present=presentValue==="on"?true:presentValue==="off"?false:null;
@@ -607,7 +838,15 @@ const SNAPMAKER_V020_I18N={
  addCamera:{es:"Añadir cámara",en:"Add camera",fr:"Ajouter une caméra",de:"Kamera hinzufügen",it:"Aggiungi telecamera",pt:"Adicionar câmara",nl:"Camera toevoegen"},
  cameraName:{es:"Nombre (opcional)",en:"Name (optional)",fr:"Nom (facultatif)",de:"Name (optional)",it:"Nome (facoltativo)",pt:"Nome (opcional)",nl:"Naam (optioneel)"},
  removeCamera:{es:"Quitar cámara",en:"Remove camera",fr:"Retirer la caméra",de:"Kamera entfernen",it:"Rimuovi telecamera",pt:"Remover câmara",nl:"Camera verwijderen"},
+ cameraReady:{es:"Lista",en:"Ready",fr:"Prête",de:"Bereit",it:"Pronta",pt:"Pronta",nl:"Klaar"},
+ cameraReadyMessage:{es:"La impresora está lista",en:"Printer is ready",fr:"L’imprimante est prête",de:"Drucker ist bereit",it:"La stampante è pronta",pt:"A impressora está pronta",nl:"Printer is klaar"},
+ cameraLayer:{es:"Capa",en:"Layer",fr:"Couche",de:"Schicht",it:"Strato",pt:"Camada",nl:"Laag"},
  cameraUnavailable:{es:"No disponible",en:"Unavailable",fr:"Indisponible",de:"Nicht verfügbar",it:"Non disponibile",pt:"Indisponível",nl:"Niet beschikbaar"},
+ cameraRemaining:{es:"Quedan",en:"Remaining",fr:"Restant",de:"Verbleibend",it:"Rimanente",pt:"Restante",nl:"Resterend"},
+ cameraEta:{es:"Fin",en:"Finish",fr:"Fin",de:"Ende",it:"Fine",pt:"Fim",nl:"Einde"},
+ cameraBed:{es:"Cama",en:"Bed",fr:"Plateau",de:"Bett",it:"Piano",pt:"Mesa",nl:"Bed"},
+ cameraHotend:{es:"Cabezal",en:"Toolhead",fr:"Tête",de:"Kopf",it:"Testina",pt:"Cabeça",nl:"Kop"},
+ cameraZoomHint:{es:"Rueda, pellizco o doble toque para zoom",en:"Wheel, pinch or double-tap to zoom",fr:"Molette, pincement ou double toucher pour zoomer",de:"Rad, Pinch oder Doppeltippen zum Zoomen",it:"Rotella, pizzico o doppio tocco per zoomare",pt:"Roda, pinça ou toque duplo para ampliar",nl:"Wiel, knijpen of dubbeltikken om te zoomen"},
  enlargeCamera:{es:"Ampliar cámara",en:"Enlarge camera",fr:"Agrandir la caméra",de:"Kamera vergrößern",it:"Ingrandisci telecamera",pt:"Ampliar câmara",nl:"Camera vergroten"},
  collapsedDefault:{es:"Minimizado por defecto",en:"Collapsed by default",fr:"Réduit par défaut",de:"Standardmäßig eingeklappt",it:"Compresso per impostazione predefinita",pt:"Minimizado por omissão",nl:"Standaard ingeklapt"},
 };
@@ -651,6 +890,34 @@ function snapmakerLiveCameras(config){
   add(config?.live_camera,"");
   return out;
 }
+// Beta.25: with the companion integration, the chamber camera
+// comes from the integration itself (authenticated snapshot
+// proxy), so no camera entity has to be configured and a legacy
+// MJPEG Snapmaker camera whose stream died is replaced by it.
+// Other explicitly configured cameras stay untouched.
+function snapmakerOwnCameraEntity(hass){
+  for(const [id,state] of Object.entries(hass?.states||{})){
+    if(!id.startsWith("camera."))continue;
+    if(hass?.entities?.[id]?.platform==="snapmaker_u1_sergey08")return id;
+  }
+  return "";
+}
+function snapmakerEffectiveLiveCameras(config,hass){
+  const configured=snapmakerLiveCameras(config);
+  const proxy=snapmakerEffectiveIntegrationProxyBase(config,hass);
+  if(!proxy)return configured;
+  const own=snapmakerOwnCameraEntity(hass);
+  const isLegacySnapmakerMjpeg=cam=>{
+    const state=hass?.states?.[cam.entity];
+    const platform=hass?.entities?.[cam.entity]?.platform;
+    const label=cam.entity+" "+(state?.attributes?.friendly_name||"");
+    return platform==="mjpeg"&&/snapmaker|\bu1\b/i.test(label);
+  };
+  const replaceable=configured.some(cam=>cam.entity===own||isLegacySnapmakerMjpeg(cam));
+  if(configured.length&&!replaceable)return configured;
+  const rest=configured.filter(cam=>cam.entity!==own&&!isLegacySnapmakerMjpeg(cam));
+  return [{entity:own,name:"",integration:true,proxy},...rest];
+}
 // Printer screen detection (v0.3.2-beta.6, fixed beta.7): the
 // Ingress touch screen is detected from the real Home Assistant
 // panel registry (hass.panels), never from a guessed slug. Real
@@ -691,6 +958,41 @@ function snapmakerIngressTouchCandidates(hass){
   }
   return out;
 }
+// Companion integration (snapmaker_u1_sergey08): its connection
+// entity carries attributes.proxy_base="/api/snapmaker_u1_sergey08/
+// <entry_id>/" and the proxy mirrors the Moonraker routes this card
+// already requests through Ingress (screen/, server/, printer/).
+// Exactly one distinct base auto-detects; several are ambiguous and
+// never auto-picked (pin one with integration_proxy_base). The
+// route is authenticated by Home Assistant itself, so requests go
+// through hass.fetchWithAuth and no Ingress session is created.
+const SNAPMAKER_INTEGRATION_PROXY_RE=/^\/api\/snapmaker_u1_sergey08\/[A-Za-z0-9_-]+\/$/;
+function snapmakerIntegrationProxyBases(hass){
+  const bases=new Set();
+  for(const state of Object.values(hass?.states||{})){
+    const base=state?.attributes?.proxy_base;
+    if(typeof base==="string"&&SNAPMAKER_INTEGRATION_PROXY_RE.test(base))bases.add(base);
+  }
+  return [...bases].sort();
+}
+function snapmakerIntegrationProxyBase(hass){
+  const bases=snapmakerIntegrationProxyBases(hass);
+  return bases.length===1?bases[0]:"";
+}
+function snapmakerConfiguredIntegrationProxyBase(config){
+  const raw=String(config?.integration_proxy_base||"").trim();
+  return SNAPMAKER_INTEGRATION_PROXY_RE.test(raw)?raw:"";
+}
+function snapmakerEffectiveIntegrationProxyBase(config,hass){
+  return snapmakerConfiguredIntegrationProxyBase(config)
+    ||snapmakerIntegrationProxyBase(hass);
+}
+function snapmakerIsIntegrationProxyUrl(url){
+  return typeof url==="string"&&url.startsWith("/api/snapmaker_u1_sergey08/");
+}
+function snapmakerIsLegacyIngressTouchUrl(url){
+  return typeof url==="string"&&/^\/api\/(?:ingress|hassio_ingress)\//.test(url);
+}
 function snapmakerControllableScreenEnabled(config,hass){
   const c=config||{};
   if(c.show_controllable_screen===false||c.show_ingress_touch_screen===false)return false;
@@ -698,8 +1000,11 @@ function snapmakerControllableScreenEnabled(config,hass){
   // Beta.8: controllable screen is the default whenever a saved
   // Ingress route exists or exactly one printer panel is detected.
   // Explicit false above still parks it and keeps the GUI camera.
+  // The companion integration counts the same way: a pinned or
+  // uniquely detected proxy base enables it by default.
   const raw=String(c.touch_screen_url||"").trim();
   if(/^\/[A-Za-z0-9._~!$&'()*+,;=:@%/-]*$/.test(raw)&&!raw.startsWith("//"))return true;
+  if(snapmakerEffectiveIntegrationProxyBase(c,hass))return true;
   return snapmakerIngressTouchCandidates(hass).length===1;
 }
 function snapmakerGuiCameraCandidates(hass){
@@ -733,12 +1038,19 @@ class SnapmakerU1Card extends HTMLElement {
     if(!this.config)return;
     const c=this.config;
     const ids=new Set(Object.values(c).filter(v=>typeof v==="string"&&/^(sensor|binary_sensor|camera|button|switch|light|number|input_boolean)\./.test(v)));
-    for(const cam of snapmakerLiveCameras(c))ids.add(cam.entity);
+    for(const cam of snapmakerEffectiveLiveCameras(c,hass))if(cam.entity)ids.add(cam.entity);
     for(let tool=0;tool<4;tool++){const tempId=this.resolveToolTemperatureEntity(tool);if(tempId)ids.add(tempId);}
     if(c.show_spoolman_inventory===true)for(const id of Object.keys(hass.states))if(/^sensor\.spoolman_spool_\d+(?:_color_hex|_filament_name|_vendor)?$/.test(id))ids.add(id);
     // Beta.22: tag UID / Spoolman identity and the open spool
     // properties panel must refresh with real HA data.
     for(const id of Object.keys(hass.states))if(/^sensor\.spoolman_spool_\d+(?:_(?:extra_card_uids|filament_name|vendor|material|color_hex|location|lot_nr|comment|price))?$/.test(id)||/^(?:sensor|binary_sensor)\.slot_[0-3]_(?:filament_present|official_spool|filament|vendor|color|recommended_nozzle_temperature|drying_temperature|tag_manufactured)_lava(?:_|$)/.test(id)||/^sensor\.[a-z0-9_]*_e[0-3]_filament_info$/i.test(id)||/^binary_sensor\.[a-z0-9_]*_e[0-3]_filament$/i.test(id))ids.add(id);
+    // Companion integration: its connection entity is not in the
+    // card config, so watch proxy_base entities in the new and the
+    // previous hass; appearing, changing or vanishing re-renders.
+    for(const source of [hass,this._lastHass])
+      for(const [id,state] of Object.entries(source?.states||{}))
+        if(SNAPMAKER_INTEGRATION_PROXY_RE.test(String(state?.attributes?.proxy_base||""))
+          ||state?.attributes?.snapmaker_u1_timelapse_default===true)ids.add(id);
     const language=cardLanguage(c,hass);
     const themeSignature=JSON.stringify([hass.themes?.darkMode,hass.themes?.theme,hass.themes?.themes?.[hass.themes?.theme]]);
     const changed=!this._lastHass||this._lastLanguage!==language||this._lastThemeSignature!==themeSignature||[...ids].some(id=>this._lastHass.states?.[id]!==hass.states?.[id]);
@@ -775,6 +1087,7 @@ class SnapmakerU1Card extends HTMLElement {
     }
     if(!this._energyRefreshTimer)this._energyRefreshTimer=setInterval(()=>{if(this.config&&this._hass&&!this.touchScreenActive(this._hass))this.render();},10000);
     if(!this._cameraRefreshTimer)this._cameraRefreshTimer=setInterval(()=>{
+      this.refreshIntegrationCamera?.();
       const img=this.shadowRoot?.querySelector(".camera-panel img.camera-image");
       const zoomImg=this.shadowRoot?.querySelector(".camera-zoom:not([hidden]) img.camera-zoom-image");
       const activeImg=zoomImg||img;
@@ -787,12 +1100,14 @@ class SnapmakerU1Card extends HTMLElement {
     },2500);
   }
   disconnectedCallback() {
+    this.stopSpoolScan?.();
     this.stopControlScreenPolling?.();this.disarmControlScreen?.();
     if(this._controlBlobUrl){URL.revokeObjectURL(this._controlBlobUrl);this._controlBlobUrl="";}
     if(this._controlVisibilityHandler){document.removeEventListener("visibilitychange",this._controlVisibilityHandler);this._controlVisibilityHandler=null;}
     this.cleanupTouchScreenSession();
     if(this._fullscreenRenderListener){document.removeEventListener("fullscreenchange",this._fullscreenRenderListener);this._fullscreenRenderListener=null;}
     if(this._cameraRefreshTimer){clearInterval(this._cameraRefreshTimer);this._cameraRefreshTimer=null;}
+    if(this._integrationCameraBlobUrl){URL.revokeObjectURL(this._integrationCameraBlobUrl);this._integrationCameraBlobUrl="";}
     if(this._energyRefreshTimer){clearInterval(this._energyRefreshTimer);this._energyRefreshTimer=null;}
   }
   getCardSize() { return 5; }
@@ -997,8 +1312,40 @@ class SnapmakerU1Card extends HTMLElement {
     const candidates=snapmakerIngressTouchCandidates(this._hass);
     return candidates.length===1?candidates[0].url:"";
   }
+  integrationProxyBase(){
+    return snapmakerEffectiveIntegrationProxyBase(this.config,this._hass);
+  }
+  // Priority: the companion integration proxy migrates a saved
+  // legacy Ingress touch_screen_url automatically (beta.1 kept the
+  // explicit path, so dashboards configured before the integration
+  // existed stayed on the removed panel). A non-Ingress explicit
+  // path still wins; then the detected Ingress panel. The
+  // integration base + "screen/" keeps historyBaseUrl() (which
+  // strips /screen/) and controlScreenBaseUrl() route-identical.
   touchScreenUrl(){
-    return this.configuredTouchScreenUrl()||this.detectedTouchScreenUrl();
+    const configured=this.configuredTouchScreenUrl();
+    const proxy=this.integrationProxyBase();
+    if(proxy&&(!configured||snapmakerIsLegacyIngressTouchUrl(configured)))
+      return proxy+"screen/";
+    if(configured)return configured;
+    if(proxy)return proxy+"screen/";
+    return this.detectedTouchScreenUrl();
+  }
+  integrationProxyInUse(){
+    return snapmakerIsIntegrationProxyUrl(this.touchScreenUrl());
+  }
+  // Single fetch entry for Moonraker routes. Integration proxy:
+  // authenticated through hass.fetchWithAuth (same-origin fetch
+  // fallback), no Ingress cookie or panel-token rewriting.
+  // Ingress keeps the exact previous behaviour.
+  async fetchMoonraker(url,options={}){
+    const init={credentials:"same-origin",cache:"no-store",...options};
+    if(snapmakerIsIntegrationProxyUrl(url)){
+      if(typeof this._hass?.fetchWithAuth==="function")
+        return this._hass.fetchWithAuth(url,init);
+      return fetch(url,init);
+    }
+    return fetch(this.haIngressFetchUrl(url),init);
   }
   touchScreenAspectRatio(){
     const value=Number(this.config?.touch_screen_aspect_ratio);
@@ -1275,6 +1622,9 @@ class SnapmakerU1Card extends HTMLElement {
     return true;
   }
   async ensureControlScreenSession(url,force=false){
+    // Integration proxy is authenticated by Home Assistant; there
+    // is no Ingress session to create or validate for it.
+    if(snapmakerIsIntegrationProxyUrl(url))return;
     const kind=this.ingressKind(url);
     if(!kind)return;
     if(kind==="ingress")this.clearLegacyHaIngressTokenCookie();
@@ -1312,13 +1662,17 @@ class SnapmakerU1Card extends HTMLElement {
     }
   }
   async fetchControlScreenSnapshot(url,retried=false){
+    const integration=snapmakerIsIntegrationProxyUrl(url);
     if(this.ingressKind(url)==="ingress")this.clearLegacyHaIngressTokenCookie();
     const headers={};
-    if(this._controlEtag)headers["If-None-Match"]=this._controlEtag;
-    const response=await fetch(this.haIngressFetchUrl(url),{credentials:"same-origin",cache:"no-store",headers});
+    // An ETag belongs to the route that issued it; switching
+    // between Ingress and the integration must not send it across.
+    if(this._controlEtag&&this._controlEtagUrl===url)headers["If-None-Match"]=this._controlEtag;
+    const response=await this.fetchMoonraker(url,{headers});
     const type=String(response.headers?.get?.("content-type")||"");
-    const redirectedToPanel=response.redirected&&!/\/screen\/snapshot(?:\?|$)/.test(new URL(response.url).pathname);
-    if((response.status===401||response.status===403||redirectedToPanel||type.includes("text/html"))&&!retried){
+    const redirectedToPanel=!integration&&response.redirected&&!/\/screen\/snapshot(?:\?|$)/.test(new URL(response.url).pathname);
+    // Integration 401/403/HTML is a real error: no session retry.
+    if(!integration&&(response.status===401||response.status===403||redirectedToPanel||type.includes("text/html"))&&!retried){
       await this.ensureControlScreenSession(url);
       return this.fetchControlScreenSnapshot(url,true);
     }
@@ -1328,6 +1682,7 @@ class SnapmakerU1Card extends HTMLElement {
     const blob=await response.blob();
     if(!blob?.size)throw new Error("snapshot empty");
     this._controlEtag=response.headers?.get?.("etag")||"";
+    this._controlEtagUrl=url;
     return {blob};
   }
   async pollControlScreen(url,lang,generation){
@@ -1348,6 +1703,7 @@ class SnapmakerU1Card extends HTMLElement {
         if(img){img.src=nextUrl;img.hidden=false;}
         const error=this.shadowRoot?.querySelector?.("[data-control-error]");
         if(error)error.hidden=true;
+        const guiFallback=this.shadowRoot?.querySelector?.("[data-control-gui-fallback]");if(guiFallback)guiFallback.hidden=true;const stage=this.shadowRoot?.querySelector?.("[data-control-stage]");if(stage)stage.hidden=false;
         if(previous&&previous!==nextUrl)setTimeout(()=>URL.revokeObjectURL(previous),1000);
       }
       this._controlError="";
@@ -1356,7 +1712,7 @@ class SnapmakerU1Card extends HTMLElement {
       this._controlSessionReadyUrl="";
       this._controlError=String(error?.message||error);
       const box=this.shadowRoot?.querySelector?.("[data-control-error]");
-      if(box){box.hidden=false;const text=box.querySelector("[data-control-error-text]");if(text)text.textContent=snapmakerScreenText("error",lang);}
+      if(box){box.hidden=false;const text=box.querySelector("[data-control-error-text]");if(text)text.textContent=snapmakerScreenText(this.integrationProxyInUse()?"errorIntegration":"error",lang);}const guiFallback=this.shadowRoot?.querySelector?.("[data-control-gui-fallback]");if(guiFallback&&!this._controlBlobUrl){guiFallback.hidden=false;const stage=this.shadowRoot?.querySelector?.("[data-control-stage]");if(stage)stage.hidden=true;}
       console.error("Snapmaker U1 controllable screen snapshot failed",this._controlError);
     }
     if(generation!==this._controlPollGeneration)return;
@@ -1378,11 +1734,13 @@ class SnapmakerU1Card extends HTMLElement {
     const url=this.controlScreenTouchUrl(action,coords.x,coords.y);
     if(!url)return false;
     const run=async()=>{
+      const integration=snapmakerIsIntegrationProxyUrl(url);
       if(this.ingressKind(url)==="ingress")this.clearLegacyHaIngressTokenCookie();
-      let response=await fetch(this.haIngressFetchUrl(url),{method:"POST",credentials:"same-origin",cache:"no-store",keepalive:true});
-      if(response.status===401||response.status===403){
+      let response=await this.fetchMoonraker(url,{method:"POST",keepalive:true});
+      // Integration 401/403 is a real error: no session retry.
+      if(!integration&&(response.status===401||response.status===403)){
         await this.ensureControlScreenSession(url);
-        response=await fetch(this.haIngressFetchUrl(url),{method:"POST",credentials:"same-origin",cache:"no-store",keepalive:true});
+        response=await this.fetchMoonraker(url,{method:"POST",keepalive:true});
       }
       if(!response.ok)throw new Error("touch HTTP "+response.status);
       this._controlFastUntil=Date.now()+4000;
@@ -1453,7 +1811,7 @@ class SnapmakerU1Card extends HTMLElement {
       const armed=this.controlScreenArmed();
       const label=snapmakerScreenText("control",lang);
       const snapshot=this.controlScreenSnapshotUrl();
-      return `<div class="gui-screen touch-screen control-screen"><div class="control-toolbar">${admin?`<button type="button" data-control-arm class="${armed?"active":""}" aria-pressed="${armed}" title="${this.esc(snapmakerScreenText("arm",lang))}"><ha-icon icon="mdi:gesture-tap"></ha-icon><span>${this.esc(snapmakerScreenText("arm",lang))}</span></button>`:""}<span data-control-status role="status">${this.esc(snapmakerScreenText(armed?"active":"locked",lang))}</span></div>${admin?"":`<p class="control-note">${this.esc(snapmakerScreenText("adminOnly",lang))}</p>`}<div class="control-stage ${armed?"armed":""}" data-control-stage data-control-snapshot-url="${this.esc(snapshot)}"><img data-control-screen-img alt="${this.esc(label)}" draggable="false" ${this._controlBlobUrl?`src="${this.esc(this._controlBlobUrl)}"`:"hidden"}></div><div class="control-error" data-control-error ${this._controlError?"":"hidden"}><p data-control-error-text>${this.esc(snapmakerScreenText("error",lang))}</p>${guiCameraUrl?`<button type="button" data-screen-source="camera">${this.esc(snapmakerScreenText("fallback",lang))}</button>`:""}</div></div>`;
+      return `<div class="gui-screen touch-screen control-screen"><div class="control-toolbar">${admin?`<button type="button" data-control-arm class="${armed?"active":""}" aria-pressed="${armed}" title="${this.esc(snapmakerScreenText("arm",lang))}"><ha-icon icon="mdi:gesture-tap"></ha-icon><span>${this.esc(snapmakerScreenText("arm",lang))}</span></button>`:""}<span data-control-status role="status">${this.esc(snapmakerScreenText(armed?"active":"locked",lang))}</span></div>${admin?"":`<p class="control-note">${this.esc(snapmakerScreenText("adminOnly",lang))}</p>`}<div class="control-stage ${armed?"armed":""}" ${this._controlError&&!this._controlBlobUrl?"hidden":""} data-control-stage data-control-snapshot-url="${this.esc(snapshot)}"><img data-control-screen-img alt="${this.esc(label)}" draggable="false" ${this._controlBlobUrl?`src="${this.esc(this._controlBlobUrl)}"`:"hidden"}></div>${guiCameraUrl?`<img data-control-gui-fallback src="${this.esc(guiCameraUrl)}" alt="Snapmaker U1 GUI" loading="lazy" class="control-gui-fallback" ${this._controlError&&!this._controlBlobUrl?"":"hidden"}>`:""}<div class="control-error" data-control-error ${this._controlError?"":"hidden"}><p data-control-error-text>${this.esc(snapmakerScreenText(this.integrationProxyInUse()?"errorIntegration":"error",lang))}</p>${guiCameraUrl?`<button type="button" data-screen-source="camera">${this.esc(snapmakerScreenText("fallback",lang))}</button>`:""}</div></div>`;
     }
     if(!guiCameraUrl)return "";
     return `<div class="gui-screen"><img src="${this.esc(guiCameraUrl)}" alt="Snapmaker U1 GUI" loading="lazy" style="display:block;width:100%;height:auto;max-height:400px;object-fit:contain;margin-top:10px;border-radius:8px"></div>`;
@@ -1474,8 +1832,11 @@ class SnapmakerU1Card extends HTMLElement {
   }
   historyUrl(path){const b=this.historyBaseUrl();return b?b+String(path).replace(/^\//,""):"";}
   async fetchIngress(url,options={},retried=false){
+    // Integration proxy: authenticated fetch, and 401/403, a
+    // redirect or HTML is a real error, never a session retry.
+    if(snapmakerIsIntegrationProxyUrl(url))return this.fetchMoonraker(url,options);
     if(this.ingressKind(url)==="ingress")this.clearLegacyHaIngressTokenCookie();
-    const response=await fetch(this.haIngressFetchUrl(url),{credentials:"same-origin",cache:"no-store",...options});
+    const response=await this.fetchMoonraker(url,options);
     const type=String(response.headers?.get?.("content-type")||"");
     const redirectedToPanel=response.redirected&&!/\/(?:server|printer)\//.test(new URL(response.url).pathname);
     if((response.status===401||response.status===403||redirectedToPanel||type.includes("text/html"))&&!retried){
@@ -1518,7 +1879,7 @@ class SnapmakerU1Card extends HTMLElement {
   }
   normalizeHistoryJob(job){
     const meta=this.historyMetadata(job?.metadata||{});
-    return {kind:"recent",filename:String(job?.filename||""),exists:job?.exists!==false,
+    return {kind:"recent",jobId:String(job?.job_id||job?.uid||""),filename:String(job?.filename||""),exists:job?.exists!==false,
       status:String(job?.status||"").toLowerCase(),
       date:Number(job?.end_time||job?.start_time)||null,
       duration:Number(job?.print_duration||job?.total_duration)||meta.duration,
@@ -1531,7 +1892,14 @@ class SnapmakerU1Card extends HTMLElement {
       modified:Number(file?.modified)||null,metadataLoaded:false};
   }
   async loadHistoryData(force=false){
-    if(this._historyLoading)return this._historyLoading;
+    // Beta.13: a forced reload must never reuse a load that started
+    // before a delete (Iván deleted a job, Moonraker removed it, but
+    // verification saw the stale in-flight list and kept the popup).
+    if(this._historyLoading){
+      if(!force)return this._historyLoading;
+      try{await this._historyLoading;}catch(error){}
+      return this.loadHistoryData(true);
+    }
     if(this._historyData&&!force)return this._historyData;
     this._historyError="";
     this._historyLoading=(async()=>{
@@ -1539,7 +1907,8 @@ class SnapmakerU1Card extends HTMLElement {
       // retries here with a fresh session and growing waits,
       // while the block keeps showing "loading". The error is
       // only surfaced after every attempt fails.
-      const delays=Array.isArray(this._historyRetryDelays)?this._historyRetryDelays:[0,500,1200,2500];
+      const delays=this.integrationProxyInUse()?[0]
+        :Array.isArray(this._historyRetryDelays)?this._historyRetryDelays:[0,500,1200,2500];
       let lastError=null;
       for(let attempt=0;attempt<delays.length;attempt++){
         if(delays[attempt])await new Promise(resolve=>setTimeout(resolve,delays[attempt]));
@@ -1611,6 +1980,8 @@ class SnapmakerU1Card extends HTMLElement {
     return Math.min(total,Number.isFinite(count)&&count>0?count:this.historyPageSize());
   }
   historyResetPagination(){this._historyVisibleCount=this.historyPageSize();}
+  historyItemKey(item){return item?.kind==="recent"&&item.jobId?"job:"+item.jobId:"file:"+String(item?.filename||"");}
+  historySelectedItem(){const items=this.historyFilteredItems();return items.find(item=>this.historyItemKey(item)===this._historySelected)||items.find(item=>item.filename===this._historySelected)||null;}
   historyItemHtml(item,index,lang){
     const name=item.filename.split("/").pop();
     const meta=[this.historyFormatDate(item.date,lang),this.historyStatusText(item.status,lang),
@@ -1623,8 +1994,8 @@ class SnapmakerU1Card extends HTMLElement {
       return `<span class="history-dot" style="--filament:${this.esc(item.colors?.[i]||"#808080")}" title="${i+1}: ${Math.round(needed)} g"></span>`;
     }).join("");
     const thumb=this.historyThumbUrl(item);
-    return `<button type="button" class="history-item ${this._historySelected===item.filename?"selected":""}" data-history-index="${index}">
-      <span class="history-thumb">${thumb?`<img data-history-thumb="${this.esc(thumb)}" alt="" loading="lazy" hidden>`:""}<span class="history-thumb-fallback">▦</span></span>
+    return `<button type="button" class="history-item ${this._historySelected===this.historyItemKey(item)?"selected":""}" data-history-index="${index}">
+      <span class="history-thumb">${thumb?`<img data-history-thumb="${this.esc(thumb)}" src="${this.esc(this._historyThumbCache?.get(thumb)||"")}" alt="" loading="lazy" ${this._historyThumbCache?.has(thumb)?"":"hidden"}>`:""}<span class="history-thumb-fallback">▦</span></span>
       <span class="history-item-main"><b>${this.esc(name)}</b><small>${this.esc(meta)}</small></span>
       <span class="history-dots">${dots}</span></button>`;
   }
@@ -1654,13 +2025,14 @@ class SnapmakerU1Card extends HTMLElement {
       ${rows?`<div class="history-filaments">${rows}</div>`:""}
       ${rows.includes("warn")?`<p class="history-warn">${this.esc(snapmakerHistoryText("mismatch",lang))}</p>`:""}
       ${guard.reason?`<p class="history-note">${this.esc(guard.reason)}</p>`:""}
-      <button type="button" class="history-reprint" data-history-reprint ${guard.ok?"":"disabled"}>
+      <div class="history-actions"><button type="button" class="history-reprint" data-history-reprint ${guard.ok?"":"disabled"}>
         <ha-icon icon="mdi:printer-3d"></ha-icon><span>${this.esc(snapmakerHistoryText("reprint",lang))}</span></button>
+      ${item.kind==="recent"&&item.jobId&&this.controlScreenIsAdmin()?`<button type="button" class="history-delete" data-history-delete><ha-icon icon="mdi:delete-outline"></ha-icon><span>${this.esc(snapmakerHistoryText("deleteHistory",lang))}</span></button>`:""}</div>
     </div>`;
   }
   historyListHtml(lang){
     if(!this._historyData&&this._historyLoading)return `<p class="history-note">${this.esc(snapmakerHistoryText("loading",lang))}</p>`;
-    if(this._historyError&&!this._historyData)return `<p class="history-note">${this.esc(snapmakerHistoryText("error",lang))}</p>`;
+    if(this._historyError&&!this._historyData)return `<p class="history-note">${this.esc(snapmakerHistoryText(this.integrationProxyInUse()?"errorIntegration":"error",lang))}</p>`;
     if(!this._historyData)return `<p class="history-note">${this.esc(snapmakerHistoryText("loading",lang))}</p>`;
     const all=this.historyFilteredItems();
     if(!all.length)return `<p class="history-note">${this.esc(snapmakerHistoryText("empty",lang))}</p>`;
@@ -1675,7 +2047,7 @@ class SnapmakerU1Card extends HTMLElement {
       return this.config?.show_history===false?"":`<div class="history-panel"><p class="history-note">${this.esc(snapmakerHistoryText("unavailable",lang))}</p></div>`;
     }
     const tab=this._historyTab==="files"?"files":"recent";
-    const selected=this.historyFilteredItems().find(item=>item.filename===this._historySelected)||null;
+    const selected=this.historySelectedItem();
     return `<div class="history-panel">
       <div class="history-toolbar">
         <div class="history-tabs" role="tablist">
@@ -1700,6 +2072,62 @@ class SnapmakerU1Card extends HTMLElement {
     const ready=printer==="ready"&&["standby","complete","cancelled","canceled",""].includes(state)&&power!=="off";
     return ready?{ok:true,reason:""}:{ok:false,reason:snapmakerHistoryText("notReady",lang)};
   }
+  async deleteHistoryItem(item,lang,callbacks={}){
+    if(!this.controlScreenIsAdmin()){window.alert(snapmakerHistoryText("deleteAdminOnly",lang));return false;}
+    if(item?.kind!=="recent"||!item.jobId)return false;
+    const name=item.filename.split("/").pop();
+    const message=snapmakerHistoryText("deleteConfirm",lang)
+      .replace("{name}",name)
+      .replace("{date}",this.historyFormatDate(item.date,lang)||"—")
+      .replace("{status}",this.historyStatusText(item.status,lang)||item.status||"—");
+    if(!window.confirm(message))return false;
+    const url=this.historyUrl("server/history/job?uid="+encodeURIComponent(item.jobId));
+    try{
+      await this.ensureControlScreenSession(url);
+      const response=await this.fetchIngress(url,{method:"DELETE"});
+      if(!response.ok)throw new Error("history delete HTTP "+response.status);
+      // Real Moonraker deletion, never a local hide: require its
+      // acknowledgement for this exact uid when it sends one, then
+      // reload history from the printer and verify it is gone.
+      let ack=null;
+      try{const data=await response.json();ack=data?.result?.deleted_jobs||data?.deleted_jobs||null;}catch(error){}
+      if(Array.isArray(ack)&&!ack.map(String).includes(String(item.jobId)))
+        throw new Error("history delete not acknowledged");
+      // Beta.15: Moonraker accepted the DELETE, so close the popup
+      // and drop the row optimistically right away. Verification
+      // against a fresh list continues in the background; if the
+      // job is still there, restore it, reopen the popup and warn.
+      const recent=this._historyData?.recent||[];
+      const index=recent.findIndex(job=>job.jobId===item.jobId);
+      if(index>=0)recent.splice(index,1);
+      this._historySelected="";
+      callbacks.onAccepted?.();
+      this._historyDeleteVerification=(async()=>{
+        let gone=false;
+        for(let attempt=0;attempt<3&&!gone;attempt++){
+          if(attempt)await new Promise(resolve=>setTimeout(resolve,350));
+          await this.loadHistoryData(true);
+          gone=!this._historyData?.recent?.some(job=>job.jobId===item.jobId);
+          if(!gone&&attempt<2&&this._historyData?.recent)
+            this._historyData.recent=this._historyData.recent.filter(job=>job.jobId!==item.jobId);
+        }
+        if(!gone)throw new Error("history job still present after delete");
+        callbacks.onVerified?.();
+      })().catch(error=>{
+        console.error("Snapmaker U1 history delete verification failed",error?.message||error);
+        if(this._historyData?.recent&&!this._historyData.recent.some(job=>job.jobId===item.jobId))
+          this._historyData.recent.splice(Math.min(Math.max(index,0),this._historyData.recent.length),0,item);
+        this._historySelected=this.historyItemKey(item);
+        callbacks.onError?.(item,error);
+        window.alert(snapmakerHistoryText("deleteError",lang));
+      });
+      return true;
+    }catch(error){
+      console.error("Snapmaker U1 history delete failed",error?.message||error);
+      window.alert(snapmakerHistoryText("deleteError",lang));
+      return false;
+    }
+  }
   async reprintHistoryItem(item,lang){
     const guard=this.historyPrintGuard(item,lang);
     if(!guard.ok){window.alert(guard.reason);return false;}
@@ -1721,7 +2149,7 @@ class SnapmakerU1Card extends HTMLElement {
       return true;
     }catch(error){
       console.error("Snapmaker U1 reprint failed",error?.message||error);
-      window.alert(snapmakerHistoryText("startError",lang));
+      window.alert(snapmakerHistoryText(this.integrationProxyInUse()?"startErrorIntegration":"startError",lang));
       return false;
     }
   }
@@ -1758,7 +2186,8 @@ class SnapmakerU1Card extends HTMLElement {
     if(this._timelapseData&&!force)return this._timelapseData;
     this._timelapseError="";
     this._timelapseLoading=(async()=>{
-      const delays=Array.isArray(this._timelapseRetryDelays)?this._timelapseRetryDelays:[0,500,1200,2500];
+      const delays=this.integrationProxyInUse()?[0]
+        :Array.isArray(this._timelapseRetryDelays)?this._timelapseRetryDelays:[0,500,1200,2500];
       let lastError=null;
       for(let attempt=0;attempt<delays.length;attempt++){
         if(delays[attempt])await new Promise(resolve=>setTimeout(resolve,delays[attempt]));
@@ -1800,7 +2229,7 @@ class SnapmakerU1Card extends HTMLElement {
       .filter(Boolean).join(" · ");
     const cover=item.cover?this.timelapseFileUrl(item.cover):"";
     return `<button type="button" class="history-item timelapse-item ${this._timelapseSelected===item.path?"selected":""}" data-timelapse-index="${index}" aria-label="${this.esc(snapmakerTimelapseText("play",lang)+": "+item.title)}">
-      <span class="history-thumb timelapse-thumb">${cover?`<img data-history-thumb="${this.esc(cover)}" alt="" loading="lazy" hidden>`:""}<span class="timelapse-play" aria-hidden="true">▶</span></span>
+      <span class="history-thumb timelapse-thumb">${cover?`<img data-history-thumb="${this.esc(cover)}" src="${this.esc(this._historyThumbCache?.get(cover)||"")}" alt="" loading="lazy" ${this._historyThumbCache?.has(cover)?"":"hidden"}>`:""}<span class="timelapse-play" aria-hidden="true">▶</span></span>
       <span class="history-item-main"><b>${this.esc(item.title)}</b><small>${this.esc(meta)}</small></span></button>`;
   }
   timelapseDetailHtml(item,lang){
@@ -1813,14 +2242,17 @@ class SnapmakerU1Card extends HTMLElement {
       <button type="button" data-timelapse-close aria-label="${this.esc(snapmakerHistoryText("close",lang))}">✕</button></div>
       <video class="timelapse-video" data-timelapse-video data-timelapse-path="${this.esc(item.path)}" controls playsinline preload="metadata"${poster?` poster="${this.esc(poster)}"`:""}></video>
       <p class="history-note timelapse-buffering" data-timelapse-buffering role="status"><span class="timelapse-spinner" aria-hidden="true"></span><span>${this.esc(snapmakerTimelapseText("buffering",lang))}</span></p>
-      <p class="history-note" data-timelapse-error hidden>${this.esc(snapmakerTimelapseText("videoError",lang))}</p>
-      <button type="button" class="timelapse-download" data-timelapse-download disabled>
-        <ha-icon icon="mdi:download"></ha-icon><span>${this.esc(snapmakerTimelapseText("download",lang))}</span></button>
+      <p class="history-note" data-timelapse-error hidden>${this.esc(snapmakerTimelapseText(this.integrationProxyInUse()?"videoErrorIntegration":"videoError",lang))}</p>
+      <div class="history-actions timelapse-actions">
+        <button type="button" class="timelapse-download" data-timelapse-download disabled>
+          <ha-icon icon="mdi:download"></ha-icon><span>${this.esc(snapmakerTimelapseText("download",lang))}</span></button>
+        ${this.controlScreenIsAdmin()?`<button type="button" class="history-delete" data-timelapse-delete><ha-icon icon="mdi:delete-outline"></ha-icon><span>${this.esc(snapmakerTimelapseText("deleteTimelapse",lang))}</span></button>`:""}
+      </div>
     </div>`;
   }
   timelapseListHtml(lang){
     if(!this._timelapseData&&this._timelapseLoading)return `<p class="history-note">${this.esc(snapmakerTimelapseText("loading",lang))}</p>`;
-    if(this._timelapseError&&!this._timelapseData)return `<p class="history-note">${this.esc(snapmakerTimelapseText("error",lang))}</p>`;
+    if(this._timelapseError&&!this._timelapseData)return `<p class="history-note">${this.esc(snapmakerTimelapseText(this.integrationProxyInUse()?"errorIntegration":"error",lang))}</p>`;
     if(!this._timelapseData)return `<p class="history-note">${this.esc(snapmakerTimelapseText("loading",lang))}</p>`;
     const all=this._timelapseData;
     if(!all.length)return `<p class="history-note">${this.esc(snapmakerTimelapseText("empty",lang))}</p>`;
@@ -1834,7 +2266,8 @@ class SnapmakerU1Card extends HTMLElement {
     }
     const selected=(this._timelapseData||[]).find(item=>item.path===this._timelapseSelected)||null;
     return `<div class="timelapse-panel">
-      <div class="history-toolbar">
+      <div class="history-toolbar timelapse-toolbar">
+        ${this.timelapseDefaultHtml(lang)}
         <label class="history-page-size"><span>${this.esc(snapmakerHistoryText("show",lang))}</span><select data-timelapse-page-size aria-label="${this.esc(snapmakerHistoryText("show",lang))}">${[5,10,20].map(size=>`<option value="${size}" ${this.timelapsePageSize()===size?"selected":""}>${size}</option>`).join("")}</select></label>
       </div>
       <div class="history-list" data-timelapse-list>${this.timelapseListHtml(lang)}</div>
@@ -1869,6 +2302,13 @@ class SnapmakerU1Card extends HTMLElement {
       this.loadHistoryThumbs(panel);
     };
     panel.querySelector("[data-timelapse-page-size]")?.addEventListener("change",event=>{this._timelapsePageSize=Number(event.currentTarget.value);this.timelapseResetPagination();refreshList();});
+    panel.querySelector("[data-timelapse-default]")?.addEventListener("change",async event=>{
+      const enabled=event.currentTarget.checked;
+      event.currentTarget.disabled=true;
+      const ok=await this.setTimelapseDefault(enabled);
+      if(!ok)event.currentTarget.checked=!enabled;
+      event.currentTarget.disabled=!this.controlScreenIsAdmin();
+    });
     const selected=(this._timelapseData||[]).find(item=>item.path===this._timelapseSelected)||null;
     if(selected)this.bindTimelapseDetail(lang,selected);
     const now=Date.now();
@@ -1885,6 +2325,92 @@ class SnapmakerU1Card extends HTMLElement {
     }else{
       refreshList();
       if(this._timelapseLoading)this._timelapseLoading.then(()=>refreshList()).catch(()=>refreshList());
+    }
+  }
+  timelapseDefaultEntity(){
+    const proxy=this.integrationProxyBase();
+    if(!proxy)return "";
+    const matches=Object.entries(this._hass?.states||{})
+      .filter(([id,state])=>id.startsWith("switch.")
+        &&state?.attributes?.snapmaker_u1_timelapse_default===true
+        &&state?.attributes?.proxy_base===proxy)
+      .map(([id])=>id);
+    return matches.length===1?matches[0]:"";
+  }
+  timelapseDefaultHtml(lang){
+    const entity=this.timelapseDefaultEntity()||this._timelapseDefaultEntity||"";
+    if(!entity)return "";
+    this._timelapseDefaultEntity=entity;
+    const state=this._hass?.states?.[entity]?.state;
+    const on=this._timelapseDefaultPending&&this._timelapseDefaultOptimistic!==undefined
+      ?this._timelapseDefaultOptimistic
+      :state==="on"||(state!=="off"&&this._timelapseDefaultLastOn===true);
+    if(state==="on"||state==="off")this._timelapseDefaultLastOn=state==="on";
+    const disabled=!this.controlScreenIsAdmin()||this._timelapseDefaultPending;
+    return `<label class="timelapse-default" title="${this.esc(snapmakerTimelapseText("recordDefaultNote",lang))}">
+      <span>${this.esc(snapmakerTimelapseText("recordDefault",lang))}</span>
+      <input type="checkbox" data-timelapse-default ${on?"checked":""} ${disabled?"disabled":""} aria-label="${this.esc(snapmakerTimelapseText("recordDefault",lang))}">
+      <span class="timelapse-default-track" aria-hidden="true"></span>
+    </label>`;
+  }
+  async setTimelapseDefault(enabled){
+    const entity=this.timelapseDefaultEntity();
+    if(!entity||!this.controlScreenIsAdmin()||this._timelapseDefaultPending)return false;
+    this._timelapseDefaultPending=true;this._timelapseDefaultOptimistic=enabled;
+    try{
+      await this._hass.callService("switch",enabled?"turn_on":"turn_off",{entity_id:entity});
+      return true;
+    }catch(error){
+      console.error("Snapmaker U1 timelapse default failed",error?.message||error);
+      return false;
+    }finally{this._timelapseDefaultPending=false;this._timelapseDefaultOptimistic=undefined;}
+  }
+  async deleteTimelapseItem(item,lang,callbacks={}){
+    if(!this.controlScreenIsAdmin()){window.alert(snapmakerHistoryText("deleteAdminOnly",lang));return false;}
+    if(!item?.path)return false;
+    const message=snapmakerTimelapseText("deleteConfirm",lang)
+      .replace("{name}",item.name)
+      .replace("{date}",this.historyFormatDate(item.date,lang)||"—")
+      .replace("{size}",this.timelapseFormatSize(item.size)||"—");
+    if(!window.confirm(message))return false;
+    const encoded=String(item.path).split("/").map(encodeURIComponent).join("/");
+    const url=this.historyUrl("server/files/timelapse/"+encoded);
+    try{
+      await this.ensureControlScreenSession(url);
+      const response=await this.fetchIngress(url,{method:"DELETE"});
+      if(!response.ok)throw new Error("timelapse delete HTTP "+response.status);
+      const index=(this._timelapseData||[]).findIndex(video=>video.path===item.path);
+      if(index>=0)this._timelapseData.splice(index,1);
+      this._timelapseSelected="";
+      callbacks.onAccepted?.();
+      this._timelapseDeleteVerification=(async()=>{
+        if(item.cover){
+          const coverEncoded=String(item.cover).split("/").map(encodeURIComponent).join("/");
+          await this.fetchIngress(this.historyUrl("server/files/timelapse/"+coverEncoded),{method:"DELETE"}).catch(()=>{});
+        }
+        let gone=false;
+        for(let attempt=0;attempt<3&&!gone;attempt++){
+          if(attempt)await new Promise(resolve=>setTimeout(resolve,350));
+          await this.loadTimelapseData(true);
+          gone=!(this._timelapseData||[]).some(video=>video.path===item.path);
+          if(!gone&&attempt<2&&this._timelapseData)
+            this._timelapseData=this._timelapseData.filter(video=>video.path!==item.path);
+        }
+        if(!gone)throw new Error("timelapse still present after delete");
+        callbacks.onVerified?.();
+      })().catch(error=>{
+        console.error("Snapmaker U1 timelapse delete verification failed",error?.message||error);
+        if(this._timelapseData&&!this._timelapseData.some(video=>video.path===item.path))
+          this._timelapseData.splice(Math.min(Math.max(index,0),this._timelapseData.length),0,item);
+        this._timelapseSelected=item.path;
+        callbacks.onError?.(item,error);
+        window.alert(snapmakerTimelapseText("deleteError",lang));
+      });
+      return true;
+    }catch(error){
+      console.error("Snapmaker U1 timelapse delete failed",error?.message||error);
+      window.alert(snapmakerTimelapseText("deleteError",lang));
+      return false;
     }
   }
   timelapseBufferReady(video){
@@ -2089,6 +2615,21 @@ class SnapmakerU1Card extends HTMLElement {
     overlay?.addEventListener("click",event=>{if(event.target===overlay)closeDetail();});
     overlay?.addEventListener("keydown",event=>{if(event.key==="Escape")closeDetail();});
     root.querySelector("[data-timelapse-close]")?.focus?.();
+    root.querySelector("[data-timelapse-delete]")?.addEventListener("click",async event=>{
+      if(event.currentTarget.disabled||this._timelapseDeletePending)return;
+      this._timelapseDeletePending=true;event.currentTarget.disabled=true;
+      try{
+        await this.deleteTimelapseItem(item,lang,{
+          onAccepted:()=>{closeDetail();this.bindTimelapses(lang);},
+          onVerified:()=>{this.bindTimelapses(lang);},
+          onError:failed=>{
+            const detail=root.querySelector("[data-timelapse-detail]");
+            if(detail){detail.innerHTML=this.timelapseDetailHtml(failed,lang);detail.hidden=false;}
+            this.bindTimelapseDetail(lang,failed);
+          }
+        });
+      }finally{this._timelapseDeletePending=false;}
+    });
     const downloadButton=root.querySelector("[data-timelapse-download]");
     downloadButton?.addEventListener("click",()=>{
       if(!this._timelapseBlobUrl||downloadButton.disabled)return;
@@ -2131,6 +2672,8 @@ class SnapmakerU1Card extends HTMLElement {
     const exclude=status.exclude_object||{};
     const toolhead=status.toolhead||{};
     const stats=status.print_stats||{};
+    const sd=status.virtual_sdcard||{};
+    const task=status.print_task_config||{};
     const point=value=>{
       const x=Number(value?.[0]),y=Number(value?.[1]);
       return Number.isFinite(x)&&Number.isFinite(y)?[x,y]:null;
@@ -2152,18 +2695,34 @@ class SnapmakerU1Card extends HTMLElement {
       z:Number.isFinite(position[2])?position[2]:null,
       state:String(stats.state||"").toLowerCase(),
       filename:String(stats.filename||""),
-      layer:Number(stats.info?.current_layer)||null,
-      totalLayers:Number(stats.info?.total_layer)||null
+      layer:Number.isFinite(Number(stats.info?.current_layer))?Number(stats.info.current_layer):null,
+      totalLayers:Number(stats.info?.total_layer)||null,
+      progress:Number.isFinite(Number(sd.progress))?Number(sd.progress):null,
+      printDuration:Number.isFinite(Number(stats.print_duration))?Number(stats.print_duration):null,
+      totalDuration:Number.isFinite(Number(stats.total_duration))?Number(stats.total_duration):null,
+      filamentUsed:Number.isFinite(Number(stats.filament_used))?Number(stats.filament_used):null,
+      speedFactor:Number.isFinite(Number(status.gcode_move?.speed_factor))?Number(status.gcode_move.speed_factor):null,
+      filePosition:Number.isFinite(Number(sd.file_position))?Number(sd.file_position):null,
+      fileSize:Number.isFinite(Number(sd.file_size))?Number(sd.file_size):null,
+      activeTool:["extruder","extruder1","extruder2","extruder3"].indexOf(toolhead.extruder)>=0
+        ?["extruder","extruder1","extruder2","extruder3"].indexOf(toolhead.extruder):null,
+      extruderMap:Array.isArray(task.extruder_map_table)?task.extruder_map_table.map(v=>Number.isFinite(Number(v))?Number(v):null):[],
+      physicalColors:(Array.isArray(task.filament_color_rgba)?task.filament_color_rgba:Array.isArray(task.filament_color)?task.filament_color:[])
+        .map(v=>{const m=String(v||"").trim().match(/^#?([0-9a-fA-F]{6})(?:[0-9a-fA-F]{2})?$/);return m?"#"+m[1].toUpperCase():"";})
     };
   }
   async loadPlateMapData(){
     if(this._plateMapLoading)return this._plateMapLoading;
     this._plateMapLoading=(async()=>{
-      const path="printer/objects/query?exclude_object&toolhead&print_stats";
+      const path="printer/objects/query?exclude_object&toolhead&print_stats&virtual_sdcard&gcode_move&print_task_config";
       try{
         return this.normalizePlateMap(await this.fetchIngressJson(path));
       }catch(error){
-        await this.ensureControlScreenSession(this.historyUrl(path),true);
+        // One bounded retry covers Ingress session races and a
+        // transient Moonraker/proxy hiccup; stale map data stays.
+        if(!this.integrationProxyInUse())
+          await this.ensureControlScreenSession(this.historyUrl(path),true);
+        await new Promise(resolve=>setTimeout(resolve,650));
         return this.normalizePlateMap(await this.fetchIngressJson(path));
       }
     })();
@@ -2175,62 +2734,380 @@ class SnapmakerU1Card extends HTMLElement {
       this._plateMapError=String(error?.message||error);throw error;
     }finally{this._plateMapLoading=null;}
   }
+  plateObjectLabel(name){
+    return String(name||"")
+      .replace(/[_\s]+ID[_\s]+\d+([_\s]+COPY[_\s]+\d+)?$/i,"")
+      .replace(/[_\s]+COPY[_\s]+\d+$/i,"")
+      .replace(/\.(stl|3mf|obj|step|stp)$/i,"")
+      .replace(/_/g," ").trim();
+  }
   plateMapStateText(state,lang){
     return ["printing","paused","standby","complete","cancelled"].includes(state)
       ?snapmakerPlateText(state,lang):state;
+  }
+  plateLayerCacheStore(entry){
+    if(!entry?.key||!entry.text)return entry;
+    if(!this._plateLayerCache)this._plateLayerCache=new Map();
+    this._plateLayerCache.delete(entry.key);
+    this._plateLayerCache.set(entry.key,entry);
+    // Keep the last few layers of this file: a new layer takes
+    // seconds to fetch, and the previous trace must stay on
+    // screen meanwhile instead of vanishing every layer.
+    while(this._plateLayerCache.size>4)
+      this._plateLayerCache.delete(this._plateLayerCache.keys().next().value);
+    this._plateLayerPath=entry;
+    return entry;
+  }
+  plateLayerCached(data){
+    const key=this.plateLayerKey(data);
+    const exact=this._plateLayerCache?.get(key)
+      ||(this._plateLayerPath?.key===key?this._plateLayerPath:null);
+    if(exact?.text)return exact;
+    // Same file, most recent layer we have: shown while the new
+    // layer downloads, then swapped without a blank frame.
+    const prefix=String(data?.filename||"")+"|";
+    let best=null;
+    for(const entry of (this._plateLayerCache?.values()||[]))
+      if(entry.text&&entry.key.startsWith(prefix))best=entry;
+    if(!best&&this._plateLayerPath?.text&&this._plateLayerPath.key.startsWith(prefix))
+      best=this._plateLayerPath;
+    return best;
+  }
+  plateLayerPathSegments(data){
+    const cached=this.plateLayerCached(data);
+    if(!cached?.text)return null;
+    const exact=cached.key===this.plateLayerKey(data);
+    // Previous layer: split at its own end (all printed) rather
+    // than at the new layer's file position.
+    const split=exact?data.filePosition:cached.startOffset+cached.text.length;
+    return snapmakerParseLayerPath(cached.text,cached.startOffset,split,cached.layerStart);
+  }
+  plateLayerKey(data){
+    return data&&data.filename&&Number(data.layer)>=1?[data.filename,data.layer,data.fileSize||""].join("|"):"";
+  }
+
+  plateLiveLayer(data){
+    const layer=Number(data?.layer);
+    return Number.isFinite(layer)?Math.max(1,layer):1;
+  }
+  plateDisplayLayer(data){
+    const total=Number(this._plateLayerView?.total_layers||data?.totalLayers)||null;
+    let layer=this.plateLiveLayer(data);
+    if(total)layer=Math.min(total,Math.max(1,layer));
+    return Math.max(1,layer);
+  }
+  plateViewMode(){
+    if(this._plateViewMode==="bed"||this._plateViewMode==="piece")return this._plateViewMode;
+    try{this._plateViewMode=localStorage.getItem("snapmaker-u1-layer-view-mode")==="piece"?"piece":"bed";}
+    catch(error){this._plateViewMode="bed";}
+    return this._plateViewMode;
+  }
+  plateLayerViewPayload(data){
+    const payload=this._plateLayerView;
+    if(!payload||payload.filename!==data?.filename)return null;
+    return Number(payload.layer)===this.plateDisplayLayer(data)?payload:null;
+  }
+  async loadPlateLayerView(data){
+    if(!this.integrationProxyInUse()||!data?.filename)return null;
+    const layer=this.plateDisplayLayer(data);
+    const key=data.filename+"|"+layer;
+    if(this._plateLayerView?.filename===data.filename
+      &&Number(this._plateLayerView.layer)===layer)return this._plateLayerView;
+    if(this._plateLayerViewLoadingKey===key)return null;
+    if(Date.now()-((this._plateLayerViewFailedAt||{})[key]||0)<5000)return null;
+    this._plateLayerViewLoadingKey=key;
+    try{
+      const payload=await this.fetchIngressJson(
+        "layer-view?filename="+encodeURIComponent(data.filename)+"&layer="+layer);
+      if(!payload||!Array.isArray(payload.segments))throw new Error("layer view payload");
+      this._plateLayerView=payload;
+      return payload;
+    }catch(error){
+      if(!this._plateLayerViewFailedAt)this._plateLayerViewFailedAt={};
+      this._plateLayerViewFailedAt[key]=Date.now();
+      // Older integration / no endpoint: bounded-range fallback.
+      return this.loadPlateLayerPath({...data,layer:this.plateLiveLayer(data)});
+    }finally{this._plateLayerViewLoadingKey="";}
+  }
+  plateLogicalColor(data,ctx,tool){
+    const valid=value=>{
+      const m=String(value||"").trim().match(/^#?([0-9a-fA-F]{6})(?:[0-9a-fA-F]{2})?$/);
+      return m?"#"+m[1].toUpperCase():"";
+    };
+    const physical=Number(data?.extruderMap?.[tool]);
+    return valid(Number.isInteger(physical)?data?.physicalColors?.[physical]:"")
+      ||valid(this._plateLayerView?.file_colors?.[tool])
+      ||valid(ctx?.headColors?.[tool])
+      ||["#65c9ff","#f0a13c","#7ee787","#ff7b72"][tool%4];
+  }
+  plateLayerGroups(data,ctx){
+    const payload=this.plateLayerViewPayload(data);
+    if(payload){
+      const live=this.plateLiveLayer(data),display=Number(payload.layer);
+      let position;
+      if(display<live)position=payload.end_offset+1;
+      else if(display>live||Number(data.layer)===0)position=payload.start_offset-1;
+      else position=Number.isFinite(Number(data.filePosition))?Number(data.filePosition)
+        :(Number(data.progress)&&Number(data.fileSize)?data.progress*data.fileSize:payload.start_offset-1);
+      const groups=new Map();
+      for(const segment of payload.segments){
+        const [tool,kind,offset,object,flat]=segment;
+        if(!Array.isArray(flat)||flat.length<4)continue;
+        const printed=Number(offset)<=position;
+        const excluded=Boolean(object&&data.excluded?.has(object));
+        const key=[tool,kind,printed?1:0,excluded?1:0].join("|");
+        if(!groups.has(key))groups.set(key,{tool:Number(tool)||0,kind:Number(kind)||0,printed,excluded,paths:[]});
+        const points=[];
+        for(let i=0;i+1<flat.length;i+=2)points.push([flat[i],flat[i+1]]);
+        groups.get(key).paths.push(points);
+      }
+      return {groups:[...groups.values()],bounds:payload.view_bounds||null,
+        tools:payload.tools||[],payload,position};
+    }
+    const segments=this.plateLayerPathSegments(data);
+    if(!segments)return null;
+    const active=Number.isInteger(data.activeTool)?data.activeTool:ctx?.active;
+    const tool=Number.isInteger(active)?active:0;
+    const groups=[];
+    const add=(paths,kind,printed)=>{if(paths?.length)groups.push({tool,kind,printed,excluded:false,paths});};
+    add(segments.pending,0,false);add(segments.printed,0,true);
+    add(segments.supportPending,1,false);add(segments.supportPrinted,1,true);
+    return {groups,bounds:segments.bounds,tools:[tool],payload:null,position:data.filePosition};
+  }
+  async fetchGcodeRange(filename,start,end){
+    const url=this.historyUrl("server/files/gcodes/"+filename.split("/").map(encodeURIComponent).join("/"));
+    await this.ensureControlScreenSession(url);
+    const response=await this.fetchIngress(url,{headers:{Range:"bytes="+start+"-"+end}});
+    if(!response.ok&&response.status!==206)throw new Error("gcode HTTP "+response.status);
+    if(response.status===206)return response.text();
+    // Server ignored Range (Moonraker G-code download can return
+    // the whole 18 MB Charizard file): stream and keep only the
+    // requested window instead of failing on file size.
+    if(response.body?.getReader){
+      const reader=response.body.getReader(),decoder=new TextDecoder();
+      let position=0,out="";
+      for(;;){
+        const {done,value}=await reader.read();
+        if(done)break;
+        const chunkStart=position;position+=value.byteLength;
+        if(position<=start)continue;
+        if(chunkStart>end){try{await reader.cancel();}catch(error){}break;}
+        const piece=value.subarray(Math.max(0,start-chunkStart),Math.min(value.byteLength,end-chunkStart+1));
+        out+=decoder.decode(piece,{stream:true});
+        if(position>end){try{await reader.cancel();}catch(error){}break;}
+      }
+      return out+decoder.decode();
+    }
+    const text=await response.text();
+    return text.slice(start,end+1);
+  }
+  async loadPlateLayerPath(data){
+    const key=this.plateLayerKey(data);
+    if(!data.filePosition&&data.progress&&data.fileSize)
+      data={...data,filePosition:Math.floor(data.progress*data.fileSize)};
+    if(!key||!data.filePosition||!["printing","paused"].includes(data.state))return null;
+    const hit=this._plateLayerCache?.get(key)
+      ||(this._plateLayerPath?.key===key?this._plateLayerPath:null);
+    if(hit?.text)return hit;
+    if(Date.now()-((this._plateLayerFailedAt||{})[key]||0)<5000)return null;
+    if(this._plateLayerLoadingKey===key)return null;
+    this._plateLayerLoadingKey=key;
+    try{
+      const marker=/(^|\n);\s*(?:LAYER_CHANGE|CHANGE_LAYER|LAYER:|LAYER_NUM(?:BER)?:|layer \d+\/|LAYER \d+\b|layer_change\b|SET_PRINT_STATS_INFO\s+CURRENT_LAYER=)/gi;
+      const chunk=1048576,maxScan=8388608;
+      let start=Math.max(0,data.filePosition-chunk),text="",startOffset=start,found=-1;
+      while(true){
+        text=await this.fetchGcodeRange(data.filename,start,data.filePosition-1);
+        startOffset=start;
+        let match;marker.lastIndex=0;found=-1;
+        while((match=marker.exec(text)))found=match.index+(match[1]?1:0);
+        if(found>=0||start===0||data.filePosition-start>=maxScan)break;
+        start=Math.max(0,start-chunk);
+      }
+      if(found<0){
+        // No marker in 8 MB behind the head (Snapmaker Orca
+        // variants): parse the bounded window around the file
+        // position itself rather than showing contour only.
+        const winStart=Math.max(0,data.filePosition-2097152);
+        let win=await this.fetchGcodeRange(data.filename,winStart,data.filePosition-1);
+        let cursor=data.filePosition;
+        const fileEnd=data.fileSize?data.fileSize-1:cursor+2097152;
+        while(cursor<=fileEnd&&win.length<4194304){
+          const end=Math.min(fileEnd,cursor+chunk-1);
+          const tail=await this.fetchGcodeRange(data.filename,cursor,end);
+          if(!tail)break;
+          win+=tail;cursor=end+1;
+          if(tail.length<chunk)break;
+        }
+        return this.plateLayerCacheStore({key,text:win,startOffset:winStart,layerStart:winStart});
+      }
+      const seedStart=Math.max(0,found-131072);
+      let layerText=text.slice(seedStart),layerStart=startOffset+found;
+      const layerTextStart=startOffset+seedStart;
+      let cursor=data.filePosition;
+      const fileEnd=data.fileSize?data.fileSize-1:cursor+maxScan;
+      while(cursor<=fileEnd&&layerText.length<maxScan){
+        const end=Math.min(fileEnd,cursor+chunk-1);
+        const tail=await this.fetchGcodeRange(data.filename,cursor,end);
+        if(!tail)break;
+        layerText+=tail;cursor=end+1;
+        // Search only beyond the current file position: the
+        // current layer marker is inside layerText (seeded before
+        // it) and matching it truncated the layer to the marker,
+        // which is why Charizard showed contour only.
+        const searchFrom=Math.max(1,data.filePosition-layerTextStart);
+        marker.lastIndex=0;
+        const next=marker.exec(layerText.slice(searchFrom));
+        if(next){layerText=layerText.slice(0,searchFrom+next.index+(next[1]?1:0));break;}
+        if(tail.length<chunk)break;
+      }
+      if(!snapmakerParseLayerPath(layerText,layerTextStart,data.filePosition,layerStart)){
+        // Marker found but no extrusion parsed (E-state seed or
+        // slicer dialect): fall back to the bounded window around
+        // the file position instead of contour-only all layer.
+        const winStart=Math.max(0,data.filePosition-2097152);
+        let win=await this.fetchGcodeRange(data.filename,winStart,data.filePosition-1);
+        let c2=data.filePosition;const end2=data.fileSize?data.fileSize-1:c2+2097152;
+        while(c2<=end2&&win.length<4194304){const e2=Math.min(end2,c2+chunk-1);const t2=await this.fetchGcodeRange(data.filename,c2,e2);if(!t2)break;win+=t2;c2=e2+1;if(t2.length<chunk)break;}
+        return this.plateLayerCacheStore({key,text:win,startOffset:winStart,layerStart:winStart});
+      }
+      return this.plateLayerCacheStore({key,text:layerText,startOffset:layerTextStart,layerStart});
+    }catch(error){
+      // Failure keeps the cached trace on screen; retry soon.
+      if(!this._plateLayerFailedAt)this._plateLayerFailedAt={};
+      this._plateLayerFailedAt[key]=Date.now();
+      return null;
+    }finally{this._plateLayerLoadingKey="";}
   }
   plateMapBodyHtml(lang){
     if(!this._plateMapData&&this._plateMapLoading)
       return `<p class="history-note">${this.esc(snapmakerPlateText("loading",lang))}</p>`;
     if(this._plateMapError&&!this._plateMapData)
-      return `<p class="history-note">${this.esc(snapmakerPlateText("error",lang))}</p>`;
+      return `<p class="history-note">${this.esc(snapmakerPlateText(this.integrationProxyInUse()?"errorIntegration":"error",lang))}</p>`;
     if(!this._plateMapData)
       return `<p class="history-note">${this.esc(snapmakerPlateText("loading",lang))}</p>`;
     const data=this._plateMapData;
+    const ctx=this._plateMapContext||{};
+    const active=Number.isInteger(data.activeTool)?data.activeTool
+      :Number.isInteger(ctx.active)?ctx.active:null;
+    const validColor=value=>{
+      const m=String(value||"").trim().match(/^#?([0-9a-fA-F]{6})(?:[0-9a-fA-F]{2})?$/);
+      return m?"#"+m[1].toUpperCase():"";
+    };
+    const colors=[0,1,2,3].map(i=>validColor(data.physicalColors?.[i])
+      ||validColor(ctx.headColors?.[i])||"#808080");
+    const activeColor=active!==null?colors[active]:"#65c9ff";
     const [minX,minY]=data.min,[maxX,maxY]=data.max;
     const width=Math.max(1,maxX-minX),height=Math.max(1,maxY-minY);
     const X=x=>Math.min(maxX,Math.max(minX,x));
     const Y=y=>maxY-Math.min(maxY,Math.max(minY,y))+minY;
+    const layerData=this.plateLayerGroups(data,ctx);
+    const payload=layerData?.payload||null;
+    const displayLayer=payload?Number(payload.layer):this.plateDisplayLayer(data);
+    const totalLayers=Number(payload?.total_layers||data.totalLayers)||null;
+    const mode=this.plateViewMode();
+    let view=[minX,minY,maxX,maxY];
+    if(mode==="piece"){
+      const pts=[];
+      if(layerData?.bounds)pts.push([layerData.bounds[0],layerData.bounds[1]],
+        [layerData.bounds[2],layerData.bounds[3]]);
+      for(const item of data.objects){
+        if(item.polygon.length>=3)pts.push(...item.polygon);
+        else if(item.center)pts.push(item.center);
+      }
+      if(pts.length){
+        let [x1,y1,x2,y2]=[Math.min(...pts.map(q=>q[0])),Math.min(...pts.map(q=>q[1])),
+          Math.max(...pts.map(q=>q[0])),Math.max(...pts.map(q=>q[1]))];
+        if(!layerData?.bounds){x1-=14;y1-=14;x2+=14;y2+=14;}
+        if(x2-x1<70){const c=(x1+x2)/2;x1=c-35;x2=c+35;}
+        if(y2-y1<70){const c=(y1+y2)/2;y1=c-35;y2=c+35;}
+        view=[Math.max(minX,x1),Math.max(minY,y1),Math.min(maxX,x2),Math.min(maxY,y2)];
+      }
+    }
+    const [viewX1,viewY1,viewX2,viewY2]=view;
+    const viewW=Math.max(1,viewX2-viewX1),viewH=Math.max(1,viewY2-viewY1);
+    const gridStep=viewW<170?10:25;
     let grid="";
-    for(let x=Math.ceil(minX/25)*25;x<maxX;x+=25)
-      grid+=`<line x1="${x}" y1="${minY}" x2="${x}" y2="${maxY}"/>`;
-    for(let y=Math.ceil(minY/25)*25;y<maxY;y+=25)
-      grid+=`<line x1="${minX}" y1="${y}" x2="${maxX}" y2="${y}"/>`;
+    for(let x=Math.ceil(viewX1/gridStep)*gridStep;x<viewX2;x+=gridStep)
+      grid+=`<line x1="${x}" y1="${Y(viewY2)}" x2="${x}" y2="${Y(viewY1)}"/>`;
+    for(let y=Math.ceil(viewY1/gridStep)*gridStep;y<viewY2;y+=gridStep)
+      grid+=`<line x1="${viewX1}" y1="${Y(y)}" x2="${viewX2}" y2="${Y(y)}"/>`;
     const shapes=data.objects.map((item,index)=>{
       const current=item.name===data.current;
       const excluded=data.excluded.has(item.name);
-      const label=item.name.replace(/_/g," ");
-      const cls="plate-object"+(current?" current":"")+(excluded?" excluded":"")+(this._plateSelected===item.name?" selected":"");
+      const label=this.plateObjectLabel(item.name);
+      const cls="plate-object"+(layerData?" has-layer-path":"")+(current?" current":"")
+        +(excluded?" excluded":"")+(this._plateSelected===item.name?" selected":"");
       const title=`<title>${this.esc(label)}${excluded?" · "+this.esc(snapmakerPlateText("excluded",lang)):""}</title>`;
       const attrs=`data-plate-object="${index}" role="button" tabindex="0" aria-label="${this.esc(label)}"`;
+      const style=current?` style="stroke:${activeColor}"`:"";
       if(item.polygon.length>=3){
         const points=item.polygon.map(([x,y])=>X(x).toFixed(1)+","+Y(y).toFixed(1)).join(" ");
-        return `<polygon class="${cls}" ${attrs} points="${points}">${title}</polygon>`;
+        return `<polygon class="${cls}" ${attrs}${style} points="${points}">${title}</polygon>`;
       }
       const [cx,cy]=item.center;
-      return `<g class="${cls}" ${attrs}><rect x="${(X(cx)-9).toFixed(1)}" y="${(Y(cy)-9).toFixed(1)}" width="18" height="18" rx="4">${title}</rect><circle cx="${X(cx).toFixed(1)}" cy="${Y(cy).toFixed(1)}" r="2.6"/></g>`;
+      return `<g class="${cls}" ${attrs}><rect x="${(X(cx)-9).toFixed(1)}" y="${(Y(cy)-9).toFixed(1)}" width="18" height="18" rx="4"${style}>${title}</rect><circle cx="${X(cx).toFixed(1)}" cy="${Y(cy).toFixed(1)}" r="2.6"/></g>`;
     }).join("");
-    const nozzle=data.nozzle?`<g class="plate-nozzle"><circle cx="${X(data.nozzle[0]).toFixed(1)}" cy="${Y(data.nozzle[1]).toFixed(1)}" r="5"/><line x1="${(X(data.nozzle[0])-9).toFixed(1)}" y1="${Y(data.nozzle[1]).toFixed(1)}" x2="${(X(data.nozzle[0])+9).toFixed(1)}" y2="${Y(data.nozzle[1]).toFixed(1)}"/><line x1="${X(data.nozzle[0]).toFixed(1)}" y1="${(Y(data.nozzle[1])-9).toFixed(1)}" x2="${X(data.nozzle[0]).toFixed(1)}" y2="${(Y(data.nozzle[1])+9).toFixed(1)}"/><title>${this.esc(snapmakerPlateText("nozzle",lang))}</title></g>`:"";
+    const pathD=list=>(list||[]).map(seg=>seg.map(([x,y],i)=>(i?"L":"M")
+      +X(x).toFixed(1)+" "+Y(y).toFixed(1)).join("")).join("");
+    const groups=[...(layerData?.groups||[])].sort((a,b)=>
+      Number(a.printed)-Number(b.printed)||a.kind-b.kind);
+    const hasSupports=groups.some(group=>group.kind===1);
+    const layerPaths=groups.map(group=>{
+      const color=this.plateLogicalColor(data,ctx,group.tool);
+      const cls="plate-layer-path"+(group.printed?" printed":" pending")
+        +(group.kind===1?" support":"")+(group.kind===2?" prime":"")
+        +(group.excluded?" excluded-path":"");
+      const rgb=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));
+      const dark=(0.2126*rgb[0]+0.7152*rgb[1]+0.0722*rgb[2])<45;
+      const halo=dark?`<path class="plate-layer-halo${group.printed?"":" pending"}" d="${pathD(group.paths)}"/>`:"";
+      return halo+`<path class="${cls}" data-plate-tool="${group.tool}" style="stroke:${color}" d="${pathD(group.paths)}"/>`;
+    }).join("");
+    const nozzleR=Math.max(1.7,Math.min(3.6,viewW*0.014));
+    const nozzle=data.nozzle
+      ?`<g class="plate-gantry" data-plate-gantry transform="translate(0 ${Y(data.nozzle[1]).toFixed(1)})"><rect x="${viewX1}" y="${(-nozzleR*0.55).toFixed(1)}" width="${viewW}" height="${(nozzleR*1.1).toFixed(1)}" rx="${(nozzleR*0.55).toFixed(1)}"/></g><g class="plate-nozzle" data-plate-nozzle transform="translate(${X(data.nozzle[0]).toFixed(1)} ${Y(data.nozzle[1]).toFixed(1)})"><circle class="plate-nozzle-halo" r="${(nozzleR*2.15).toFixed(1)}"/><circle r="${nozzleR.toFixed(1)}"/><circle class="plate-nozzle-dot" r="${(nozzleR*0.36).toFixed(1)}"/><line x1="${(-nozzleR*1.7).toFixed(1)}" y1="0" x2="${(nozzleR*1.7).toFixed(1)}" y2="0"/><line x1="0" y1="${(-nozzleR*1.7).toFixed(1)}" x2="0" y2="${(nozzleR*1.7).toFixed(1)}"/><title>${this.esc(snapmakerPlateText("nozzle",lang))}</title></g>`:"";
+    const zValue=payload&&Number.isFinite(Number(payload.z))?Number(payload.z)
+      :displayLayer===this.plateLiveLayer(data)&&Number.isFinite(Number(data.z))?Number(data.z):null;
+    const layerFacts=[
+      totalLayers?snapmakerPlateText("layer",lang)+" "+displayLayer+" / "+totalLayers:"",
+      zValue!==null?"Z "+(lang==="en"?zValue.toFixed(2):zValue.toFixed(2).replace(".",","))+" mm":""
+    ].filter(Boolean).join(" · ");
     const facts=[
       this.plateMapStateText(data.state,lang),
-      data.layer&&data.totalLayers?snapmakerPlateText("layer",lang)+" "+data.layer+" / "+data.totalLayers:"",
-      data.z!==null?"Z "+data.z.toFixed(2)+" mm":"",
-      data.objects.length?data.objects.length+" "+snapmakerPlateText("objects",lang):""
+      data.objects.length>1?data.objects.length+" "+snapmakerPlateText("objects",lang):""
     ].filter(Boolean).join(" · ");
-    const currentName=data.current?data.current.replace(/_/g," "):"";
-    return `<div class="plate-map-head"><span>${this.esc(facts)}</span>${currentName?`<b>${this.esc(currentName)}</b>`:""}</div>
-      <svg class="plate-map-svg" viewBox="${minX} ${minY} ${width} ${height}" role="img" aria-label="${this.esc(snapmakerPlateText("toggle",lang).replace(/^Mostrar |^Show /,""))}">
+    const chips=[0,1,2,3].map(i=>`<span class="plate-spool-chip${i===active?" active":""}" data-plate-spool="${i}"><b>${i+1}</b><i style="background:${colors[i]}"></i></span>`).join("");
+    const tools=[...new Set(layerData?.tools||groups.map(group=>group.tool))].sort((a,b)=>a-b);
+    const toolLegend=tools.map(tool=>{
+      const physical=Number(data.extruderMap?.[tool]);
+      const head=Number.isInteger(physical)&&physical>=0&&physical<=3?physical:tool;
+      const label=snapmakerPlateText("filamentToToolhead",lang)
+        .replace("{filament}",tool+1).replace("{toolhead}",head+1);
+      return `<span><i class="plate-key filament" style="background:${this.plateLogicalColor(data,ctx,tool)}"></i>${this.esc(label)}</span>`;
+    }).join("");
+    const controls=`<div class="plate-layer-controls">
+        <div class="plate-view-buttons">
+          <button type="button" data-plate-view-mode="piece" class="${mode==="piece"?"active":""}">${this.esc(snapmakerPlateText("pieceView",lang))}</button>
+          <button type="button" data-plate-view-mode="bed" class="${mode==="bed"?"active":""}">${this.esc(snapmakerPlateText("bedView",lang))}</button>
+        </div>
+      </div>`;
+    return `<div class="plate-layer-head"><span class="plate-layer-title"><ha-icon icon="mdi:layers-outline"></ha-icon>${this.esc(snapmakerPlateText("layerView",lang))}</span><span data-plate-layer-facts>${this.esc(layerFacts)}</span></div>
+      <div class="plate-spool-chips">${chips}</div>
+      <svg class="plate-map-svg" viewBox="${viewX1.toFixed(1)} ${Y(viewY2).toFixed(1)} ${viewW.toFixed(1)} ${viewH.toFixed(1)}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${this.esc(snapmakerPlateText("layerView",lang))}">
         <rect class="plate-map-bed" x="${minX}" y="${minY}" width="${width}" height="${height}" rx="8"/>
-        <g class="plate-map-grid">${grid}</g>${shapes}${nozzle}
+        <g class="plate-map-grid">${grid}</g>${shapes}${layerPaths}${nozzle}
       </svg>
+      ${controls}
+      <div class="plate-map-head"><span data-plate-facts>${this.esc(facts)}</span></div>
       <div class="plate-map-legend">
-        <span><i class="plate-key current"></i>${this.esc(snapmakerPlateText("current",lang))}</span>
-        <span><i class="plate-key other"></i>${this.esc(snapmakerPlateText("other",lang))}</span>
-        <span><i class="plate-key excluded"></i>${this.esc(snapmakerPlateText("excluded",lang))}</span>
-        <span><i class="plate-key nozzle"></i>${this.esc(snapmakerPlateText("nozzle",lang))}</span>
+        ${toolLegend}
+        ${layerData?`<span><i class="plate-key printed" style="background:${activeColor}"></i>${this.esc(snapmakerPlateText("printed",lang))}</span><span><i class="plate-key pending"></i>${this.esc(snapmakerPlateText("pending",lang))}</span>${hasSupports?`<span><i class="plate-key supports"></i>${this.esc(snapmakerPlateText("supports",lang))}</span>`:""}`:""}
+        ${data.excluded.size?`<span><i class="plate-key excluded"></i>${this.esc(snapmakerPlateText("excluded",lang))}</span>`:""}
         <span class="plate-map-front">${this.esc(snapmakerPlateText("front",lang))} ↓</span>
       </div>
-      ${data.objects.length&&data.state==="printing"?`<p class="history-note">${this.esc(snapmakerPlateText("tapObject",lang))}</p>`:""}
+      ${Number(data.layer)===0&&payload?`<p class="history-note">${this.esc(snapmakerPlateText("preparingFirstLayer",lang))}</p>`:""}
+      ${!layerData&&data.objects.length&&["printing","paused"].includes(data.state)?`<p class="history-note">${this.esc(snapmakerPlateText("contourOnly",lang))}</p>`:""}
+      ${data.objects.length>1&&data.state==="printing"?`<p class="history-note">${this.esc(snapmakerPlateText("tapObject",lang))}</p>`:""}
       ${data.objects.length?"":`<p class="history-note">${this.esc(snapmakerPlateText("empty",lang))}</p>`}`;
   }
   plateObjectCancelGuard(name,lang,data=this._plateMapData){
@@ -2259,7 +3136,7 @@ class SnapmakerU1Card extends HTMLElement {
     const data=this._plateMapData;
     const item=data?.objects.find(entry=>entry.name===name);
     if(!item)return "";
-    const label=item.name.replace(/_/g," ");
+    const label=this.plateObjectLabel(item.name);
     const guard=this.plateObjectCancelGuard(name,lang,data);
     const state=data.excluded.has(name)?snapmakerPlateText("excluded",lang)
       :name===data.current?snapmakerPlateText("current",lang):snapmakerPlateText("other",lang);
@@ -2274,7 +3151,7 @@ class SnapmakerU1Card extends HTMLElement {
   async cancelPlateObject(name,lang){
     const guard=this.plateObjectCancelGuard(name,lang);
     if(!guard.ok){window.alert(guard.reason);return false;}
-    const label=String(name).replace(/_/g," ");
+    const label=this.plateObjectLabel(name);
     if(!window.confirm(snapmakerPlateText("confirmCancel",lang).replace("{name}",label)))return false;
     try{
       // Fresh state after the confirmation: the object may have
@@ -2297,7 +3174,7 @@ class SnapmakerU1Card extends HTMLElement {
       return true;
     }catch(error){
       console.error("Snapmaker U1 cancel object failed",error?.message||error);
-      window.alert(snapmakerPlateText("cancelError",lang));
+      window.alert(snapmakerPlateText(this.integrationProxyInUse()?"cancelErrorIntegration":"cancelError",lang));
       return false;
     }
   }
@@ -2334,21 +3211,231 @@ class SnapmakerU1Card extends HTMLElement {
         });
       });
     };
-    bindShapes();
+    const bindControls=()=>{
+      const body=root.querySelector("[data-plate-map-body]");
+      if(!body)return;
+      body.querySelectorAll("[data-plate-view-mode]").forEach(button=>
+        button.addEventListener("click",()=>{
+          this._plateViewMode=button.dataset.plateViewMode;
+          try{localStorage.setItem("snapmaker-u1-layer-view-mode",this._plateViewMode);}catch(error){}
+          refresh();
+        }));
+    };
+    bindShapes();bindControls();
     if(this._plateSelected)this.bindPlateDetail(lang,this._plateSelected);
+    const signature=()=>{
+      const d=this._plateMapData;
+      const payload=this._plateLayerView;
+      const span=payload?Math.max(1,payload.end_offset-payload.start_offset):1;
+      const bucket=payload
+        ?Math.floor(Math.max(0,(d.filePosition||0)-payload.start_offset)/span*100):"";
+      return d?[d.filename,d.layer,d.current,[...d.excluded].sort().join(","),
+        d.objects.map(o=>o.name).join(","),this._plateLayerPath?.key||"",
+        Boolean(this._plateLayerPath?.text),payload?.filename||"",payload?.layer||"",
+        this.plateViewMode(),bucket].join("|"):"";
+    };
+    const refresh=()=>{
+      // Body only: an open object popup must survive map refreshes.
+      // While the structure is unchanged, move the nozzle/gantry
+      // in place so the CSS transition glides like the toolhead
+      // instead of teleporting on a full re-render.
+      const body=root.querySelector("[data-plate-map-body]");
+      if(!body)return;
+      const data=this._plateMapData;
+      const nozzle=body.querySelector("[data-plate-nozzle]");
+      if(data?.nozzle&&nozzle&&this._plateSignature===signature()){
+        const [minX,minY]=data.min,[maxX,maxY]=data.max;
+        const X=Math.min(maxX,Math.max(minX,data.nozzle[0]));
+        const Y=maxY-Math.min(maxY,Math.max(minY,data.nozzle[1]))+minY;
+        nozzle.setAttribute("transform","translate("+X.toFixed(1)+" "+Y.toFixed(1)+")");
+        body.querySelector("[data-plate-gantry]")?.setAttribute("transform","translate(0 "+Y.toFixed(1)+")");
+        const facts=body.querySelector("[data-plate-layer-facts]");
+        if(facts)facts.textContent=[
+          data.totalLayers?snapmakerPlateText("layer",lang)+" "+this.plateLiveLayer(data)+" / "+data.totalLayers:"",
+          ].filter(Boolean).join(" · ");
+        const active=Number.isInteger(data.activeTool)?data.activeTool:this._plateMapContext?.active;
+        body.querySelectorAll("[data-plate-spool]").forEach(chip=>
+          chip.classList.toggle("active",Number(chip.dataset.plateSpool)===active));
+        return;
+      }
+      body.innerHTML=this.plateMapBodyHtml(lang);
+      this._plateSignature=signature();
+      bindShapes();bindControls();
+    };
+    this._plateSignature=signature();
+    const tick=async()=>{
+      if(this._plateMapLoading)return;
+      try{
+        const data=await this.loadPlateMapData();
+        if(data.filename&&["printing","paused","complete"].includes(data.state)){
+          if(this.integrationProxyInUse()){
+            if(!this.plateLayerViewPayload(data))
+              this.loadPlateLayerView(data).then(refresh);
+          }else if(["printing","paused"].includes(data.state)
+            &&(this._plateLayerPath?.key!==this.plateLayerKey(data)||!this._plateLayerPath?.text))
+            this.loadPlateLayerPath({...data,layer:this.plateLiveLayer(data)}).then(refresh);
+        }
+      }catch(error){}
+      refresh();
+    };
     const now=Date.now();
     const active=Boolean(this._plateMapContext?.printing||this._plateMapContext?.paused);
     const stale=!this._plateMapLoadedAt||now-this._plateMapLoadedAt>(active?1800:60000);
-    if(this._plateMapLoading||!stale)return;
-    if(now-(this._plateMapLastAttempt||0)<1500)return;
-    this._plateMapLastAttempt=now;
+    if(stale&&now-(this._plateMapLastAttempt||0)>=700){
+      this._plateMapLastAttempt=now;
+      tick();
+    }
+    // Live layer view: poll Moonraker while printing/paused and
+    // the block is open; the timer dies with the panel.
+    if(active&&!this._platePollTimer){
+      this._platePollTimer=setInterval(()=>{
+        const livePanel=this.shadowRoot?.querySelector?.("[data-plate-map]");
+        const liveSection=livePanel?.closest?.(".u1-block");
+        if(!livePanel||liveSection?.classList?.contains("collapsed")
+          ||!(this._plateMapContext?.printing||this._plateMapContext?.paused)){
+          clearInterval(this._platePollTimer);this._platePollTimer=null;return;
+        }
+        tick();
+      },700);
+    }
+  }
+
+  consoleEnabled(){
+    return this.config?.show_console!==false&&this.ingressTouchEnabled()&&Boolean(this.touchScreenUrl());
+  }
+  consoleEntries(){
+    const cutoff=Number(this._consoleClearedAt)||0;
+    return (Array.isArray(this._consoleData)?this._consoleData:[])
+      .filter(entry=>Number(entry?.time||0)>cutoff).slice(-120);
+  }
+  consoleLogHtml(lang){
+    if(!this._consoleData&&this._consoleLoading)
+      return `<p class="history-note">${this.esc(snapmakerConsoleText("loading",lang))}</p>`;
+    if(this._consoleError&&!this._consoleData)
+      return `<p class="history-note">${this.esc(snapmakerConsoleText("error",lang))}</p>`;
+    const entries=this.consoleEntries();
+    if(!entries.length)return `<p class="history-note">${this.esc(snapmakerConsoleText("empty",lang))}</p>`;
+    return entries.map(entry=>{
+      const time=Number(entry.time)?new Date(Number(entry.time)*1000).toLocaleTimeString([],{hour12:false}):"";
+      const type=String(entry.type||"response").toLowerCase();
+      return `<div class="console-line ${this.esc(type)}"><span>${this.esc(time)}</span><code>${this.esc(String(entry.message||""))}</code></div>`;
+    }).join("");
+  }
+  consoleHtml(lang){
+    if(!this.consoleEnabled()){
+      return this.config?.show_console===false?"":`<div class="console-panel"><p class="history-note">${this.esc(snapmakerConsoleText("unavailable",lang))}</p></div>`;
+    }
+    const admin=this.controlScreenIsAdmin();
+    const commands=[...new Set([...(this._consoleCommands||[]),...SNAPMAKER_CONSOLE_FALLBACK_COMMANDS])];
+    return `<div class="console-panel" data-console>
+      <div class="console-log" data-console-log>${this.consoleLogHtml(lang)}</div>
+      ${admin?"":`<p class="history-note">${this.esc(snapmakerConsoleText("adminOnly",lang))}</p>`}
+      <div class="console-form">
+        <input type="text" data-console-input list="snapmaker-console-commands" value="${this.esc(this._consoleDraft||"")}" placeholder="${this.esc(snapmakerConsoleText("placeholder",lang))}" aria-label="${this.esc(snapmakerConsoleText("placeholder",lang))}" autocomplete="off" spellcheck="false" ${admin?"":"disabled"}>
+        <datalist id="snapmaker-console-commands">${commands.map(c=>`<option value="${this.esc(c)}"></option>`).join("")}</datalist>
+        <button type="button" data-console-send ${admin?"":"disabled"}>${this.esc(snapmakerConsoleText("send",lang))}</button>
+        <button type="button" data-console-clear>${this.esc(snapmakerConsoleText("clear",lang))}</button>
+      </div>
+    </div>`;
+  }
+  async loadConsoleData(){
+    if(this._consoleLoading)return this._consoleLoading;
+    this._consoleLoading=(async()=>{
+      let data;
+      try{data=await this.fetchIngressJson("server/gcode_store?count=120");}
+      catch(error){
+        await new Promise(resolve=>setTimeout(resolve,650));
+        data=await this.fetchIngressJson("server/gcode_store?count=120");
+      }
+      this._consoleData=Array.isArray(data?.gcode_store)?data.gcode_store:Array.isArray(data?.result?.gcode_store)?data.result.gcode_store:Array.isArray(data)?data:[];
+      this._consoleError="";
+      if(!this._consoleCommands){
+        try{
+          const help=await this.fetchIngressJson("printer/gcode/help");
+          const names=Object.keys(help?.result||help||{}).filter(name=>/^[A-Z0-9_]+$/i.test(name));
+          if(names.length)this._consoleCommands=names.sort();
+        }catch(error){}
+      }
+      return this._consoleData;
+    })();
+    try{return await this._consoleLoading;}
+    catch(error){this._consoleError=String(error?.message||error);throw error;}
+    finally{this._consoleLoading=null;}
+  }
+  async sendConsoleCommand(lang){
+    const command=String(this._consoleDraft||"").trim();
+    if(!command||this._consoleSending||!this.controlScreenIsAdmin())return false;
+    if(snapmakerConsoleDangerous(command)
+      &&!window.confirm(snapmakerConsoleText("confirmDanger",lang).replace("{command}",command)))return false;
+    this._consoleSending=true;
+    try{
+      const url=this.historyUrl("printer/gcode/script");
+      await this.ensureControlScreenSession(url);
+      const response=await this.fetchIngress(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({script:command})});
+      if(!response.ok)throw new Error("console HTTP "+response.status);
+      this._consoleHistory=[command,...(this._consoleHistory||[])].slice(0,30);
+      this._consoleHistoryIndex=-1;this._consoleDraft="";
+      await this.loadConsoleData().catch(()=>{});
+      return true;
+    }catch(error){
+      window.alert(snapmakerConsoleText("sendError",lang));
+      return false;
+    }finally{this._consoleSending=false;}
+  }
+  bindConsole(lang){
+    const root=this.shadowRoot;if(!root?.querySelector)return;
+    const panel=root.querySelector("[data-console]");
+    if(!panel||!this.consoleEnabled()||this.preview)return;
+    const section=panel.closest?.(".u1-block");
+    if(section?.classList?.contains("collapsed"))return;
     const refresh=()=>{
-      // Body only: an open object popup must survive map refreshes.
-      const body=root.querySelector("[data-plate-map-body]");
-      if(body){body.innerHTML=this.plateMapBodyHtml(lang);bindShapes();}
+      const log=root.querySelector("[data-console-log]");
+      if(!log)return;
+      const nearBottom=log.scrollHeight-log.scrollTop-log.clientHeight<60;
+      log.innerHTML=this.consoleLogHtml(lang);
+      if(nearBottom)log.scrollTop=log.scrollHeight;
     };
-    refresh();
-    this.loadPlateMapData().then(refresh).catch(refresh);
+    const tick=async()=>{try{await this.loadConsoleData();}catch(error){}refresh();};
+    if(!this._consoleData||Date.now()-(this._consoleLoadedAt||0)>2500){
+      this._consoleLoadedAt=Date.now();tick();
+    }else refresh();
+    if(!this._consolePollTimer){
+      this._consolePollTimer=setInterval(()=>{
+        const live=root.querySelector("[data-console]");
+        const liveSection=live?.closest?.(".u1-block");
+        if(!live||liveSection?.classList?.contains("collapsed")){
+          clearInterval(this._consolePollTimer);this._consolePollTimer=null;return;
+        }
+        this._consoleLoadedAt=Date.now();tick();
+      },2500);
+    }
+    const input=root.querySelector("[data-console-input]");
+    input?.addEventListener("input",()=>{this._consoleDraft=input.value;});
+    input?.addEventListener("keydown",async event=>{
+      if(event.key==="Enter"){
+        event.preventDefault();
+        if(await this.sendConsoleCommand(lang)){input.value="";refresh();}
+      }else if(event.key==="ArrowUp"||event.key==="ArrowDown"){
+        const history=this._consoleHistory||[];if(!history.length)return;
+        event.preventDefault();
+        const next=(this._consoleHistoryIndex??-1)+(event.key==="ArrowUp"?1:-1);
+        this._consoleHistoryIndex=Math.max(-1,Math.min(history.length-1,next));
+        input.value=this._consoleHistoryIndex<0?"":history[this._consoleHistoryIndex];
+        this._consoleDraft=input.value;
+      }
+    });
+    root.querySelector("[data-console-send]")?.addEventListener("click",async()=>{
+      if(await this.sendConsoleCommand(lang)){if(input)input.value="";refresh();}
+    });
+    root.querySelector("[data-console-clear]")?.addEventListener("click",()=>{
+      const entries=Array.isArray(this._consoleData)?this._consoleData:[];
+      this._consoleClearedAt=entries.reduce((max,e)=>Math.max(max,Number(e.time)||0),Date.now()/1000);
+      refresh();
+    });
+    const log=root.querySelector("[data-console-log]");
+    if(log&&this._consoleScrollTop!==null&&this._consoleScrollTop!==undefined)
+      log.scrollTop=this._consoleNearBottom?log.scrollHeight:this._consoleScrollTop;
+    if(input&&this._consoleHadFocus){input.focus();const pos=this._consoleSelection??input.value.length;try{input.setSelectionRange(pos,pos);}catch(error){}}
   }
   bindPlateDetail(lang,name){
     const root=this.shadowRoot;if(!root?.querySelector)return;
@@ -2363,7 +3450,7 @@ class SnapmakerU1Card extends HTMLElement {
     overlay?.addEventListener("click",event=>{if(event.target===overlay)closeDetail();});
     overlay?.addEventListener("keydown",event=>{if(event.key==="Escape")closeDetail();});
     root.querySelector("[data-plate-close]")?.focus?.();
-    root.querySelector("[data-plate-cancel]")?.addEventListener("click",async event=>{
+    root.querySelector("[data-plate-cancel],[data-console-send],[data-console-input]")?.addEventListener("click",async event=>{
       if(event.currentTarget.disabled||this._plateCancelPending)return;
       this._plateCancelPending=true;event.currentTarget.disabled=true;
       try{
@@ -2372,6 +3459,7 @@ class SnapmakerU1Card extends HTMLElement {
           const body=root.querySelector("[data-plate-map-body]");
           if(body)body.innerHTML=this.plateMapBodyHtml(lang);
           this.bindPlateMap(lang);
+      this.bindConsole(lang);
         }
       }finally{this._plateCancelPending=false;}
     });
@@ -2409,10 +3497,10 @@ class SnapmakerU1Card extends HTMLElement {
       list?.querySelectorAll("[data-history-index]").forEach(button=>{
         button.addEventListener("click",()=>{
           const item=items[Number(button.dataset.historyIndex)];
-          this._historySelected=item?.filename||"";
+          this._historySelected=item?this.historyItemKey(item):"";
           const detail=root.querySelector("[data-history-detail]");
           if(detail){detail.innerHTML=this.historyDetailHtml(item,lang);detail.hidden=false;}
-          this.bindHistoryDetail(lang,item);
+          this.bindHistoryDetail(lang,item,refreshList);
           list.querySelectorAll(".history-item").forEach(el=>el.classList.toggle("selected",el===button));
         });
       });
@@ -2435,8 +3523,8 @@ class SnapmakerU1Card extends HTMLElement {
     const search=panel.querySelector("[data-history-search]");
     search?.addEventListener("input",()=>{this._historySearch=search.value;this.historyResetPagination();refreshList();});
     panel.querySelector("[data-history-page-size]")?.addEventListener("change",event=>{this._historyPageSize=Number(event.currentTarget.value);this.historyResetPagination();refreshList();});
-    const selected=this.historyFilteredItems().find(item=>item.filename===this._historySelected)||null;
-    this.bindHistoryDetail(lang,selected);
+    const selected=this.historySelectedItem();
+    this.bindHistoryDetail(lang,selected,refreshList);
     // Beta.11: no refresh button. Expanding the block (or opening
     // the card with it expanded) loads the first page by itself;
     // a failed first load retries on the next expand, and stale
@@ -2457,7 +3545,7 @@ class SnapmakerU1Card extends HTMLElement {
       if(this._historyLoading)this._historyLoading.then(()=>refreshList()).catch(()=>refreshList());
     }
   }
-  bindHistoryDetail(lang,item){
+  bindHistoryDetail(lang,item,onDeleted=null){
     const root=this.shadowRoot;if(!root?.querySelector)return;
     const closeDetail=()=>{
       this._historySelected="";
@@ -2469,7 +3557,24 @@ class SnapmakerU1Card extends HTMLElement {
     overlay?.addEventListener("click",event=>{if(event.target===overlay)closeDetail();});
     overlay?.addEventListener("keydown",event=>{if(event.key==="Escape")closeDetail();});
     root.querySelector("[data-history-close]")?.focus?.();
-    root.querySelector("[data-history-reprint]")?.addEventListener("click",async event=>{
+    root.querySelector("[data-history-delete]")?.addEventListener("click",async event=>{
+      if(event.currentTarget.disabled||this._historyDeletePending)return;
+      this._historyDeletePending=true;event.currentTarget.disabled=true;
+      try{
+        await this.deleteHistoryItem(item,lang,{
+          onAccepted:()=>{closeDetail();onDeleted?.();},
+          onVerified:()=>{onDeleted?.();},
+          onError:failed=>{
+            const detail=root.querySelector("[data-history-detail]");
+            if(detail){detail.innerHTML=this.historyDetailHtml(failed,lang);detail.hidden=false;}
+            onDeleted?.();
+            this.bindHistoryDetail(lang,failed,onDeleted);
+          }
+        });
+      }
+      finally{this._historyDeletePending=false;}
+    });
+    root.querySelector("[data-history-reprint],[data-history-delete]")?.addEventListener("click",async event=>{
       if(event.currentTarget.disabled||this._historyPrintPending)return;
       this._historyPrintPending=true;event.currentTarget.disabled=true;
       try{await this.reprintHistoryItem(item,lang);}
@@ -2528,7 +3633,9 @@ class SnapmakerU1Card extends HTMLElement {
     const pending=process?.tool===i?process:null;
     const pendingBtn=pending?`<button type="button" class="spool-option-button" data-spool-action-pending="${pending.action}" disabled>${snapmakerText(pending.action==="load"?"Cargando…":"Descargando…",lang,pending.action==="load"?"Loading…":"Unloading…")}</button>`:"";
     const actions=pending?pendingBtn:stateKey==="loaded"?unloadBtn:stateKey==="pending-remove"?loadBtn:loadBtn+unloadBtn;
-    return `<div class="spool-options" data-spool-options="${i}" role="group" aria-label="${snapmakerText("Opciones de la bobina",lang,"Spool options")} ${i+1}"><span class="spool-options-title">${snapmakerText("Bobina ",lang,"Spool ")}${i+1} · ${this.esc(stateLabel)}</span><span class="spool-options-buttons">${actions}<button type="button" class="spool-option-button spool-option-props" data-spool-props="${i}">${snapmakerText("Ver propiedades de la bobina",lang,"View spool properties")}</button><button type="button" class="spool-option-button spool-option-close" data-spool-close="1" aria-label="${snapmakerText("Cerrar",lang,"Close")}">✕</button></span></div>`;
+    const scanBtn=this.scannerBus()?`<button type="button" class="spool-option-button" data-spool-scan="${i}">${snapmakerBeta28Text("scanSpool",lang)}</button>`:"";
+    const chooseBtn=this.spoolmanSpools().length?`<button type="button" class="spool-option-button" data-spool-choose="${i}">${snapmakerBeta28Text("chooseSpool",lang)}</button>`:"";
+    return `<div class="spool-options" data-spool-options="${i}" role="group" aria-label="${snapmakerText("Opciones de la bobina",lang,"Spool options")} ${i+1}"><span class="spool-options-title">${snapmakerText("Bobina ",lang,"Spool ")}${i+1} · ${this.esc(stateLabel)}</span><span class="spool-options-buttons">${actions}${scanBtn}${chooseBtn}<button type="button" class="spool-option-button spool-option-props" data-spool-props="${i}">${snapmakerText("Ver propiedades de la bobina",lang,"View spool properties")}</button><button type="button" class="spool-option-button spool-option-close" data-spool-close="1" aria-label="${snapmakerText("Cerrar",lang,"Close")}">✕</button></span></div>`;
   }
 
   // v0.3.3-beta.22: advanced Spoolman properties (user asked
@@ -2563,6 +3670,11 @@ class SnapmakerU1Card extends HTMLElement {
   }
   resolveSpoolmanSpool(i){
     const c=this.config||{},states=this._hass?.states||{};
+    // Beta.28 scanned/chosen assignment wins: the user confirmed
+    // any RFID mismatch when assigning.
+    const assignedId=this.assignedSpoolId(i);
+    if(assignedId&&states["sensor.spoolman_spool_"+assignedId])
+      return {id:assignedId,entity:"sensor.spoolman_spool_"+assignedId,source:"assigned",uid:this.spoolTagUid(i)};
     const uid=this.spoolTagUid(i);
     const mainEntity=id=>"sensor.spoolman_spool_"+id;
     if(uid){
@@ -2646,7 +3758,7 @@ class SnapmakerU1Card extends HTMLElement {
       "":this.read(c["tool"+i+"_material"]);
     const configuredColor=snapmakerSpoolColour(this.read(c["tool"+i+"_color"]));
     const configuredWeight=this.read(c["tool"+i+"_weight"]);
-    const spoolId=Number(Array.isArray(c.spoolman_spool_ids)?c.spoolman_spool_ids[i]:0);
+    const spoolId=this.assignedSpoolId(i)||Number(Array.isArray(c.spoolman_spool_ids)?c.spoolman_spool_ids[i]:0);
     const spoolman=(Number.isInteger(spoolId)&&spoolId>0)?{
       color:snapmakerSpoolColour(this.read("sensor.spoolman_spool_"+spoolId+"_color_hex")),
       weight:this.read("sensor.spoolman_spool_"+spoolId),
@@ -2722,7 +3834,7 @@ class SnapmakerU1Card extends HTMLElement {
     const initial=num(attrs.initial_weight??attrs.filament_weight);
     const used=num(attrs.used_weight);
     const remainingPct=remaining!==null&&initial>0?Math.max(0,Math.min(100,remaining/initial*100)):null;
-    const sourceLabel=snapmakerSpoolText({uid:"byUid","configured-id":"byConfiguredId","weight-entity":"byWeightEntity","exact-weight":"byExactWeight"}[resolved.source]||"byConfiguredId",lang);
+    const sourceLabel=snapmakerSpoolText({uid:"byUid",assigned:"byConfiguredId","configured-id":"byConfiguredId","weight-entity":"byWeightEntity","exact-weight":"byExactWeight"}[resolved.source]||"byConfiguredId",lang);
     const price=num(first(attrs.price,attrs.filament_price,sibling("price")));
     const priceUnit=states[resolved.entity+"_price"]?.attributes?.unit_of_measurement;
     const fields=[
@@ -2884,13 +3996,13 @@ class SnapmakerU1Card extends HTMLElement {
       this._spoolActionPending=null;
     }
   }
-  async runSpoolAction(i,action,lang,graceMs=8000){
+  async runSpoolAction(i,action,lang,graceMs=8000,opts={}){
     if(this._commandPending)return false;
     const c=this.config||{};
     const confirmText=action==="load"
       ?snapmakerText("¿Cargar el filamento de la bobina ",lang,"Load the filament from spool ")+(i+1)+snapmakerText("? La impresora calentará el cabezal y cargará el filamento.",lang)
       :snapmakerText("¿Descargar el filamento de la bobina ",lang,"Unload the filament from spool ")+(i+1)+snapmakerText("? La impresora calentará el cabezal y retirará el filamento.",lang);
-    if(!window.confirm(confirmText))return false;
+    if(opts.confirm!==false&&!window.confirm(confirmText))return false;
     this._commandPending=true;
     const beforeHead=snapmakerHeadPresent(this._hass,c,i);
     this._spoolActionPending={tool:i,action,startedAt:Date.now(),beforeHead,settled:false};
@@ -2944,6 +4056,439 @@ class SnapmakerU1Card extends HTMLElement {
     this.render();
     return true;
   }
+  // ---- Beta.28: pause reason, multi load/unload, Spoolman scan ----
+  connectionEntityState(){
+    const proxy=this.integrationProxyBase();
+    if(!proxy)return null;
+    return Object.values(this._hass?.states||{})
+      .find(st=>st?.attributes?.proxy_base===proxy)||null;
+  }
+  spoolAssignments(){
+    const raw=this.connectionEntityState()?.attributes?.spoolman_assignments;
+    const result={};
+    if(raw&&typeof raw==="object")
+      for(const slot of [1,2,3,4]){
+        const id=Number(raw[slot]??raw[String(slot)]);
+        if(Number.isInteger(id)&&id>0)result[slot]=id;
+      }
+    return result;
+  }
+  assignedSpoolId(i){return this.spoolAssignments()[i+1]||0;}
+  pauseReasonInfo(lang){
+    const attrs=this.connectionEntityState()?.attributes||{};
+    let reason=attrs.pause_reason||null;
+    let text=attrs.pause_reason_text||"";
+    if(!reason){
+      // No companion integration: classify the configured
+      // exception/message entities' firmware text ourselves.
+      const c=this.config||{};
+      const candidates=[];
+      const exception=this._hass?.states?.[c.exception_sensor];
+      const entries=Array.isArray(exception?.attributes?.exceptions)
+        ?exception.attributes.exceptions:[exception?.attributes?.exceptions];
+      for(const entry of entries){
+        let detail=entry;
+        if(typeof detail==="string"){try{detail=JSON.parse(detail);}catch(e){}}
+        if(detail)candidates.push(typeof detail==="object"?detail.message:detail);
+      }
+      candidates.push(this.read(c.message_entity),this.read(c.printer_message));
+      for(const candidate of candidates){
+        if(!candidate||["unknown","unavailable","none"].includes(String(candidate).trim().toLowerCase()))continue;
+        const classified=snapmakerClassifyPauseText(candidate);
+        if(classified){reason=classified;text=String(candidate).trim();break;}
+      }
+    }
+    if(!reason)return null;
+    const label=reason==="other"&&text
+      ?text:snapmakerBeta28Text("pause_"+reason,lang);
+    return {reason,text,label};
+  }
+  spoolInfoSnapshot(i){
+    const c=this.config||{};
+    const printer=snapmakerPrinterSpoolInfo(this._hass,c,i);
+    const data=this._lastSpoolData?.[i];
+    return {
+      present:printer.present??null,
+      head:snapmakerHeadPresent(this._hass,c,i),
+      material:printer.material||data?.material||"",
+      printer,
+    };
+  }
+  multiContext(){
+    const state=String(this.read(this.config?.print_state)).toLowerCase();
+    const printer=String(this.read(this.config?.printer_state)).toLowerCase();
+    const missing=v=>["unknown","unavailable","none",""].includes(v);
+    return {
+      offline:missing(state)||missing(printer),
+      printing:state==="printing",
+      paused:state==="paused",
+    };
+  }
+  openMultiDialog(action,lang){
+    const context=this.multiContext();
+    const rows=[0,1,2,3].map(i=>{
+      const info=this.spoolInfoSnapshot(i);
+      const eligibility=snapmakerMultiEligibility(action,info,context);
+      return {i,info,...eligibility,selected:eligibility.eligible,status:null};
+    });
+    this._multiDialog={action,rows,running:false,stopAfterCurrent:false,lang};
+    this.render();
+  }
+  multiBarHtml(lang,offline,printing,paused){
+    if(!this.spoolActionsEnabled(this.config||{}))return "";
+    const blocked=offline||printing||paused;
+    return `<div class="multi-bar">
+      <button type="button" class="spool-option-button" data-multi-open="load" ${blocked?"disabled":""}>${snapmakerBeta28Text("loadSeveral",lang)}</button>
+      <button type="button" class="spool-option-button" data-multi-open="unload" ${blocked?"disabled":""}>${snapmakerBeta28Text("unloadSeveral",lang)}</button>
+    </div>`;
+  }
+  multiDialogHtml(lang){
+    const dialog=this._multiDialog;
+    if(!dialog)return "";
+    const t=key=>snapmakerBeta28Text(key,lang);
+    const title=t(dialog.action==="load"?"loadSeveralTitle":"unloadSeveralTitle");
+    const rows=dialog.rows.map(row=>{
+      const status=row.status
+        ?`<span class="multi-status multi-${row.status}">${this.esc(t(row.status))}</span>`
+        :row.eligible?"":`<span class="multi-reason">${this.esc(t(row.reasonKey))}</span>`;
+      return `<label class="multi-row${row.eligible?"":" multi-disabled"}">
+        <input type="checkbox" data-multi-check="${row.i}" ${row.selected?"checked":""} ${row.eligible&&!dialog.running?"":"disabled"}>
+        <span class="multi-spool">${snapmakerText("Bobina ",lang,"Spool ")}${row.i+1}${row.info.material?" · "+this.esc(row.info.material):""}</span>
+        ${status}</label>`;
+    }).join("");
+    const anySelected=dialog.rows.some(r=>r.selected&&r.eligible);
+    return `<div class="spool-props-backdrop" data-multi-backdrop>
+      <section class="spool-props-dialog multi-dialog" role="dialog" aria-modal="true" aria-label="${this.esc(title)}">
+        <div class="spool-props-head"><div><h2>${this.esc(title)}</h2>
+        <p>${this.esc(t("multiHint"))}</p></div>
+        <button type="button" class="spool-props-close" data-multi-close aria-label="${this.esc(t("close"))}">✕</button></div>
+        <div class="multi-rows">${rows}</div>
+        ${dialog.failed?`<p class="multi-failed" role="alert">${this.esc(t("multiFailedStop"))}</p>`:""}
+        <div class="multi-actions">
+          ${dialog.running
+            ?`<button type="button" class="spool-option-button" data-multi-stop ${dialog.stopAfterCurrent?"disabled":""}>${this.esc(t("stopAfterCurrent"))}</button>`
+            :`<button type="button" class="spool-option-button multi-start" data-multi-start ${anySelected?"":"disabled"}>${this.esc(t("startMulti"))}</button>`}
+          <button type="button" class="spool-option-button" data-multi-close>${this.esc(t(dialog.running?"closeKeepGoing":"close"))}</button>
+        </div>
+      </section></div>`;
+  }
+  async waitSpoolActionDone(i,action){
+    const started=Date.now();
+    let sawRunning=false;
+    while(Date.now()-started<360000){
+      const process=this.spoolActionProcess();
+      const busy=this.spoolActionBusy(i)||process?.tool===i;
+      if(busy)sawRunning=true;
+      const head=snapmakerHeadPresent(this._hass,this.config||{},i);
+      const sensorDone=action==="unload"?head===false:head===true;
+      if(!busy&&sensorDone&&(sawRunning||Date.now()-started>20000))return true;
+      if(!busy&&!sawRunning&&Date.now()-started>45000)return sensorDone;
+      await new Promise(resolve=>setTimeout(resolve,2000));
+      if(this._multiDialog)this.render();
+    }
+    return false;
+  }
+  async runMultiDialog(lang){
+    const dialog=this._multiDialog;
+    if(!dialog||dialog.running)return;
+    dialog.running=true;dialog.failed=false;
+    for(const row of dialog.rows)row.status=row.selected&&row.eligible?"pending":null;
+    this.render();
+    for(const row of dialog.rows){
+      if(row.status!=="pending")continue;
+      if(dialog.stopAfterCurrent){row.status="skipped";continue;}
+      // Re-check eligibility right before touching this bobina.
+      const fresh=snapmakerMultiEligibility(
+        dialog.action,this.spoolInfoSnapshot(row.i),this.multiContext());
+      if(!fresh.eligible){row.status="skipped";this.render();continue;}
+      row.status="running";this.render();
+      const accepted=await this.runSpoolAction(
+        row.i,dialog.action,lang,8000,{confirm:false});
+      const done=accepted&&await this.waitSpoolActionDone(row.i,dialog.action);
+      row.status=done?"done":"failed";
+      this.render();
+      if(!done){
+        dialog.failed=true;
+        for(const rest of dialog.rows)
+          if(rest.status==="pending")rest.status="skipped";
+        break;
+      }
+    }
+    dialog.running=false;
+    this.render();
+  }
+  bindMultiDialog(lang){
+    const dialog=this._multiDialog;
+    if(!dialog)return;
+    for(const check of this.shadowRoot.querySelectorAll("[data-multi-check]"))
+      check.addEventListener("change",()=>{
+        const row=dialog.rows[Number(check.dataset.multiCheck)];
+        if(row)row.selected=check.checked;
+        this.render();
+      });
+    for(const button of this.shadowRoot.querySelectorAll("[data-multi-close]"))
+      button.addEventListener("click",()=>{
+        // Closing never cancels a running sequence.
+        this._multiDialog=null;this.render();
+      });
+    this.shadowRoot.querySelector("[data-multi-stop]")
+      ?.addEventListener("click",()=>{
+        dialog.stopAfterCurrent=true;this.render();
+      });
+    this.shadowRoot.querySelector("[data-multi-start]")
+      ?.addEventListener("click",()=>this.runMultiDialog(lang));
+  }
+  // Spoolman picker + scanner (beta.28). Assignment persists in the
+  // companion integration (set_spool service); without it the card
+  // says so instead of pretending. The scanner uses the companion
+  // app external bus (bar_code/scan) the way Ironoxx does (MIT):
+  // no official card API exists, so detection gates the button and
+  // the list picker always works as fallback.
+  spoolmanSpools(){
+    const states=this._hass?.states||{};
+    return Object.entries(states)
+      .map(([entity,st])=>{
+        const match=/^sensor\.spoolman_spool_(\d+)$/.exec(entity);
+        if(!match||st?.attributes?.archived===true)return null;
+        const attrs=st.attributes||{};
+        const grams=Number(attrs.remaining_weight??st.state);
+        return {
+          id:Number(match[1]),entity,
+          name:attrs.filament_name||attrs.friendly_name||("#"+match[1]),
+          vendor:attrs.filament_vendor_name||"",
+          material:attrs.filament_material||"",
+          color:/^#?[0-9a-fA-F]{6}$/.test(String(attrs.filament_color_hex||""))
+            ?(String(attrs.filament_color_hex).startsWith("#")
+              ?attrs.filament_color_hex:"#"+attrs.filament_color_hex):"#808080",
+          grams:Number.isFinite(grams)?grams:null,
+        };
+      })
+      .filter(Boolean)
+      .sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  }
+  scannerBus(){
+    const bus=this._hass?.auth?.external;
+    if(bus?.config?.hasBarCodeScanner
+      &&typeof bus.fireMessage==="function"
+      &&typeof bus.receiveMessage==="function")return bus;
+    return null;
+  }
+  openSpoolPicker(i,lang){
+    this._spoolPicker={slot:i,query:"",lang};
+    this.render();
+    this.shadowRoot.querySelector("[data-spool-search]")?.focus?.();
+  }
+  spoolPickerHtml(lang){
+    const picker=this._spoolPicker;
+    if(!picker)return "";
+    const t=key=>snapmakerBeta28Text(key,lang);
+    const query=picker.query.trim().toLowerCase();
+    const spools=this.spoolmanSpools().filter(spool=>!query
+      ||[spool.name,spool.vendor,spool.material,String(spool.id)]
+        .join(" ").toLowerCase().includes(query));
+    const assigned=this.assignedSpoolId(picker.slot);
+    const items=spools.slice(0,60).map(spool=>
+      `<button type="button" class="spool-pick-item" data-spool-pick="${spool.id}">
+        <span class="spool-pick-swatch" style="--filament:${spool.color}"></span>
+        <span class="spool-pick-info"><b>${this.esc(spool.name)}</b>
+        <small>${this.esc([spool.vendor,spool.material,"#"+spool.id].filter(Boolean).join(" · "))}</small></span>
+        ${spool.grams!==null?`<strong>${Math.round(spool.grams)} g</strong>`:""}
+      </button>`).join("");
+    return `<div class="spool-props-backdrop" data-spool-picker-backdrop>
+      <section class="spool-props-dialog spool-picker" role="dialog" aria-modal="true"
+        aria-label="${this.esc(t("chooseSpool"))} ${picker.slot+1}">
+        <div class="spool-props-head"><div>
+          <h2>${this.esc(t("chooseSpool"))}</h2>
+          <p>${snapmakerText("Bobina ",lang,"Spool ")}${picker.slot+1}${assigned?" · #"+assigned:""}</p></div>
+          <button type="button" class="spool-props-close" data-spool-picker-close aria-label="${this.esc(t("close"))}">✕</button></div>
+        <input type="search" class="spool-pick-search" data-spool-search
+          placeholder="${this.esc(t("searchSpool"))}" value="${this.esc(picker.query)}">
+        <div class="spool-pick-list">${items}</div>
+        <div class="spool-pick-manual">
+          <input type="number" min="1" inputmode="numeric" data-spool-manual
+            placeholder="${this.esc(t("manualId"))}" aria-label="${this.esc(t("manualId"))}">
+          <button type="button" class="spool-option-button" data-spool-manual-assign>${this.esc(t("assign"))}</button>
+          ${assigned?`<button type="button" class="spool-option-button" data-spool-clear>${this.esc(t("clearAssignment"))}</button>`:""}
+        </div>
+      </section></div>`;
+  }
+  async assignSpool(i,spoolId,lang){
+    const t=key=>snapmakerBeta28Text(key,lang);
+    const spool=this.spoolmanSpools().find(s=>s.id===spoolId);
+    if(!spool){window.alert(t("spoolNotFound"));return false;}
+    if(!this._hass?.services?.snapmaker_u1_sergey08?.set_spool){
+      window.alert(t("needIntegration"));return false;
+    }
+    const warnings=[];
+    const current=this.assignedSpoolId(i)
+      ||this.resolveSpoolmanSpool(i)?.id||0;
+    if(current&&current!==spoolId)warnings.push(t("warnCurrent"));
+    const assignments=this.spoolAssignments();
+    if(Object.entries(assignments).some(
+      ([slot,id])=>id===spoolId&&Number(slot)!==i+1))
+      warnings.push(t("warnOtherSlot"));
+    const info=this.spoolInfoSnapshot(i);
+    if(info.present===false)warnings.push(t("warnEmpty"));
+    const context=this.multiContext();
+    if(context.printing||context.paused)warnings.push(t("warnPrinting"));
+    if(info.printer?.material&&spool.material
+      &&String(info.printer.material).trim().toLowerCase()
+        !==String(spool.material).trim().toLowerCase())
+      warnings.push(t("warnRfid")+" ("+info.printer.material
+        +" ≠ "+spool.material+")");
+    if(warnings.length&&!window.confirm(
+      warnings.join("\n")+"\n\n"+t("confirmAssign")))return false;
+    const entryId=this.connectionEntityState()
+      ?.attributes?.snapmaker_u1_sergey08_entry_id;
+    try{
+      await this._hass.callService("snapmaker_u1_sergey08","set_spool",{
+        slot:i+1,spool_id:spoolId,
+        ...(entryId?{entry_id:entryId}:{}),
+      });
+    }catch(error){
+      console.error("Snapmaker U1 assign spool failed",error);
+      window.alert(t("assignFailed"));return false;
+    }
+    this._spoolPicker=null;
+    this.render();
+    return true;
+  }
+  async clearSpoolAssignment(i,lang){
+    const entryId=this.connectionEntityState()
+      ?.attributes?.snapmaker_u1_sergey08_entry_id;
+    try{
+      await this._hass.callService("snapmaker_u1_sergey08","clear_spool",{
+        slot:i+1,...(entryId?{entry_id:entryId}:{}),
+      });
+      this._spoolPicker=null;this.render();
+    }catch(error){
+      console.error("Snapmaker U1 clear spool failed",error);
+      window.alert(snapmakerBeta28Text("assignFailed",lang));
+    }
+  }
+  stopSpoolScan(){
+    const scan=this._spoolScan;
+    if(!scan)return;
+    this._spoolScan=null;
+    clearTimeout(scan.timer);
+    // Restore only if nobody hooked on top of us meanwhile.
+    if(scan.bus.receiveMessage===scan.relay){
+      if(scan.hadOwn)scan.bus.receiveMessage=scan.original;
+      else delete scan.bus.receiveMessage;
+    }
+  }
+  startSpoolScan(i,lang){
+    const bus=this.scannerBus();
+    if(!bus){this.openSpoolPicker(i,lang);return;}
+    this.stopSpoolScan();
+    const t=key=>snapmakerBeta28Text(key,lang);
+    const scan={bus,slot:i,lang,hadOwn:Object.prototype.hasOwnProperty
+      .call(bus,"receiveMessage"),original:bus.receiveMessage,timer:null,relay:null};
+    scan.relay=(message)=>{
+      try{
+        if(this._spoolScan===scan){
+          if(message?.command==="bar_code/scan_result"){
+            const spoolId=snapmakerParseSpoolmanLabel(
+              message?.payload?.rawValue);
+            if(spoolId===null){
+              bus.fireMessage({type:"bar_code/notify",
+                payload:{message:t("scanInvalid")}});
+            }else{
+              this.stopSpoolScan();
+              bus.fireMessage({type:"bar_code/close",payload:{}});
+              this.assignSpool(i,spoolId,lang);
+            }
+          }else if(message?.command==="bar_code/aborted"){
+            const reason=message?.payload?.reason;
+            this.stopSpoolScan();
+            if(reason==="alternative_options")this.openSpoolPicker(i,lang);
+          }
+        }
+      }finally{
+        // The frontend must always get the message: it answers
+        // the app with the result acknowledgement.
+        return scan.original.call(bus,message);
+      }
+    };
+    bus.receiveMessage=scan.relay;
+    scan.timer=setTimeout(()=>this.stopSpoolScan(),180000);
+    this._spoolScan=scan;
+    bus.fireMessage({type:"bar_code/scan",payload:{
+      title:t("scanTitle"),
+      description:snapmakerText("Bobina ",lang,"Spool ")+(i+1),
+      alternative_option_label:t("chooseFromList"),
+    }});
+  }
+  bindSpoolPicker(lang){
+    const picker=this._spoolPicker;
+    if(!picker)return;
+    for(const button of this.shadowRoot.querySelectorAll("[data-spool-picker-close]"))
+      button.addEventListener("click",()=>{
+        this._spoolPicker=null;this.render();
+      });
+    const search=this.shadowRoot.querySelector("[data-spool-search]");
+    search?.addEventListener("input",()=>{
+      picker.query=search.value;
+      const list=this.shadowRoot.querySelector(".spool-pick-list");
+      // Re-render only the list so the search box keeps focus.
+      const query=picker.query.trim().toLowerCase();
+      const spools=this.spoolmanSpools().filter(spool=>!query
+        ||[spool.name,spool.vendor,spool.material,String(spool.id)]
+          .join(" ").toLowerCase().includes(query));
+      if(list){
+        list.innerHTML=spools.slice(0,60).map(spool=>
+          `<button type="button" class="spool-pick-item" data-spool-pick="${spool.id}">
+            <span class="spool-pick-swatch" style="--filament:${spool.color}"></span>
+            <span class="spool-pick-info"><b>${this.esc(spool.name)}</b>
+            <small>${this.esc([spool.vendor,spool.material,"#"+spool.id].filter(Boolean).join(" · "))}</small></span>
+            ${spool.grams!==null?`<strong>${Math.round(spool.grams)} g</strong>`:""}
+          </button>`).join("");
+        this.bindSpoolPickItems(lang);
+      }
+    });
+    this.bindSpoolPickItems(lang);
+    this.shadowRoot.querySelector("[data-spool-manual-assign]")
+      ?.addEventListener("click",()=>{
+        const value=Number(
+          this.shadowRoot.querySelector("[data-spool-manual]")?.value);
+        if(Number.isInteger(value)&&value>0)
+          this.assignSpool(picker.slot,value,lang);
+      });
+    this.shadowRoot.querySelector("[data-spool-clear]")
+      ?.addEventListener("click",()=>this.clearSpoolAssignment(picker.slot,lang));
+  }
+  bindSpoolPickItems(lang){
+    const picker=this._spoolPicker;
+    if(!picker)return;
+    for(const button of this.shadowRoot.querySelectorAll("[data-spool-pick]"))
+      button.addEventListener("click",()=>
+        this.assignSpool(picker.slot,Number(button.dataset.spoolPick),lang));
+  }
+  beta28Css(){
+    return `
+      .multi-rows{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+      .multi-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--divider-color,rgba(127,127,127,.35));border-radius:12px;cursor:pointer}
+      .multi-row input{width:20px;height:20px;flex:none}
+      .multi-disabled{opacity:.55;cursor:default}
+      .multi-spool{font-weight:700}
+      .multi-reason,.multi-status{margin-left:auto;font-size:12px;color:var(--secondary-text-color,#727272);text-align:right}
+      .multi-running{color:var(--primary-color,#03a9f4);font-weight:700}
+      .multi-done{color:#2e7d32;font-weight:700}
+      .multi-failed{color:#c62828;font-weight:700}
+      .multi-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+      .multi-start{font-weight:800}
+      .spool-pick-search{width:100%;box-sizing:border-box;margin-top:14px;padding:10px 12px;border-radius:11px;border:1px solid var(--divider-color,rgba(127,127,127,.4));background:transparent;color:inherit;font:inherit}
+      .spool-pick-list{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:46vh;overflow:auto}
+      .spool-pick-item{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--divider-color,rgba(127,127,127,.3));border-radius:12px;background:transparent;color:inherit;cursor:pointer;text-align:left;font:inherit}
+      .spool-pick-swatch{width:26px;height:26px;flex:none;border-radius:50%;background:var(--filament,#808080);border:2px solid color-mix(in srgb,var(--filament,#808080) 45%,#fff)}
+      .spool-pick-info{display:flex;flex-direction:column;min-width:0}
+      .spool-pick-info b,.spool-pick-info small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .spool-pick-item strong{margin-left:auto}
+      .spool-pick-manual{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+      .spool-pick-manual input{flex:1;min-width:140px;padding:9px 11px;border-radius:11px;border:1px solid var(--divider-color,rgba(127,127,127,.4));background:transparent;color:inherit;font:inherit}
+      .multi-bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0 2px}
+    `;
+  }
   bindSpoolOptions(lang){
     for(const button of this.shadowRoot.querySelectorAll("button[data-spool-action]")){
       button.addEventListener("click",async()=>{
@@ -2970,6 +4515,49 @@ class SnapmakerU1Card extends HTMLElement {
     for(const button of this.shadowRoot.querySelectorAll("button[data-spool-close]")){
       button.addEventListener("click",()=>{this._spoolOptionsTool=null;this.render();});
     }
+    for(const button of this.shadowRoot.querySelectorAll("button[data-spool-scan]")){
+      button.addEventListener("click",()=>this.startSpoolScan(Number(button.dataset.spoolScan),lang));
+    }
+    for(const button of this.shadowRoot.querySelectorAll("button[data-spool-choose]")){
+      button.addEventListener("click",()=>this.openSpoolPicker(Number(button.dataset.spoolChoose),lang));
+    }
+    for(const button of this.shadowRoot.querySelectorAll("button[data-multi-open]")){
+      button.addEventListener("click",()=>this.openMultiDialog(button.dataset.multiOpen,lang));
+    }
+    this.bindMultiDialog(lang);
+    this.bindSpoolPicker(lang);
+  }
+  // Beta.25: chamber snapshot through the companion integration
+  // proxy (authenticated by HA). The U1 webcam is WebRTC in
+  // Moonraker, so a refreshed snapshot is the honest live view;
+  // monitor.jpg is the fallback when snapshot.jpg fails.
+  async refreshIntegrationCamera(force=false){
+    const host=this.shadowRoot?.querySelector(".native-camera-host[data-camera-integration]");
+    const proxy=host?.dataset.cameraProxy||snapmakerEffectiveIntegrationProxyBase(this.config,this._hass);
+    if(!proxy||!this._hass?.fetchWithAuth||this._integrationCameraLoading)return;
+    if(!force&&this._integrationCameraAt&&Date.now()-this._integrationCameraAt<2400)return;
+    this._integrationCameraLoading=true;
+    try{
+      let blob=null;
+      for(const path of ["webcam/snapshot.jpg","server/files/camera/monitor.jpg"]){
+        try{
+          const response=await this._hass.fetchWithAuth(proxy+path+"?_="+Date.now());
+          if(response?.ok){blob=await response.blob();if(blob?.size)break;blob=null;}
+        }catch(error){/* try fallback */}
+      }
+      if(!blob)throw new Error("camera snapshot unavailable");
+      const url=URL.createObjectURL(blob);
+      const previous=this._integrationCameraBlobUrl;
+      this._integrationCameraBlobUrl=url;
+      this._integrationCameraAt=Date.now();
+      this._integrationCameraError=false;
+      for(const img of this.shadowRoot.querySelectorAll("img[data-integration-camera-img]"))img.src=url;for(const box of this.shadowRoot.querySelectorAll("[data-integration-camera-error]"))box.remove();
+      if(previous)setTimeout(()=>URL.revokeObjectURL(previous),1000);
+    }catch(error){
+      this._integrationCameraError=true;
+      const box=this.shadowRoot?.querySelector("[data-integration-camera-error]");
+      if(box&&!this._integrationCameraBlobUrl)box.hidden=false;
+    }finally{this._integrationCameraLoading=false;}
   }
   render() {
     if (!this.shadowRoot || !this.config) return;
@@ -3043,6 +4631,7 @@ class SnapmakerU1Card extends HTMLElement {
     try { saved=JSON.parse(localStorage.getItem(spoolCacheKey)||"{}")||{}; } catch(e) {}
     const valid=(v)=>!["unknown","unavailable","none","null",""].includes(String(v).trim().toLowerCase());
     const spoolData=[0,1,2,3].map(i=>this.spoolDisplayData(i,offline,saved));
+    this._lastSpoolData=spoolData;
     const slotPresent=spoolData.map(data=>data.printer?.present??null);
     if(!offline) { try {localStorage.setItem(spoolCacheKey,JSON.stringify(saved));}catch(e){} }
     const headColors=[0,1,2,3].map(i=>{
@@ -3328,7 +4917,7 @@ ${heads}
     const jobName=valid(fileName)?String(fileName).split("/").pop():"";
     const picture=(id)=>{const state=this._hass?.states?.[id];const path=state?.attributes?.entity_picture;return state&&!["unknown","unavailable"].includes(state.state)&&typeof path==="string"&&path.startsWith("/api/camera_proxy/")?path:"";};
     const thumbUrl=picture(c.thumbnail_camera);
-    const guiCameraUrl=picture(c.gui_camera);
+    const guiCameraUrl=picture(c.gui_camera)||picture(snapmakerGuiCameraCandidates(this._hass).find(cam=>cam.available)?.entity);
     const rawEta=this.read(c.print_eta);
     let eta="—";
     if(printing||paused){const date=valid(rawEta)?Date.parse(rawEta):NaN;if(Number.isFinite(date))eta=new Intl.DateTimeFormat(snapmakerLocale(lang),{hour:"2-digit",minute:"2-digit"}).format(new Date(date));else if(printing&&valid(rawRemaining)&&Number.isFinite(Number(rawRemaining))&&Number(rawRemaining)>0){const unit=this._hass?.states?.[c.time_left]?.attributes?.unit_of_measurement;const mins=unit==="s"?Number(rawRemaining)/60:unit==="h"?Number(rawRemaining)*60:Number(rawRemaining);eta=new Intl.DateTimeFormat(snapmakerLocale(lang),{hour:"2-digit",minute:"2-digit"}).format(new Date(Date.now()+mins*60000));}}
@@ -3513,6 +5102,8 @@ ${heads}
     const sensorMinutes=(()=>{const n=Number(rawRemaining);if(!Number.isFinite(n)||n<0)return null;const u=this._hass?.states?.[c.time_left]?.attributes?.unit_of_measurement;return u==="h"?n*60:u==="s"?n/60:n;})();
     const blendedMinutes=adaptiveMinutes!==null&&sensorMinutes!==null?adaptiveMinutes*0.6+sensorMinutes*0.4:(adaptiveMinutes??sensorMinutes);
     const adaptiveEtaText=blendedMinutes===null?"—":new Intl.DateTimeFormat(snapmakerLocale(lang),{hour:"2-digit",minute:"2-digit"}).format(new Date(now+blendedMinutes*60000));
+    const pauseInfo=paused?this.pauseReasonInfo(lang):null;
+    if(pauseInfo)warnings.unshift(snapmakerBeta28Text("pausedBecause",lang)+": "+pauseInfo.label);
     const warningsHtml=warnings.length?`<div class="printer-warnings" role="alert">⚠ ${warnings.map(w=>this.esc(w)).join(" · ")}</div>`:"";
     const jobHtml=(printing||paused)&&jobName?`<div class="job-summary">${thumbUrl?`<img class="job-thumbnail-zoom" src="${this.esc(thumbUrl)}" alt="${snapmakerText("Ampliar imagen del trabajo actual",lang,"Enlarge current job image")}" title="${snapmakerText("Ampliar imagen",lang,"Enlarge image")}" loading="lazy" tabindex="0" role="button">`:""}<div><small>Trabajo actual</small><strong title="${this.esc(jobName)}">${this.esc(jobName)}</strong><span>Finalización estimada: ${eta}${etaConfidence}</span></div></div>`:"";
     // The current print thumbnail is already shown in the job summary.
@@ -3526,16 +5117,32 @@ ${heads}
     // smart-plug state. Home Assistant's native picture-entity
     // card supports streaming cameras whose picture URL is
     // absent, non-proxy, or not suitable for a plain <img> tag.
-    const liveCameras=snapmakerLiveCameras(c).map(cam=>{
-      const state=this._hass?.states?.[cam.entity];
-      const available=Boolean(state&&!["unknown","unavailable"].includes(state.state));
-      const name=cam.name||state?.attributes?.friendly_name||cam.entity;
+    const liveCameras=snapmakerEffectiveLiveCameras(c,this._hass).map(cam=>{
+      const state=cam.entity?this._hass?.states?.[cam.entity]:null;
+      const available=cam.integration?!offline:Boolean(state&&!["unknown","unavailable"].includes(state.state));
+      const name=cam.name||state?.attributes?.friendly_name||snapmakerText("Cámara de la impresora",lang,"Printer camera");
       return {...cam,available,name};
     });
+    // Beta.25: discreet info overlay on the camera, like the
+    // competitor card Iván liked: status first, then progress and
+    // layer while printing, ready message when idle.
+    const cameraOverlayStatus=printing?snapmakerText("Imprimiendo",lang,"Printing"):paused?snapmakerText("En pausa",lang,"Paused"):powerState==="off"?snapmakerText("Apagada",lang,"Off"):printer==="ready"?snapmakerV020Text("cameraReady",lang):snapmakerText(displayStatus,lang,displayStatus);
+    const cameraOverlayDetail=paused&&pauseInfo?pauseInfo.label:printer==="ready"&&powerState!=="off"&&!printing&&!paused?snapmakerV020Text("cameraReadyMessage",lang):"";
+    const cameraBottomParts=(printing||paused)?[
+      layer!=="—"?{text:snapmakerV020Text("cameraLayer",lang)+" "+layer+(total!=="—"?"/"+total:"")} :null,
+      remaining&&remaining!=="—"?{text:snapmakerV020Text("cameraRemaining",lang)+" "+remaining}:null,
+      adaptiveEtaText&&adaptiveEtaText!=="—"?{text:snapmakerV020Text("cameraEta",lang)+" "+adaptiveEtaText}:null,
+      hotendTemp!==null?{text:snapmakerV020Text("cameraHotend",lang)+" "+hotendTemp+"°",temp:true}:null,
+      bedTemp!==null?{text:snapmakerV020Text("cameraBed",lang)+" "+bedTemp+"°",temp:true}:null
+    ].filter(Boolean):[];
+    const cameraOverlayHtml=`<div class="camera-overlay" aria-hidden="true"><strong>${this.esc(cameraOverlayStatus)}</strong>${cameraOverlayDetail?`<span>${this.esc(cameraOverlayDetail)}</span>`:""}</div>${(printing||paused)&&progressValid?`<div class="camera-bottom-overlay" aria-hidden="true"><strong>${Math.round(progress)}%</strong>${cameraBottomParts.length?`<span class="camera-bottom-parts">${cameraBottomParts.map(part=>`<span class="camera-bottom-part${part.temp?" camera-bottom-temp":""}">${this.esc(part.text)}</span>`).join("")}</span>`:""}</div>`:""}`;
     const mjpegUrlFor=entity=>{
       const state=this._hass?.states?.[entity];
       const platform=this._hass?.entities?.[entity]?.platform;
-      const isMjpeg=platform==="mjpeg"||(!platform&&Number(state?.attributes?.supported_features)===0);
+      // Beta.25: only a real MJPEG platform gets the MJPEG proxy.
+      // Snapshot cameras (supported_features 0, e.g. our own
+      // integration) used to be guessed MJPEG and hung black.
+      const isMjpeg=platform==="mjpeg";
       const token=state?.attributes?.access_token;
       return isMjpeg&&token&&/^camera\.[a-z0-9_]+$/.test(entity)?"/api/camera_proxy_stream/"+entity+"?token="+encodeURIComponent(token):"";
     };
@@ -3581,19 +5188,27 @@ ${heads}
     // doubt there is no status text, just the button to check.
     const bedSure=bedState==="object"||bedState==="empty";
     const bedHtml=bedStopped&&bedEnabled&&bedCheckScript?`<div class="bed-detection bed-${bedState}">${bedSure?`<span class="bed-dot" aria-hidden="true"></span><b>${snapmakerText("Bandeja",lang,"Bed")}:</b> ${bedState==="object"?snapmakerText("Objeto en la bandeja",lang,"Object on the bed"):snapmakerText("Bandeja vacía",lang,"Bed empty")}`:""}<button type="button" class="bed-check-button" data-bed-check-script="${this.esc(bedCheckScript)}" data-bed-inspection-camera="${this.esc(bedInspectionCamera)}" ${bedChecking?"disabled":""}>${bedChecking?snapmakerText("Comprobando…",lang,"Checking…"):snapmakerText("Comprobar bandeja",lang,"Check bed")}</button>${bedSure&&bedDetail&&bedDetail!=="unknown"&&bedDetail!=="unavailable"?`<small>${this.esc(bedDetail)}${bedChecked&&bedChecked!=="unknown"&&bedChecked!=="unavailable"?" · "+this.esc(bedChecked):""}</small>`:""}</div>`:"";
-    const cameraHtml=c.show_camera!==false&&liveCameras.some(cam=>cam.available)?`<div class="camera-panel"><div class="camera-grid${liveCameras.length>1?" multi":""}">${liveCameras.map(cam=>cam.available?`<figure class="camera-tile"><div class="native-camera-host" data-camera-entity="${this.esc(cam.entity)}" data-camera-name="${this.esc(cam.name)}"></div>${liveCameras.length>1?`<figcaption>${this.esc(cam.name)}</figcaption>`:""}</figure>`:`<figure class="camera-tile camera-unavailable"><div class="camera-unavailable-box"><span>${this.esc(cam.name)}</span><small>${this.esc(snapmakerV020Text("cameraUnavailable",lang))}</small></div></figure>`).join("")}</div></div>`:"";
+    const visibleCameras=liveCameras.filter(cam=>cam.available);
+    const cameraHtml=c.show_camera!==false&&visibleCameras.length?`<div class="camera-panel"><div class="camera-grid${visibleCameras.length>1?" multi":""}">${visibleCameras.map(cam=>`<figure class="camera-tile"><div class="native-camera-host" data-camera-entity="${this.esc(cam.entity||"")}" data-camera-name="${this.esc(cam.name)}"${cam.integration?` data-camera-integration="1" data-camera-proxy="${this.esc(cam.proxy)}"`:""}>${cameraOverlayHtml}</div>${visibleCameras.length>1?`<figcaption>${this.esc(cam.name)}</figcaption>`:""}</figure>`).join("")}</div></div>`:"";
     const guiHtml=powerState==="on"||(this.ingressTouchEnabled()&&this.touchScreenUrl())?this.touchScreenHtml(lang,powerState,powerState==="on"?guiCameraUrl:""):"";
     const historyHtml=this.historyHtml(lang,{printing,paused,offline,powerState,spoolData});
     const timelapsesHtml=this.timelapsesHtml(lang);
-    const plateMapHtml=this.plateMapHtml(lang,{printing,paused,offline,powerState});
+    const plateMapHtml=this.plateMapHtml(lang,{printing,paused,offline,powerState,active,headColors,plannedTools});
+    const consoleHtml=this.consoleHtml(lang);
     const inventoryHtml=showInventory&&inventory.length?`<div class="inventory"><div class="inventory-count"><span>${inventory.length} bobinas</span></div><div class="inventory-grid">${inventory.map(item=>`<div class="inventory-item"><span class="inventory-reel" style="--filament:${item.color}"></span><div class="inventory-info"><b>${this.esc(item.name)}</b><small>${this.esc(item.vendor)}</small><strong>${Math.round(item.grams)} g</strong></div></div>`).join("")}</div></div>`:"";
+    const _consoleActive=this.shadowRoot.activeElement;
+    this._consoleHadFocus=Boolean(_consoleActive?.matches?.("[data-console-input]"));
+    this._consoleSelection=_consoleActive?.selectionStart??null;
+    const _consoleLog=this.shadowRoot.querySelector("[data-console-log]");
+    this._consoleScrollTop=_consoleLog?_consoleLog.scrollTop:null;
+    this._consoleNearBottom=_consoleLog?(_consoleLog.scrollHeight-_consoleLog.scrollTop-_consoleLog.clientHeight<60):true;
     this.shadowRoot.innerHTML=`<style>
       :host{display:block;color:#edf5ff;font-family:system-ui,sans-serif}
       ha-card{background:linear-gradient(145deg,#152536,#09111b);color:inherit;border:1px solid #31485c;border-radius:20px;padding:20px;overflow:hidden}
       /* Powered-off minimalist view: keep only the power control, printer image and Spoolman inventory. */
       ha-card.power-off:not(.editor-preview) .top>:not(.power-toggle){display:none!important}
       ha-card.power-off:not(.editor-preview) .top{justify-content:flex-start}
-      ha-card.power-off:not(.editor-preview) .progress-top,ha-card.power-off:not(.editor-preview) .metrics,ha-card.power-off:not(.editor-preview) .job,ha-card.power-off:not(.editor-preview) .filament,ha-card.power-off:not(.editor-preview) .warnings,ha-card.power-off:not(.editor-preview) .electricity,ha-card.power-off:not(.editor-preview) .controls,ha-card.power-off:not(.editor-preview) .preview,ha-card.power-off:not(.editor-preview) .gui-screen,ha-card.power-off:not(.editor-preview) .led-control,ha-card.power-off:not(.editor-preview) .history-panel,ha-card.power-off:not(.editor-preview) .plate-map-panel,ha-card.power-off:not(.editor-preview) .timelapse-panel{display:none!important}
+      ha-card.power-off:not(.editor-preview) .progress-top,ha-card.power-off:not(.editor-preview) .metrics,ha-card.power-off:not(.editor-preview) .job,ha-card.power-off:not(.editor-preview) .filament,ha-card.power-off:not(.editor-preview) .warnings,ha-card.power-off:not(.editor-preview) .electricity,ha-card.power-off:not(.editor-preview) .controls,ha-card.power-off:not(.editor-preview) .preview,ha-card.power-off:not(.editor-preview) .gui-screen,ha-card.power-off:not(.editor-preview) .led-control,ha-card.power-off:not(.editor-preview) .history-panel,ha-card.power-off:not(.editor-preview) .plate-map-panel,ha-card.power-off:not(.editor-preview) .timelapse-panel,ha-card.power-off:not(.editor-preview) .console-panel{display:none!important}
 
       .history-panel{margin-top:14px}.history-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
       .history-tabs{display:flex;gap:4px}.history-tabs button,.history-toolbar>button{border:1px solid #334a5b;background:#122636;color:#d7e8f3;border-radius:999px;padding:7px 12px;cursor:pointer;font:inherit}
@@ -3611,44 +5226,89 @@ ${heads}
       .history-more{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:10px;color:#9cb2c2;font-size:12px}.history-more button{border:1px solid #334a5b;background:#122636;color:#d7e8f3;border-radius:999px;padding:8px 16px;cursor:pointer;font:inherit;font-weight:700}
       .history-detail-overlay{position:fixed;inset:0;z-index:1000;background:#000a;display:flex;justify-content:center;align-items:center;padding:16px;box-sizing:border-box}
       .history-detail-overlay[hidden]{display:none}
-      .history-detail{width:min(520px,100%);max-height:min(88dvh,760px);overflow:auto;border:1px solid #334a5b;border-radius:18px;padding:18px;background:#0c1a27;box-shadow:0 24px 60px #000a;box-sizing:border-box}
-      .history-missing{border:1px solid #ffb35c;color:#ffc88a;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700}
+      .history-detail{width:min(520px,100%);max-height:min(88dvh,760px);overflow:auto;border:1px solid var(--divider-color,#334a5b);border-radius:18px;padding:18px;background:var(--card-background-color,#0c1a27);color:var(--primary-text-color,#edf5ff);box-shadow:0 24px 60px #000a;box-sizing:border-box}
+      .history-missing{border:1px solid var(--warning-color,#ffb35c);color:var(--warning-color,#ffc88a);border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700}
       .timelapse-panel{margin-top:14px}.timelapse-thumb{width:84px}.timelapse-thumb img{object-fit:cover}
       .timelapse-play{position:relative;z-index:1;width:26px;height:26px;border-radius:50%;background:#000a;color:#fff;display:grid;place-items:center;font-size:11px;padding-left:2px;box-sizing:border-box}
       .timelapse-detail{width:min(860px,100%)}.timelapse-video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;margin-top:12px}
       .timelapse-buffering{display:flex;align-items:center;gap:8px;margin:10px 0 0}.timelapse-buffering[hidden]{display:none}.timelapse-spinner{width:12px;height:12px;flex:none;border-radius:50%;border:2px solid #9cb2c255;border-top-color:#38bdf8;animation:timelapse-spin .8s linear infinite}@keyframes timelapse-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.timelapse-spinner{animation:none}}.timelapse-download{margin-top:12px;display:inline-flex;gap:7px;align-items:center;border:1px solid #334a5b;background:#122636;color:#d7e8f3;border-radius:999px;padding:8px 16px;cursor:pointer;font:inherit;font-weight:700}
       .timelapse-download:disabled{opacity:.55;cursor:default}
-      @media(max-width:650px){.history-detail-overlay{padding:10px}.history-detail{width:100%;max-height:88dvh;border-radius:16px;padding:16px}}
+      .timelapse-toolbar{align-items:center;gap:12px;flex-wrap:wrap}.timelapse-default{display:inline-flex;align-items:center;gap:9px;font-weight:700;cursor:pointer}.timelapse-default input{position:absolute;opacity:0;width:1px;height:1px}.timelapse-default-track{width:44px;height:24px;border-radius:999px;background:var(--disabled-color,#667);position:relative;transition:background .18s;flex:none}.timelapse-default-track::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .18s}.timelapse-default input:checked+.timelapse-default-track{background:var(--primary-color,#03a9f4)}.timelapse-default input:checked+.timelapse-default-track::after{transform:translateX(20px)}.timelapse-default input:focus-visible+.timelapse-default-track{outline:2px solid var(--primary-color,#03a9f4);outline-offset:2px}.timelapse-default input:disabled+.timelapse-default-track{opacity:.5}.timelapse-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.timelapse-actions .timelapse-download{margin-top:0}@media(max-width:560px){.timelapse-actions{flex-direction:column}.timelapse-actions button{width:100%;justify-content:center}}
+      @media(max-width:650px){.history-detail-overlay{padding:10px}.history-detail{width:100%;max-width:100%;max-height:88dvh;border-radius:16px;padding:16px}.history-actions{flex-direction:column;align-items:stretch}.history-reprint,.history-delete{width:100%;justify-content:center;box-sizing:border-box;white-space:normal;text-align:center}}
       .history-detail-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.history-detail-head div{display:flex;flex-direction:column;min-width:0}
-      .history-detail-head b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.history-detail-head small{color:#9cb2c2}
-      .history-detail-head button{border:0;background:transparent;color:#d7e8f3;cursor:pointer;font-size:16px}
-      .history-filaments{display:grid;gap:7px;margin-top:10px}.history-filament{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px}
-      .history-filament.warn{color:#ffc88a}.history-warn{color:#ffc88a;font-size:12px}.history-note{color:#9cb2c2;font-size:12px}
+      .history-detail-head b{color:var(--primary-text-color,#edf5ff);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.history-detail-head small{color:var(--secondary-text-color,#9cb2c2)}
+      .history-detail-head button{border:0;background:transparent;color:var(--primary-text-color,#d7e8f3);cursor:pointer;font-size:16px}
+      .history-filaments{display:grid;gap:7px;margin-top:10px}.history-filament{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--primary-text-color,#edf5ff)}
+      .history-filament.warn{color:var(--warning-color,#ffc88a)}.history-warn{color:var(--warning-color,#ffc88a);font-size:12px}.history-detail .history-note{color:var(--secondary-text-color,#9cb2c2);font-size:12px}.history-note{color:#9cb2c2;font-size:12px}
       .history-reprint{display:inline-flex;gap:8px;align-items:center;border:0;border-radius:999px;padding:9px 14px;background:#00a6d6;color:#04131d;font:inherit;font-weight:700;cursor:pointer}
       .history-reprint:disabled{opacity:.45;cursor:not-allowed}
+      .history-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+      .history-delete{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--error-color,#e05252);border-radius:999px;padding:8px 13px;background:transparent;color:var(--error-color,#ff8a8a);font:inherit;font-weight:700;cursor:pointer}
+      .history-delete:disabled{opacity:.45;cursor:not-allowed}
       @media(max-width:550px){.history-list{grid-template-columns:1fr}.history-toolbar input{flex-basis:100%;order:3}}
 
+      .console-panel{margin-top:14px}.console-log{height:260px;overflow:auto;border:1px solid #334a5b;border-radius:12px;background:#07131e;padding:10px;font-size:12px}
+      .console-line{display:flex;gap:9px;padding:2px 0;align-items:flex-start}.console-line span{color:#7f9db2;flex:none;font-variant-numeric:tabular-nums}
+      .console-line code{white-space:pre-wrap;overflow-wrap:anywhere;color:#d7e8f3;font-family:ui-monospace,monospace}
+      .console-line.command code{color:#65c9ff;font-weight:700}.console-line.error code{color:#ffb4a2}
+      .console-form{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap}
+      .console-form input{flex:1 1 220px;min-width:0;border:1px solid #334a5b;background:#0c1a27;color:#edf5ff;border-radius:999px;padding:9px 13px;font:inherit;font-family:ui-monospace,monospace}
+      .console-form button{border:1px solid #334a5b;background:#122636;color:#d7e8f3;border-radius:999px;padding:9px 15px;cursor:pointer;font:inherit;font-weight:700}
+      .console-form button:disabled,.console-form input:disabled{opacity:.5;cursor:not-allowed}
       .plate-map-panel{margin-top:14px}.plate-map-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#9cb2c2;font-size:12px;margin-bottom:8px}.plate-map-head b{color:#edf5ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-      .plate-map-svg{display:block;width:100%;max-height:430px;background:#08131e;border-radius:12px}
-      .plate-map-bed{fill:#0c1a27;stroke:#47637a;stroke-width:1.4}
-      .plate-map-grid line{stroke:#ffffff14;stroke-width:.7}
-      .plate-object{fill:#00a6d655;stroke:#65c9ff;stroke-width:1.6;cursor:pointer}
-      .plate-object:focus{outline:none;stroke:#fff;stroke-width:2.6}
-      .plate-object.selected{stroke:#fff;stroke-width:2.8}
-      g.plate-object.selected rect{stroke:#fff;stroke-width:2.8}
+      .plate-map-svg{display:block;width:100%;max-height:430px;background:radial-gradient(120% 120% at 50% 42%,#0d1b29 0%,#08131e 62%,#060f18 100%);border:1px solid #ffffff14;border-radius:12px}
+      .plate-map-bed{fill:#0a1724;stroke:#33475c;stroke-width:1;vector-effect:non-scaling-stroke}
+      .plate-map-grid line{stroke:#ffffff0d;stroke-width:.6;vector-effect:non-scaling-stroke}
+      .plate-object{fill:#65c9ff14;stroke:#65c9ff99;stroke-width:1.1;vector-effect:non-scaling-stroke;cursor:pointer}
+      .plate-object:focus{outline:none;stroke:#fff;stroke-width:1.8}
+      .plate-object.selected{stroke:#fff;stroke-width:1.8}
+      g.plate-object.selected rect{stroke:#fff;stroke-width:1.8}
       .plate-cancel-object{display:inline-flex;gap:8px;align-items:center;border:0;border-radius:999px;padding:9px 14px;background:#e5484d;color:#fff;font:inherit;font-weight:700;cursor:pointer;margin-top:10px}
       .plate-cancel-object:disabled{opacity:.45;cursor:not-allowed}
-      .plate-object.current{fill:#ffb02088;stroke:#ffb020;stroke-width:2.4}
-      .plate-object.excluded{fill:#80808033;stroke:#9aa7b1;stroke-dasharray:5 4}
-      g.plate-object rect{fill:#00a6d655;stroke:#65c9ff;stroke-width:1.6}
-      g.plate-object.current rect{fill:#ffb02088;stroke:#ffb020;stroke-width:2.4}
-      g.plate-object.excluded rect{fill:#80808033;stroke:#9aa7b1;stroke-dasharray:5 4}
+      .plate-object.current{fill:none;stroke-width:1.25}
+      .plate-object.has-layer-path{fill:none}
+      .plate-object.current.has-layer-path{fill:none}
+      .plate-object.excluded{fill:none;stroke:#9aa7b1;stroke-dasharray:5 4}
+      g.plate-object rect{fill:#65c9ff14;stroke:#65c9ff99;stroke-width:1.1;vector-effect:non-scaling-stroke}
+      g.plate-object.current rect{fill:none;stroke-width:1.25}
+      g.plate-object.excluded rect{fill:none;stroke:#9aa7b1;stroke-dasharray:5 4}
       g.plate-object circle{fill:#edf5ff}
-      .plate-nozzle circle{fill:none;stroke:#fff;stroke-width:1.8}.plate-nozzle line{stroke:#fff;stroke-width:1.4}
+      .plate-nozzle circle{fill:#08131ecc;stroke:#fff;stroke-width:1.3;vector-effect:non-scaling-stroke}.plate-nozzle line{stroke:#ffffffcc;stroke-width:1;vector-effect:non-scaling-stroke}
+      .plate-nozzle .plate-nozzle-halo{fill:#65c9ff26;stroke:#65c9ff66;stroke-width:1}
       .plate-map-legend{display:flex;gap:12px;flex-wrap:wrap;color:#9cb2c2;font-size:11px;margin-top:8px}
+      .plate-layer-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+      .plate-layer-title{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:#edf5ff}
+      .plate-layer-title ha-icon{--mdc-icon-size:18px;color:#65c9ff}
+      .plate-layer-head [data-plate-layer-facts]{color:#9cb2c2;font-size:12px}
+      .plate-spool-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+      .plate-spool-chip{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 4px;border:1px solid #334a5b;border-radius:10px;background:#122636;color:#9cb2c2;font-size:12px}
+      .plate-spool-chip i{display:block;width:70%;height:5px;border-radius:999px;border:1px solid #ffffff33}
+      .plate-spool-chip.active{border:1.5px dashed #65c9ff;color:#edf5ff}
+      .plate-gantry rect{fill:#ffffff14}
+      .plate-gantry,.plate-nozzle{transition:transform .65s linear}
+      @media(prefers-reduced-motion:reduce){.plate-gantry,.plate-nozzle{transition:none}}
+      .plate-nozzle-dot{fill:#65c9ff;stroke:none}
+      .plate-layer-halo{fill:none;stroke:#ffffff;stroke-width:2.7;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;opacity:.38}.plate-layer-halo.pending{opacity:.16}.plate-layer-path{fill:none;stroke-width:1.55;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;opacity:.96}
+      .plate-layer-path.pending{stroke-width:1.15;opacity:.30}
+      .plate-layer-path.support{stroke-dasharray:3.2 2.1;opacity:.85}
+      .plate-layer-path.support.pending{opacity:.30}
+      .plate-layer-path.prime{stroke-dasharray:1.6 1.6;opacity:.55}
+      .plate-layer-path.excluded-path{opacity:.08}
+      .plate-layer-controls{display:flex;margin-top:10px;color:var(--u1-muted,#9cb2c2);font-size:11px}
+      .plate-view-buttons{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start}
+      .plate-view-buttons button{border:1px solid var(--u1-line,#334a5b);background:var(--u1-tile,#122636);color:var(--u1-text,#edf5ff);border-radius:999px;padding:7px 10px;font:600 11px system-ui;cursor:pointer;min-height:32px}
+      .plate-view-buttons button.active{border-color:var(--u1-accent,#65c9ff);background:color-mix(in srgb,var(--u1-accent,#65c9ff) 22%,var(--u1-tile,#122636))}
+      .plate-view-buttons button:focus-visible{outline:2px solid var(--u1-accent,#65c9ff);outline-offset:2px}
+      .plate-layer-printed{fill:none;stroke-width:1.55;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;opacity:.95}
+      .plate-layer-pending{fill:none;stroke:#8fb3cc;stroke-width:1.05;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;opacity:.38}
+      .plate-layer-support-printed{fill:none;stroke:#f0a13c;stroke-width:1.15;stroke-dasharray:3.2 2.1;vector-effect:non-scaling-stroke;stroke-linecap:round;opacity:.92}
+      .plate-layer-support-pending{fill:none;stroke:#f0a13c;stroke-width:1;stroke-dasharray:3.2 2.1;vector-effect:non-scaling-stroke;stroke-linecap:round;opacity:.34}
+      .plate-key.supports{border-top:2px dashed #f0a13c;background:none}
+      .plate-key.filament,.plate-key.printed{border-color:#ffffff44}
+      .plate-key.pending{border-top-color:#8fb3cc99;background:none}
       .plate-map-legend span{display:inline-flex;align-items:center;gap:5px}.plate-map-front{margin-left:auto}
-      .plate-key{width:11px;height:11px;border-radius:3px;display:inline-block;border:1px solid #65c9ff;background:#00a6d655}
-      .plate-key.current{border-color:#ffb020;background:#ffb02088}.plate-key.excluded{border-color:#9aa7b1;background:#80808033}
+      .plate-key{width:16px;height:0;border-radius:999px;border-top:2px solid #65c9ff;display:inline-block;border:1px solid #65c9ff;background:#00a6d655}
+      .plate-key.excluded{border-top:2px dashed #9aa7b1;background:none}
       .plate-key.nozzle{border-radius:50%;border-color:#fff;background:transparent}
       .inventory{margin-top:16px;border:1px solid #334a5b;border-radius:12px;padding:10px 12px;background:#0c1a27}.inventory-count{display:flex;justify-content:flex-end;margin-bottom:6px}.inventory-count span{color:#91afc1;font-size:11px}.inventory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px;margin-top:12px}.inventory-item{display:flex;align-items:center;gap:10px;padding:9px;background:#172a3a;border-radius:10px;min-width:0}.inventory-reel{width:34px;height:34px;flex:none;border-radius:50%;background:radial-gradient(circle at center,#152535 0 20%,#7c8790 22% 29%,var(--filament) 31% 70%,#647584 72% 78%,#1b2b38 80%);box-shadow:0 2px 8px #0007}.inventory-info{display:flex;flex-direction:column;min-width:0;gap:2px}.inventory-info b{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inventory-info small{font-size:10px;color:#9cb2c2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inventory-info strong{font-size:11px;color:#d7e8f3}
       .electricity{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:11px}.electricity-usage,.electricity-costs{display:flex;flex-wrap:wrap;gap:8px;width:100%}.electricity-costs span{flex:1 1 80px;min-width:0}@media(max-width:550px){.electricity-costs{flex-wrap:nowrap;gap:5px}.electricity-costs span{font-size:10px;padding:7px 5px;white-space:nowrap;text-align:center}}.electricity span{background:#162c3e;border:1px solid #33495c;border-radius:8px;padding:8px}.chart-toggle-row{margin-top:9px}.chart-visibility-toggle{padding:7px 11px;background:var(--u1-tile,#172a3a);border:1px solid var(--u1-line,#33495c);color:var(--u1-text,#edf5ff);border-radius:8px;font:inherit;font-size:11px;cursor:pointer}.chart-visibility-toggle:focus-visible{outline:2px solid var(--u1-accent,#65c9ff);outline-offset:2px}.filament-check{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:11px}.filament-check span{padding:6px 8px;border-radius:7px;background:#193b30}.filament-check .low{background:#603223;color:#ffe3bf}.compact{padding:11px!important}.compact .top{margin-bottom:2px}.compact .title{font-size:14px;letter-spacing:.055em}.compact .status{font-size:11px}.compact .metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:3px}.compact .metric{padding:5px 4px;border-radius:7px}.compact .metric label{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.compact .metric b{font-size:11px;white-space:nowrap}.compact .electricity{gap:4px;margin-top:5px;font-size:10px}.compact .electricity span{padding:5px}.compact .printer-controls{gap:4px;margin-top:6px}.compact .printer-action{padding:6px 2px;font-size:10px;gap:2px;border-radius:7px}.compact .printer-action span{font-size:16px}.compact .preview-panel,.compact .camera-panel,.compact .inventory{margin-top:5px;padding:7px;border-radius:8px}.compact .filament-check{margin-top:4px;gap:4px}.compact .bar{margin-top:7px}.compact .foot{font-size:10px}.compact .inventory[open]{padding:8px}@media(max-width:350px){.compact .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -3657,7 +5317,7 @@ ${heads}
       .screen-source-switch{display:flex;gap:6px;margin-bottom:10px}.screen-source-switch button{flex:1;padding:7px 10px;border:1px solid #47637a;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}.screen-source-switch button.active{background:var(--u1-accent,#65c9ff);color:#06121b;font-weight:700}.touch-screen{margin-top:10px;border:1px solid #344b5e;border-radius:10px;padding:10px;background:#102131}.control-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:8px}.control-toolbar button{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid #47637a;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}.control-toolbar button.active{background:#ffb020;color:#1a1200;border-color:#ffb020;font-weight:700}.control-toolbar [data-control-status]{font-size:12px;color:#a7bece}.control-note{margin:0 0 8px;color:#a7bece;font-size:12px}.control-stage{position:relative;border-radius:8px;background:#1a1a1a;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}.control-stage.armed{outline:3px solid #ffb020;outline-offset:-3px}.control-stage img[hidden],.control-error[hidden]{display:none!important}.control-stage img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;pointer-events:none}.control-error{margin-top:8px;color:#ffd7a8;font-size:12px}.control-error button{padding:7px 12px;border:1px solid #47637a;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer}.touch-screen-off p{margin:0;color:#a7bece;font-size:12px}.camera-zoom[hidden]{display:none!important}.job-thumbnail-zoom{cursor:zoom-in}.job-thumbnail-zoom:focus-visible,.camera-enlarge-trigger:focus-visible{outline:3px solid var(--u1-accent,#65c9ff);outline-offset:2px}
       .native-camera-host{position:relative;min-height:70px}
       .native-camera-host .camera-enlarge-trigger{position:absolute;inset:0;width:100%;height:100%;z-index:3;border:0;background:transparent;cursor:zoom-in}
-      .camera-grid{display:grid;gap:8px}.camera-grid.multi{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.camera-tile{margin:0;min-width:0}.camera-tile figcaption{text-align:center;font-size:11px;color:var(--u1-muted,#8aa);padding:4px 2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.camera-unavailable-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:90px;border:1px dashed var(--u1-line,#33495c);border-radius:8px;color:var(--u1-muted,#8aa);font-size:12px;text-align:center;padding:8px}
+      .camera-overlay{position:absolute;top:8px;left:8px;z-index:4;pointer-events:none;display:flex;flex-direction:column;gap:1px;max-width:min(72%,260px);padding:6px 10px;border-radius:999px;background:rgba(5,12,20,.68);color:#fff;backdrop-filter:blur(3px);line-height:1.25}.camera-overlay strong{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.camera-overlay span{font-size:11px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:420px){.camera-overlay{top:6px;left:6px;padding:5px 8px}.camera-overlay strong{font-size:11px}.camera-overlay span{font-size:10px}}.camera-bottom-overlay{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;pointer-events:none;display:flex;align-items:center;gap:8px;padding:5px 9px;border-radius:10px;background:rgba(5,12,20,.68);color:#fff;backdrop-filter:blur(3px);line-height:1.25;box-sizing:border-box}.camera-bottom-overlay strong{font-size:20px;font-weight:800;white-space:nowrap;flex:none}.camera-bottom-parts{display:flex;flex-wrap:wrap;gap:1px 8px;min-width:0}.camera-bottom-part{font-size:11px;opacity:.95;white-space:nowrap}@media(max-width:520px){.camera-bottom-temp{display:none}}@media(max-width:420px){.camera-bottom-overlay{left:6px;right:6px;bottom:6px;padding:4px 7px;gap:6px}.camera-bottom-overlay strong{font-size:17px}.camera-bottom-part{font-size:10px}}.camera-zoom-viewport{position:relative;overflow:hidden;touch-action:none;cursor:grab;border-radius:8px}.camera-zoom-viewport:active{cursor:grabbing}.camera-zoom-stage{transform-origin:center center;will-change:transform}.camera-zoom-hint{position:absolute;left:8px;bottom:8px;z-index:5;pointer-events:none;padding:4px 8px;border-radius:999px;background:rgba(5,12,20,.68);color:#fff;font-size:11px}.camera-grid{display:grid;gap:8px}.camera-grid.multi{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.camera-tile{margin:0;min-width:0}.camera-tile figcaption{text-align:center;font-size:11px;color:var(--u1-muted,#8aa);padding:4px 2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.camera-unavailable-box[hidden]{display:none!important}.control-gui-fallback{display:block;width:100%;height:auto;max-height:400px;object-fit:contain;border-radius:8px}.control-gui-fallback[hidden],.control-stage[hidden]{display:none!important}.camera-unavailable-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:90px;border:1px dashed var(--u1-line,#33495c);border-radius:8px;color:var(--u1-muted,#8aa);font-size:12px;text-align:center;padding:8px}
       dialog.u1-media-dialog{position:fixed;inset:0;box-sizing:border-box;width:fit-content;max-width:94vw;height:fit-content;max-height:92vh;padding:12px;border-radius:14px;border:1px solid #526b82;background:#0b1621;color:#f2f6fb;box-shadow:0 14px 60px #000a;overflow:auto}
       dialog.u1-media-dialog::backdrop{background:rgba(0,0,0,.88)}
       dialog.u1-media-dialog.u1-camera-dialog{width:min(92vw,940px);max-height:92vh}
@@ -3898,7 +5558,7 @@ ${heads}
       @media(max-width:380px){.photo-action-pill{font-size:9px;padding:2px 5px;gap:4px}.spool-action-spinner{width:8px;height:8px;border-width:1.5px}.photo-left .photo-action-pill{left:calc(100% + 6px)}.photo-right .photo-action-pill{right:calc(100% + 6px)}}
       @media(prefers-reduced-motion:reduce){.spool-action-spinner,.photo-action-process .photo-winding,.photo-action-process::after,.tool-action-process .spool-winding,.tool-action-process .spool-side::before{animation:none}.photo-action-process::after,.tool-action-process .spool-side::before{opacity:.9}}
 
-${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"?"compact":""} ${powerState==="off"?"power-off":""} ${editorPreview?"editor-preview":""}"><div class="top">${this.powerButtonVisible(powerEntity)?`<button class="power-toggle ${powerState==="on"?"on":""}" type="button" title="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" aria-label="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" ${!powerReady?"disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M5.6 5.6a9 9 0 1 0 12.8 0"/></svg></button>`:""}<div class="title-wrap">${c.title===undefined?`<div class="title">SNAPMAKER U1</div>`:String(c.title).trim()?`<div class="title">${this.esc(c.title)}</div>`:""}${firmwareHtml}</div>${updateAvailable?`<div class="update-notice" title="${snapmakerText("Actualización disponible",lang,"Update available")}">⬆ ${snapmakerText("Actualización disponible",lang,"Update available")}</div>`:""}<div class="status">${displayStatus}</div></div>${printerImageStyle==="classic"?classicHtml:photoHtml}${plateHtml}<div class="progress-top" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="bar"><div style="width:${progress}%"></div></div><div class="foot"><span>${(normalizedState==="standby"?"En espera":normalizedState==="ready"?"Disponible":statusMissing(state)?({es:"Conectando…",en:"Connecting…",fr:"Connexion…",de:"Verbindung wird hergestellt…",it:"Connessione in corso…",pt:"A ligar…",nl:"Verbinden…"}[lang]||"Connecting…"):this.esc(state))}</span><span>${progressValid?progress.toFixed(0)+"%":"—"}</span></div></div><div class="metrics" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="metric"><label>Capa</label><b>${layer} / ${total}</b></div><div class="metric"><label>Tiempo restante</label><b>${remaining}</b></div><div class="metric"><label>${snapmakerV020Text("adaptiveEta",lang)}</label><b>${adaptiveEtaText}</b></div><div class="metric"><label>Interior</label><b>${chamber}</b></div></div>${powerState==="off"?"":jobHtml+filamentHtml+warningsHtml+electricityHtml+chartsHtml+controlsHtml+previewHtml+cameraHtml+bedHtml}${guiHtml}${powerState!=="off"&&ledEntity?`<div class="led-control ${ledOn?"on":""}"><div class="led-header"><button class="led-toggle" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText(ledOn?"Apagar luz LED":"Encender luz LED",lang)}" title="${snapmakerText(ledOn?"Apagar":"Encender",lang)}">💡</button></div><input class="led-brightness" type="range" min="0" max="100" value="${ledBrightness}" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText("Brillo LED",lang,"LED brightness")}"></div>`:""}${plateMapHtml}${historyHtml}${timelapsesHtml}${inventoryHtml}</ha-card><dialog class="u1-media-dialog" aria-label="${snapmakerText("Ampliación de imagen",lang,"Image enlargement")}"><div class="u1-media-header"><strong class="u1-media-title"></strong><button class="u1-media-close" type="button" aria-label="${snapmakerText("Cerrar",lang,"Close")}">✕</button></div><div class="u1-media-content"></div></dialog>${Number.isInteger(this._spoolPropertiesTool)?this.spoolPropertiesHtml(this._spoolPropertiesTool,lang):""}`;
+${this.spoolPropertiesCss()}${this.beta28Css()}</style><ha-card class="${c.display_mode==="compact"?"compact":""} ${powerState==="off"?"power-off":""} ${editorPreview?"editor-preview":""}"><div class="top">${this.powerButtonVisible(powerEntity)?`<button class="power-toggle ${powerState==="on"?"on":""}" type="button" title="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" aria-label="${snapmakerText(powerState==="on"?"Apagar impresora":"Encender impresora",lang)}" ${!powerReady?"disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M5.6 5.6a9 9 0 1 0 12.8 0"/></svg></button>`:""}<div class="title-wrap">${c.title===undefined?`<div class="title">SNAPMAKER U1</div>`:String(c.title).trim()?`<div class="title">${this.esc(c.title)}</div>`:""}${firmwareHtml}</div>${updateAvailable?`<div class="update-notice" title="${snapmakerText("Actualización disponible",lang,"Update available")}">⬆ ${snapmakerText("Actualización disponible",lang,"Update available")}</div>`:""}<div class="status">${displayStatus}</div></div>${printerImageStyle==="classic"?classicHtml:photoHtml}${plateHtml}${this.multiBarHtml(lang,offline||powerState==="off",printing,paused)}<div class="progress-top" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="bar"><div style="width:${progress}%"></div></div><div class="foot"><span>${(normalizedState==="standby"?"En espera":normalizedState==="ready"?"Disponible":statusMissing(state)?({es:"Conectando…",en:"Connecting…",fr:"Connexion…",de:"Verbindung wird hergestellt…",it:"Connessione in corso…",pt:"A ligar…",nl:"Verbinden…"}[lang]||"Connecting…"):this.esc(state))}</span><span>${progressValid?progress.toFixed(0)+"%":"—"}</span></div></div><div class="metrics" style="${powerState==="off"&&!editorPreview?"display:none":""}"><div class="metric"><label>Capa</label><b>${layer} / ${total}</b></div><div class="metric"><label>Tiempo restante</label><b>${remaining}</b></div><div class="metric"><label>${snapmakerV020Text("adaptiveEta",lang)}</label><b>${adaptiveEtaText}</b></div><div class="metric"><label>Interior</label><b>${chamber}</b></div></div>${powerState==="off"?"":jobHtml+filamentHtml+warningsHtml+electricityHtml+chartsHtml+controlsHtml+previewHtml+cameraHtml+bedHtml}${guiHtml}${powerState!=="off"&&ledEntity?`<div class="led-control ${ledOn?"on":""}"><div class="led-header"><button class="led-toggle" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText(ledOn?"Apagar luz LED":"Encender luz LED",lang)}" title="${snapmakerText(ledOn?"Apagar":"Encender",lang)}">💡</button></div><input class="led-brightness" type="range" min="0" max="100" value="${ledBrightness}" ${ledUnavailable?"disabled":""} aria-label="${snapmakerText("Brillo LED",lang,"LED brightness")}"></div>`:""}${plateMapHtml}${historyHtml}${timelapsesHtml}${consoleHtml}${inventoryHtml}</ha-card><dialog class="u1-media-dialog" aria-label="${snapmakerText("Ampliación de imagen",lang,"Image enlargement")}"><div class="u1-media-header"><strong class="u1-media-title"></strong><button class="u1-media-close" type="button" aria-label="${snapmakerText("Cerrar",lang,"Close")}">✕</button></div><div class="u1-media-content"></div></dialog>${Number.isInteger(this._spoolPropertiesTool)?this.spoolPropertiesHtml(this._spoolPropertiesTool,lang):""}${this.multiDialogHtml(lang)}${this.spoolPickerHtml(lang)}`;
     // Move existing card nodes (never clone them) into clearly identified,
     // individually reorderable visual blocks before attaching their listeners.
     const cardSurface=this.shadowRoot.querySelector("ha-card");
@@ -3945,6 +5605,14 @@ ${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"
             localStorage.setItem(collapsedKey,JSON.stringify([...this._collapsedBlocks]));
           }
         }catch(e){if(c.plate_map_open_default!==true)this._collapsedBlocks.add("plate_map");}
+        try{
+          const consoleDefaultKey=collapsedKey+":console-default-v1";
+          if(c.console_open_default!==true&&!localStorage.getItem(consoleDefaultKey)){
+            this._collapsedBlocks.add("console");
+            localStorage.setItem(consoleDefaultKey,"1");
+            localStorage.setItem(collapsedKey,JSON.stringify([...this._collapsedBlocks]));
+          }
+        }catch(e){if(c.console_open_default!==true)this._collapsedBlocks.add("console");}
       }
       for(const id of snapmakerBlockOrder(c.block_order)){
         const children=nodes.get(id);
@@ -3986,12 +5654,13 @@ ${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"
       }
       cardSurface.replaceChildren(...blockElements);
       // The editing preview is for layout only, never for printer actions.
-      if(editorPreview)cardSurface.querySelectorAll(".power-toggle,.printer-action,.spool-option-button,.led-toggle,.led-brightness,.bed-check-button,[data-control-arm],[data-history-reprint],[data-plate-cancel]").forEach(control=>{control.disabled=true;});
+      if(editorPreview)cardSurface.querySelectorAll(".power-toggle,.printer-action,.spool-option-button,.led-toggle,.led-brightness,.bed-check-button,[data-control-arm],[data-history-reprint],[data-history-delete],[data-plate-cancel],[data-console-send],[data-console-clear],[data-console-input]").forEach(control=>{control.disabled=true;});
       this._touchScreenOpen=Boolean(cardSurface.querySelector("[data-control-stage]")&&!editorPreview);
       this.bindControlScreen(lang);
       this.bindHistory(lang);
       this.bindTimelapses(lang);
       this.bindPlateMap(lang);
+      this.bindConsole(lang);
       cardSurface.querySelectorAll("[data-screen-source]").forEach(button=>{
         button.addEventListener("click",()=>{this._screenSource=button.dataset.screenSource;this._touchScreenOpen=false;this.stopControlScreenPolling();this.disarmControlScreen();this.render();});
       });
@@ -4109,7 +5778,9 @@ ${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"
             let nativeCamera=this._nativeCameraCards.get(entity);
             if(!nativeCamera){
               nativeCamera=document.createElement("hui-picture-entity-card");
-              nativeCamera.setConfig({type:"picture-entity",entity,camera_view:"live",show_name:false,show_state:false});
+              const camState=this._hass?.states?.[entity];
+              const canStream=camState?.state==="streaming"||(Number(camState?.attributes?.supported_features)&2)!==0;
+              nativeCamera.setConfig({type:"picture-entity",entity,camera_view:canStream?"live":"auto",show_name:false,show_state:false});
               this._nativeCameraCards.set(entity,nativeCamera);
             }
             nativeCamera.hass=this._hass;
@@ -4125,6 +5796,24 @@ ${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"
             }
           }
         };
+        if(host.dataset.cameraIntegration){
+          const img=document.createElement("img");
+          img.dataset.integrationCameraImg="1";
+          img.className="u1-integration-camera";
+          img.alt=host.dataset.cameraName||entity;
+          img.style.cssText="display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#06121b";
+          if(this._integrationCameraBlobUrl)img.src=this._integrationCameraBlobUrl;
+          host.appendChild(img);
+          if(!this._integrationCameraBlobUrl){
+            const errorBox=document.createElement("div");
+            errorBox.dataset.integrationCameraError="1";
+            errorBox.className="camera-unavailable-box";
+            errorBox.innerHTML="<span>"+this.esc(host.dataset.cameraName||"")+"</span><small>"+this.esc(snapmakerV020Text("cameraUnavailable",lang))+"</small>";
+            host.appendChild(errorBox);
+          }
+          this.refreshIntegrationCamera(!this._integrationCameraBlobUrl);
+          continue;
+        }
         const streamUrl=mjpegUrlFor(entity);
         if(streamUrl){
           // Cameras without the HA STREAM feature (notably MJPEG
@@ -4158,6 +5847,21 @@ ${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"
         if(this.isConnected)this.render();
       });
     }
+    const bindCameraZoom=(viewport,stage)=>{
+      let scale=1,x=0,y=0;const pointers=new Map();let pinchDist=0,pinchScale=1,lastTap=0;
+      const apply=()=>{stage.style.transform=`translate(${x}px,${y}px) scale(${scale})`;};
+      const clamp=()=>{scale=Math.max(1,Math.min(5,scale));if(scale===1){x=0;y=0;}else{const r=viewport.getBoundingClientRect();x=Math.max(-r.width*(scale-1)/2,Math.min(r.width*(scale-1)/2,x));y=Math.max(-r.height*(scale-1)/2,Math.min(r.height*(scale-1)/2,y));}apply();};
+      viewport.addEventListener("wheel",e=>{e.preventDefault();scale*=e.deltaY<0?1.15:1/1.15;clamp();},{passive:false});
+      viewport.addEventListener("pointerdown",e=>{viewport.setPointerCapture?.(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+        if(pointers.size===2){const pts=[...pointers.values()];pinchDist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);pinchScale=scale;}
+        const now=Date.now();if(pointers.size===1&&now-lastTap<350){scale=scale>1?1:2.5;clamp();}lastTap=now;});
+      viewport.addEventListener("pointermove",e=>{if(!pointers.has(e.pointerId))return;const prev=pointers.get(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+        if(pointers.size===2&&pinchDist){const pts=[...pointers.values()];scale=pinchScale*Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)/pinchDist;clamp();}
+        else if(scale>1){x+=e.clientX-prev.x;y+=e.clientY-prev.y;clamp();}});
+      const release=e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinchDist=0;};
+      viewport.addEventListener("pointerup",release);viewport.addEventListener("pointercancel",release);
+      apply();
+    };
     const openMedia=(kind,cameraEntity,cameraName)=>{
       if(!mediaDialog||!mediaContent||mediaDialog.open)return;
       mediaContent.replaceChildren();
@@ -4165,22 +5869,38 @@ ${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"
       mediaDialog.classList.toggle("u1-camera-dialog",kind==="camera");
       this._zoomCameraCard=null;
       if(kind==="camera"){
-        const entity=cameraEntity||snapmakerLiveCameras(c)[0]?.entity;
-        if(!entity||!this._hass?.states?.[entity])return;
+        const viewport=document.createElement("div");viewport.className="camera-zoom-viewport";
+        const stage=document.createElement("div");stage.className="camera-zoom-stage";
+        viewport.appendChild(stage);mediaContent.appendChild(viewport);
+        const effective=snapmakerEffectiveLiveCameras(c,this._hass);
+        const entity=cameraEntity||effective[0]?.entity;
+        const integrationCam=effective.find(cam=>cam.integration&&(cam.entity===entity||!entity));
+        if(integrationCam){
+          mediaTitle.textContent=cameraName||integrationCam.name||snapmakerText("Cámara de la impresora",lang,"Printer camera");
+          const img=document.createElement("img");
+          img.dataset.integrationCameraImg="1";
+          img.alt=mediaTitle.textContent;
+          img.style.cssText="display:block;max-width:100%;max-height:82vh;border-radius:8px";
+          if(this._integrationCameraBlobUrl)img.src=this._integrationCameraBlobUrl;
+          stage.appendChild(img);
+          this.refreshIntegrationCamera(true);
+        }else if(entity&&this._hass?.states?.[entity]){
         mediaTitle.textContent=cameraName||this._hass.states[entity]?.attributes?.friendly_name||(snapmakerText("Cámara de la impresora",lang,"Printer camera"));
         const mountNative=()=>{
           try{
             const live=document.createElement("hui-picture-entity-card");
-            live.setConfig({type:"picture-entity",entity,camera_view:"live",show_name:false,show_state:false});
+            const zoomState=this._hass?.states?.[entity];
+            const zoomCanStream=zoomState?.state==="streaming"||(Number(zoomState?.attributes?.supported_features)&2)!==0;
+            live.setConfig({type:"picture-entity",entity,camera_view:zoomCanStream?"live":"auto",show_name:false,show_state:false});
             live.hass=this._hass;
-            mediaContent.appendChild(live);
+            stage.appendChild(live);
             this._zoomCameraCard=live;
           }catch(error){
             const fallbackUrl=picture(entity);
             if(fallbackUrl){
               const img=document.createElement("img");
               img.src=fallbackUrl;img.alt=mediaTitle.textContent;
-              mediaContent.appendChild(img);
+              stage.appendChild(img);
             }
           }
         };
@@ -4191,8 +5911,12 @@ ${this.spoolPropertiesCss()}</style><ha-card class="${c.display_mode==="compact"
           stream.alt=mediaTitle.textContent;
           stream.addEventListener("error",()=>{stream.remove();mountNative();},{once:true});
           stream.src=zoomMjpegUrl;
-          mediaContent.appendChild(stream);
+          stage.appendChild(stream);
         }else mountNative();
+        }
+        for(const sel of [".camera-overlay",".camera-bottom-overlay"]){const overlay=this.shadowRoot.querySelector(sel)?.cloneNode(true);if(overlay)viewport.appendChild(overlay);}
+        const hint=document.createElement("div");hint.className="camera-zoom-hint";hint.textContent=snapmakerV020Text("cameraZoomHint",lang);viewport.appendChild(hint);
+        bindCameraZoom(viewport,stage);
       }else{
         const pictureState=this._hass?.states?.[c.thumbnail_camera];
         const url=pictureState?.attributes?.entity_picture||thumbUrl;
@@ -4327,7 +6051,8 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
     const normalizedState=String(state).toLowerCase();
     const printing=!offline&&normalizedState==="printing",paused=!offline&&normalizedState==="paused";
     const statusSource=powerState==="off"?"Apagada":printing?"Imprimiendo":paused?"En pausa":offline?"Apagada":printer==="ready"?"Disponible":normalizedState==="standby"||normalizedState==="idle"?"En espera":String(printer);
-    const statusText=snapmakerText(statusSource,lang,statusSource);
+    const miniPauseInfo=paused?this.pauseReasonInfo(lang):null;
+    const statusText=snapmakerText(statusSource,lang,statusSource)+(miniPauseInfo?": "+miniPauseInfo.label:"");
     const rawProgress=this.read(c.progress);
     const progressValid=!offline&&!statusMissing(rawProgress)&&Number.isFinite(Number(rawProgress));
     const progress=progressValid?Math.max(0,Math.min(100,Number(rawProgress))):0;
@@ -4491,7 +6216,7 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
       .mini-action{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:8px 4px;font-size:13px;white-space:nowrap;border-radius:10px;border:1px solid var(--divider-color,rgba(127,127,127,.35));background:transparent;color:var(--primary-text-color,#212121);font:inherit;font-weight:600;cursor:pointer}
       .mini-action span{line-height:0}.mini-action svg{width:16px;height:16px;fill:currentColor;display:block;flex:none}       .mini-action:disabled{opacity:.4;cursor:default}
       @media (max-width:380px){.mini-top{grid-template-columns:92px minmax(0,1fr)}.mini-photo-wrap{width:92px}.mini-progress{font-size:28px}}
-      ${this.spoolPropertiesCss()}
+      ${this.spoolPropertiesCss()}${this.beta28Css()}
     </style>
     <ha-card data-mini-card="true">
       ${headerHtml}
@@ -4504,9 +6229,9 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
           ${temps?`<div class="mini-temps">${temps}</div>`:""}
         </div>
       </div>
-      <div class="mini-spools">${spools}</div>${miniOptionsHtml}
+      <div class="mini-spools">${spools}</div>${this.multiBarHtml(lang,offline||powerState==="off",printing,paused)}${miniOptionsHtml}
       <div class="mini-controls">${controlsHtml}</div>${this.speedControlsHtml(lang,printing,paused,true)}
-    </ha-card>${Number.isInteger(this._spoolPropertiesTool)?this.spoolPropertiesHtml(this._spoolPropertiesTool,lang):""}`;
+    </ha-card>${Number.isInteger(this._spoolPropertiesTool)?this.spoolPropertiesHtml(this._spoolPropertiesTool,lang):""}${this.multiDialogHtml(lang)}${this.spoolPickerHtml(lang)}`;
     for(const el of this.shadowRoot.querySelectorAll("[data-mini-spool]")){const i=Number(el.dataset.miniSpool);if(miniSpoolInfo[i]?.empty)continue;el.setAttribute("role","button");el.tabIndex=0;el.style.cursor="pointer";el.title=miniActionsOn?snapmakerText("Opciones de la bobina",lang,"Spool options"):snapmakerText("Ver propiedades de la bobina",lang,"View spool properties");const toggle=()=>{if(miniActionsOn){this._spoolOptionsTool=this._spoolOptionsTool===i?null:i;this.render();}else this.openSpoolProperties(i,lang);};el.addEventListener("click",toggle);el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle();}});}
     this.bindSpoolOptions(lang);
     for(const button of this.shadowRoot.querySelectorAll("button.mini-action,button.mini-power-toggle")){
@@ -4529,7 +6254,7 @@ class SnapmakerU1MiniCard extends SnapmakerU1Card {
 // Stable block IDs persist independently in each Lovelace card configuration.
 const SNAPMAKER_BLOCK_DEFINITIONS=[
   {id:"header",es:"Estado y encendido",en:"Status and power",fr:"État et alimentation",de:"Status und Strom",it:"Stato e alimentazione",pt:"Estado e alimentação",nl:"Status en voeding",selectors:[".top"]},
-  {id:"photo",es:"Imagen de la impresora",en:"Printer image",fr:"Image de l'imprimante",de:"Druckerbild",it:"Immagine stampante",pt:"Imagem da impressora",nl:"Printerafbeelding",selectors:[".u1-photo-wrap",".plate-status"]},
+  {id:"photo",es:"Imagen de la impresora",en:"Printer image",fr:"Image de l'imprimante",de:"Druckerbild",it:"Immagine stampante",pt:"Imagem da impressora",nl:"Printerafbeelding",selectors:[".u1-photo-wrap",".plate-status",".multi-bar"]},
   {id:"progress",es:"Progreso y temperaturas",en:"Progress and temperatures",fr:"Progression et températures",de:"Fortschritt und Temperaturen",it:"Avanzamento e temperature",pt:"Progresso e temperaturas",nl:"Voortgang en temperaturen",selectors:[".progress-top",".metrics"]},
   {id:"job",es:"Trabajo actual y avisos",en:"Current job and alerts",fr:"Impression en cours et alertes",de:"Aktueller Druck und Hinweise",it:"Stampa attuale e avvisi",pt:"Impressão atual e avisos",nl:"Huidige print en meldingen",selectors:[".job-summary",".printer-warnings"]},
   {id:"filament",es:"Filamento del trabajo",en:"Job filament",fr:"Filament de l'impression",de:"Druckfilament",it:"Filamento della stampa",pt:"Filamento da impressão",nl:"Printfilament",selectors:[".filament-check"]},
@@ -4542,6 +6267,7 @@ const SNAPMAKER_BLOCK_DEFINITIONS=[
   {id:"plate_map",es:"Mapa de placa",en:"Build-plate map",fr:"Carte du plateau",de:"Druckbett-Karte",it:"Mappa del piano",pt:"Mapa da mesa",nl:"Bouwplaatkaart",selectors:[".plate-map-panel"]},
   {id:"history",es:"Historial",en:"History",fr:"Historique",de:"Verlauf",it:"Cronologia",pt:"Histórico",nl:"Historie",selectors:[".history-panel"]},
   {id:"timelapses",es:"Timelapses",en:"Timelapses",fr:"Timelapses",de:"Zeitraffer",it:"Timelapse",pt:"Timelapses",nl:"Timelapses",selectors:[".timelapse-panel"]},
+  {id:"console",es:"Consola Moonraker",en:"Moonraker console",fr:"Console Moonraker",de:"Moonraker-Konsole",it:"Console Moonraker",pt:"Consola Moonraker",nl:"Moonraker-console",selectors:[".console-panel"]},
   {id:"inventory",es:"Inventario Spoolman",en:"Spoolman inventory",fr:"Inventaire Spoolman",de:"Spoolman-Bestand",it:"Inventario Spoolman",pt:"Inventário Spoolman",nl:"Spoolman-voorraad",selectors:[".inventory"]}
 ];
 function snapmakerBlockOrder(order){
@@ -4777,12 +6503,12 @@ class SnapmakerU1CardEditor extends HTMLElement {
     const syncPriceFields=()=>{extra.querySelector("[data-sensor-row]").hidden=mode.value!=="sensor";extra.querySelector("[data-fixed-row]").hidden=mode.value!=="fixed";};
     mode.addEventListener("change",()=>{this.change("electricity_price_mode",mode.value);syncPriceFields();});syncPriceFields();
     const rateInput=extra.querySelector("[data-rate]");rateInput.value=this._config.electricity_price??"";rateInput.addEventListener("change",()=>this.change("electricity_price",rateInput.value===""?null:Number(rateInput.value)));
-    for(const [key,label] of [["show_unload_buttons","Acciones de bobina al tocarla (cargar/descargar)"],["show_bed_detection","Mostrar detección de bandeja"],["show_controllable_screen","Mostrar pantalla controlable vía Ingress (experimental)"],["led_full_on_power_on","Luz al 100% al encender la impresora"],["show_light_halo","Halo de luz en la imagen de la impresora"],["show_power_button","Mostrar botón de encendido/apagado"],["show_speed_controls","Mostrar controles de velocidad"],["show_plate_map","Mostrar mapa de placa"],["show_history","Mostrar historial y archivos"],["show_timelapses","Mostrar timelapses"],["show_firmware","Mostrar versión de firmware"],["camera_open_default","Cámara abierta por defecto"],["gui_open_default","Mostrar pantalla al iniciar"],["show_energy","Mostrar potencia, energía y costes"],["show_print_charts","Mostrar gráficos de impresión"],["charts_open_default","Gráficos abiertos por defecto"],["chart_power","Gráfico: potencia (W)"],["chart_energy","Gráfico: energía (kWh)"],["chart_cost","Gráfico: coste eléctrico (€)"]]){
+    for(const [key,label] of [["show_unload_buttons","Acciones de bobina al tocarla (cargar/descargar)"],["show_bed_detection","Mostrar detección de bandeja"],["show_controllable_screen","Mostrar pantalla controlable (experimental)"],["led_full_on_power_on","Luz al 100% al encender la impresora"],["show_light_halo","Halo de luz en la imagen de la impresora"],["show_power_button","Mostrar botón de encendido/apagado"],["show_speed_controls","Mostrar controles de velocidad"],["show_plate_map","Mostrar mapa de placa"],["show_history","Mostrar historial y archivos"],["show_timelapses","Mostrar timelapses"],["show_console","Mostrar consola Moonraker"],["show_firmware","Mostrar versión de firmware"],["camera_open_default","Cámara abierta por defecto"],["gui_open_default","Mostrar pantalla al iniciar"],["show_energy","Mostrar potencia, energía y costes"],["show_print_charts","Mostrar gráficos de impresión"],["charts_open_default","Gráficos abiertos por defecto"],["chart_power","Gráfico: potencia (W)"],["chart_energy","Gráfico: energía (kWh)"],["chart_cost","Gráfico: coste eléctrico (€)"]]){
       const row=document.createElement("label");
       row.style.cssText="display:flex;align-items:center;gap:10px;margin:10px 0;padding:12px;border:1px solid var(--divider-color);border-radius:10px";
-      const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.style.width="auto";checkbox.checked=key==="show_controllable_screen"?snapmakerControllableScreenEnabled(this._config,this._hass):["show_unload_buttons","show_power_button","show_speed_controls","show_plate_map","show_history","show_timelapses","show_firmware","led_full_on_power_on","show_light_halo","show_energy","show_print_charts","charts_open_default","chart_power","chart_energy","chart_cost"].includes(key)?this._config[key]!==false:this._config[key]===true;
+      const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.style.width="auto";checkbox.checked=key==="show_controllable_screen"?snapmakerControllableScreenEnabled(this._config,this._hass):["show_unload_buttons","show_power_button","show_speed_controls","show_plate_map","show_history","show_timelapses","show_console","show_firmware","led_full_on_power_on","show_light_halo","show_energy","show_print_charts","charts_open_default","chart_power","chart_energy","chart_cost"].includes(key)?this._config[key]!==false:this._config[key]===true;
       checkbox.addEventListener("change",()=>this.change(key,checkbox.checked));
-      row.append(checkbox,document.createTextNode(key==="show_controllable_screen"?snapmakerScreenText("toggle",lang):key==="show_plate_map"?snapmakerPlateText("toggle",lang):key==="show_history"?snapmakerHistoryText("toggle",lang):key==="show_timelapses"?snapmakerTimelapseText("toggle",lang):snapmakerText(label,lang)));this.shadowRoot.appendChild(row);
+      row.append(checkbox,document.createTextNode(key==="show_controllable_screen"?snapmakerScreenText("toggle",lang):key==="show_plate_map"?snapmakerPlateText("toggle",lang):key==="show_history"?snapmakerHistoryText("toggle",lang):key==="show_timelapses"?snapmakerTimelapseText("toggle",lang):key==="show_console"?snapmakerConsoleText("toggle",lang):snapmakerText(label,lang)));this.shadowRoot.appendChild(row);
     }
     const chartEditor=document.createElement("details");
     chartEditor.className="group";
@@ -4888,19 +6614,26 @@ class SnapmakerU1CardEditor extends HTMLElement {
       screenEditor.addEventListener("toggle",()=>{if(!this._openGroups)this._openGroups=new Set();if(screenEditor.open)this._openGroups.add("printer-screen");else this._openGroups.delete("printer-screen");});
       screenEditor.innerHTML='<summary>'+snapmakerText("Pantalla de la impresora",camLang,"Printer screen")+'</summary>';
       const ingressEnabled=snapmakerControllableScreenEnabled(this._config,this._hass);
+      const configuredTouch=String(this._config.touch_screen_url||"").trim();
+      const configuredIntegration=String(this._config.integration_proxy_base||"").trim();
+      const integrationBases=snapmakerIntegrationProxyBases(this._hass);
+      const integrationBase=snapmakerEffectiveIntegrationProxyBase(this._config,this._hass);
+      const validTouch=/^\/[A-Za-z0-9._~!$&'()*+,;=:@%/-]*$/.test(configuredTouch)
+        &&!configuredTouch.startsWith("//")?configuredTouch:"";
+      const integrationInUse=Boolean(integrationBase)&&(!validTouch||snapmakerIsLegacyIngressTouchUrl(validTouch));
       const help=document.createElement("p");
-      help.textContent=snapmakerScreenText(ingressEnabled?"help":"parkedHelp",camLang);
+      help.textContent=snapmakerScreenText(integrationInUse?"helpIntegration":ingressEnabled?"help":"parkedHelp",camLang);
       screenEditor.appendChild(help);
       const ingressCandidates=snapmakerIngressTouchCandidates(this._hass);
       const guiCandidates=snapmakerGuiCameraCandidates(this._hass);
-      const configuredTouch=String(this._config.touch_screen_url||"").trim();
       const detectedTouch=ingressCandidates.length===1?ingressCandidates[0].url:"";
+      const effectiveTouch=integrationInUse?integrationBase+"screen/":validTouch||detectedTouch;
       const status=document.createElement("p");
       status.dataset.screenDetectedOptions="";
       const cameraState=this._config.gui_camera&&this._hass?.states?.[this._config.gui_camera]?this._config.gui_camera:(guiCandidates[0]?.entity||"");
       status.textContent=snapmakerText("Opciones detectadas",camLang,"Detected options")+": "+
         (ingressEnabled?snapmakerScreenText("control",camLang)+" "+
-        ((configuredTouch||detectedTouch)?(configuredTouch||detectedTouch)+" · "+snapmakerText("detectada",camLang,"detected"):snapmakerText("no detectada",camLang,"not detected")):
+        (effectiveTouch?effectiveTouch+" · "+snapmakerText("detectada",camLang,"detected"):snapmakerText("no detectada",camLang,"not detected")):
         (cameraState?cameraState+" · "+snapmakerText("detectada",camLang,"detected"):snapmakerText("no detectada",camLang,"not detected")));
       screenEditor.appendChild(status);
       const chip=(text,fn)=>{
@@ -4911,7 +6644,20 @@ class SnapmakerU1CardEditor extends HTMLElement {
         button.addEventListener("click",fn);
         screenEditor.appendChild(button);
       };
-      for(const candidate of ingressEnabled?ingressCandidates:[]){
+      const screenParked=this._config.show_controllable_screen===false
+        ||this._config.show_ingress_touch_screen===false;
+      if(!screenParked&&integrationBases.length>1
+        &&!snapmakerConfiguredIntegrationProxyBase(this._config)){
+        for(const base of integrationBases){
+          chip(base,()=>{
+            const config={...this._config,integration_proxy_base:base,printer_screen_source:"control",show_controllable_screen:true};
+            this._config=config;
+            this.dispatchEvent(new CustomEvent("config-changed",{detail:{config},bubbles:true,composed:true}));
+            this.render();
+          });
+        }
+      }
+      for(const candidate of ingressEnabled&&!integrationInUse?ingressCandidates:[]){
         if(candidate.url===configuredTouch)continue;
         chip(candidate.title+" · "+candidate.url,()=>{
           const config={...this._config,touch_screen_url:candidate.url,printer_screen_source:"control",show_controllable_screen:true};
@@ -4944,6 +6690,14 @@ class SnapmakerU1CardEditor extends HTMLElement {
       touchInput.value=configuredTouch;
       touchInput.addEventListener("change",()=>this.change("touch_screen_url",touchInput.value.trim()));
       if(ingressEnabled)screenEditor.append(touchLabel,touchInput);
+      const integrationLabel=document.createElement("label");
+      integrationLabel.textContent=snapmakerScreenText("integrationPath",camLang);
+      const integrationInput=document.createElement("input");
+      integrationInput.dataset.integrationProxyBase="";integrationInput.type="text";
+      integrationInput.placeholder=integrationBase||"/api/snapmaker_u1_sergey08/<entry_id>/";
+      integrationInput.value=configuredIntegration;
+      integrationInput.addEventListener("change",()=>this.change("integration_proxy_base",integrationInput.value.trim()));
+      screenEditor.append(integrationLabel,integrationInput);
       const ratioLabel=document.createElement("label");
       ratioLabel.textContent=snapmakerText("Altura de la pantalla táctil (%)",camLang,"Touch screen height (%)");
       const ratioInput=document.createElement("input");

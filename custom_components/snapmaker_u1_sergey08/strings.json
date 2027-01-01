@@ -1,0 +1,336 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect your Snapmaker U1",
+        "description": "Enter the printer address on your network. The port is 80 unless you changed it. The API key is only needed if you set one in Moonraker.",
+        "data": {
+          "host": "Printer address",
+          "port": "Port",
+          "api_key": "Moonraker API key (optional)",
+          "name": "Name",
+          "confirm_non_u1": "Continue anyway, this is not a U1"
+        },
+        "data_description": {
+          "host": "Hostname or IP address of the printer"
+        }
+      },
+      "extras": {
+        "title": "Optional extras",
+        "description": "All of these are optional. Leave them as they are and continue to finish.",
+        "data": {
+          "power_entity": "Power sensor (optional)",
+          "notifications": "Notifications",
+          "spoolman": "Spoolman",
+          "energy_entity": "Energy sensor (optional)",
+          "notify_service": "Notification service (optional)",
+          "maintenance_hours": "Maintenance interval (print hours)",
+          "timelapse_default": "Record timelapse by default"
+        },
+        "data_description": {
+          "power_entity": "A smart-plug power sensor to show next to the printer",
+          "energy_entity": "Energy sensor (optional)",
+          "notify_service": "Notification service (optional)",
+          "maintenance_hours": "Maintenance interval (print hours)"
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "Snapmaker U1 found",
+        "description": "A printer was found at {host} on port {port}. Continue to set it up."
+      },
+      "reconfigure": {
+        "title": "Change printer connection",
+        "description": "Enter the printer address on your network. The port is 80 unless you changed it. The API key is only needed if you set one in Moonraker.",
+        "data": {
+          "host": "Printer address",
+          "port": "Port",
+          "api_key": "Moonraker API key (optional)",
+          "name": "Name",
+          "confirm_non_u1": "Continue anyway, this is not a U1"
+        },
+        "data_description": {
+          "host": "Hostname or IP address of the printer"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not connect to the printer. Check the address, port and that it is switched on.",
+      "invalid_auth": "Moonraker rejected the API key.",
+      "not_u1": "This does not look like a Snapmaker U1. Check the address, or tick the box to continue anyway."
+    },
+    "abort": {
+      "already_configured": "This printer is already configured.",
+      "unique_id_mismatch": "This is a different printer than the one being reconfigured.",
+      "reconfigure_successful": "Printer connection updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Optional extras",
+        "description": "All of these are optional. Leave them as they are and continue to finish.",
+        "data": {
+          "power_entity": "Power sensor (optional)",
+          "notifications": "Notifications",
+          "spoolman": "Spoolman",
+          "energy_entity": "Energy sensor (optional)",
+          "notify_service": "Notification service (optional)",
+          "maintenance_hours": "Maintenance interval (print hours)",
+          "timelapse_default": "Record timelapse by default"
+        },
+        "data_description": {
+          "power_entity": "A smart-plug power sensor to show next to the printer",
+          "energy_entity": "Energy sensor (optional)",
+          "notify_service": "Notification service (optional)",
+          "maintenance_hours": "Maintenance interval (print hours)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "state": {
+        "name": "State"
+      },
+      "current_file": {
+        "name": "Current file"
+      },
+      "progress": {
+        "name": "Progress"
+      },
+      "current_layer": {
+        "name": "Current layer"
+      },
+      "total_layer": {
+        "name": "Total layers"
+      },
+      "elapsed": {
+        "name": "Elapsed time"
+      },
+      "remaining": {
+        "name": "Remaining time"
+      },
+      "eta": {
+        "name": "Estimated finish"
+      },
+      "message": {
+        "name": "Message"
+      },
+      "active_extruder": {
+        "name": "Active toolhead"
+      },
+      "bed_temperature": {
+        "name": "Bed temperature"
+      },
+      "bed_target": {
+        "name": "Bed target"
+      },
+      "cavity_temperature": {
+        "name": "Chamber temperature"
+      },
+      "fan_speed": {
+        "name": "Part fan"
+      },
+      "cavity_fan_speed": {
+        "name": "Chamber fan"
+      },
+      "exhaust_fan_speed": {
+        "name": "Exhaust fan"
+      },
+      "circulation_fan_speed": {
+        "name": "Circulation fan"
+      },
+      "speed_factor": {
+        "name": "Speed factor"
+      },
+      "flow_factor": {
+        "name": "Flow factor"
+      },
+      "filament_used": {
+        "name": "Filament used"
+      },
+      "total_jobs": {
+        "name": "Total jobs"
+      },
+      "total_print_time": {
+        "name": "Total print time"
+      },
+      "total_time": {
+        "name": "Total time"
+      },
+      "total_filament": {
+        "name": "Total filament"
+      },
+      "firmware": {
+        "name": "Firmware"
+      },
+      "moonraker_version": {
+        "name": "Moonraker version"
+      },
+      "power": {
+        "name": "Power"
+      },
+      "extruder1_temperature": {
+        "name": "Toolhead 1 temperature"
+      },
+      "extruder1_target": {
+        "name": "Toolhead 1 target"
+      },
+      "extruder2_temperature": {
+        "name": "Toolhead 2 temperature"
+      },
+      "extruder2_target": {
+        "name": "Toolhead 2 target"
+      },
+      "extruder3_temperature": {
+        "name": "Toolhead 3 temperature"
+      },
+      "extruder3_target": {
+        "name": "Toolhead 3 target"
+      },
+      "extruder4_temperature": {
+        "name": "Toolhead 4 temperature"
+      },
+      "extruder4_target": {
+        "name": "Toolhead 4 target"
+      },
+      "queue_state": {
+        "name": "Queue state"
+      },
+      "queue_count": {
+        "name": "Jobs in queue"
+      },
+      "queue_next_file": {
+        "name": "Next queued file"
+      },
+      "longest_job": {
+        "name": "Longest job"
+      },
+      "longest_print": {
+        "name": "Longest print"
+      },
+      "maintenance_remaining": {
+        "name": "Maintenance remaining"
+      },
+      "webcam_count": {
+        "name": "Webcams"
+      },
+      "spoolman_spool_id": {
+        "name": "Spoolman spool ID"
+      },
+      "spoolman_pending": {
+        "name": "Spoolman pending reports"
+      },
+      "announcement_count": {
+        "name": "Announcements"
+      },
+      "energy": {
+        "name": "Energy"
+      },
+      "job_energy": {
+        "name": "Job energy"
+      },
+      "pause_reason": {
+        "name": "Pause reason"
+      }
+    },
+    "binary_sensor": {
+      "connection": {
+        "name": "Connection"
+      },
+      "printing": {
+        "name": "Printing"
+      },
+      "paused": {
+        "name": "Paused"
+      },
+      "filament_1": {
+        "name": "Spool 1 filament"
+      },
+      "filament_2": {
+        "name": "Spool 2 filament"
+      },
+      "filament_3": {
+        "name": "Spool 3 filament"
+      },
+      "filament_4": {
+        "name": "Spool 4 filament"
+      },
+      "maintenance_due": {
+        "name": "Maintenance due"
+      },
+      "spoolman_connected": {
+        "name": "Spoolman connected"
+      }
+    },
+    "button": {
+      "pause": {
+        "name": "Pause"
+      },
+      "resume": {
+        "name": "Resume"
+      },
+      "cancel": {
+        "name": "Cancel print"
+      },
+      "maintenance_reset": {
+        "name": "Mark maintenance done"
+      }
+    },
+    "switch": {
+      "cavity_light": {
+        "name": "Chamber light"
+      },
+      "timelapse_default": {
+        "name": "Timelapse by default"
+      }
+    },
+    "number": {
+      "speed_factor_set": {
+        "name": "Set speed factor"
+      },
+      "flow_factor_set": {
+        "name": "Set flow factor"
+      }
+    },
+    "camera": {
+      "camera": {
+        "name": "Camera"
+      }
+    },
+    "event": {
+      "print_event": {
+        "name": "Print event"
+      }
+    }
+  },
+  "services": {
+    "set_spool": {
+      "name": "Assign Spoolman spool",
+      "description": "Assign a Spoolman spool to a bobina (1-4), for example after scanning its label.",
+      "fields": {
+        "slot": {
+          "name": "Bobina (1-4)"
+        },
+        "spool_id": {
+          "name": "Spoolman spool ID"
+        },
+        "entry_id": {
+          "name": "Integration entry ID (only with several printers)"
+        }
+      }
+    },
+    "clear_spool": {
+      "name": "Clear Spoolman spool",
+      "description": "Remove the Spoolman assignment of a bobina (1-4).",
+      "fields": {
+        "slot": {
+          "name": "Bobina (1-4)"
+        },
+        "entry_id": {
+          "name": "Integration entry ID (only with several printers)"
+        }
+      }
+    }
+  }
+}

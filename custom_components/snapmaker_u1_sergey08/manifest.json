@@ -1,0 +1,21 @@
+{
+  "domain": "snapmaker_u1_sergey08",
+  "name": "Snapmaker U1 Card",
+  "codeowners": [
+    "@sergey08"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "camera",
+    "frontend",
+    "http"
+  ],
+  "documentation": "https://github.com/sergey08/snapmaker-u1-card",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/sergey08/snapmaker-u1-card/issues",
+  "requirements": [],
+  "version": "0.4.0",
+  "zeroconf": [
+    "_moonraker._tcp.local."
+  ]
+}

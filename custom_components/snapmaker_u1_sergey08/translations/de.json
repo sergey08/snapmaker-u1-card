@@ -1,0 +1,336 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Snapmaker U1 verbinden",
+        "description": "Geben Sie die Adresse des Druckers in Ihrem Netzwerk ein. Der Port ist 80, sofern Sie ihn nicht geändert haben. Der API-Schlüssel ist nur nötig, wenn Sie einen in Moonraker gesetzt haben.",
+        "data": {
+          "host": "Druckeradresse",
+          "port": "Port",
+          "api_key": "Moonraker-API-Schlüssel (optional)",
+          "name": "Name",
+          "confirm_non_u1": "Trotzdem fortfahren, das ist keine U1"
+        },
+        "data_description": {
+          "host": "Hostname oder IP-Adresse des Druckers"
+        }
+      },
+      "extras": {
+        "title": "Optionale Extras",
+        "description": "Alles optional. Lassen Sie es wie es ist und fahren Sie fort.",
+        "data": {
+          "power_entity": "Leistungssensor (optional)",
+          "notifications": "Benachrichtigungen",
+          "spoolman": "Spoolman",
+          "energy_entity": "Energiesensor (optional)",
+          "notify_service": "Benachrichtigungsdienst (optional)",
+          "maintenance_hours": "Wartungsintervall (Druckstunden)",
+          "timelapse_default": "Zeitraffer standardmäßig aufnehmen"
+        },
+        "data_description": {
+          "power_entity": "Ein Leistungsensor einer Schaltsteckdose neben dem Drucker",
+          "energy_entity": "Energiesensor (optional)",
+          "notify_service": "Benachrichtigungsdienst (optional)",
+          "maintenance_hours": "Wartungsintervall (Druckstunden)"
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "Snapmaker U1 gefunden",
+        "description": "Ein Drucker wurde unter {host}, Port {port}, gefunden. Fahren Sie mit der Einrichtung fort."
+      },
+      "reconfigure": {
+        "title": "Druckerverbindung ändern",
+        "description": "Geben Sie die Adresse des Druckers in Ihrem Netzwerk ein. Der Port ist 80, sofern Sie ihn nicht geändert haben. Der API-Schlüssel ist nur nötig, wenn Sie einen in Moonraker gesetzt haben.",
+        "data": {
+          "host": "Druckeradresse",
+          "port": "Port",
+          "api_key": "Moonraker-API-Schlüssel (optional)",
+          "name": "Name",
+          "confirm_non_u1": "Trotzdem fortfahren, das ist keine U1"
+        },
+        "data_description": {
+          "host": "Hostname oder IP-Adresse des Druckers"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung zum Drucker fehlgeschlagen. Prüfen Sie Adresse, Port und ob er eingeschaltet ist.",
+      "invalid_auth": "Moonraker hat den API-Schlüssel abgelehnt.",
+      "not_u1": "Das sieht nicht nach einer Snapmaker U1 aus. Prüfen Sie die Adresse oder setzen Sie das Häkchen, um trotzdem fortzufahren."
+    },
+    "abort": {
+      "already_configured": "Dieser Drucker ist bereits eingerichtet.",
+      "unique_id_mismatch": "Das ist ein anderer Drucker als der neu konfigurierte.",
+      "reconfigure_successful": "Druckerverbindung aktualisiert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Optionale Extras",
+        "description": "Alles optional. Lassen Sie es wie es ist und fahren Sie fort.",
+        "data": {
+          "power_entity": "Leistungssensor (optional)",
+          "notifications": "Benachrichtigungen",
+          "spoolman": "Spoolman",
+          "energy_entity": "Energiesensor (optional)",
+          "notify_service": "Benachrichtigungsdienst (optional)",
+          "maintenance_hours": "Wartungsintervall (Druckstunden)",
+          "timelapse_default": "Zeitraffer standardmäßig aufnehmen"
+        },
+        "data_description": {
+          "power_entity": "Ein Leistungsensor einer Schaltsteckdose neben dem Drucker",
+          "energy_entity": "Energiesensor (optional)",
+          "notify_service": "Benachrichtigungsdienst (optional)",
+          "maintenance_hours": "Wartungsintervall (Druckstunden)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "state": {
+        "name": "Status"
+      },
+      "current_file": {
+        "name": "Aktuelle Datei"
+      },
+      "progress": {
+        "name": "Fortschritt"
+      },
+      "current_layer": {
+        "name": "Aktuelle Schicht"
+      },
+      "total_layer": {
+        "name": "Schichten gesamt"
+      },
+      "elapsed": {
+        "name": "Vergangene Zeit"
+      },
+      "remaining": {
+        "name": "Restzeit"
+      },
+      "eta": {
+        "name": "Voraussichtliches Ende"
+      },
+      "message": {
+        "name": "Meldung"
+      },
+      "active_extruder": {
+        "name": "Aktiver Druckkopf"
+      },
+      "bed_temperature": {
+        "name": "Betttemperatur"
+      },
+      "bed_target": {
+        "name": "Bett-Sollwert"
+      },
+      "cavity_temperature": {
+        "name": "Kammertemperatur"
+      },
+      "fan_speed": {
+        "name": "Bauteillüfter"
+      },
+      "cavity_fan_speed": {
+        "name": "Kammerlüfter"
+      },
+      "exhaust_fan_speed": {
+        "name": "Abluftlüfter"
+      },
+      "circulation_fan_speed": {
+        "name": "Umluftlüfter"
+      },
+      "speed_factor": {
+        "name": "Geschwindigkeitsfaktor"
+      },
+      "flow_factor": {
+        "name": "Flussfaktor"
+      },
+      "filament_used": {
+        "name": "Verbrauchtes Filament"
+      },
+      "total_jobs": {
+        "name": "Aufträge gesamt"
+      },
+      "total_print_time": {
+        "name": "Gesamtdruckzeit"
+      },
+      "total_time": {
+        "name": "Gesamtzeit"
+      },
+      "total_filament": {
+        "name": "Filament gesamt"
+      },
+      "firmware": {
+        "name": "Firmware"
+      },
+      "moonraker_version": {
+        "name": "Moonraker-Version"
+      },
+      "power": {
+        "name": "Leistung"
+      },
+      "extruder1_temperature": {
+        "name": "Druckkopf 1 Temperatur"
+      },
+      "extruder1_target": {
+        "name": "Druckkopf 1 Sollwert"
+      },
+      "extruder2_temperature": {
+        "name": "Druckkopf 2 Temperatur"
+      },
+      "extruder2_target": {
+        "name": "Druckkopf 2 Sollwert"
+      },
+      "extruder3_temperature": {
+        "name": "Druckkopf 3 Temperatur"
+      },
+      "extruder3_target": {
+        "name": "Druckkopf 3 Sollwert"
+      },
+      "extruder4_temperature": {
+        "name": "Druckkopf 4 Temperatur"
+      },
+      "extruder4_target": {
+        "name": "Druckkopf 4 Sollwert"
+      },
+      "queue_state": {
+        "name": "Warteschlangenstatus"
+      },
+      "queue_count": {
+        "name": "Aufträge in Warteschlange"
+      },
+      "queue_next_file": {
+        "name": "Nächste Datei"
+      },
+      "longest_job": {
+        "name": "Längster Auftrag"
+      },
+      "longest_print": {
+        "name": "Längster Druck"
+      },
+      "maintenance_remaining": {
+        "name": "Wartung verbleibend"
+      },
+      "webcam_count": {
+        "name": "Webcams"
+      },
+      "spoolman_spool_id": {
+        "name": "Spoolman-Spulen-ID"
+      },
+      "spoolman_pending": {
+        "name": "Ausstehende Spoolman-Berichte"
+      },
+      "announcement_count": {
+        "name": "Ankündigungen"
+      },
+      "energy": {
+        "name": "Energie"
+      },
+      "job_energy": {
+        "name": "Auftragsenergie"
+      },
+      "pause_reason": {
+        "name": "Pausengrund"
+      }
+    },
+    "binary_sensor": {
+      "connection": {
+        "name": "Verbindung"
+      },
+      "printing": {
+        "name": "Druckt"
+      },
+      "paused": {
+        "name": "Pausiert"
+      },
+      "filament_1": {
+        "name": "Filament Spule 1"
+      },
+      "filament_2": {
+        "name": "Filament Spule 2"
+      },
+      "filament_3": {
+        "name": "Filament Spule 3"
+      },
+      "filament_4": {
+        "name": "Filament Spule 4"
+      },
+      "maintenance_due": {
+        "name": "Wartung fällig"
+      },
+      "spoolman_connected": {
+        "name": "Spoolman verbunden"
+      }
+    },
+    "button": {
+      "pause": {
+        "name": "Pause"
+      },
+      "resume": {
+        "name": "Fortsetzen"
+      },
+      "cancel": {
+        "name": "Druck abbrechen"
+      },
+      "maintenance_reset": {
+        "name": "Wartung erledigt markieren"
+      }
+    },
+    "switch": {
+      "cavity_light": {
+        "name": "Kammerlicht"
+      },
+      "timelapse_default": {
+        "name": "Zeitraffer standardmäßig"
+      }
+    },
+    "number": {
+      "speed_factor_set": {
+        "name": "Geschwindigkeit setzen"
+      },
+      "flow_factor_set": {
+        "name": "Fluss setzen"
+      }
+    },
+    "camera": {
+      "camera": {
+        "name": "Kamera"
+      }
+    },
+    "event": {
+      "print_event": {
+        "name": "Druckereignis"
+      }
+    }
+  },
+  "services": {
+    "set_spool": {
+      "name": "Spoolman-Spule zuweisen",
+      "description": "Weist eine Spoolman-Spule einer Spule (1-4) zu, zum Beispiel nach dem Scannen des Etiketts.",
+      "fields": {
+        "slot": {
+          "name": "Spule (1-4)"
+        },
+        "spool_id": {
+          "name": "Spoolman-Spulen-ID"
+        },
+        "entry_id": {
+          "name": "Eintrags-ID der Integration (nur bei mehreren Druckern)"
+        }
+      }
+    },
+    "clear_spool": {
+      "name": "Spoolman-Spule entfernen",
+      "description": "Entfernt die Spoolman-Zuweisung einer Spule (1-4).",
+      "fields": {
+        "slot": {
+          "name": "Spule (1-4)"
+        },
+        "entry_id": {
+          "name": "Eintrags-ID der Integration (nur bei mehreren Druckern)"
+        }
+      }
+    }
+  }
+}

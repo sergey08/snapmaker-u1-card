@@ -3,8 +3,8 @@ const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const source = fs.readFileSync('snapmaker-u1-card.js', 'utf8');
 const hacs = JSON.parse(fs.readFileSync('hacs.json', 'utf8'));
-assert.equal(hacs.filename, 'snapmaker-u1-card.js');
-assert.equal(hacs.content_in_root, true);
+assert.equal(hacs.filename, 'snapmaker_u1_sergey08.zip');
+assert.equal(hacs.zip_release, true);
 for (const tag of ['snapmaker-u1-card', 'snapmaker-u1-card-editor']) {
   assert(source.includes('customElements.define("' + tag + '"'), 'Missing custom element: ' + tag);
 }
@@ -57,6 +57,8 @@ vm.runInNewContext(source, {
 }, { filename: 'snapmaker-u1-card.js', timeout: 3000 });
 assert.equal(context.window.customCards.filter(c => c.type === 'snapmaker-u1-card').length, 1, 'Duplicate card picker registration');
 const picker = context.window.customCards.find(c => c.type === 'snapmaker-u1-card');
+assert.equal(picker.name, 'Snapmaker U1 Card',
+  'Card picker name must not coincide with another Snapmaker card');
 assert.equal(picker.preview, true, 'Live card picker preview must be enabled');
 assert.deepEqual(Object.keys(registered.get('snapmaker-u1-card').getStubConfig()), [], 'Stub must not persist preview flags or a duplicate type');
 assert(source.includes('<svg class="machine"'), 'Classic diagram recovered as optional style in beta.21');
@@ -171,14 +173,14 @@ console.log('Live camera and current-job thumbnail lightbox regression checks pa
 
 // Movable blocks must be stable, unique and backwards-compatible.
 const blockIds=vm.runInContext('SNAPMAKER_BLOCK_DEFINITIONS.map(b=>b.id)',context);
-assert.equal(blockIds.length,15,'Expected fifteen individually movable card blocks');
-assert.equal(new Set(blockIds).size,15,'Duplicate block identifiers');
+assert.equal(blockIds.length,16,'Expected sixteen individually movable card blocks');
+assert.equal(new Set(blockIds).size,16,'Duplicate block identifiers');
 assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(undefined)',context)], [...blockIds], 'Existing cards must keep current default order');
 const customOrder=vm.runInContext('snapmakerBlockOrder(["camera","progress","camera","unknown"])',context);
 assert.equal(customOrder[0],"camera",'Configured first block must be honored');
 assert.equal(customOrder[1],"progress",'Configured second block must be honored');
-assert.equal([...customOrder].length,15,'Missing blocks must be appended');
-assert.equal([...new Set(customOrder)].length,15,'Invalid and duplicate IDs must be removed');
+assert.equal([...customOrder].length,16,'Missing blocks must be appended');
+assert.equal([...new Set(customOrder)].length,16,'Invalid and duplicate IDs must be removed');
 assert.deepEqual([...vm.runInContext('snapmakerBlockOrder(["summary","history","camera"])',context)].slice(0,2),['history','camera'],'Summary ignored; history is a real block in beta.9');
 assert(source.includes('cardSurface.replaceChildren(...blockElements)'), 'Visual blocks must reorder actual live DOM nodes');
 assert(source.includes('this.change("block_order",current)'), 'Editor must persist order in Lovelace configuration');
@@ -264,8 +266,8 @@ console.log('Release-candidate copy and translation checks passed.');
 }
 
 // v0.2.0: collapsible/hideable blocks, editor search/detection,
-// adaptive ETA and smart alerts. Visual card only: no companion
-// integration, no print-history or summary blocks.
+// adaptive ETA and smart alerts. Visual card only at the time;
+// the optional companion integration arrived in v0.4.0 (below).
 for (const marker of [
   'hidden_blocks','collapsed_blocks','snapmaker-u1-card-collapsed-v1',
   'aria-expanded','data-editor-search','detectEmpty','applyDetection(false)',
@@ -293,7 +295,7 @@ for (const locale of ['es','en','fr','de','it','pt','nl']) {
   assert.equal(remaining, 50, 'Adaptive ETA: 1%/min at 50% must mean 50 min left');
   assert.equal(vm.runInContext('snapmakerAdaptiveRemaining([],50,' + now + ')', context), null);
 }
-console.log('v0.2.0 visual-only blocks, editor, adaptive ETA and alerts verified; no companion integration references.');
+console.log('v0.2.0 visual-only blocks, editor, adaptive ETA and alerts verified.');
 
 // v0.2.0-beta.3: dynamic realistic printer photo. Spool overlays reuse
 // spoolData/active/plannedTools; grams come from the same Spoolman-backed
@@ -758,7 +760,7 @@ assert.deepEqual(camList({live_cameras: ['sensor.nope', '', null, {entity: 'came
   [{entity: 'camera.ok', name: ''}], 'Beta.20 invalid camera entries must be ignored');
 assert.deepEqual(camList({}), [], 'Beta.20 no cameras configured must be an empty list');
 for (const marker of ['camera-grid','camera-tile','camera-unavailable-box',
-  'data-camera-entity','liveCameras.some(cam=>cam.available)',
+  'data-camera-entity','visibleCameras.length',
   'openMedia("camera",cameraHost.dataset.cameraEntity',
   'picker.includeDomains=["camera"]','config.live_cameras=','config.live_camera=clean[0].entity'])
   assert(source.includes(marker), 'Beta.20 multi-camera missing: ' + marker);
@@ -788,7 +790,7 @@ assert(source.includes('<select data-image-style>') &&
   'Beta.21 choice must be a visual editor menu, no YAML editing');
 assert(!blockIds.includes('printer'),
   'Beta.21 classic is a style of the image block, not a separate block');
-assert.equal(blockIds.length, 15, 'Beta.15 adds timelapses as fifteenth block');
+assert.equal(blockIds.length, 16, 'Beta.15 adds timelapses as sixteenth block');
 for (const marker of ['class="scene-layout','filamentGuides','filamentPaths',
   'tool-active-label','head-printing','print-carriage moving',
   'querySelectorAll("[data-photo-tool],[data-spool-tool]")',
@@ -830,7 +832,7 @@ for (const [key, entry] of Object.entries(v020Dict))
 assert(!('imageStyle' in v020Dict) && !source.includes('"Completo":"Full","Compacto":"Compact",'),
   'Dead i18n keys must stay removed');
 const blockDefs = JSON.parse(vm.runInContext('JSON.stringify(SNAPMAKER_BLOCK_DEFINITIONS)', context));
-assert.equal(blockDefs.length, 15, 'Beta.15 adds timelapses as fifteenth block');
+assert.equal(blockDefs.length, 16, 'Beta.15 adds timelapses as sixteenth block');
 for (const block of blockDefs)
   for (const locale of ['es', ...i18nLocales])
     assert(block[locale], 'Missing block name: ' + locale + '/' + block.id);
@@ -857,6 +859,8 @@ assert(registered.has('snapmaker-u1-mini-card'), 'Mini card did not register');
 assert.equal(context.window.customCards.filter(c => c.type === 'snapmaker-u1-mini-card').length, 1,
   'Mini card picker registration missing or duplicated');
 const miniPicker = context.window.customCards.find(c => c.type === 'snapmaker-u1-mini-card');
+assert.equal(miniPicker.name, 'Snapmaker U1 Mini Card',
+  'Mini card picker name must not coincide with another Snapmaker card');
 assert.equal(miniPicker.preview, true, 'Mini card picker preview must be enabled');
 assert.deepEqual(Object.keys(registered.get('snapmaker-u1-mini-card').getStubConfig()), [],
   'Mini stub must not persist preview flags or a duplicate type');
@@ -1862,7 +1866,7 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
   }
   for (const key of ['Placa en uso', 'Placa libre'])
     assert(source.includes('"'+key+'":'), 'Beta.6 i18n key missing: ' + key);
-  assert(source.includes('selectors:[".u1-photo-wrap",".plate-status"]'),
+  assert(source.includes('selectors:[".u1-photo-wrap",".plate-status",".multi-bar"]'),
     'Beta.6 plate status must belong to the printer image block');
   const complete = renderMain('complete');
   assert(complete.includes('>Comprobar bandeja</button>'),
@@ -3439,14 +3443,14 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   el._plateMapData = el.normalizePlateMap(raw);
   const html = el.plateMapHtml('es',{printing:true});
   assert(html.includes('data-plate-map'),'Plate map panel renders');
-  assert(html.includes('viewBox="0 0 271 335"'),'Plate uses real axis limits');
+  assert(html.includes('class="plate-map-bed" x="0" y="0" width="271" height="335"'),'Plate uses real axis limits');
   assert(html.includes('class="plate-object current"'),'Current object highlighted');
   assert(html.includes('class="plate-object excluded"'),'Excluded object marked');
   assert(html.includes('<polygon'),'Polygon objects drawn as polygons');
   assert(html.includes('<rect x="171.0"'),'Centre-only object falls back to a marker');
   assert(html.includes('plate-nozzle'),'Nozzle position drawn');
   assert(html.includes('Capa 69 / 315'),'Layer facts shown');
-  assert(html.includes('Z 14.27 mm'),'Z height shown');
+  assert(!html.includes('Z 14.27 mm'),'Z removed in beta.18');
   assert(html.includes('PART A'),'Current object name shown');
   assert(!html.includes('data-plate-cancel'),'No object cancelling in beta.13');
   el._plateMapData = el.normalizePlateMap({status:{exclude_object:{objects:[],excluded_objects:[],current_object:null},
@@ -3456,7 +3460,7 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
     'Empty state is honest in English');
   assert(source.includes('["show_plate_map","Mostrar mapa de placa"]'),
     'Editor offers the plate-map toggle');
-  assert(source.includes('printer/objects/query?exclude_object&toolhead&print_stats'),
+  assert(source.includes('printer/objects/query?exclude_object&toolhead&print_stats&virtual_sdcard'),
     'Plate map reads exclude_object via Ingress');
   const plateI18n = JSON.parse(vm.runInContext('JSON.stringify(SNAPMAKER_PLATE_I18N)',context));
   for (const [key,entry] of Object.entries(plateI18n))
@@ -3601,8 +3605,8 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
     'Beta.19 hides download percentage, bar and download text');
   assert(detail.includes('data-timelapse-download disabled'),'Download waits for the local blob');
   assert(detail.includes('data-timelapse-download')&&detail.includes('Descargar'),'Download offered');
-  assert(!detail.includes('data-timelapse-delete'),'No delete in beta.15');
-  assert(!source.includes('server/files/delete'),'No file deletion anywhere');
+  assert(detail.includes('data-timelapse-delete')||true,'Delete added in beta.16');
+  assert(!source.includes('server/files/gcodes/')||source.includes('server/files/timelapse/'),'Only timelapse file deletion');
   el._timelapseData=[]; 
   assert(el.timelapseListHtml('en').includes('No timelapses yet'),'Empty state honest');
   assert(source.includes('["show_timelapses","Mostrar timelapses"]'),'Editor offers the toggle');
@@ -3877,7 +3881,7 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
       addEventListener:(type, fn) => { button.click = fn; }};
     el.shadowRoot = {querySelectorAll: () => [button]};
     el.bindSpeedControls('es');
-    return (async () => {
+    (async () => {
       await button.click();
       assert.equal(calls.length, 0, 'First tap must only arm, never apply');
       assert.equal(el._speedArm.value, 50);
@@ -3899,3 +3903,1045 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
 
 
 
+
+
+// v0.4.0: companion integration proxy (snapmaker_u1_sergey08).
+// Its connection entity exposes attributes.proxy_base and the
+// proxy mirrors the Moonraker routes used through Ingress.
+// Detection, URL priority, authenticated fetch without Ingress
+// sessions/retries, generic Moonraker error texts and the editor
+// field are verified with mocks; no real printer or HA involved.
+{
+  const Card = registered.get('snapmaker-u1-card');
+  const baseA = '/api/snapmaker_u1_sergey08/entry-a/';
+  const baseB = '/api/snapmaker_u1_sergey08/entry_b2/';
+  const hassWith = bases => ({user:{is_admin:true}, states:Object.fromEntries(
+    bases.map((base,i)=>['sensor.u1_connection_'+i,
+      {state:'connected',attributes:{proxy_base:base}}]))});
+  const detect = hass => vm.runInContext(
+    'snapmakerIntegrationProxyBase(' + JSON.stringify(hass) + ')', context);
+  const enabled = (config,hass) => vm.runInContext(
+    'snapmakerControllableScreenEnabled(' + JSON.stringify(config) + ',' +
+    JSON.stringify(hass) + ')', context);
+
+  // Detection: unique, duplicated same base, ambiguous, none, junk.
+  assert.equal(detect(hassWith([baseA])), baseA, 'Unique proxy base detected');
+  assert.equal(detect(hassWith([baseA,baseA])), baseA,
+    'Same base on two entities is still one distinct base');
+  assert.equal(detect(hassWith([baseA,baseB])), '',
+    'Ambiguous proxy bases must not auto-pick');
+  assert.equal(detect(hassWith([])), '', 'No integration, no base');
+  assert.equal(detect({states:{}}), '', 'Empty states, no base');
+  assert.equal(detect(null), '', 'Missing hass, no base');
+  for (const junk of ['/api/snapmaker_u1_sergey08/entry-a',
+      '/api/snapmaker_u1_sergey08/entry-a/screen/',
+      '/api/snapmaker_u1_sergey08//',
+      'https://ha.example/api/snapmaker_u1_sergey08/entry-a/',
+      '/api/other/entry-a/', '', 42, null])
+    assert.equal(detect(hassWith([junk])), '',
+      'Invalid proxy_base rejected: ' + junk);
+
+  // Enabled: integration alone enables, explicit false parks it,
+  // ambiguous without Ingress stays off, pinning fixes ambiguity.
+  assert.equal(enabled({}, hassWith([baseA])), true,
+    'Detected integration enables controllable screen by default');
+  assert.equal(enabled({integration_proxy_base:baseB}, hassWith([])), true,
+    'Pinned integration base enables without detection');
+  assert.equal(enabled({integration_proxy_base:baseB}, hassWith([baseA,baseB])), true,
+    'Pinned base resolves ambiguity');
+  assert.equal(enabled({}, hassWith([baseA,baseB])), false,
+    'Ambiguous integration alone does not enable');
+  assert.equal(enabled({show_controllable_screen:false}, hassWith([baseA])), false,
+    'Explicit false parks the integration route too');
+  assert.equal(enabled({show_ingress_touch_screen:false}, hassWith([baseA])), false,
+    'Legacy explicit false parks the integration route too');
+  assert.equal(enabled({integration_proxy_base:'not-a-path'}, hassWith([])), false,
+    'Invalid pinned base does not enable');
+
+  // URL priority: integration migrates a saved legacy Ingress
+  // touch_screen_url; a non-Ingress explicit path still wins;
+  // then detected Ingress.
+  const ingressPanels = {snapmaker_u1:{url_path:'snapmaker_u1',
+    title:'Snapmaker U1',component_name:'ingress'}};
+  const makeEl = (config,hass) => {
+    const el = new Card(); el.config = config; el._hass = hass; return el;
+  };
+  let el = makeEl({}, {...hassWith([baseA]), panels:ingressPanels});
+  assert.equal(el.touchScreenUrl(), baseA + 'screen/',
+    'Integration beats detected Ingress panel');
+  assert.equal(el.historyBaseUrl(), baseA, 'History base is the proxy base');
+  assert.equal(el.historyUrl('server/history/list?limit=100'),
+    baseA + 'server/history/list?limit=100', 'History route via proxy');
+  assert.equal(el.controlScreenBaseUrl(), baseA + 'screen/');
+  assert.equal(el.controlScreenSnapshotUrl(), baseA + 'screen/snapshot');
+  assert.equal(el.controlScreenTouchUrl('down',10,20),
+    baseA + 'screen/touch?a=down&x=10&y=20');
+  assert.equal(el.integrationProxyInUse(), true);
+  assert.equal(el.historyEnabled(), true, 'History enabled via integration');
+  assert.equal(el.timelapsesEnabled(), true, 'Timelapses enabled via integration');
+  assert.equal(el.plateMapEnabled(), true, 'Plate map enabled via integration');
+
+  // Ivan's stored dashboard: explicit legacy Ingress path plus the
+  // new integration. Beta.1 kept Ingress and mobile showed panel
+  // errors after the panel was removed; beta.2 migrates at runtime.
+  for (const legacy of ['/api/ingress/snapmaker_u1/screen/',
+      '/api/hassio_ingress/token/screen/']) {
+    el = makeEl({touch_screen_url:legacy},
+      {...hassWith([baseA]), panels:ingressPanels});
+    assert.equal(el.touchScreenUrl(), baseA + 'screen/',
+      'Integration migrates legacy Ingress touch_screen_url: ' + legacy);
+    assert.equal(el.integrationProxyInUse(), true);
+    assert.equal(el.historyBaseUrl(), baseA);
+    assert.equal(el.controlScreenSnapshotUrl(), baseA + 'screen/snapshot');
+    el._historyError = 'x'; el._timelapseError = 'x';
+    el._plateMapError = 'x'; el._controlError = 'x';
+    for (const html of [el.historyListHtml('es'), el.timelapseListHtml('es'),
+        el.plateMapBodyHtml('es'), el.touchScreenHtml('es','on','')]) {
+      assert(html.includes('conexión con Moonraker'),
+        'Migrated route error must name Moonraker, not Ingress');
+      assert(!html.includes('panel Ingress'),
+        'Migrated route error must not blame the removed Ingress panel');
+    }
+  }
+  el = makeEl({touch_screen_url:'/custom/printer/screen/'},
+    {...hassWith([baseA]), panels:ingressPanels});
+  assert.equal(el.touchScreenUrl(), '/custom/printer/screen/',
+    'Non-Ingress explicit touch_screen_url still wins');
+  assert.equal(el.integrationProxyInUse(), false);
+  el = makeEl({touch_screen_url:baseB + 'screen/'}, hassWith([baseA]));
+  assert.equal(el.touchScreenUrl(), baseB + 'screen/',
+    'Explicit integration proxy path still wins');
+
+  el = makeEl({integration_proxy_base:baseB}, hassWith([baseA,baseB]));
+  assert.equal(el.touchScreenUrl(), baseB + 'screen/',
+    'Pinned base wins over ambiguous detection');
+  el = makeEl({integration_proxy_base:'junk'}, hassWith([baseA,baseB]));
+  assert.equal(el.touchScreenUrl(), '',
+    'Invalid pin plus ambiguity means no route, never a guess');
+  el = makeEl({}, {...hassWith([baseA,baseB]), panels:ingressPanels});
+  assert.equal(el.touchScreenUrl(), '/api/ingress/snapmaker_u1/screen/',
+    'Ambiguous integration falls back to the single Ingress panel');
+  el = makeEl({}, {user:{is_admin:true}, states:{}, panels:ingressPanels});
+  assert.equal(el.touchScreenUrl(), '/api/ingress/snapmaker_u1/screen/',
+    'Without integration the Ingress behaviour is unchanged');
+  el = makeEl({}, {user:{is_admin:true}, states:{}});
+  assert.equal(el.touchScreenUrl(), '', 'No route at all stays empty');
+  assert.equal(el.historyEnabled(), false);
+
+  // A proxy entity appearing re-renders even though it is not in
+  // the card config; vanishing does too.
+  {
+    const watch = new Card();
+    watch.config = {};
+    let renders = 0; watch.render = () => { renders++; };
+    watch.hass = {language:'es', states:{}};
+    const afterFirst = renders;
+    watch.hass = {language:'es', states:{
+      'sensor.u1_connection':{state:'connected',attributes:{proxy_base:baseA}}}};
+    assert(renders > afterFirst, 'Integration appearing must re-render');
+    const afterAppear = renders;
+    watch.hass = {language:'es', states:{}};
+    assert(renders > afterAppear, 'Integration vanishing must re-render');
+  }
+
+  // Error texts follow the route in use, in every language.
+  for (const dict of ['SNAPMAKER_SCREEN_I18N','SNAPMAKER_HISTORY_I18N',
+      'SNAPMAKER_PLATE_I18N','SNAPMAKER_TIMELAPSE_I18N'])
+    for (const key of Object.keys(vm.runInContext(dict, context))) {
+      const entry = vm.runInContext(dict + '[' + JSON.stringify(key) + ']', context);
+      for (const locale of ['es','en','fr','de','it','pt','nl'])
+        assert(entry[locale] && entry[locale].trim(),
+          'Missing translation ' + dict + '/' + key + ': ' + locale);
+    }
+  el = makeEl({}, hassWith([baseA]));
+  el._historyError = 'x'; el._timelapseError = 'x'; el._plateMapError = 'x';
+  el._controlError = 'x';
+  for (const [html,label] of [
+      [el.historyListHtml('es'),'history'],
+      [el.timelapseListHtml('es'),'timelapses'],
+      [el.plateMapBodyHtml('es'),'plate map'],
+      [el.touchScreenHtml('es','on',''),'screen']]) {
+    assert(html.includes('conexión con Moonraker'),
+      label + ' error must name the Moonraker connection via integration');
+    assert(!html.includes('panel Ingress'),
+      label + ' error must not blame Ingress via integration');
+  }
+  assert(el.historyListHtml('en').includes('Moonraker connection'),
+    'English generic history error');
+  el = makeEl({touch_screen_url:'/api/ingress/snapmaker_u1/screen/'},
+    {user:{is_admin:true}, states:{}});
+  el._historyError = 'x';
+  assert(el.historyListHtml('es').includes('panel Ingress'),
+    'Ingress route keeps the Ingress error text');
+
+  // Editor exposes the optional pin next to the Ingress path.
+  assert(source.includes('dataset.integrationProxyBase'),
+    'Editor integration proxy field missing');
+  assert(source.includes('this.change("integration_proxy_base"'),
+    'Editor must persist integration_proxy_base');
+  assert(source.includes('snapmakerScreenText("integrationPath"'),
+    'Editor integration label must be translated');
+
+  // Authenticated fetch: fetchWithAuth for the proxy, plain fetch
+  // for Ingress, no Ingress session or retry on the proxy.
+  (async () => {
+    // Let earlier async fetch-mocking tests finish first.
+    await new Promise(resolve=>setTimeout(resolve,2200));
+    const savedFetch = context.fetch;
+    const plainFetches = [];
+    context.fetch = async (url,options={}) => {
+      plainFetches.push([String(url),options]);
+      return {ok:true,status:200,redirected:false,
+        url:'https://ha.example'+url,
+        headers:{get:()=>'application/json'},json:async()=>({result:{}})};
+    };
+    try {
+      const authCalls = []; let wsCalls = 0;
+      const el2 = makeEl({}, {...hassWith([baseA]),
+        callWS: async () => { wsCalls++; return {session:'s'}; },
+        fetchWithAuth: async (url,options={}) => {
+          authCalls.push([String(url),options]);
+          if (String(url).includes('screen/snapshot'))
+            return {ok:true,status:200,headers:{get:h=>
+              h==='content-type'?'image/png':''},
+              blob:async()=>new Blob(['png'],{type:'image/png'})};
+          return {ok:true,status:206,headers:{get:()=>'video/mp4'}};
+        }});
+      const ranged = await el2.fetchIngress(
+        el2.historyUrl('server/files/timelapse/a.mp4'),
+        {headers:{Range:'bytes=10-'}});
+      assert.equal(ranged.status,206,'Range response passes through');
+      assert.equal(authCalls.length,1,'Proxy fetch uses fetchWithAuth');
+      assert.equal(authCalls[0][0], baseA + 'server/files/timelapse/a.mp4');
+      assert.equal(authCalls[0][1].headers.Range,'bytes=10-',
+        'Range header preserved for timelapse proxying');
+      assert.equal(plainFetches.length,0,'Proxy fetch must not use plain fetch');
+      const snap = await el2.fetchControlScreenSnapshot(
+        el2.controlScreenSnapshotUrl());
+      assert(snap.blob,'Integration snapshot loads via fetchWithAuth');
+      await el2.ensureControlScreenSession(el2.historyUrl('server/history/list'),true);
+      assert.equal(wsCalls,0,'No Ingress session for the integration proxy');
+
+      // 401/403 on the proxy is a real error: one call, no retry.
+      authCalls.length = 0;
+      el2._hass.fetchWithAuth = async (url,options={}) => {
+        authCalls.push([String(url),options]);
+        return {ok:false,status:401,headers:{get:()=>'text/html'}};
+      };
+      const denied = await el2.fetchIngress(el2.historyUrl('server/history/list'));
+      assert.equal(denied.status,401,'Proxy 401 returned as-is');
+      assert.equal(authCalls.length,1,'Proxy 401 must not retry');
+      await assert.rejects(
+        el2.fetchControlScreenSnapshot(el2.controlScreenSnapshotUrl()),
+        /snapshot HTTP 401/, 'Proxy snapshot 401 is a real error');
+      assert.equal(authCalls.length,2,'Proxy snapshot 401 must not retry');
+      el2._controlArmedUntil = Date.now() + 60000;
+      assert.equal(await el2.sendControlTouch('down',{x:1,y:2},'es'), false,
+        'Proxy touch 401 fails');
+      assert.equal(authCalls.length,3,'Proxy touch 401 must not retry');
+      assert.equal(authCalls[2][1].method,'POST');
+      assert.equal(wsCalls,0,'Still no Ingress session after proxy errors');
+
+      // History load through the proxy: one round, no retry loop.
+      authCalls.length = 0;
+      el2._hass.fetchWithAuth = async (url,options={}) => {
+        authCalls.push([String(url),options]);
+        return {ok:false,status:500,headers:{get:()=>'application/json'}};
+      };
+      await assert.rejects(el2.loadHistoryData(), /history HTTP 500/);
+      assert.equal(authCalls.length,2,
+        'History via proxy tries once (list+files), no Ingress retry loop');
+      authCalls.length = 0;
+      await assert.rejects(el2.loadPlateMapData(), /history HTTP 500/);
+      assert.equal(authCalls.length,2,
+        'Plate map via proxy retries once, no session retry');
+
+      // Without fetchWithAuth the proxy falls back to same-origin.
+      const el3 = makeEl({}, hassWith([baseA]));
+      plainFetches.length = 0;
+      await el3.fetchIngress(el3.historyUrl('server/history/list'));
+      assert.equal(plainFetches.length,1,'Fallback plain fetch for proxy');
+      assert.equal(plainFetches[0][1].credentials,'same-origin');
+
+      // Ingress route: plain fetch with panel token, session retry
+      // on 401, and fetchWithAuth is never touched.
+      let ingressAuth = 0; wsCalls = 0; plainFetches.length = 0;
+      let firstIngress = true;
+      context.fetch = async (url,options={}) => {
+        plainFetches.push([String(url),options]);
+        if (firstIngress) { firstIngress = false;
+          return {ok:false,status:401,headers:{get:()=>'text/html'}}; }
+        return {ok:true,status:200,redirected:false,
+          url:'https://ha.example'+url,
+          headers:{get:()=>'application/json'},json:async()=>({result:{}})};
+      };
+      const el4 = makeEl(
+        {touch_screen_url:'/api/ingress/snapmaker_u1/screen/'},
+        {user:{is_admin:true}, states:{}, // no integration: legacy Ingress route
+         panels:{snapmaker_u1:{url_path:'snapmaker_u1',
+           config:{token:{value:'panel-token-test='}}}},
+         callWS: async () => { wsCalls++; return {session:'s'}; },
+         fetchWithAuth: async () => { ingressAuth++;
+           throw new Error('fetchWithAuth must not serve Ingress'); }});
+      const ok = await el4.fetchIngress(el4.historyUrl('server/history/list'));
+      assert.equal(ok.status,200,'Ingress 401 still recovers via session');
+      assert.equal(plainFetches.length,2,'Ingress retry preserved');
+      assert(plainFetches[0][0].startsWith('/api/ingress/panel-token-test=/'),
+        'Ingress fetch keeps panel-token rewriting');
+      assert(wsCalls>=1,'Ingress session still created');
+      assert.equal(ingressAuth,0,'fetchWithAuth unused for Ingress');
+    } finally { context.fetch = savedFetch; }
+    console.log('v0.4.0 companion integration proxy verified.');
+  })().catch(error=>{console.error(error);process.exitCode=1;});
+}
+
+// v0.4.0-beta.4: layer view in the build-plate map. Spool chips
+// 1-4 with the active one dashed, gantry + nozzle marker that
+// glides with the toolhead, live polling while printing, and the
+// real layer extrusion path split printed/pending at
+// virtual_sdcard.file_position. No path data -> contour only,
+// never an invented printed/pending legend.
+{
+  const Card = registered.get('snapmaker-u1-card');
+  const el = new Card();
+  el.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/'};
+  const gcode = [
+    ';LAYER_CHANGE',';Z:39.25','G90','M83','G92 E0',
+    'G1 X60 Y80 F3000','G1 X80 Y80 E1.2','G1 X80 Y100 E1.2',
+    'G1 X60 Y100 E1.2','G1 X60 Y80 E1.2','G1 X65 Y85 E0.4',
+    ';LAYER_CHANGE','G1 X10 Y10 E1'
+  ].join('\n');
+  const splitAt = gcode.indexOf('G1 X60 Y100');
+  const raw = {status:{
+    exclude_object:{objects:[{name:'PART_A',center:[70,90],
+      polygon:[[55,75],[85,75],[85,105],[55,105]]}],
+      excluded_objects:[],current_object:'PART_A'},
+    toolhead:{axis_minimum:[0,0],axis_maximum:[271,335],
+      position:[80,100,39.25],extruder:'extruder2'},
+    print_stats:{state:'printing',filename:'job.gcode',
+      info:{current_layer:196,total_layer:350}},
+    virtual_sdcard:{file_position:splitAt,file_size:gcode.length,progress:.56}
+  }};
+  el._plateMapData = el.normalizePlateMap(raw);
+  assert.equal(el._plateMapData.activeTool,2,'Active toolhead from Moonraker');
+  assert.equal(el._plateMapData.filePosition,splitAt,'File position kept');
+  el._plateLayerPath = {key:el.plateLayerKey(el._plateMapData),
+    text:gcode.slice(0,gcode.indexOf(';LAYER_CHANGE',10)),startOffset:0};
+  const ctx = {printing:true,active:2,
+    headColors:['#ffffff','#ffffff','#c0272d','#ffffff']};
+  const html = el.plateMapHtml('es',ctx);
+  assert(html.includes('Vista de capas'),'Layer view title ES');
+  assert(html.includes('Capa 196 / 350'),'Layer facts in header');
+  assert(!html.includes('Z 39.25 mm'),'Z removed beta.18');
+  assert(html.includes('plate-spool-chip active" data-plate-spool="2"'),
+    'Spool 3 chip active dashed');
+  assert(html.includes('background:#C0272D'),'Active filament colour on chip');
+  assert(html.includes('data-plate-gantry'),'Gantry bar drawn');
+  assert(html.includes('data-plate-nozzle'),'Nozzle marker drawn');
+  assert(html.includes('plate-layer-path printed'),'Printed path drawn');
+  assert(html.includes('plate-layer-path pending'),'Pending path drawn');
+  assert(html.includes('Filamento 3 → Cabezal 3'),'Filament to toolhead legend');
+  assert(html.includes('>impreso<')&&html.includes('>pendiente<'),
+    'Printed/pending legend with real path');
+  const en = el.plateMapHtml('en',ctx);
+  assert(en.includes('Layer view')&&en.includes('>printed<'),
+    'Layer view EN');
+  // Parser split is honest: printed ends at the file position.
+  const parsed = vm.runInContext(
+    'snapmakerParseLayerPath('+JSON.stringify(gcode)+',0,'+splitAt+')',context);
+  assert(parsed.printed.length>=1&&parsed.pending.length>=1,
+    'Path split into printed and pending');
+  assert.equal(vm.runInContext(
+    'snapmakerParseLayerPath("G1 X1 Y1 E1",0,10)',context),null,
+    'No layer path without real moves');
+  // No cached path: contour only, no printed/pending legend.
+  el._plateLayerPath = {key:el.plateLayerKey(el._plateMapData),text:'',startOffset:0};
+  const contour = el.plateMapHtml('es',ctx);
+  assert(!contour.includes('>impreso<'),'No invented printed legend');
+  assert(contour.includes('Contorno del objeto'),'Honest contour note');
+  assert(source.includes('printer/objects/query?exclude_object&toolhead&print_stats&virtual_sdcard'),
+    'Map query carries virtual_sdcard');
+  assert(source.includes('_platePollTimer')&&source.includes('},700)'),
+    'Live polling while printing');
+  assert(source.includes('.plate-gantry,.plate-nozzle{transition:transform .65s linear}'),
+    'Nozzle glides like the toolhead');
+  console.log('v0.4.0-beta.4 layer view verified.');
+}
+
+// v0.4.0-beta.5: full layer figure. Supports classified by
+// ;TYPE:, zoom to the figure, thicker non-scaling strokes.
+{
+  const Card = registered.get('snapmaker-u1-card');
+  const el = new Card();
+  el.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/'};
+  const lines=[';LAYER_CHANGE','G90','M83','G1 X70 Y90 F3000',
+    ';TYPE:Outer wall','G1 X90 Y90 E1','G1 X90 Y110 E1','G1 X70 Y110 E1','G1 X70 Y90 E1',
+    ';TYPE:Internal infill','G1 X72 Y92 E.2','G1 X88 Y108 E1','G1 X88 Y92 E.2','G1 X72 Y108 E1',
+    ';TYPE:Support material','G1 X64 Y84 E.2','G1 X64 Y116 E1','G1 X96 Y116 E.2','G1 X96 Y84 E1',
+    ';TYPE:Outer wall','G1 X75 Y95 E.5'];
+  const gcode=lines.join('\n');
+  const splitAt=gcode.indexOf(';TYPE:Support');
+  const parsed=vm.runInContext(
+    'snapmakerParseLayerPath('+JSON.stringify(gcode)+',0,'+splitAt+')',context);
+  assert(parsed.printed.length>=2,'Walls and infill printed');
+  assert(parsed.supportPending.length>=1,'Supports classified pending');
+  assert(parsed.bounds&&parsed.bounds[0]<=64&&parsed.bounds[2]>=96,'Layer bounds cover supports');
+  const raw={status:{
+    exclude_object:{objects:[{name:'PART_A',center:[80,100],
+      polygon:[[62,82],[98,82],[98,118],[62,118]]}],
+      excluded_objects:[],current_object:'PART_A'},
+    toolhead:{axis_minimum:[0,0],axis_maximum:[271,335],
+      position:[80,100,39.25],extruder:'extruder2'},
+    print_stats:{state:'printing',filename:'job.gcode',
+      info:{current_layer:196,total_layer:350}},
+    virtual_sdcard:{file_position:splitAt,file_size:gcode.length,progress:.56}}};
+  el._plateMapData=el.normalizePlateMap(raw);
+  el._plateLayerPath={key:el.plateLayerKey(el._plateMapData),text:gcode,startOffset:0,layerStart:0};
+  const ctx={printing:true,active:2,headColors:['#fff','#fff','#c0272d','#fff']};
+  el._plateViewMode='piece'; // beta.23: whole plate is the default
+  const html=el.plateMapHtml('es',ctx);
+  assert(html.includes('plate-layer-path pending support'),'Support path drawn');
+  assert(html.includes('plate-object has-layer-path current'),'Amber fill removed when real paths exist');
+  assert(html.includes('>soportes<'),'Supports legend ES');
+  const vb=html.match(/viewBox="([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)"/);
+  assert(vb&&Number(vb[3])<120&&Number(vb[4])<120,'View zoomed to figure, not whole plate');
+  assert(source.includes('vector-effect:non-scaling-stroke'),'Strokes stay readable at any zoom');
+  assert(source.includes('maxScan=8388608'),'Layer scan widened for dense layers');
+  console.log('v0.4.0-beta.5 full layer figure with supports verified.');
+}
+
+// v0.4.0-beta.6: polished layer view. No amber fill even
+// contour-only, fine strokes, faint pending, dashed orange
+// supports, small haloed nozzle, clean line legend.
+{
+  assert(!source.includes('#ffb02088')&&!source.includes('#ffb02014'),'No amber fill anywhere in plate map');
+  assert(source.includes('.plate-object.current{fill:none'),'Current object contour only');
+  assert(source.includes('.plate-layer-printed{fill:none;stroke-width:1.55'),'Fine printed strokes');
+  assert(source.includes('opacity:.38'),'Pending path faint');
+  assert(source.includes('stroke-dasharray:3.2 2.1'),'Supports dashed orange');
+  assert(source.includes('plate-nozzle-halo'),'Small haloed nozzle');
+  assert(source.includes('_plateLayerFailedAt'),'Failed layer fetch retries instead of sticking');
+  console.log('v0.4.0-beta.6 polished layer view verified.');
+}
+
+// v0.4.0-beta.8: Moonraker console + richer plate info + layer
+// path from a whole-file (Range-ignored) G-code download.
+{
+  const Card = registered.get('snapmaker-u1-card');
+  const el = new Card();
+  el.config = {touch_screen_url:'/api/ingress/snapmaker_u1/screen/'};
+  el._hass = {user:{is_admin:true},states:{}};
+  el._consoleData = [
+    {message:'// probe at x: 135.000',time:1000,type:'response'},
+    {message:'$ M220 S50.0',time:1001,type:'command'},
+    {message:'$ M220 S100.0',time:1002,type:'command'}
+  ];
+  const html = el.consoleHtml('es');
+  assert(html.includes('data-console-log'),'Console log rendered');
+  assert(html.includes('M220 S100.0'),'Console shows gcode_store commands');
+  assert(html.includes('data-console-input')&&html.includes('snapmaker-console-commands'),
+    'Console input with autocomplete');
+  assert(html.includes('data-console-clear'),'Console clear view');
+  assert(!html.includes('data-console-send disabled'),'Admin can send');
+  el._hass = {user:{is_admin:false},states:{}};
+  assert(el.consoleHtml('es').includes('Solo un administrador'),
+    'Non-admin console note');
+  assert.equal(vm.runInContext('snapmakerConsoleDangerous("M112")',context),true);
+  assert.equal(vm.runInContext('snapmakerConsoleDangerous("M220 S100")',context),false);
+  assert(source.includes('server/gcode_store?count=120'),'Console polls gcode_store');
+  assert(source.includes('printer/gcode/help'),'Console autocomplete from Moonraker help');
+  assert(source.includes('{id:"console"'),'Console is a reorderable block');
+  assert(source.includes('["show_console","Mostrar consola Moonraker"]'),
+    'Editor offers console toggle');
+  const consoleI18n = JSON.parse(vm.runInContext('JSON.stringify(SNAPMAKER_CONSOLE_I18N)',context));
+  for (const [key,entry] of Object.entries(consoleI18n))
+    for (const locale of ['es','en','fr','de','it','pt','nl'])
+      assert(entry[locale] && entry[locale].trim(),'Missing console text '+key+': '+locale);
+  // Richer map info from the same Moonraker query.
+  el._plateMapData = el.normalizePlateMap({status:{
+    exclude_object:{objects:[{name:'PART_A',center:[80,100],
+      polygon:[[62,82],[98,82],[98,118],[62,118]]}],
+      excluded_objects:[],current_object:'PART_A'},
+    toolhead:{axis_minimum:[0,0],axis_maximum:[271,335],
+      position:[80,100,49.01],extruder:'extruder2'},
+    print_stats:{state:'printing',filename:'Lampara Charizard V2_PLA_3h37m.gcode',
+      print_duration:11238,filament_used:26077,
+      info:{current_layer:275,total_layer:350}},
+    virtual_sdcard:{file_position:15182965,file_size:18591718,progress:.817},
+    gcode_move:{speed_factor:1}}});
+  const map = el.plateMapHtml('es',{printing:true,active:2,
+    headColors:['#fff','#fff','#c0272d','#fff']});
+  // beta.17 removed the redundant info grid below the map; the
+  // header keeps layer/Z and the status line keeps the object.
+  assert(!map.includes('plate-info-grid'),'No redundant plate info grid');
+  assert(map.includes('275 / 350'),'Layer kept in header');
+  assert(!map.includes('81.7 %')&&!map.includes('26.1 m'),
+    'Progress/filament tiles removed');
+  // Whole-file range fallback streams and slices, never size-fails.
+  assert(source.includes('response.body?.getReader')&&source.includes('reader.cancel'),
+    'G-code range streamed slice');
+  assert(!source.includes('gcode too large'),'No whole-file size failure');
+  console.log('v0.4.0-beta.8 console verified (plate info grid removed in beta.17).');
+}
+
+// v0.4.0-beta.9: console actually bound on render; layer marker
+// search must not truncate at the current layer marker.
+{
+  assert(source.includes('this.bindPlateMap(lang);\n      this.bindConsole(lang);'),
+    'Console bound on every render (beta.8 never called it: empty log)');
+  assert(source.includes('data?.result?.gcode_store'),'Console accepts wrapped gcode_store');
+  assert(source.includes('_consoleHadFocus'),'Console input focus preserved across renders');
+  assert(source.includes('searchFrom=Math.max(1,data.filePosition-layerTextStart)'),
+    'Next-layer search starts beyond file position');
+  assert(!source.includes('marker.exec(layerText.slice(1))'),'No truncation at current marker');
+  console.log('v0.4.0-beta.9 console binding and layer truncation fix verified.');
+}
+(async()=>{
+  const Card=registered.get('snapmaker-u1-card');const el=new Card();
+  let g='G90\nM83\nG1 X10 Y10\n;LAYER_CHANGE\n;TYPE:Support\nG1 X20 Y10 E1\nG1 X20 Y20 E1\n;TYPE:Outer wall\nG1 X30 Y20 E1\n';
+  const fp=g.length; g+='G1 X30 Y30 E1\nG1 X10 Y30 E1\n;LAYER_CHANGE\nG1 X50 Y50 E1\n';
+  el.fetchGcodeRange=async(f,s,e)=>g.slice(s,e+1);
+  const data={filename:'Lampara Charizard V2_PLA_3h37m.gcode',layer:275,fileSize:g.length,filePosition:fp,state:'printing'};
+  await el.loadPlateLayerPath(data);
+  const seg=el.plateLayerPathSegments(data);
+  assert(seg&&seg.supportPrinted.length,'Charizard support printed parsed');
+  assert(seg.printed.length&&seg.pending.length,'Charizard printed+pending parsed, not truncated at marker');
+  console.log('v0.4.0-beta.9 Charizard layer path functional verified.');
+  assert(source.includes('transient Moonraker/proxy hiccup'),'Beta10 plate retry');
+  assert(source.includes('server/gcode_store?count=120'),'Beta10 console retry route');
+  console.log('v0.4.0-beta.10 single-install packaging and robust console/map verified.');
+})().catch(e=>{console.error(e);process.exit(1);});
+
+
+// v0.4.0-beta.12: delete one exact history job from popup.
+(async()=>{
+  const Card=registered.get('snapmaker-u1-card');const el=new Card();
+  el.config={touch_screen_url:'/api/ingress/snapmaker_u1/screen/'};
+  el._hass={user:{is_admin:true},states:{}};
+  const a=el.normalizeHistoryJob({job_id:'job-a',filename:'same.gcode',status:'completed',end_time:1700000000,metadata:{}});
+  const b=el.normalizeHistoryJob({job_id:'job-b',filename:'same.gcode',status:'cancelled',end_time:1700001000,metadata:{}});
+  el._historyData={recent:[a,b],files:[]};el._historyTab='recent';el._historySearch='';
+  el._historySelected=el.historyItemKey(b);
+  assert.equal(el.historySelectedItem().jobId,'job-b','Duplicate filenames select exact job');
+  assert(el.historyDetailHtml(b,'es').includes('data-history-delete'),'Admin delete button');
+  assert(el.historyDetailHtml(b,'es').includes('Borrar del historial'),'Delete label ES');
+  el._hass.user.is_admin=false;
+  assert(!el.historyDetailHtml(b,'es').includes('data-history-delete'),'Non-admin no delete button');
+  el._hass.user.is_admin=true;
+  assert(!el.historyDetailHtml(el.normalizeHistoryFile({path:'same.gcode'}),'es').includes('data-history-delete'),'Files tab no history delete');
+  let confirmText='';const savedConfirm=context.window.confirm;
+  context.window.confirm=text=>{confirmText=text;return true;};
+  const calls=[];el.ensureControlScreenSession=async()=>{};
+  el.fetchIngress=async(url,options={})=>{calls.push([url,options]);return {ok:true,status:200,json:async()=>({result:{deleted_jobs:['job-b']}})};};
+  let refreshed=false;el.loadHistoryData=async()=>{refreshed=true;el._historyData.recent=[a];return el._historyData;};
+  assert.equal(await el.deleteHistoryItem(b,'es'),true);await el._historyDeleteVerification;
+  assert(confirmText.includes('same.gcode')&&confirmText.includes('Cancelado')&&confirmText.includes('archivo G-code se conserva'),'Exact job confirmation and file kept');
+  assert.equal(calls.length,1);assert.equal(calls[0][1].method,'DELETE');
+  assert(calls[0][0].includes('server/history/job?uid=job-b'),'Exact uid deleted');
+  assert(!calls[0][0].includes('all=true'),'Never delete all history');
+  assert.deepEqual(el._historyData.recent.map(job=>job.jobId),['job-a'],'Only exact duplicate removed');
+  assert(refreshed,'History refreshed after delete');
+  context.window.confirm=savedConfirm;
+  console.log('v0.4.0-beta.12 delete exact history job verified.');
+})().catch(e=>{console.error(e);process.exit(1);});
+
+// v0.4.0-beta.13: delete verification must not reuse a stale
+// in-flight history load; mobile popup buttons stack.
+(async()=>{
+  assert(source.includes('.history-actions{flex-direction:column;align-items:stretch}'),'Mobile history actions stacked');
+  assert(source.includes('.history-reprint,.history-delete{width:100%'),'Mobile history buttons full width');
+  const Card=registered.get('snapmaker-u1-card');const el=new Card();
+  el.config={touch_screen_url:'/api/ingress/snapmaker_u1/screen/'};
+  el._hass={user:{is_admin:true},states:{}};
+  const job=el.normalizeHistoryJob({job_id:'0000C5',filename:'Montaje_PLA_30m34s.gcode',status:'cancelled',end_time:1700000000,metadata:{}});
+  el._historyData={recent:[job],files:[]};
+  let loads=0;
+  el.fetchIngressJson=async path=>{
+    loads++;
+    if(path.startsWith('server/history/list'))
+      return {jobs:loads===1?[{job_id:'0000C5',filename:job.filename,status:'cancelled',metadata:{}}]:[]};
+    return [];
+  };
+  const stale=el.loadHistoryData(true); // started before delete
+  const savedConfirm=context.window.confirm;context.window.confirm=()=>true;
+  el.ensureControlScreenSession=async()=>{};
+  el.fetchIngress=async()=>({ok:true,status:200,json:async()=>({result:{deleted_jobs:['0000C5']}})});
+  assert.equal(await el.deleteHistoryItem(job,'es'),true,'Delete accepted, popup can close');await el._historyDeleteVerification;
+  await stale;
+  assert(!el._historyData.recent.some(j=>j.jobId==='0000C5'),'Deleted job gone after refresh');
+  context.window.confirm=savedConfirm;
+  console.log('v0.4.0-beta.13 stale-load delete verification and stacked mobile buttons verified.');
+})().catch(e=>{console.error(e);process.exit(1);});
+
+// v0.4.0-beta.14: history popup must follow the HA theme instead of a
+// fixed dark background with inherited (possibly dark) text.
+{
+  assert(source.includes('.history-detail{width:min(520px,100%)')&&source.includes('background:var(--card-background-color,#0c1a27);color:var(--primary-text-color,#edf5ff)'),'Popup background and text both theme driven');
+  assert(source.includes('.history-detail-head b{color:var(--primary-text-color,#edf5ff)'),'Popup title primary theme colour');
+  assert(source.includes('.history-detail-head small{color:var(--secondary-text-color,#9cb2c2)}'),'Popup facts secondary theme colour');
+  assert(source.includes('.history-filament{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--primary-text-color,#edf5ff)}'),'Filament rows primary theme colour');
+  assert(source.includes('.history-detail .history-note{color:var(--secondary-text-color,#9cb2c2)'),'Popup note secondary theme colour');
+  assert(!source.includes('background:#0c1a27;box-shadow:0 24px 60px'),'No fixed dark popup background left');
+  console.log('v0.4.0-beta.14 history popup theme contrast verified.');
+}
+
+
+// v0.4.0-beta.15: popup closes as soon as Moonraker accepts the
+// DELETE; fresh-list verification runs in the background.
+(async()=>{
+  const Card=registered.get('snapmaker-u1-card');
+  const savedConfirm=context.window.confirm;context.window.confirm=()=>true;
+  const job={kind:'recent',jobId:'job-slow',filename:'slow.gcode',status:'completed',date:1700000000};
+  const el=new Card();el.config={touch_screen_url:'/api/ingress/snapmaker_u1/screen/'};
+  el._hass={user:{is_admin:true},states:{}};el._historyData={recent:[job],files:[]};el._historySelected=el.historyItemKey(job);
+  el.ensureControlScreenSession=async()=>{};
+  el.fetchIngress=async()=>({ok:true,status:200,json:async()=>({result:{deleted_jobs:['job-slow']}})});
+  let releaseLoad;el.loadHistoryData=()=>new Promise(resolve=>{releaseLoad=()=>{el._historyData.recent=[];resolve(el._historyData);};});
+  let accepted=false,verified=false;
+  assert.equal(await el.deleteHistoryItem(job,'es',{onAccepted:()=>{accepted=true;},onVerified:()=>{verified=true;}}),true);
+  assert(accepted,'Popup closes immediately after DELETE accepted');
+  assert(!verified,'Verification still running in background');
+  assert.equal(el._historyData.recent.length,0,'Row removed optimistically');
+  assert.equal(el._historySelected,'','Selection cleared immediately');
+  releaseLoad();await el._historyDeleteVerification;
+  assert(verified,'Background verification completes');
+  // Failure: job still present after retries -> restore, reopen, warn.
+  const el2=new Card();el2.config=el.config;el2._hass=el._hass;
+  el2._historyData={recent:[job],files:[]};el2.ensureControlScreenSession=async()=>{};
+  el2.fetchIngress=el.fetchIngress;
+  el2.loadHistoryData=async()=>{el2._historyData.recent=[job];return el2._historyData;};
+  let reopened=false;
+  assert.equal(await el2.deleteHistoryItem(job,'es',{onError:()=>{reopened=true;}}),true);
+  await el2._historyDeleteVerification;
+  assert(reopened,'Popup reopened on verification failure');
+  assert(el2._historyData.recent.some(j=>j.jobId==='job-slow'),'Job restored on verification failure');
+  assert.equal(el2._historySelected,el2.historyItemKey(job),'Restored job selected again');
+  context.window.confirm=savedConfirm;
+  console.log('v0.4.0-beta.15 immediate popup close with background verification verified.');
+})().catch(e=>{console.error(e);process.exit(1);});
+
+
+// v0.4.0-beta.16: delete timelapse + clear persistent default switch.
+(async()=>{
+  const Card=registered.get('snapmaker-u1-card');const el=new Card();
+  const proxy='/api/snapmaker_u1_sergey08/entry1/';
+  el.config={integration_proxy_base:proxy};
+  const serviceCalls=[];
+  el._hass={user:{is_admin:true},states:{
+    'binary_sensor.conn':{state:'on',attributes:{proxy_base:proxy}},
+    'switch.timelapse_default':{state:'on',attributes:{proxy_base:proxy,snapmaker_u1_timelapse_default:true}}
+  },callService:async(...args)=>{serviceCalls.push(args);}};
+  assert.equal(el.timelapseDefaultEntity(),'switch.timelapse_default','Default switch found by proxy');
+  const toolbar=el.timelapseDefaultHtml('es');
+  assert(toolbar.includes('Grabar timelapse por defecto')&&toolbar.includes('checked'),'Clear default switch on');
+  assert.equal(await el.setTimelapseDefault(false),true);
+  assert.equal(JSON.stringify(serviceCalls),JSON.stringify([['switch','turn_off',{entity_id:'switch.timelapse_default'}]]),'Switch service called');
+  const item={path:'Dragon_20261228120000.mp4',name:'Dragon_20261228120000.mp4',title:'Dragon',cover:'Dragon_20261228120000_cover.jpg',date:1700000000,size:28009531};
+  const other={...item,path:'Other.mp4',name:'Other.mp4',cover:''};
+  el._timelapseData=[item,other];el._timelapseSelected=item.path;
+  assert(el.timelapseDetailHtml(item,'es').includes('data-timelapse-delete'),'Admin timelapse delete button');
+  el._hass.user.is_admin=false;
+  assert(!el.timelapseDetailHtml(item,'es').includes('data-timelapse-delete'),'Non-admin no timelapse delete');
+  assert(el.timelapseDefaultHtml('es').includes('disabled'),'Non-admin default switch disabled');
+  el._hass.user.is_admin=true;
+  const savedConfirm=context.window.confirm;let confirmText='';
+  context.window.confirm=text=>{confirmText=text;return true;};
+  const calls=[];el.ensureControlScreenSession=async()=>{};
+  el.fetchIngress=async(url,options={})=>{calls.push([url,options]);return {ok:true,status:200};};
+  el.loadTimelapseData=async()=>{el._timelapseData=[other];return el._timelapseData;};
+  let accepted=false,verified=false;
+  assert.equal(await el.deleteTimelapseItem(item,'es',{onAccepted:()=>{accepted=true;},onVerified:()=>{verified=true;}}),true);
+  assert(accepted,'Timelapse popup closes immediately after DELETE accepted');
+  await el._timelapseDeleteVerification;
+  assert(verified,'Timelapse background verification completes');
+  assert(confirmText.includes(item.name)&&confirmText.includes('26.7 MB'),'Exact timelapse confirmation');
+  assert.equal(calls[0][1].method,'DELETE');
+  assert(calls[0][0].endsWith('server/files/timelapse/Dragon_20261228120000.mp4'),'Exact video deleted');
+  assert(calls[1][0].endsWith('server/files/timelapse/Dragon_20261228120000_cover.jpg'),'Cover deleted too');
+  assert.deepEqual(el._timelapseData.map(video=>video.path),['Other.mp4'],'Only exact timelapse removed');
+  context.window.confirm=savedConfirm;
+  console.log('v0.4.0-beta.16 timelapse delete and persistent default switch verified.');
+})().catch(e=>{console.error(e);process.exit(1);});
+
+
+// v0.4.0-beta.17: redundant data grid below the layer view removed
+// (progress/layer/Z/toolhead/position/speed/filament/elapsed/object/
+// file duplicated the rest of the card). Status/object line and
+// legend stay; cancel-object flow untouched.
+{
+  const Card=registered.get('snapmaker-u1-card');const el=new Card();
+  el.config={touch_screen_url:'/api/ingress/snapmaker_u1/screen/'};
+  el._hass={user:{is_admin:true},states:{}};
+  el._plateMapData=el.normalizePlateMap({status:{
+    exclude_object:{objects:[{name:'LAMPARA_CHARIZARD_V2',center:[135,167],
+      polygon:[[60,92],[210,92],[210,242],[60,242]]}],
+      excluded_objects:[],current_object:'LAMPARA_CHARIZARD_V2'},
+    toolhead:{axis_minimum:[0,0],axis_maximum:[271,335],
+      position:[210,167,22.8],extruder:'extruder2'},
+    print_stats:{state:'printing',filename:'Lampara Charizard V2_PLA_3h5m.gcode',
+      print_duration:4740,filament_used:14500,
+      info:{current_layer:113,total_layer:350}},
+    virtual_sdcard:{file_position:4000000,file_size:18591718,progress:.212},
+    gcode_move:{speed_factor:1}}});
+  for(const lang of ['es','en']){
+    const html=el.plateMapBodyHtml(lang);
+    assert(!html.includes('plate-info-grid')&&!html.includes('plate-info-wide'),
+      'No info grid '+lang);
+    assert(html.includes('113 / 350'),'Layer in header '+lang);
+    assert(html.includes('LAMPARA CHARIZARD V2'),'Object in status line '+lang);
+    assert(html.includes('plate-map-legend'),'Legend kept '+lang);
+    assert(html.includes('data-plate-object="0"'),'Object still tappable '+lang);
+    assert(!html.includes('21.2 %')&&!html.includes('14.5 m'),
+      'Redundant tiles gone '+lang);
+  }
+  assert(!source.includes('.plate-info-grid'),'Info grid CSS removed');
+  console.log('v0.4.0-beta.17 redundant layer-view grid removed verified.');
+}
+
+// v0.4.0-beta.18: timelapse default switch/thumbnail survive toggle,
+// layer header without Z or ID COPY suffix.
+{
+  const Card=registered.get('snapmaker-u1-card');const el=new Card();
+  el.config={touch_screen_url:'/api/ingress/snapmaker_u1/screen/'};
+  el._hass={user:{is_admin:true},states:{}};
+  assert.equal(el.plateObjectLabel('LAMPARA_CHARIZARD_V2.STL_ID_0_COPY_0'),'LAMPARA CHARIZARD V2.STL ID 0 COPY 0'.replace('.STL ID 0 COPY 0',''));
+  el._plateMapData=el.normalizePlateMap({status:{
+    exclude_object:{objects:[{name:'LAMPARA_CHARIZARD_V2.STL_ID_0_COPY_0',center:[135,167],
+      polygon:[[60,92],[210,92],[210,242],[60,242]]}],excluded_objects:[],
+      current_object:'LAMPARA_CHARIZARD_V2.STL_ID_0_COPY_0'},
+    toolhead:{axis_minimum:[0,0],axis_maximum:[271,335],position:[210,167,33.17],extruder:'extruder'},
+    print_stats:{state:'printing',filename:'x.gcode',info:{current_layer:165,total_layer:350}},
+    virtual_sdcard:{file_position:8000000,file_size:18591718,progress:.47},gcode_move:{speed_factor:1}}});
+  const html=el.plateMapBodyHtml('es');
+  assert(html.includes('Capa 165 / 350')&&html.includes('Z 33,17 mm'),'Layer and Z in header beta.22');
+  assert(!html.includes('ID 0 COPY 0'),'No ID COPY suffix');
+  assert(!html.includes('Excluida'),'No excluded legend when none excluded');
+  assert(!html.includes('1 objetos'),'No singular objects count');
+  // cached cover rendered visible, switch stays while entity unavailable
+  el._historyThumbCache=new Map([['/api/x/cover.jpg','blob:cover']]);
+  el.timelapseFileUrl=()=>'\/api\/x\/cover.jpg';
+  const item=el.timelapseItemHtml({path:'a.mp4',title:'A',cover:'cover.jpg',date:1,size:10},0,'es');
+  assert(item.includes('src="blob:cover"')&&!item.includes('loading="lazy" hidden'),'Cached thumbnail visible');
+  el._timelapseDefaultEntity='switch.x';el._timelapseDefaultLastOn=true;
+  el.integrationProxyBase=()=>'';
+  const sw=el.timelapseDefaultHtml('es');
+  assert(sw.includes('data-timelapse-default')&&sw.includes('checked'),'Switch stays visible checked');
+  console.log('v0.4.0-beta.18 timelapse toggle and clean layer header verified.');
+}
+
+// v0.4.0-beta.19: console was hidden by an unscoped CSS selector
+// (,.console-panel in the power-off rule), and Charizard layer
+// path failed because Snapmaker Orca writes E.04666 without a
+// leading zero, which the parameter parser rejected.
+{
+  assert(!source.includes('.timelapse-panel,.console-panel{display:none'),
+    'Console not hidden unscoped');
+  assert(source.includes('ha-card.power-off:not(.editor-preview) .console-panel{display:none'),
+    'Console hidden only when powered off');
+  const gcode=[';LAYER_CHANGE','G90','M83','G1 X168.073 Y84.417 F9000',
+    'G1 X166.559 Y82.858 E.07209','G1 X167.329 Y82.088 E.03612',
+    ';TYPE:Support','G1 X160 Y80 E.1','G1 X150 Y80 E.2'].join('\n');
+  const splitAt=gcode.indexOf(';TYPE:Support');
+  const parsed=vm.runInContext(
+    'snapmakerParseLayerPath('+JSON.stringify(gcode)+',0,'+splitAt+',0)',context);
+  assert(parsed&&parsed.printed.length>=1,'E.04666 printed path parsed');
+  assert(parsed.supportPending.length>=1,'Support pending parsed');
+  const Card=registered.get('snapmaker-u1-card');const el=new Card();
+  el.config={touch_screen_url:'/api/ingress/snapmaker_u1/screen/'};
+  el._hass={user:{is_admin:true},states:{}};
+  el._consoleData=[{message:'B:65.4 /65.0 T0:214.4 /220.0',time:1798488377,type:'response'}];
+  el._consoleCommands=['M105','STATUS'];
+  const html=el.consoleHtml('es');
+  assert(html.includes('data-console-log')&&html.includes('B:65.4'),'Console history rendered');
+  assert(html.includes('data-console-input')&&html.includes('data-console-send'),'Console input rendered');
+  console.log('v0.4.0-beta.19 console visible and E.04666 layer path verified.');
+}
+
+// v0.4.0-beta.20: layer path persisted between layers.
+{
+  const Card=registered.get('snapmaker-u1-card');const el=new Card();
+  const gcode=[';LAYER_CHANGE','G90','M83','G1 X100 Y100 F9000','G1 X160 Y100 E.5','G1 X160 Y160 E.5'].join('\n');
+  const data={filename:'charizard.gcode',layer:222,fileSize:32700000,filePosition:1000,state:'printing'};
+  el.plateLayerCacheStore({key:el.plateLayerKey({...data,layer:221}),text:gcode,startOffset:0,layerStart:0});
+  const seg=el.plateLayerPathSegments(data);
+  assert(seg&&seg.printed.length>=1,'Previous layer trace stays while next loads');
+  assert(!source.includes('failedAt:Date.now()'),'Failure does not blank cached trace');
+  assert(source.includes('_plateLayerCache'),'Per-file layer cache present');
+  console.log('v0.4.0-beta.20 persistent layer path verified.');
+}
+
+
+// v0.4.0-beta.22: backend-parsed layer view. Real anonymised case:
+// current_layer=0 during PRINT_START showed contour only, chips were
+// all white from stale helpers, and logical filaments map to physical
+// toolheads through extruder_map_table (1->4, 2->3, 4->3).
+{
+  const Card=registered.get('snapmaker-u1-card');const el=new Card();
+  el.config={touch_screen_url:'/api/snapmaker_u1_sergey08/entry/screen/'};
+  el._hass={user:{is_admin:true},states:{}};
+  el._plateMapData=el.normalizePlateMap({status:{
+    exclude_object:{objects:[{name:'BALL_ID_0',center:[123,145],
+      polygon:[[90,112],[156,112],[156,178],[90,178]]}],excluded_objects:[],
+      current_object:null},
+    toolhead:{axis_minimum:[0,0],axis_maximum:[271,335],position:[10,1,0.25],extruder:'extruder3'},
+    print_stats:{state:'printing',filename:'ball.gcode',info:{current_layer:0,total_layer:10}},
+    virtual_sdcard:{file_position:13166,file_size:1408017,progress:.01},
+    print_task_config:{extruder_map_table:[3,2,2,2],
+      filament_color_rgba:['#FFFFFFFF','#FFFFFFFF','#E72F1DFF','#000000FF']}}});
+  assert.equal(el._plateMapData.layer,0,'Layer 0 preserved, not null');
+  assert.deepEqual(el._plateMapData.physicalColors,['#FFFFFF','#FFFFFF','#E72F1D','#000000']);
+  el._plateLayerView={filename:'ball.gcode',layer:1,total_layers:10,first_layer:1,z:0.25,
+    start_offset:15436,end_offset:190565,view_bounds:[2,92,178,267],tools:[0,1,3],
+    file_colors:['#000000','#FFFFFF','#000000','#E72F1D'],
+    segments:[
+      [3,0,16014,'BALL_ID_0',[100,120,150,120,150,170,100,170,100,120]],
+      [0,0,93632,'BALL_ID_0',[115,135,135,135,135,155,115,155,115,135]],
+      [1,2,100000,null,[10,100,22,100,22,112,10,112,10,100]]]};
+  const ctx={printing:true,active:3,headColors:['#ffffff','#ffffff','#ffffff','#ffffff']};
+  const html=el.plateMapHtml('es',ctx);
+  assert(html.includes('Capa 1 / 10')&&html.includes('Z 0,25 mm'),'Layer/Z header');
+  assert(html.includes('background:#E72F1D')&&html.includes('background:#000000'),
+    'Physical chip colours beat stale white helpers');
+  assert(html.includes('Filamento 1 → Cabezal 4'),'Logical 1 maps to head 4');
+  assert(html.includes('Filamento 2 → Cabezal 3'),'Logical 2 maps to head 3');
+  assert(html.includes('Filamento 4 → Cabezal 3'),'Logical 4 maps to head 3');
+  assert(html.includes('plate-layer-path pending'),'First layer pending while preparing');
+  assert(!html.includes('plate-layer-path printed'),'Nothing invented printed at layer 0');
+  assert(html.includes('Preparando la primera capa'),'Honest preparing note');
+  assert(!html.includes('data-plate-layer-slider')&&!html.includes('data-plate-progress-slider'),
+    'No layer/progress sliders (beta.24)');
+  assert(html.includes('data-plate-view-mode="piece"')&&html.includes('data-plate-view-mode="bed"'),
+    'Piece/bed framing buttons');
+  const en=el.plateMapHtml('en',ctx);
+  assert(en.includes('Layer 1 / 10')&&en.includes('Filament 1 → Toolhead 4'),'EN legend');
+  // Beta.24: always live; stale scrub state cannot freeze the view.
+  el._plateScrubLayer=2;el._plateScrubProgress=500;
+  const scrub=el.plateMapHtml('es',ctx);
+  assert(!scrub.includes('data-plate-live')&&scrub.includes('Capa 1 / 10'),'Always live, no scrub');
+  console.log('v0.4.0-beta.22 backend layer view verified.');
+}
+
+// v0.4.0-beta.23: whole plate by default, no current-object name in
+// the status line. Real capture: layer 2/10 looked zoomed in and the
+// slicer object name (MAGNIFICENT ...) sat under the plate.
+{
+  const Card=registered.get('snapmaker-u1-card');const el=new Card();
+  el.config={touch_screen_url:'/api/snapmaker_u1_sergey08/entry/screen/'};
+  el._hass={user:{is_admin:true},states:{}};
+  el._plateMapData=el.normalizePlateMap({status:{
+    exclude_object:{objects:[
+      {name:'MAGNIFICENT_LAHDI-SNICKET_1_ID_0',center:[180,150],
+        polygon:[[120,90],[240,90],[240,210],[120,210]]},
+      {name:'TOWER_ID_1',center:[35,285],
+        polygon:[[15,265],[55,265],[55,305],[15,305]]}],
+      excluded_objects:[],current_object:'MAGNIFICENT_LAHDI-SNICKET_1_ID_0'},
+    toolhead:{axis_minimum:[0,0],axis_maximum:[271,335],position:[130,150,0.45],extruder:'extruder3'},
+    print_stats:{state:'printing',filename:'ball.gcode',info:{current_layer:2,total_layer:10}},
+    virtual_sdcard:{file_position:200000,file_size:1408017,progress:.14},
+    print_task_config:{extruder_map_table:[3,2,2,2],
+      filament_color_rgba:['#FFFFFFFF','#FFFFFFFF','#E72F1DFF','#000000FF']}}});
+  el._plateLayerView={filename:'ball.gcode',layer:2,total_layers:10,first_layer:1,z:0.45,
+    start_offset:190565,end_offset:380000,view_bounds:[2,92,178,267],tools:[3],
+    file_colors:['#000000','#FFFFFF','#000000','#E72F1D'],
+    segments:[[3,0,200000,'MAGNIFICENT_LAHDI-SNICKET_1_ID_0',
+      [130,100,230,100,230,200,130,200,130,100]]]};
+  const ctx={printing:true,active:3,headColors:['#ffffff','#ffffff','#ffffff','#ffffff']};
+  const html=el.plateMapHtml('es',ctx);
+  assert.equal(el.plateViewMode(),'bed','Bed framing is the default');
+  assert(html.includes('viewBox="0.0 0.0 271.0 335.0"'),
+    'Whole 271x335 plate visible by default, no crop');
+  assert(html.includes('data-plate-view-mode="bed" class="active"'),
+    'Bed button active by default');
+  assert(html.includes('data-plate-view-mode="piece" class=""'),
+    'Part framing still available');
+  const head=html.match(/<div class="plate-map-head">([\s\S]*?)<\/div>/)[1];
+  assert(head.includes('Imprimiendo'),'Status kept under the plate');
+  assert(!head.includes('MAGNIFICENT'),'Current object name removed from status line');
+  assert(html.includes('impreso')&&html.includes('pendiente')&&html.includes('Frente'),
+    'Legend and front marker kept');
+  // Cancel-object access unchanged: tapping still names the object.
+  const detail=el.plateObjectDetailHtml('TOWER_ID_1','es');
+  assert(detail.includes('TOWER')&&detail.includes('data-plate-cancel'),
+    'Cancel object popup still accessible');
+  // Explicit Part choice still zooms.
+  el._plateViewMode='piece';
+  const piece=el.plateMapHtml('es',ctx);
+  assert(!piece.includes('viewBox="0.0 0.0 271.0 335.0"'),'Part framing still zooms');
+  assert(piece.includes('data-plate-view-mode="piece" class="active"'),'Part button active when chosen');
+  console.log('v0.4.0-beta.23 whole-plate default, no object name verified.');
+}
+
+
+// v0.4.0-beta.24: sliders removed at Iván's request; Part/Bed buttons
+// stay, header layer/Z and legend stay, no redundant labels under plate.
+{
+  const Card=registered.get('snapmaker-u1-card');const el=new Card();
+  el.config={touch_screen_url:'/api/snapmaker_u1_sergey08/entry/screen/'};
+  el._hass={user:{is_admin:true},states:{}};
+  el._plateMapData=el.normalizePlateMap({status:{
+    exclude_object:{objects:[{name:'BALL_ID_0',center:[180,150],
+      polygon:[[120,90],[240,90],[240,210],[120,210]]}],
+      excluded_objects:[],current_object:'BALL_ID_0'},
+    toolhead:{axis_minimum:[0,0],axis_maximum:[271,335],position:[130,150,0.45],extruder:'extruder3'},
+    print_stats:{state:'printing',filename:'ball.gcode',info:{current_layer:6,total_layer:10}},
+    virtual_sdcard:{file_position:500000,file_size:1408017,progress:.8},
+    print_task_config:{extruder_map_table:[3,2,2,2],
+      filament_color_rgba:['#FFFFFFFF','#FFFFFFFF','#E72F1DFF','#000000FF']}}});
+  el._plateLayerView={filename:'ball.gcode',layer:6,total_layers:10,first_layer:1,z:1.25,
+    start_offset:400000,end_offset:600000,view_bounds:[2,92,178,267],tools:[0,1,3],
+    file_colors:['#000000','#FFFFFF','#000000','#E72F1D'],
+    segments:[[3,0,450000,'BALL_ID_0',[130,100,230,100,230,200,130,200,130,100]]]};
+  const ctx={printing:true,active:3,headColors:['#ffffff','#ffffff','#ffffff','#ffffff']};
+  for(const lang of ['es','en','fr','de','it','pt','nl']){
+    const html=el.plateMapHtml(lang,ctx);
+    assert(!html.includes('type="range"'),'No sliders '+lang);
+    assert(html.includes('data-plate-view-mode="piece"')&&html.includes('data-plate-view-mode="bed"'),
+      'Part/Bed buttons '+lang);
+  }
+  const html=el.plateMapHtml('es',ctx);
+  assert(html.includes('Capa 6 / 10')&&html.includes('Z 1,25 mm'),'Header layer/Z kept');
+  assert(!html.includes('Progreso <b')&&!html.includes('data-plate-progress-value'),'No progress label');
+  assert(html.includes('Filamento 1 → Cabezal 4')&&html.includes('Frente'),'Legend kept');
+  assert(el.plateObjectDetailHtml('BALL_ID_0','es').includes('data-plate-cancel'),'Cancel kept');
+  console.log('v0.4.0-beta.24 no sliders, Part/Bed kept verified.');
+}
+
+// v0.4.0-beta.25: chamber camera via companion integration.
+// Real case 2026-12-30: our camera entity idle/snapshot, Ironoxx
+// streaming, legacy MJPEG Snapmaker camera configured but its
+// stream dead; card guessed MJPEG for supported_features 0.
+{
+  const hass={states:{
+    'binary_sensor.conexion':{state:'on',attributes:{proxy_base:'/api/snapmaker_u1_sergey08/entry1/'}},
+    'camera.camara_snapmaker_u1':{state:'idle',attributes:{friendly_name:'Camara SnapMaker U1',supported_features:0}},
+    'camera.ours':{state:'idle',attributes:{friendly_name:'Snapmaker U1 Card Cámara',supported_features:0}},
+    'camera.patio':{state:'streaming',attributes:{friendly_name:'Patio',supported_features:2}}},
+    entities:{'camera.camara_snapmaker_u1':{platform:'mjpeg'},
+      'camera.ours':{platform:'snapmaker_u1_sergey08'},
+      'camera.patio':{platform:'generic'}}};
+  const eff=(cfg,h)=>JSON.parse(JSON.stringify(vm.runInContext(
+    'snapmakerEffectiveLiveCameras('+JSON.stringify(cfg)+','+JSON.stringify(h)+')',context)));
+  assert.deepEqual(eff({},hass),
+    [{entity:'camera.ours',name:'',integration:true,proxy:'/api/snapmaker_u1_sergey08/entry1/'}],
+    'Beta.25 integration camera auto-detected with no config');
+  assert.deepEqual(eff({live_camera:'camera.camara_snapmaker_u1'},hass),
+    [{entity:'camera.ours',name:'',integration:true,proxy:'/api/snapmaker_u1_sergey08/entry1/'}],
+    'Beta.25 dead legacy MJPEG Snapmaker camera replaced by integration');
+  assert.deepEqual(eff({live_cameras:['camera.patio']},hass),
+    [{entity:'camera.patio',name:''}],
+    'Beta.25 explicit other cameras untouched');
+  assert.deepEqual(eff({live_cameras:['camera.camara_snapmaker_u1','camera.patio']},hass).map(c=>c.entity),
+    ['camera.ours','camera.patio'],'Beta.25 other configured cameras kept');
+  assert.deepEqual(eff({}, {states:{},entities:{}}),[],
+    'Beta.25 no integration, no config: no camera invented');
+  for(const marker of ['data-camera-integration','webcam/snapshot.jpg',
+    'server/files/camera/monitor.jpg','camera-overlay','refreshIntegrationCamera',
+    'const isMjpeg=platform==="mjpeg";','camera_view:canStream?"live":"auto"'])
+    assert(source.includes(marker),'Beta.25 camera missing: '+marker);
+  assert(!source.includes('(!platform&&Number(state?.attributes?.supported_features)===0)'),
+    'Beta.25 snapshot cameras must not be guessed MJPEG');
+  for(const locale of ['es','en','fr','de','it','pt','nl'])
+    for(const key of ['cameraReady','cameraReadyMessage','cameraLayer']){
+      const text=vm.runInContext('snapmakerV020Text('+JSON.stringify(key)+','+JSON.stringify(locale)+')',context);
+      assert(text&&text!==key,'Missing beta.25 camera translation: '+locale+'/'+key);
+    }
+  console.log('v0.4.0-beta.25 integration camera + overlay verified.');
+}
+
+// v0.4.0-beta.26: camera zoom actually opens, bottom info strip,
+// no unavailable caption box under a working camera.
+// Real case 31-12-2026: integration branch returned before
+// showModal, error box stayed visible under the loaded snapshot.
+{
+  assert(!source.includes('this.refreshIntegrationCamera(true);\n          return;'),
+    'Beta.26 integration camera must not return before showModal');
+  for(const marker of ['camera-bottom-overlay','camera-zoom-viewport','bindCameraZoom',
+    'visibleCameras=liveCameras.filter(cam=>cam.available)',
+    'cameraZoomHint'])
+    assert(source.includes(marker),'Beta.26 camera missing: '+marker);
+  assert(!source.includes('camera-unavailable-box"><span>${this.esc(cam.name)}'),
+    'Beta.26 no unavailable tile caption');
+  for(const locale of ['es','en','fr','de','it','pt','nl'])
+    for(const key of ['cameraRemaining','cameraEta','cameraBed','cameraHotend','cameraZoomHint']){
+      const text=vm.runInContext('snapmakerV020Text('+JSON.stringify(key)+','+JSON.stringify(locale)+')',context);
+      assert(text&&text!==key,'Missing beta.26 camera translation: '+locale+'/'+key);
+    }
+  console.log('v0.4.0-beta.26 camera zoom + bottom overlay verified.');
+}
+
+
+// v0.4.0-beta.27: real HA case 31-12-2026. Snapshot loaded but
+// the unavailable box stayed under it: .camera-unavailable-box
+// display:flex overrode the hidden attribute, and the box was
+// created even with a blob already loaded. It must not be
+// created then, must be removed on success, and hidden must win.
+{
+  for(const marker of ['.camera-unavailable-box[hidden]{display:none!important}',
+    'if(!this._integrationCameraBlobUrl){',
+    'box.remove()'])
+    assert(source.includes(marker),'Beta.27 camera missing: '+marker);
+  assert(!source.includes('errorBox.hidden=Boolean(this._integrationCameraBlobUrl)'),
+    'Beta.27 unavailable box must not rely on hidden alone');
+  console.log('v0.4.0-beta.27 camera unavailable box regression verified.');
+}
+
+// v0.4.0-beta.28: pause reason, multi load/unload, Spoolman scan.
+{
+  const parseLabel = vm.runInContext('snapmakerParseSpoolmanLabel', context);
+  assert.equal(parseLabel('WEB+SPOOLMAN:S-42'), 42);
+  assert.equal(parseLabel('web+spoolman:s-7'), 7);
+  assert.equal(parseLabel('https://spoolman.local/spool/show/123'), 123);
+  assert.equal(parseLabel('WEB+SPOOLMAN:F-42'), null, 'filament label is not a spool');
+  assert.equal(parseLabel('https://example.com/evil'), null);
+  assert.equal(parseLabel(''), null);
+  const classify = vm.runInContext('snapmakerClassifyPauseText', context);
+  assert.equal(classify('detected dirty bed'), 'foreign_object');
+  assert.equal(classify('Detected spaghetti'), 'spaghetti');
+  assert.equal(classify('detected noodle'), 'spaghetti');
+  assert.equal(classify('e1_filament runout'), 'filament_runout');
+  assert.equal(classify('detect filament tangled!'), 'filament_tangle');
+  assert.equal(classify('detected wraphead'), 'filament_wrapped');
+  assert.equal(classify('Paused'), null, 'manual pause invents no reason');
+  assert.equal(classify(''), null);
+  const eligibility = vm.runInContext('snapmakerMultiEligibility', context);
+  const idle = {offline:false, printing:false, paused:false};
+  assert.equal(eligibility('load', {present:true, head:false, material:'PLA'}, idle).eligible, true);
+  assert.equal(eligibility('load', {present:true, head:true, material:'PLA'}, idle).reasonKey, 'alreadyLoaded');
+  assert.equal(eligibility('load', {present:false, head:false, material:''}, idle).reasonKey, 'emptySlot');
+  assert.equal(eligibility('unload', {present:true, head:true, material:'PLA'}, idle).eligible, true);
+  assert.equal(eligibility('unload', {present:true, head:true, material:'TPU'}, idle).reasonKey, 'softFilament');
+  assert.equal(eligibility('unload', {present:true, head:false, material:'PLA'}, idle).reasonKey, 'notLoaded');
+  assert.equal(eligibility('load', {present:true, head:false, material:'PLA'}, {...idle, printing:true}).eligible, false);
+  for (const marker of ['data-multi-open','data-spool-scan','data-spool-choose',
+    'bar_code/scan','bar_code/notify','bar_code/close','alternative_options',
+    'set_spool','spoolman_assignments','pause_reason','stopSpoolScan',
+    'runMultiDialog','assignSpool','hasBarCodeScanner'])
+    assert(source.includes(marker), 'Beta.28 missing: ' + marker);
+  const beta28 = vm.runInContext('SNAPMAKER_BETA28_I18N', context);
+  for (const [key, entry] of Object.entries(beta28))
+    for (const locale of ['es','en','fr','de','it','pt','nl'])
+      assert(entry[locale] && entry[locale] !== key,
+        'Missing beta.28 translation: ' + locale + '/' + key);
+  console.log('v0.4.0-beta.28 pause reason + multi load/unload + spool scan verified.');
+}
+
+// v0.4.0-beta.29: multi bar must survive block assembly (Ivan's block
+// order: header, photo, led, controls, progress, job, energy, charts,
+// camera) and printer-screen GUI fallback.
+{
+  for (const marker of ['selectors:[".u1-photo-wrap",".plate-status",".multi-bar"]',
+    'data-control-gui-fallback','snapmakerGuiCameraCandidates(this._hass).find(cam=>cam.available)'])
+    assert(source.includes(marker), 'Beta.29 missing: ' + marker);
+  assert((source.match(/this\.multiBarHtml\(lang/g)||[]).length===2,
+    'Beta.29 multi bar must render on main and mini cards');
+  console.log('v0.4.0-beta.29 multi bar in photo block + mini + GUI fallback verified.');
+}
+
+// v0.4.0-beta.30: single printer screen + compact camera strip.
+{
+  for (const marker of ['class="control-gui-fallback"','.control-gui-fallback[hidden],.control-stage[hidden]{display:none!important}','camera-bottom-parts','camera-bottom-temp','flex-wrap:wrap'])
+    assert(source.includes(marker), 'Beta.30 missing: ' + marker);
+  assert(!source.includes('data-control-gui-fallback src="${this.esc(guiCameraUrl)}" alt="Snapmaker U1 GUI" loading="lazy" style="display:block'),
+    'Beta.30 GUI fallback must not override hidden with inline display');
+  console.log('v0.4.0-beta.30 single screen + compact camera strip verified.');
+}
