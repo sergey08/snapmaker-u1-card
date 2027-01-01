@@ -4936,3 +4936,12 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
     'Beta.29 multi bar must render on main and mini cards');
   console.log('v0.4.0-beta.29 multi bar in photo block + mini + GUI fallback verified.');
 }
+
+// v0.4.0-beta.30: single printer screen + compact camera strip.
+{
+  for (const marker of ['class="control-gui-fallback"','.control-gui-fallback[hidden],.control-stage[hidden]{display:none!important}','camera-bottom-parts','camera-bottom-temp','flex-wrap:wrap'])
+    assert(source.includes(marker), 'Beta.30 missing: ' + marker);
+  assert(!source.includes('data-control-gui-fallback src="${this.esc(guiCameraUrl)}" alt="Snapmaker U1 GUI" loading="lazy" style="display:block'),
+    'Beta.30 GUI fallback must not override hidden with inline display');
+  console.log('v0.4.0-beta.30 single screen + compact camera strip verified.');
+}
