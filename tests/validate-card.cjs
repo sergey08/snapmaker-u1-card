@@ -57,7 +57,7 @@ vm.runInNewContext(source, {
 }, { filename: 'snapmaker-u1-card.js', timeout: 3000 });
 assert.equal(context.window.customCards.filter(c => c.type === 'snapmaker-u1-card').length, 1, 'Duplicate card picker registration');
 const picker = context.window.customCards.find(c => c.type === 'snapmaker-u1-card');
-assert.equal(picker.name, 'Snapmaker U1 Card (sergey08)',
+assert.equal(picker.name, 'Snapmaker U1 Card',
   'Card picker name must not coincide with another Snapmaker card');
 assert.equal(picker.preview, true, 'Live card picker preview must be enabled');
 assert.deepEqual(Object.keys(registered.get('snapmaker-u1-card').getStubConfig()), [], 'Stub must not persist preview flags or a duplicate type');
@@ -859,7 +859,7 @@ assert(registered.has('snapmaker-u1-mini-card'), 'Mini card did not register');
 assert.equal(context.window.customCards.filter(c => c.type === 'snapmaker-u1-mini-card').length, 1,
   'Mini card picker registration missing or duplicated');
 const miniPicker = context.window.customCards.find(c => c.type === 'snapmaker-u1-mini-card');
-assert.equal(miniPicker.name, 'Snapmaker U1 Mini Card (sergey08)',
+assert.equal(miniPicker.name, 'Snapmaker U1 Mini Card',
   'Mini card picker name must not coincide with another Snapmaker card');
 assert.equal(miniPicker.preview, true, 'Mini card picker preview must be enabled');
 assert.deepEqual(Object.keys(registered.get('snapmaker-u1-mini-card').getStubConfig()), [],
@@ -4814,7 +4814,7 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
   const hass={states:{
     'binary_sensor.conexion':{state:'on',attributes:{proxy_base:'/api/snapmaker_u1_sergey08/entry1/'}},
     'camera.camara_snapmaker_u1':{state:'idle',attributes:{friendly_name:'Camara SnapMaker U1',supported_features:0}},
-    'camera.ours':{state:'idle',attributes:{friendly_name:'Snapmaker U1 Card (sergey08) Cámara',supported_features:0}},
+    'camera.ours':{state:'idle',attributes:{friendly_name:'Snapmaker U1 Card Cámara',supported_features:0}},
     'camera.patio':{state:'streaming',attributes:{friendly_name:'Patio',supported_features:2}}},
     entities:{'camera.camara_snapmaker_u1':{platform:'mjpeg'},
       'camera.ours':{platform:'snapmaker_u1_sergey08'},

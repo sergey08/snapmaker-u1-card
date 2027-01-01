@@ -12,6 +12,16 @@ A Home Assistant dashboard card for the Snapmaker U1: monitor printing, four too
 
 [![Open in Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=sergey08&repository=snapmaker-u1-card&category=integration)
 
+## Migrating to v0.4.0 (integration)
+
+| Your case | What to do |
+| --- | --- |
+| Coming from v0.3.5 (dashboard plugin) | Back up Home Assistant, update Snapmaker U1 Card in the Marketplace, restart, then add the **Snapmaker U1 Card** integration (Zeroconf discovery or manual host/port). Do not edit your dashboard YAML: card types, entities and options stay. Check screen, map, History and Timelapses, then remove the old dashboard resource if it is still listed. Moonraker/Lava can stay. |
+| New user | Install **Snapmaker U1 Card** from the Marketplace (Integration), restart, run the wizard, then add the card. One install delivers integration and card. |
+| On a v0.4.0 beta | Update in the Marketplace once the catalog serves the integration, or install the release zip over `custom_components/snapmaker_u1_sergey08/` and restart. Your entry, entities and options are kept; the visible `(sergey08)` suffix disappears, domain/entity/unique IDs do not change. |
+
+Rollback: reinstall v0.3.5, remove the integration entry and its `custom_components/snapmaker_u1_sergey08/` folder, restart. Dashboard YAML is unchanged; automations built on the new entities will be orphaned.
+
 ## Beta: v0.4.0-beta.30 — one printer screen, compact camera strip
 
 This repository now also ships our own companion integration, `snapmaker_u1_sergey08`. It talks to Moonraker directly from Home Assistant: a plain-language wizard (Zeroconf or manual host/port, optional API key, skippable power/notifications/Spoolman extras) validates that the printer really is a Snapmaker U1 and creates the core entities itself — connection, state, file, progress, layers, elapsed/remaining/ETA, bed and four toolhead temperatures and targets, cavity, fans, speed/flow factors, filament used, totals, firmware, message, printing/paused, filament presence for spools 1–4, pause/resume/cancel, chamber light and speed/flow numbers. Its authenticated proxy (exact route allowlist, administrator-only writes) serves the controllable screen, build-plate map, History/print again and Timelapses with range streaming, so those blocks no longer need a hass_ingress panel. The card detects the integration automatically; a saved legacy Ingress `touch_screen_url` is migrated to the integration automatically (a non-Ingress explicit path still wins), several printers are never guessed (pin one with `integration_proxy_base:`), and without the integration everything keeps working with your entities and Ingress as before. It coexists with Moonraker, Lava and other Snapmaker integrations: its domain is `snapmaker_u1_sergey08`, and the default entry, device and card-picker names carry `(sergey08)` so they cannot be confused with Moonraker, Lava or Ironoxx entries. An untouched generic or beta.3–beta.10 default entry/device name migrates automatically to the historical **Snapmaker U1 Card** name; during beta testing it carries the `(sergey08)` suffix so it cannot be confused with Ironoxx, and the stable release drops that visible suffix. Custom names, the internal domain, entity IDs and unique IDs do not change.
@@ -199,6 +209,16 @@ Tarjeta de Home Assistant para la Snapmaker U1: consulta la impresión, los cuat
 <p align="center"><img src="https://raw.githubusercontent.com/sergey08/snapmaker-u1-card/main/assets/snapmaker-u1-hacs-logo.svg" alt="Ilustración de Snapmaker U1 Card" width="240"></p>
 
 [![Abrir en Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=sergey08&repository=snapmaker-u1-card&category=integration)
+
+## Migración a v0.4.0 (integración)
+
+| Tu caso | Qué hacer |
+| --- | --- |
+| Vienes de v0.3.5 (plugin de panel) | Haz copia de Home Assistant, actualiza Snapmaker U1 Card en Marketplace, reinicia y añade la integración **Snapmaker U1 Card** (descubrimiento Zeroconf o host/puerto manual). No edites el YAML del panel: tipos, entidades y opciones se conservan. Comprueba pantalla, mapa, Historial y Timelapses y retira el recurso antiguo del panel si sigue listado. Moonraker/Lava pueden quedarse. |
+| Usuario nuevo | Instala **Snapmaker U1 Card** desde Marketplace (Integración), reinicia, sigue el asistente y añade la tarjeta. Una instalación entrega integración y tarjeta. |
+| Estás en una beta v0.4.0 | Actualiza en Marketplace cuando el catálogo sirva la integración, o instala el zip de la release sobre `custom_components/snapmaker_u1_sergey08/` y reinicia. Entrada, entidades y opciones se conservan; desaparece el sufijo visible `(sergey08)` y no cambian dominio, entity_id ni unique_id. |
+
+Vuelta atrás: reinstala v0.3.5, retira la entrada de integración y su carpeta `custom_components/snapmaker_u1_sergey08/`, reinicia. El YAML del panel no cambia; las automatizaciones sobre entidades nuevas quedan huérfanas.
 
 ## Beta: v0.4.0-beta.30 — una sola pantalla, franja de cámara compacta
 

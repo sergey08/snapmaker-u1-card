@@ -9,12 +9,15 @@ from typing import Any
 # beta.1/beta.2 default entry and device name was the generic printer name.
 # That looked almost identical to Moonraker's "SnapMaker U1" device and close
 # to Ironoxx's "Snapmaker U1 (host)" entry in Home Assistant lists.
-LEGACY_DEFAULT_NAMES = {"Snapmaker U1", "Snapmaker U1 (sergey08)"}
-# The author suffix is only for beta testing, so testers can tell this
-# integration from Ironoxx while both are installed. The stable release
-# drops the visible suffix to the historical "Snapmaker U1 Card"; the
-# internal domain (snapmaker_u1_sergey08) and entity IDs never change.
-DEFAULT_NAME = "Snapmaker U1 Card (sergey08)"
+LEGACY_DEFAULT_NAMES = {
+    "Snapmaker U1",
+    "Snapmaker U1 (sergey08)",
+    "Snapmaker U1 Card (sergey08)",
+}
+# Stable visible name: the historical "Snapmaker U1 Card". The beta-only
+# author suffix migrates away above; the internal domain
+# (snapmaker_u1_sergey08), entity IDs and unique IDs never change.
+DEFAULT_NAME = "Snapmaker U1 Card"
 
 
 def migrated_default_name(data: Mapping[str, Any], title: str | None) -> str | None:
@@ -28,7 +31,7 @@ def migrated_default_name(data: Mapping[str, Any], title: str | None) -> str | N
 
     stored_name = str(data.get("name") or "").strip()
     stored_title = str(title or "").strip()
-    legacy_values = {"", *LEGACY_DEFAULT_NAMES}
+    legacy_values = {"", DEFAULT_NAME, *LEGACY_DEFAULT_NAMES}
     if stored_name in legacy_values and stored_title in legacy_values:
         return DEFAULT_NAME
     return None

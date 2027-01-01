@@ -577,7 +577,7 @@ searchSpool:{es:"Buscar bobina…",en:"Search spool…",fr:"Chercher une bobine�
 manualId:{es:"ID Spoolman manual",en:"Manual Spoolman ID",fr:"ID Spoolman manuel",de:"Spoolman-ID manuell",it:"ID Spoolman manuale",pt:"ID Spoolman manual",nl:"Handmatige Spoolman-ID"},
 assign:{es:"Asignar",en:"Assign",fr:"Attribuer",de:"Zuweisen",it:"Assegna",pt:"Atribuir",nl:"Toewijzen"},
 assignedTo:{es:"Asignada a la bobina",en:"Assigned to spool",fr:"Attribuée à la bobine",de:"Zugewiesen an Spule",it:"Assegnata alla bobina",pt:"Atribuída à bobina",nl:"Toegewezen aan spoel"},
-needIntegration:{es:"Asignar necesita la integración compañera Snapmaker U1 Card (sergey08).",en:"Assigning needs the Snapmaker U1 Card (sergey08) companion integration.",fr:"L'attribution nécessite l'intégration Snapmaker U1 Card (sergey08).",de:"Zuweisen braucht die Snapmaker U1 Card (sergey08) Integration.",it:"L'assegnazione richiede l'integrazione Snapmaker U1 Card (sergey08).",pt:"Atribuir precisa da integração Snapmaker U1 Card (sergey08).",nl:"Toewijzen vereist de Snapmaker U1 Card (sergey08) integratie."},
+needIntegration:{es:"Asignar necesita la integración compañera Snapmaker U1 Card.",en:"Assigning needs the Snapmaker U1 Card companion integration.",fr:"L'attribution nécessite l'intégration Snapmaker U1 Card.",de:"Zuweisen braucht die Snapmaker U1 Card Integration.",it:"L'assegnazione richiede l'integrazione Snapmaker U1 Card.",pt:"Atribuir precisa da integração Snapmaker U1 Card.",nl:"Toewijzen vereist de Snapmaker U1 Card integratie."},
 assignFailed:{es:"No se pudo asignar la bobina.",en:"Could not assign the spool.",fr:"Impossible d'attribuer la bobine.",de:"Spule konnte nicht zugewiesen werden.",it:"Impossibile assegnare la bobina.",pt:"Não foi possível atribuir a bobina.",nl:"Spoel toewijzen mislukt."},
 spoolNotFound:{es:"Esa bobina no existe en Spoolman o está archivada.",en:"That spool does not exist in Spoolman or is archived.",fr:"Cette bobine n'existe pas dans Spoolman ou est archivée.",de:"Diese Spule gibt es in Spoolman nicht oder sie ist archiviert.",it:"Quella bobina non esiste in Spoolman o è archiviata.",pt:"Essa bobina não existe no Spoolman ou está arquivada.",nl:"Die spoel bestaat niet in Spoolman of is gearchiveerd."},
 warnCurrent:{es:"La bobina ya tiene otra asignada",en:"This slot already has another spool assigned",fr:"Cet emplacement a déjà une autre bobine",de:"Dieser Platz hat schon eine andere Spule",it:"Questo alloggiamento ha già un'altra bobina",pt:"Esta ranhura já tem outra bobina",nl:"Deze sleuf heeft al een andere spoel"},
@@ -6902,7 +6902,7 @@ const snapmakerOwnsLegacyCard = customElements.get("snapmaker-u1-card") === Snap
 const snapmakerOwnsLegacyMiniCard = customElements.get("snapmaker-u1-mini-card") === SnapmakerU1MiniCard;
 const snapmakerPickerInfo = {
   type: "snapmaker-u1-card",
-  name: "Snapmaker U1 Card (sergey08)",
+  name: "Snapmaker U1 Card",
   description: SNAPMAKER_PICKER_DESCRIPTIONS[snapmakerPickerLanguage()],
   preview: true,
   documentationURL: "https://github.com/sergey08/snapmaker-u1-card"
@@ -6914,7 +6914,7 @@ if (snapmakerOwnsLegacyCard) {
 }
 const snapmakerMiniPickerInfo = {
   type: "snapmaker-u1-mini-card",
-  name: "Snapmaker U1 Mini Card (sergey08)",
+  name: "Snapmaker U1 Mini Card",
   description: SNAPMAKER_MINI_PICKER_DESCRIPTIONS[snapmakerPickerLanguage()],
   preview: true,
   documentationURL: "https://github.com/sergey08/snapmaker-u1-card"

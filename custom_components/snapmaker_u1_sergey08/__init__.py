@@ -1,4 +1,4 @@
-"""Snapmaker U1 Card (sergey08) integration.
+"""Snapmaker U1 Card integration.
 
 Sets up a Moonraker polling coordinator, the entity platforms, the
 authenticated card proxy view and the Lovelace card resource. The card

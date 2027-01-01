@@ -45,6 +45,7 @@ from .const import (
     DEFAULT_PORT,
     DOMAIN,
 )
+from .identity import find_duplicate_entry
 from .parsing import looks_like_u1
 
 _LOGGER = logging.getLogger(__name__)
@@ -192,6 +193,10 @@ class SnapmakerU1ConfigFlow(ConfigFlow, domain=DOMAIN):
                     f"{data[CONF_HOST].lower()}:{data[CONF_PORT]}"
                 )
                 self._abort_if_unique_id_configured()
+                if find_duplicate_entry(
+                    self._async_current_entries(), data[CONF_HOST], data[CONF_PORT]
+                ):
+                    return self.async_abort(reason="already_configured")
                 self._connection = data
                 return await self.async_step_extras()
             defaults = user_input
@@ -231,6 +236,8 @@ class SnapmakerU1ConfigFlow(ConfigFlow, domain=DOMAIN):
         self._abort_if_unique_id_configured(
             updates={CONF_HOST: host, CONF_PORT: port}
         )
+        if find_duplicate_entry(self._async_current_entries(), host, port):
+            return self.async_abort(reason="already_configured")
         self._discovery = {CONF_HOST: host, CONF_PORT: port}
         name = str(discovery_info.name or "")
         if "U1" in name.upper():
@@ -261,9 +268,14 @@ class SnapmakerU1ConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             errors, data = await self._async_check_connection(user_input)
             if data is not None:
-                await self.async_set_unique_id(
-                    f"{data[CONF_HOST].lower()}:{data[CONF_PORT]}"
-                )
+                if find_duplicate_entry(
+                    self._async_current_entries(),
+                    data[CONF_HOST],
+                    data[CONF_PORT],
+                    exclude_entry_id=entry.entry_id,
+                ):
+                    return self.async_abort(reason="already_configured")
+                await self.async_set_unique_id(entry.unique_id)
                 self._abort_if_unique_id_mismatch()
                 return self.async_update_reload_and_abort(
                     entry, data_updates=data
