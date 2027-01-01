@@ -1866,7 +1866,7 @@ console.log('v0.3.2-beta.7 real panel shapes verified.');
   }
   for (const key of ['Placa en uso', 'Placa libre'])
     assert(source.includes('"'+key+'":'), 'Beta.6 i18n key missing: ' + key);
-  assert(source.includes('selectors:[".u1-photo-wrap",".plate-status"]'),
+  assert(source.includes('selectors:[".u1-photo-wrap",".plate-status",".multi-bar"]'),
     'Beta.6 plate status must belong to the printer image block');
   const complete = renderMain('complete');
   assert(complete.includes('>Comprobar bandeja</button>'),
@@ -4923,4 +4923,16 @@ console.log('v0.3.5-beta.1 native e0-e3 filament support verified.');
       assert(entry[locale] && entry[locale] !== key,
         'Missing beta.28 translation: ' + locale + '/' + key);
   console.log('v0.4.0-beta.28 pause reason + multi load/unload + spool scan verified.');
+}
+
+// v0.4.0-beta.29: multi bar must survive block assembly (Ivan's block
+// order: header, photo, led, controls, progress, job, energy, charts,
+// camera) and printer-screen GUI fallback.
+{
+  for (const marker of ['selectors:[".u1-photo-wrap",".plate-status",".multi-bar"]',
+    'data-control-gui-fallback','snapmakerGuiCameraCandidates(this._hass).find(cam=>cam.available)'])
+    assert(source.includes(marker), 'Beta.29 missing: ' + marker);
+  assert((source.match(/this\.multiBarHtml\(lang/g)||[]).length===2,
+    'Beta.29 multi bar must render on main and mini cards');
+  console.log('v0.4.0-beta.29 multi bar in photo block + mini + GUI fallback verified.');
 }
